@@ -1,0 +1,183 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0d.v, with its module paths, addresses and numbers changed. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0d.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and numbers named by Reusable/YAddr.v, which holds this fuzz target's plain binary's values. *)
+(* Modified by Trevor Hansen, 2026-11: copied from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0d.v for ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer, with its module paths changed, and a `Proof using` line added to its proofs (Rocq's own suggestions), so that .vos builds skip them. *)
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN0g.
+Section NativeWorldImage.
+Context `{native_image_ctx : NativeRunImage}.
+Local Notation source_img_equiv := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.source_img_equiv native_image_ctx) (only parsing).
+Local Notation src0_msyms := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.src0_msyms native_image_ctx) (only parsing).
+Local Notation src0segs := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.src0segs native_image_ctx) (only parsing).
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable.YN0d.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.RunSegmentsPrototype Require NativeSuffix.
+
+
+
+
+
+
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require YZ00.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YO0i YO0f.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YM06 YK1j.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YP04 YP0g YP01.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import YH00.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YH03.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import YH02.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YO0a YO0c YO0b.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YN01 YN03 YN2e.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable Require Import YN0g.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YM05.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YAddr.
+Import ListNotations.
+Unset Lia Cache. Unset Nia Cache.
+Open Scope bv_scope.
+Open Scope Z_scope.
+Section e. Context {fx : PropExec.FPState} {rc : YM05.RunCeil}.
+Section f.
+Variable segs : list Segment.
+Lemma st_ok_region : forall E ss ms i r,
+st_ok segs E ss ms -> nth_error (ss_mem ss) i = Some r -> region_ok segs E (ms_mem ms) r.
+Proof using native_image_ctx.
+intros E ss ms i r HS Hi. pose proof (st_ok_mem_ok segs E ss ms HS) as (_ & Hok & _).
+exact (proj1 (Forall_forall _ _) Hok r (nth_error_In _ _ Hi)).
+Qed.
+Lemma st_ok_chunk : forall E ss ms i r c,
+st_ok segs E ss ms -> nth_error (ss_mem ss) i = Some r -> In c (r_chunks r) ->
+chunk_ok segs E (ms_mem ms) (base_val E (r_base r)) c.
+Proof using native_image_ctx.
+intros E ss ms i r c HS Hi Hc. destruct (st_ok_region E ss ms i r HS Hi) as (_ & _ & _ & H).
+exact (proj1 (Forall_forall _ _) H c Hc).
+Qed.
+Lemma st_ok_writable : forall E ss ms i r o,
+st_ok segs E ss ms -> nth_error (ss_mem ss) i = Some r -> r_wlo r <= o < r_whi r ->
+writable_at segs (ms_mem ms) (base_val E (r_base r) + o).
+Proof using native_image_ctx.
+intros E ss ms i r o HS Hi Ho. destruct (st_ok_region E ss ms i r HS Hi) as (_ & _ & H & _). apply H. exact Ho.
+Qed.
+Lemma chunk_bytes_cval : forall E m base off (w : N) v (val : Z),
+chunk_ok segs E m base (mkChunk off (CVal w v)) ->
+bv_unsigned (sv_denot E v) mod 2 ^ (8 * Z.of_N w) = val mod 2 ^ (8 * Z.of_N w) ->
+forall k, (k < N.to_nat w)%nat -> mbyte segs m (base + off + Z.of_nat k) = Some (Z_to_bv 8 (le_byte val (N.to_nat w) k)).
+Proof.
+intros E m base off w v val Hc Hv k Hk.
+destruct (Hc (Z.of_nat k) ltac:(cbn; lia)) as (b & Hb1 & Hb2). cbn [c_off c_val cbyte] in Hb1, Hb2.
+injection Hb1 as <-. rewrite Hb2. f_equal. unfold byte_of_word.
+rewrite (YN01.le_byte_bv val (N.to_nat w) k Hk).
+rewrite <- (YN2e.le_byte_bv (bv_unsigned (sv_denot E v)) (N.to_nat w) k Hk).
+rewrite (YN01.le_byte_bv _ (N.to_nat w) k Hk). rewrite N_nat_Z. rewrite Hv. reflexivity.
+Qed.
+Lemma chunk_bytes_cval_exact : forall E m base off (w : N) v (val : Z),
+chunk_ok segs E m base (mkChunk off (CVal w v)) -> sv_denot E v = Z_to_bv 64 val -> 0 <= val < 2 ^ 64 ->
+forall k, (k < N.to_nat w)%nat -> mbyte segs m (base + off + Z.of_nat k) = Some (Z_to_bv 8 (le_byte val (N.to_nat w) k)).
+Proof.
+intros E m base off w v val Hc Hv Hval k Hk. eapply chunk_bytes_cval; [exact Hc | | exact Hk].
+rewrite Hv, u64_of_Z by exact Hval. reflexivity.
+Qed.
+Lemma chunk_bytes_czero : forall E m base off len,
+chunk_ok segs E m base (mkChunk off (CZero len)) ->
+forall i, 0 <= i < len -> mbyte segs m (base + off + i) = Some (Z_to_bv 8 0).
+Proof.
+intros E m base off len Hc i Hi. destruct (Hc i ltac:(cbn; lia)) as (b & Hb1 & Hb2). cbn [c_off c_val cbyte] in Hb1, Hb2.
+injection Hb1 as <-. exact Hb2.
+Qed.
+Lemma chunk_bytes_cdata : forall E m base off d len,
+chunk_ok segs E m base (mkChunk off (CData d 0 len)) ->
+forall k, Z.of_nat k < len -> mbyte segs m (base + off + Z.of_nat k) = nth_error (ed E d) k.
+Proof.
+intros E m base off d len Hc k Hk. destruct (Hc (Z.of_nat k) ltac:(cbn; lia)) as (b & Hb1 & Hb2). cbn [c_off c_val cbyte] in Hb1, Hb2.
+rewrite Z.add_0_l, Nat2Z.id in Hb1. rewrite Hb2, <- Hb1. reflexivity.
+Qed.
+Lemma chunk_word_mem : forall E m base off v (val : Z),
+chunk_ok segs E m base (mkChunk off (CVal 8 v)) -> sv_denot E v = Z_to_bv 64 val -> 0 <= val < 2 ^ 64 ->
+word_mem segs m (base + off) val.
+Proof using native_image_ctx.
+intros E m base off v val Hc Hv Hval k Hk. exact (chunk_bytes_cval_exact E m base off 8 v val Hc Hv Hval k Hk).
+Qed.
+End f.
+Definition in_img1 (a : Z) : Prop := (AX_page_ro) <= a < (AX_page_end).
+Lemma in_img_img1 : forall a, in_img src0_msyms a -> in_img1 a.
+Proof.
+intros a H. apply (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable.YN0d.in_img_img1 a).
+apply (proj1 (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.source_img_equiv a)). exact H.
+Qed.
+Lemma in_img1_img : forall a, in_img1 a -> in_img src0_msyms a.
+Proof.
+intros a H. apply (proj2 (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.source_img_equiv a)).
+exact (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable.YN0d.in_img1_img a H).
+Qed.
+Lemma writable_off_img_present : forall m a, 0 <= a < 2 ^ 64 -> ~ in_img1 a -> writable_at src0segs m a -> present m a.
+Proof.
+intros m a Ha Hni Hw.
+apply (NativeSuffix.native_writable_off_img_present nri_input nri_sp nri_mbase m a Ha Hni). exact Hw.
+Qed.
+Lemma mbyte_of_present : forall m a, present m a -> mbyte src0segs m a = m (Z_to_bv 64 a).
+Proof.
+intros m a [b Hb]. unfold mbyte. rewrite Hb. reflexivity.
+Qed.
+Lemma lxor_ones_mod : forall u, 0 <= u < 2 ^ 64 -> (Z.lxor u (Z.ones 64)) mod 2 ^ 64 = 2 ^ 64 - 1 - u.
+Proof using native_image_ctx.
+intros u Hu. rewrite <- (not64_eq u Hu). unfold not64. rewrite <- Z.lxor_m1_r.
+apply Z.bits_inj'. intros i Hi. rewrite !testbit_mod_pow2 by lia.
+destruct (Z.ltb i 64) eqn:E; [|reflexivity].
+rewrite !Z.lxor_spec. rewrite Z.ones_spec_low by (apply Z.ltb_lt in E; lia). rewrite Z.bits_m1 by lia. reflexivity.
+Qed.
+Lemma mapok_taken : forall a : bv 64, bv_unsigned a + 8 < 2 ^ 64 ->
+branch_taken BC_NE (alu64 ALU_OR (Z_to_bv 64 0) (alu64 ALU_XOR a (Z_to_bv 64 (-1)))) (Z_to_bv 64 0) = true.
+Proof using native_image_ctx.
+intros a Ha. pose proof (u64_range a).
+rewrite <- (Z_to_bv_bv_unsigned 64 a). rewrite !zalu64_sound, branch_ne, !u64_of_Z_mod.
+unfold zalu64, zcanon, zalu_raw. change M64 with (2 ^ 64).
+rewrite (Z.mod_small (bv_unsigned a)) by lia. change (-1 mod 2 ^ 64) with (Z.ones 64). change (0 mod 2 ^ 64) with 0.
+rewrite Z.lor_0_l, lxor_ones_mod by lia. rewrite (Z.mod_small (2 ^ 64 - 1 - bv_unsigned a)) by lia.
+rewrite (Z.mod_small (2 ^ 64 - 1 - bv_unsigned a)) by lia. change (0 mod 2 ^ 64) with 0.
+apply Bool.negb_true_iff. apply Z.eqb_neq. lia.
+Qed.
+Lemma sext32_val : forall w : bv 64, sext 64 (bv_extract 0 32 w) = Z_to_bv 64 (sx32 (bv_unsigned w)).
+Proof using native_image_ctx. intros w. rewrite b_lw_val. apply vz_lw. Qed.
+Lemma ctr_chunk_mod : forall ctr, 0 <= ctr < 2 ^ 32 ->
+bv_unsigned (alu64 ALU_ADD (sext 64 (bv_extract 0 32 (Z_to_bv 64 ctr))) (Z_to_bv 64 1)) mod 2 ^ 32 = (ctr + 1) mod 2 ^ 32.
+Proof using native_image_ctx.
+intros ctr Hc. rewrite sext32_val, zalu64_sound, u64_of_Z_mod. unfold zalu64, zcanon, zalu_raw. change M64 with (2 ^ 64).
+rewrite u64_of_Z by lia. rewrite mod64_mod32, mod64_mod32.
+rewrite <- Zplus_mod_idemp_l, mod64_mod32, sx32_mod32, Zplus_mod_idemp_l. reflexivity.
+Qed.
+Lemma ctr_word_mod : forall ctr, 0 <= ctr < 2 ^ 32 ->
+bv_unsigned (alu64 ALU_ADD (sext 64 (bv_extract 0 32 (alu64 ALU_ADD (sext 64 (bv_extract 0 32 (Z_to_bv 64 ctr))) (Z_to_bv 64 1)))) (Z_to_bv 64 0)) mod 2 ^ 32
+= (ctr + 1) mod 2 ^ 32.
+Proof using native_image_ctx.
+intros ctr Hc. rewrite (sext32_val (alu64 _ _ _)). rewrite zalu64_sound, u64_of_Z_mod. unfold zalu64, zcanon, zalu_raw. change M64 with (2 ^ 64).
+rewrite mod64_mod32, mod64_mod32. change (0 mod 2 ^ 64) with 0. rewrite Z.add_0_r. rewrite mod64_mod32, sx32_mod32.
+apply ctr_chunk_mod. exact Hc.
+Qed.
+Lemma land255_mod : forall x, Z.land x 255 = x mod 256.
+Proof using native_image_ctx. intros x. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. reflexivity. Qed.
+Lemma mod32_mod256 : forall x y, x mod 2 ^ 32 = y mod 2 ^ 32 -> x mod 256 = y mod 256.
+Proof using native_image_ctx.
+intros x y H. rewrite (Znumtheory.Zmod_div_mod 256 (2 ^ 32) x); [| lia | lia | exists (2 ^ 24); reflexivity].
+rewrite (Znumtheory.Zmod_div_mod 256 (2 ^ 32) y); [| lia | lia | exists (2 ^ 24); reflexivity]. rewrite H. reflexivity.
+Qed.
+Lemma bits_word : forall n, 0 <= n < 2 ^ 62 ->
+alu64 ALU_OR (alu64 ALU_AND (Z_to_bv 64 (n + 4115)) (Z_to_bv 64 (-2048))) (Z_to_bv 64 4064) = Z_to_bv 64 (bits_enc 0 63 (page_round (n + IB + UNIT) / PGSZ)).
+Proof using native_image_ctx.
+intros n Hn. rewrite <- direct_bits_ok by lia. rewrite !zalu64_sound. f_equal.
+unfold zalu64, zcanon, zalu_raw, direct_bits_machine. change M64 with (2 ^ 64). cbv zeta.
+rewrite (add64_small n 4064) by lia. rewrite add64_small by lia. replace (n + 4064 + 51) with (n + 4115) by lia.
+rewrite (Z.mod_small (n + 4115)) by lia. change ((-2048) mod 2 ^ 64) with (2 ^ 64 - 2048). change (4064 mod 2 ^ 64) with 4064.
+pose proof (land_range64 (n + 4115) (2 ^ 64 - 2048) ltac:(lia) ltac:(lia)).
+rewrite (Z.mod_small (Z.land _ _)) by lia. rewrite (Z.mod_small (Z.land _ _)) by lia.
+pose proof (lor_range64 (Z.land (n + 4115) (2 ^ 64 - 2048)) 4064 ltac:(lia) ltac:(lia)).
+rewrite Z.mod_small by lia. reflexivity.
+Qed.
+End e.
+
+End NativeWorldImage.

@@ -2943,6 +2943,2270 @@ exceptions:
     numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; its comments
     restated for this fuzz target. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AlBig0.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AlCtr.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AlProof.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AlgnA.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AlgnB.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AvGlue.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/AvSite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal2.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal5b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal5c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal7d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal7e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal7g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/Bal7h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/CallK.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/PmGlue.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/PmPost.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN07.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN07.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/PmSiteA.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/PmSiteB.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/ResA.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Exp/SmallMapBudget.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AlBig1.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AlBig7.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AlProof.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AvGlue.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AvGlueAll.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/AvSite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/CallK.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/Canon/LibCrop.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/Drv2PmSite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/Drv6S2.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/DrvFSite1.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/DrvJ2Cfg.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/DrvMR.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/DrvPPay.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/Ffgb3/Fg2OkP_4.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/LeafEnt.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/LeafSite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/PmGlue.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/PmPost.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN07.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN07.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/PmSiteA.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/PmSiteB.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/ReaSite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Exp/RnBig0.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; the fuzz
+    target''s own globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; the fuzz target''s own
+    globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; the fuzz target''s own
+    globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0j.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0r.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0r.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0r.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0t.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0x.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0x.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0x.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0y.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL0z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL10.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL10.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL10.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL11.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL11.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL11.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL12.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL12.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL12.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL13.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL13.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL13.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL14.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL14.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL14.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL15.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL15.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL15.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL16.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL17.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL17.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL17.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL18.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL18.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL18.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL19.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL19.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL19.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL1c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YL1c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; the fuzz target''s own
+    globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN08.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN08.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN08.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; the lower
+    bound of a page derived from its alignment, because this image does not force it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0r.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0r.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0r.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0x.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0x.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0x.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN0z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN10.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN10.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN10.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN12.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN12.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN12.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN13.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN13.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN13.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN14.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN14.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN14.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN15.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN15.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN15.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN16.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN17.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN17.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN17.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN18.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN18.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN18.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN19.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN19.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN19.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; the comment
+    on malloc''s read-only tables restated for this image''s layout. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1r.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1r.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1r.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1y.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN1z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN20.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN20.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN20.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN21.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN21.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN21.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN22.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN22.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN22.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN23.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN23.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN23.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN33.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN33.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN33.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN34.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN34.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN34.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN3d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN3e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/Reusable/YN3g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/Lib/ZAllocator.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/ZAllocator.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; zlib_ renamed adpcm_,
+    and the contract of zlib''s checksum harness replaced by this fuzz target''s (adpcm_harness_contract).
+    *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/ZAllocator.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/VSkel/Open/RangeHarnessK.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/VSkel/ZERO12VEmptyHarness.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/VSkel/ZERO12VShortHarness.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/YH02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YH02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YH02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/ZERO12V/Codec/BodyHand/ZMemcpySite.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/NativeWorld/ZImage.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/ZImage.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; its comments
+    restated for this fuzz target. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/ZImage.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Backend/StateAccess.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YI16.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK0z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK11.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK11.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK14.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK14.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK15.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK15.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK15.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK16.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YK1j.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK1j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM01.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YM0b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YM0b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YM0b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YN31.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN31.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN31.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0r.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0r.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0r.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0t.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0x.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0x.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0x.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0y.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO0z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO10.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO10.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO10.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO11.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO11.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO11.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO12.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO12.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO12.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO13.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO13.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO13.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO14.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO14.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO14.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO15.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO15.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO15.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YO16.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO16.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO16.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP03.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP03.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP03.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP09.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP09.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP09.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP0e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP0m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ProofKit/Reusable/YP0n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YH00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YH00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YH00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YH01.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YH01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YH01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YH02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YH02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YH02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YH03.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YH03.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its addresses and numbers named by Reusable/YAddr.v,
+    which holds this fuzz target''s plain binary''s values; 46 cells that no proof reads removed; src0_D_vmlock
+    (musl''s vmlock, which this binary''s __vm_wait reads) and src0_hw, src0_hr (the globals the harness
+    writes and reads) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YH03.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI08.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI08.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI08.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI09.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI09.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI09.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI14.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI14.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI14.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YI5b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YI5b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YI5b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YK0w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YK0w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL00.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL00.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL00.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL01.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; the fuzz
+    target''s own globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL07.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL07.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL07.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL08.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL08.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL08.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL09.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL09.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL09.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; the fuzz target''s own
+    globals that its harness writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YL0o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YL0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YL0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN01.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN03.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN03.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN03.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN07.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN07.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN07.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN08.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN08.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN08.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN09.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN09.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN09.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0j.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0t.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN0v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN0v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN0v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN1d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN1k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN1w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN1y.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN1z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN1z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN1z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN20.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN20.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN20.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN21.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN21.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN21.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN22.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN22.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN22.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN25.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN25.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN25.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN26.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN26.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN26.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN27.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN27.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN27.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN28.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN28.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN28.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN29.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN29.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN29.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2a.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2a.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2a.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2c.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2c.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2c.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2i.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2i.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2i.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2j.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed; musl''s vmlock, which
+    this binary''s __vm_wait reads and zlib''s binary does not link, added to the static memory the proofs
+    track, and the proofs extended to it. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2q.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2q.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2q.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2r.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2r.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2r.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2s.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2s.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2s.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2t.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2t.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2t.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2w.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2w.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2w.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2x.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2x.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2x.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2y.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2y.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2y.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN2z.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN2z.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN2z.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN30.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN30.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN30.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN32.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN32.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN32.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN34.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN34.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN34.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN35.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN35.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN35.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3b.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3b.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3b.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3e.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3e.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3e.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3h.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3h.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3h.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3u.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3u.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3u.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YN3v.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN3v.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YN3v.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO02.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO02.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO02.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO03.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO03.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO03.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO06.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO06.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO06.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO09.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO09.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO09.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0d.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0d.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; musl''s
+    vmlock, which this binary''s __vm_wait reads and zlib''s binary does not link, added to the static
+    memory the proofs track, and the proofs extended to it; the fuzz target''s own globals that its harness
+    writes or reads (ms_hw, ms_hr) added. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0d.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0j.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0j.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0j.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0k.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0k.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0k.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0l.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0l.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0l.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0m.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0m.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0m.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0n.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0n.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0n.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0o.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0o.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0o.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YO0p.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0p.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0p.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP01.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP01.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP01.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP04.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP04.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP04.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP05.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP05.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP05.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP08.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP08.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP08.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP0f.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0f.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0f.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/Reusable/YP0g.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0g.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YP0g.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/RunSegmentsPrototype/NativeSuffix.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/ZImage.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; its comments
+    restated for this fuzz target. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/ZImage.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/VFinish/ExactBlocks.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO10.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO10.v,
+    whose entry in main's list holds the same line
+- path: projects/ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/proofs/lib/ZImage.v
+  rule: provenance-path
+  line: '(* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/ZImage.v
+    for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed, and its addresses and
+    numbers named by Reusable/YAddr.v, which holds this fuzz target''s plain binary''s values; its comments
+    restated for this fuzz target. *)'
+  reason: carried byte for byte from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/ZImage.v,
+    whose entry in main's list holds the same line
 - path: projects/libdiginet/fuzz_codec/proofs/lib/A/HaltsSpecC.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: made from proofs/libreac/fuzz_scene/lib/A/HaltsSpecS.v
