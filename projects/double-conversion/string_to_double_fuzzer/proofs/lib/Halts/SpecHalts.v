@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: made from projects/fast_float/from_chars/proofs/lib/SpecHalts.v at commit c395a1e0dfa (its EXS and NK predicates, their closure lemmas and the two theorems built from them, lines 15-140), restated for skcms/iccprofile_info's Info.Spec.spec and Info.ShapeAlg trace algebra; the case analysis follows this harness's spec, not from_chars's. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/fast_float/from_chars/proofs/lib/SpecHalts.v at commit theorem-labs/oss-verify-proofs@c5665593c2d8 (its EXS and NK predicates, their closure lemmas and the two theorems built from them, lines 15-140), restated for skcms/iccprofile_info's Info.Spec.spec and Info.ShapeAlg trace algebra; the case analysis follows this harness's spec, not from_chars's. *)
+(* Modified by Theorem Labs, 2026-11: the cited source commit is named by its public id, theorem-labs/oss-verify-proofs@c5665593c2d8. *)
 (* Modified by gabelogan195, 2026-11: made from projects/skcms/iccprofile_info/proofs/lib/Halts/SpecHalts.v at commit f92feaf8b7 (HALT_CODES, in_code0, in_code2, the EXS predicate and its closure lemmas prefix_in, exs_emit, exs_nil, exs_exit, exs_alt2, exs_W and exs_die), restated over double-conversion/string_to_double_fuzzer's Spec and ShapeAlg; its NK half is left out, this folder's SpecNoKill.spec_no_kill serving instead; in_code_ite, exs_W_none, exs_step, exs_body and exs_spec are new, a case walk of this harness's spec in the manner of SpecNoKill's nokill_step. *)
+(* Modified by Theorem Labs, 2027-01: the lines above that come from projects/skcms/iccprofile_info/proofs/lib/Halts/SpecHalts.v now stand as that file has them; nothing else changes. *)
 (** The fact about the harness's trace set that a halting proof consumes
     besides [SpecNoKill.spec_no_kill]: every exit status it admits is 0 or
     2.  It is read straight off [Spec.spec]: the driver's refusals and the
