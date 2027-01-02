@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma land_1, which no proof uses, is taken out, and so are 3 sections in
+   which nothing else is left. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -274,21 +276,12 @@ Ltac rwH :=
   repeat match goal with
          | H : getr ?rg ?i = _ |- context [getr ?rg ?i] => rewrite !H
          end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac unorm :=
   repeat match goal with
          | |- context [bv_unsigned (Z_to_bv 64 ?z)] =>
              lazymatch z with context [Z_to_bv 64 _] => fail | _ => rewrite (u_Z2bv z) by lia end
          end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac mnorm := gres; imm_norm; rewrite ?v_addi_0; rwH; rewrite ?at_addi; vals_lit.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac cond_lia :=
   rwH; unfold c_ltu, c_eq, bv_ltu, bv_eqb; imm_norm; unorm;
   first [ apply Z.ltb_lt | apply Z.ltb_ge | apply Z.eqb_eq | apply Z.eqb_neq ]; lia.
@@ -305,9 +298,6 @@ Qed.
 
 Lemma land_3 : forall a, (0 <= a)%Z -> Z.land a 3 = (a mod 4)%Z.
 Proof. intros a Ha. change 3%Z with (Z.ones 2). rewrite Z.land_ones by lia. reflexivity. Qed.
-
-Lemma land_1 : forall a, (0 <= a)%Z -> Z.land a 1 = (a mod 2)%Z.
-Proof. intros a Ha. change 1%Z with (Z.ones 1). rewrite Z.land_ones by lia. reflexivity. Qed.
 
 Lemma bits_lt32 : forall m, (0 <= m < 32)%Z ->
   (Z.land m 16 = 0 \/ Z.land m 16 = 16)%Z /\ (Z.land m 8 = 0 \/ Z.land m 8 = 8)%Z /\

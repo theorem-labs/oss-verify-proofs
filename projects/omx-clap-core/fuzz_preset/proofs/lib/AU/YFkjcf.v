@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFkjcf.v (cf refill round 3; file sha256 1ac5cc609b4e) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, lane W, cf refill re-base, B3 half; base): YFkjcf, the cf twin of YFkj.v (this tree's copy, = c5).
    A hand port of YFkj.v (its mechanical part scripted outside the tree): imports YFkpcf / YFhmcf / YFhncf and the B3 cf twins; RI+68 is the junk
    atom rJEX = 55 of YFkpcf with value jex (0 <= jex < 2 ^ 8), so the B3 atoms are 56..69; the text is otherwise YFkj.v verbatim.
@@ -413,8 +415,8 @@ Lemma PM3 : pc_max (cache S c) = maxc.
 Proof. pose proof (wfc_classes _ _ _ _ _ WF c HcR) as C. unfold wf_class_cf in C. rewrite Hinited in C. rewrite Hmax. exact (proj1 (wrc_cache _ _ _ _ _ _ C)). Qed.
 (* cgif's WF1 built WfP 1 0 0 from Wf and the refill regime's event premise (prim_user_mapped S + kUserMapSize <=
    kUserMapSize * st_nev S), dropped in the cf layer. The cf walk runs from the call state (refill_spec_core_cf,
-   YGcfInstRefill.v:172, unticked), whose refill_state_gen_cf carries WfP_cf (as_universe B) 1 0 0 S
-   (one user map of credit, :115): the B3 Section takes it as HWT. *)
+   YGcfInstRefill.v:564, unticked), whose refill_state_gen_cf carries WfP_cf (as_universe B) 1 0 0 S
+   (one user map of credit, :117): the B3 Section takes it as HWT. *)
 Hypothesis HWT : WfP_cf (as_universe B) 1 0 0 S.
 Lemma WF1 : WfP_cf (as_universe B) 1 0 0 S.
 Proof. exact HWT. Qed.

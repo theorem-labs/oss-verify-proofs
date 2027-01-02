@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op1: segment OP1 of the image-B walk of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput
    (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v lc_op1_stmt, from the cut ARM1 at +0x7b4 to the cut BAR1 at +0x1474):
    op 1, the inlined op_frame: the checked byte loads of sel, send, ack, retry and w at the cursor with their UBSan
@@ -56,7 +59,7 @@ Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module POP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.LLVMFuzzerTestOneInput_op1.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
-Module DSp := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSp := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

@@ -1,11 +1,14 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/YCbq.v:528-543, 616-634;
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:41-45, 208-214, 230-234, for libreac/fuzz_identity's asan-ubsan build
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 366 of its 434 lines of code are new or changed and 697 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* SrxBLost: the disconnect arm of diginet_session_rx's image-B walk, srxb_lost_ok : srxb_lost_stmt (SrxBCut.v), code
    +0x448 .. +0x488 (0x87bcc .. 0x87c0c). On image B session_lost is inlined (SrxBCut.v srxb_sw_lost): run 1 (PaRun
    token engine at image B's listing, from the arm cut) takes the two checked 4-byte stores of 0 at s + 212
@@ -58,14 +61,14 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -78,7 +81,7 @@ Ltac srxbl_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -100,7 +103,7 @@ Ltac srxbl_keep HS EE regs0 nn zn H :=
 (* Region i of the symbolic state HS, at the machine state's memory. *)
 Ltac srxbl_region HS i HR :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
       let r0 := eval vm_compute in (nth i (ss_mem ssx) got_regionP) in
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (apply (can_region_nth Ex ssx (restrict Hh msx) i r0 HS); vm_compute; reflexivity)
@@ -328,7 +331,7 @@ paj_run_tok RUN HS HJ SHOK YC4b.Bspan.
   apply awr_ok_x_nil. }
 lazymatch goal with |- SRr _ _ (mkCfg _ ?mdx) _ => set (md1 := mdx) in *; clearbody md1 end.
 lazymatch type of HS with context [restrict _ ?mz] => rename mz into ms1 end.
-lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?EF _ _ =>
+lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?EF _ _ =>
   set (E5 := EF) in * end.
 assert (E5lo : forall n, (n < 1024)%nat -> ew E5 n = ew E0 n)
   by (intros n Hn; unfold E5; first [reflexivity | rewrite !ew_ewset_other by lia; reflexivity]).

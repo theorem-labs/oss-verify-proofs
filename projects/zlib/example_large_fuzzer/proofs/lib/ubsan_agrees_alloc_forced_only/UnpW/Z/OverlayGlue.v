@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Z/OverlayGlue.v,
+   SHA-256 8a6c9eb248dcbe47eae61a64348a9d7ba67ce6e87cadc4bf7dde73760f2c4062, with the same code but for load lines. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)

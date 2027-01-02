@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_preset.asan-ubsan (image B, f8f98a95) from proofs/omx-clap-core/fuzz_manifest/lib/A/Bz/A/I_pcxlist.v: module paths (lib/A/Bz -> lib/AU/PSnpBz), the image binding Asan -> AsanUbsan, and 9 address numerals by alreloc (sha256 c4338d099cfb8025, --build asan-ubsan --from-build asan), each by symbol + offset in both images (per-numeral report: the relocation record, reloc-B). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: one lia on numbers gets no hypothesis; slow calls of lia get only the facts that
+   they need. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.PSnpBz.BvWfKernel.
@@ -522,7 +524,7 @@ Proof using RIP.
       constructor; [unfold is_digit in *; lia|]. eapply Forall_impl; [| exact Dds]. cbn; unfold is_digit; intros; lia.
     - destruct pp; cbn in PL; [subst pl; constructor | destruct PL as (d & ds & -> & Dd & Dds) | subst pl; repeat constructor; lia].
       constructor; [lia|]. constructor; [unfold is_digit in *; lia|]. eapply Forall_impl; [| exact Dds]. cbn; unfold is_digit; intros; lia.
-    - destruct LL as [-> | [-> | [-> | ->]]]; repeat constructor; lia. }
+    - destruct LL as [-> | [-> | [-> | ->]]]; clear; repeat constructor; (clear; lia). }
   destruct (db ++ cv :: rest) as [|g more] eqn:Eg; [destruct db; discriminate Eg|].
   assert (G1 : 0 < g < 256 /\ ~ is_digit g /\ g <> 37 /\ g <> 36).
   { pose proof (Hdb g more eq_refl) as NDg.
@@ -567,16 +569,19 @@ Proof using RIP.
     (* [comment removed for export] *)
     (* R3: the slot of a is read (and must be readable) only when a is a string argument; R1: it is off the window. *)
     assert (NA : nth_error args (length wstar) = Some a)
-      by (rewrite Ear, nth_error_app2 by lia; replace (length wstar - length astar)%nat with 0%nat by lia; reflexivity).
+      by (rewrite Ear, nth_error_app2 by (clear - Lwa; lia); replace (length wstar - length astar)%nat with 0%nat by
+      (clear - Lwa; lia); reflexivity).
     assert (VSa : sarg a -> ro_cells asegs m (ap + 8 * Z.of_nat (length wstar)) [C8 w]
                   /\ (ap + 8 * Z.of_nat (length wstar) + 8 <= q - 2320 \/ q <= ap + 8 * Z.of_nat (length wstar)))
       by (intros SA; apply (VS (length wstar) w a); [rewrite Esl; rewrite nth_error_app2 by lia; rewrite Nat.sub_diag; reflexivity | exact NA | exact SA]).
     assert (SOFF : sarg a -> ap + 8 * wsz + 8 * spz + 8 <= q - 2320 \/ q <= ap + 8 * wsz + 8 * spz)
-      by (intros SA; destruct (VSa SA) as [_ VO]; lia).
+      by (intros SA; destruct (VSa SA) as [_ VO]; (clear - Lws VO; lia)).
     assert (SLOT : sarg a -> ro_cells asegs m4 (ap + zws wsz + zws spz) [C8 w]).
-    { intros SA. destruct (VSa SA) as [VR VO]. rewrite ZWS, ZSP. replace (ap + 8 * wsz + 8 * spz) with (ap + 8 * Z.of_nat (length wstar)) by lia.
+    { intros SA. destruct (VSa SA) as [VR VO]. rewrite ZWS, ZSP. replace (ap + 8 * wsz + 8 * spz) with
+    (ap + 8 * Z.of_nat (length wstar)) by (clear - Lws; lia).
       apply (ro_cells_agree asegs m m4 _ _ VR).
-      apply (agree_sub _ _ _ _ AG4). intros x Hx. cbn [cells_size csize Nat.add] in Hx. unfold ckW. cbn [outside]. lia. }
+      apply (agree_sub _ _ _ _ AG4). intros x Hx. cbn [cells_size csize Nat.add] in Hx. unfold ckW. cbn [outside].
+      (clear - VO Hx; lia). }
     assert (APH1 : ap + 24 < 2^63) by (pose proof APH as X; rewrite Esl, length_app in X; cbn [length] in X; lia).
     (* [comment removed for export] *)
     assert (LM0 : ll = [] -> lmz = 0) by (intros E; destruct LM as [(A&_&_)|[(_&_&B)|[(_&_&B)|(_&_&B)]]]; [exact A | rewrite E in B; discriminate B | rewrite E in B; discriminate B | rewrite E in B; discriminate B]).
@@ -615,10 +620,13 @@ Proof using RIP.
           destruct a as [sv| |iv|uv|zv|dv]; try discriminate FT; specialize (SLOT I); specialize (SOFF I).
           * cbn [ck_arg] in CA. destruct CA as (str & CS & S0 & SSEP & SH & CK).
             rewrite <- (Z_to_bv_bv_unsigned w) in SLOT.
-            assert (PCX4 : pctx m4) by (apply (pctx_munch _ m m4 PCX MU4 WM4); intros ?x ?Hx; unfold in_PCR in Hx; unfold ckW; cbn [outside]; lia).
+            assert (PCX4 : pctx m4) by (apply (pctx_munch _ m m4 PCX MU4 WM4); intros ?x ?Hx; unfold in_PCR in Hx;
+            unfold ckW; cbn [outside]; (clear - LO LOLO Hx; lia)).
             eapply (pcx_ck_str_spec RIP q r ap lo (bv_unsigned w) str fw p r wsz); try reflexivity; try assumption; try lia.
-            -- apply (cstr_agree m m4 _ _ CS). apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside]. unfold kHighShadowEnd in LOLO. lia.
-            -- apply chkr_chk_ok. eapply chkr_agree; [exact CK|]. apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside]. unfold SHADOW_LO, SHADOW_HI in Hx. lia.
+            -- apply (cstr_agree m m4 _ _ CS). apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside].
+            unfold kHighShadowEnd in LOLO. (clear - LO SSEP Hx; lia).
+            -- apply chkr_chk_ok. eapply chkr_agree; [exact CK|]. apply (agree_sub _ _ _ _ AG4). intros x Hx.
+            unfold ckW; cbn [outside]. unfold SHADOW_LO, SHADOW_HI in Hx. (clear - LO LOLO Hx; lia).
           * cbn [ck_arg] in CA. rewrite <- (Z_to_bv_bv_unsigned w), CA in SLOT.
             eapply (pcx_ck_null_spec RIP q r ap lo fw p r wsz); try reflexivity; try assumption; try lia.
       - (* [comment removed for export] *)
@@ -629,10 +637,13 @@ Proof using RIP.
         destruct a as [sv| |iv|uv|zv|dv]; try discriminate FT; specialize (SLOT I); specialize (SOFF I).
         + cbn [ck_arg] in CA. destruct CA as (str & CS & S0 & SSEP & SH & CK).
           rewrite <- (Z_to_bv_bv_unsigned w) in SLOT.
-          assert (PCX4 : pctx m4) by (apply (pctx_munch _ m m4 PCX MU4 WM4); intros ?x ?Hx; unfold in_PCR in Hx; unfold ckW; cbn [outside]; lia).
+          assert (PCX4 : pctx m4) by (apply (pctx_munch _ m m4 PCX MU4 WM4); intros ?x ?Hx; unfold in_PCR in Hx; unfold
+          ckW; cbn [outside]; (clear - LO LOLO Hx; lia)).
           eapply (pcx_ck_strnum_spec RIP q r ap lo (bv_unsigned w) str fw fp p r wsz); try reflexivity; try assumption; try lia.
-          * apply (cstr_agree m m4 _ _ CS). apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside]. unfold kHighShadowEnd in LOLO. lia.
-          * eapply chkr_agree; [exact CK|]. apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside]. unfold SHADOW_LO, SHADOW_HI in Hx. lia.
+          * apply (cstr_agree m m4 _ _ CS). apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside].
+          unfold kHighShadowEnd in LOLO. (clear - LO SSEP Hx; lia).
+          * eapply chkr_agree; [exact CK|]. apply (agree_sub _ _ _ _ AG4). intros x Hx. unfold ckW; cbn [outside].
+          unfold SHADOW_LO, SHADOW_HI in Hx. (clear - LO LOLO Hx; lia).
         + cbn [ck_arg] in CA. rewrite <- (Z_to_bv_bv_unsigned w), CA in SLOT.
           replace (ap + zws wsz) with (ap + zws wsz + zws 0) in SLOT by (cbn; lia). replace (ap + zws wsz + 8) with (ap + zws wsz + zws 0 + 8) by (cbn; lia).
           eapply (pcx_ck_nullP_spec RIP q r ap lo fw fp p r wsz 0); try reflexivity; try assumption; try lia.
@@ -657,7 +668,7 @@ Proof using RIP.
     assert (EUr64 : bv_unsigned (Z_to_bv 64 r) = r) by (apply unsigned_lit; lia).
     assert (C2R : 0 <= c2 < 256).
     { pose proof WKR as W2. destruct fuel as [|fuel']; [discriminate W2|]. cbn [pcx_walk] in W2.
-      destruct (Z.eqb_spec c2 0); [lia|]. destruct (Z.eqb_spec c2 37); [lia|].
+      destruct (Z.eqb_spec c2 0); [(clear - e; lia)|]. destruct (Z.eqb_spec c2 37); [(clear - e; lia)|].
       destruct ((0 <? c2) && (c2 <? 256)) eqn:CR; [| discriminate W2]. apply andb_prop in CR. destruct CR as [CR1 CR2].
       apply Z.ltb_lt in CR1. apply Z.ltb_lt in CR2. lia. }
     pose proof (u8_lit c2 C2R) as EUc2.
@@ -675,30 +686,37 @@ Proof using RIP.
     clear MU WM. pose proof (munch_refl [(q + -2320, q + -2240); (q + -2216, q + -2176)] m5) as MU. pose proof (wmono_refl asegs m5) as WM. try clear MI.
     unfold ckW in MU05. clear AG5 MU5 WM5 MU4 WM4 AG4.
     lstep. lstep. br2 K.
-    call (pcom_setup_spec q junk5); [reflexivity| reflexivity| reflexivity| reflexivity| exact DIR5| exact Q16| lia| assumption|].
+    call (pcom_setup_spec q junk5); [reflexivity| reflexivity| reflexivity| reflexivity| exact DIR5| exact Q16|
+    (clear - QLO QHI; lia)| assumption|].
     lazymatch goal with H : rw_cells asegs ?mm (?qq + -2216) DIR0 |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename H into DIR6 end.
     rename MU05 into MU06. rename WM05 into WM06. rename ST5 into ST6.
     pose proof (agree_of_munch _ _ _ (fun x => outside (ckW q) x) MU06 (fun x H => H)) as AG6.
     eapply evt_mono.
     { eapply (IH (c2 :: rest') args2 (tl (skipn (nstarsx ws pp) cin)) n2 q r (ap + zws wsz + zws spz + 8) lo slots2 ra0 sv0 sv1 sv2 sv3 sv4 sv5 sv6 sv7 sv8 sv9 sv10 sv11);
-        try exact WKR; try exact DIR6; try exact ST6; try exact LOLO'; try lia.
+        try exact WKR; try exact DIR6; try exact ST6; try exact LOLO'; try
+        (clear - P1 Er AP0 WSZ SPZ ZWS ZSP LO QLO QHI Q16; lia).
       all: cbn [length] in LS |- *.
-      all: try lia.
-      all: try (rewrite Esl, length_app in APH; cbn [length] in APH; rewrite ?ZWS, ?ZSP; lia).
+      all: try (clear - PHI Er LS; lia).
+      all: try (rewrite Esl, length_app in APH; cbn [length] in APH; rewrite ?ZWS, ?ZSP; (clear - APH Lws; lia)).
       all: try assumption.
       all: try (tr_fmt BR MU06).
       all: try (apply (ck_args_agree m _ lo q slots2 args2 _ CKA2 LO LOLO'); apply (agree_sub _ _ _ _ AG6); intros xq Hxq; unfold ckW; cbn [outside]; cbn in Hxq; lia).
-      all: try (apply (pctx_munch _ m _ PCX MU06 WM06); intros xq Hxq; unfold in_PCR in Hxq; unfold ckW; cbn [outside]; lia).
+      all: try (apply (pctx_munch _ m _ PCX MU06 WM06); intros xq Hxq; unfold in_PCR in Hxq; unfold ckW; cbn [outside];
+      (clear - LO LOLO Hxq; lia)).
       all: try (apply (rw_cells_agree asegs m _ _ _ SV); [| exact WM06]; apply (agree_sub _ _ _ _ AG6); intros xq Hxq; cbn [cells_size csize pcom_saved Nat.add] in Hxq; unfold ckW; cbn [outside]; lia).
       all: intros i wi ai Hn Ha SA;
-           replace (ap + zws wsz + zws spz + 8 + 8 * Z.of_nat i) with (ap + 8 * Z.of_nat (length wstar + 1 + i)) by (rewrite ZWS, ZSP; lia);
+           replace (ap + zws wsz + zws spz + 8 + 8 * Z.of_nat i) with (ap + 8 * Z.of_nat (length wstar + 1 + i)) by
+           (rewrite ZWS, ZSP; (clear - Lws; lia));
            destruct (VS (length wstar + 1 + i)%nat wi ai
-                       ltac:(rewrite Esl, nth_error_app2 by lia; replace (length wstar + 1 + i - length wstar)%nat with (S i) by lia; exact Hn)
-                       ltac:(rewrite Ear, nth_error_app2 by lia; replace (length wstar + 1 + i - length astar)%nat with (S i) by lia; exact Ha)
+                       ltac:(rewrite Esl, nth_error_app2 by (clear; lia); replace
+                       (length wstar + 1 + i - length wstar)%nat with (S i) by (clear; lia); exact Hn)
+                       ltac:(rewrite Ear, nth_error_app2 by (clear - Lwa; lia); replace
+                       (length wstar + 1 + i - length astar)%nat with (S i) by (clear - Lwa; lia); exact Ha)
                        SA) as [VR VO];
            split; [| exact VO];
            apply (ro_cells_agree asegs m _ _ _ VR);
-           apply (agree_sub _ _ _ _ AG6); intros xq Hxq; cbn [cells_size csize Nat.add] in Hxq; unfold ckW; cbn [outside]; rewrite ?ZWS, ?ZSP in Hxq; rewrite ?ZWS, ?ZSP; lia. }
+           apply (agree_sub _ _ _ _ AG6); intros xq Hxq; cbn [cells_size csize Nat.add] in Hxq; unfold ckW; cbn
+           [outside]; rewrite ?ZWS, ?ZSP in Hxq; rewrite ?ZWS, ?ZSP; (clear - VO Hxq; lia). }
     intros ms (v0 & v1 & v2 & d0 & d1 & d2 & d3 & d4 & d5 & d6 & d7 & v3 & v4 & v5 & v6 & m7 & -> & MU7 & WM7 & MI7 & ST7 & DJ7).
     unfold pcx_ret_post. do 16 eexists. split; [reflexivity|]. split; [exact (munch_trans _ _ _ _ MU06 MU7)|].
     split; [exact (wmono_trans asegs _ _ _ WM06 WM7)|]. split; [exact MI7|]. split; [exact ST7| exact DJ7]. }
@@ -750,7 +768,8 @@ Proof using RIP.
   unfold zidle in BYp1.
   call (pcx_p1_spec q p da g (Z_to_bv 64 0) 0 0 0 0);
     [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity
-    | exact Fda| exact Gr | exact Gnd| exact G37| (intros _; exact G36)| exact BYp1| (apply dir0_x; exact DIR)| (cbn [length] in PHI; lia)| lia| lia| assumption| ].
+    | exact Fda| exact Gr | exact Gnd| exact G37| (intros _; exact G36)| exact BYp1| (apply dir0_x; exact DIR)|
+    (cbn [length] in PHI; (clear - PHI LS0; lia))| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ].
   (* [comment removed for export] *)
   unfold zidle in Bfs.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => assert (BfsC : bytes_at asegs mm (p + 1) (zb8 (fs ++ [g1]))) by (tr_fmt Bfs MU) end.
@@ -765,17 +784,19 @@ Proof using RIP.
   lazymatch goal with H : rw_cells asegs ?mm (?qq + -2216) _ |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename H into DIRp end.
   destruct WL as [[-> ->]|[[-> ->]|(-> & d & ds & -> & Dd & Dds)]]; cbn [app length] in BwC, Eg1, LSf |- *.
   1: call (pcx_wstar_spec q (p + 1 + Z.of_nat (length fs)) h0 (Z_to_bv 64 0) p 0 0 0 0);
-       [ reflexivity| reflexivity| reflexivity| (clear - H0r; lia)| exact BwC| exact DIRp| lia| lia| lia| assumption| ].
+       [ reflexivity| reflexivity| reflexivity| (clear - H0r; lia)| exact BwC| exact DIRp| (clear - PHI LSf; lia)|
+       (clear - QLO; lia)| (clear - QHI; lia)| assumption| ].
   2: rewrite Eh0 in Eg1; injection Eg1 as Eg1a Eg1b; subst g1;
      call (pcx_wnone_spec q (p + 1 + Z.of_nat (length fs)) h0 (Z_to_bv 64 0) p 0 0 0 0);
        [ reflexivity| reflexivity| reflexivity| reflexivity| (clear - H0r; lia)
        | (rewrite <- Hh0; exact (WN eq_refl))
        | (rewrite <- Hh0; exact ND)
-       | exact BwC| exact DIRp| lia| lia| lia| assumption| ].
+       | exact BwC| exact DIRp| (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ].
   3: injection Eg1 as Eg1a Eg1b; subst g1;
      call (pcx_wdig_spec q (p + 1 + Z.of_nat (length fs)) d h0 ds (Z_to_bv 64 0) p 0 0 0 0);
        [ reflexivity| (f_equal; lia)| reflexivity| reflexivity| reflexivity| reflexivity| exact Dd| exact Dds| (clear - H0r; lia)
-       | (rewrite <- Hh0; exact ND)| exact BwC| exact DIRp| lia| lia| lia| lia| assumption| ].
+       | (rewrite <- Hh0; exact ND)| exact BwC| exact DIRp| (clear - PHI LSf; lia)| (clear - QLO; lia)|
+       (clear - QHI; lia)| (clear - P1; lia)| assumption| ].
   all: try clear BwC.
   all: lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
          assert (BplC : bytes_at asegs mm (p + 1 + Z.of_nat (length fs) + Z.of_nat (length _)) (zb8 (pl ++ ll ++ [cv]))) by (tr_fmt Bpl MU) end.
@@ -793,44 +814,56 @@ Proof using RIP.
     lazymatch type of BplC with
     | bytes_at _ _ _ (zb8 [_]) =>
       call (pcx_len_spec false q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw|
+        (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [108; 108; _]) =>
       call (pcx_len_ll_spec q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw|
+        (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [108; _]) =>
       call (pcx_len_spec true q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw|
+        (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [122; _]) =>
       call (pcx_len_z_spec q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw|
+        (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [46; 42; 108; 108; _]) =>
       call (pcx_pstar_ll_spec q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC|
+        exact DIRw| (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [46; 42; 108; _]) =>
       call (pcx_pstar_spec true q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC|
+        exact DIRw| (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [46; 42; 122; _]) =>
       call (pcx_pstar_z_spec q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC|
+        exact DIRw| (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 [46; 42; _]) =>
       call (pcx_pstar_spec false q rr cv);
-        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC| exact DIRw| lia| lia| lia| assumption| ]
+        [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact BplC|
+        exact DIRw| (clear - PHI LSf; lia)| (clear - QLO; lia)| (clear - QHI; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 (46 :: _ :: _ ++ [108; 108; _])) =>
       call (pcx_pnum_ll_spec q rr cv dp dsp);
         [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact Ddp| exact Ddsp| exact BplC| exact DIRw
-        | (rewrite ?length_app in *; cbn [length] in *; lia)| lia| lia| lia| assumption| ]
+        | (rewrite ?length_app in *; cbn [length] in *; (clear - PHI LSf; lia))| (clear - QLO; lia)| (clear - QHI; lia)|
+        (clear - P1; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 (46 :: _ :: _ ++ [122; _])) =>
       call (pcx_pnum_z_spec q rr cv dp dsp);
         [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact Ddp| exact Ddsp| exact BplC| exact DIRw
-        | (rewrite ?length_app in *; cbn [length] in *; lia)| lia| lia| lia| assumption| ]
+        | (rewrite ?length_app in *; cbn [length] in *; (clear - PHI LSf; lia))| (clear - QLO; lia)| (clear - QHI; lia)|
+        (clear - P1; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 (46 :: _ :: _ ++ [108; _])) =>
       call (pcx_pnum_spec true q rr cv dp dsp);
         [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact Ddp| exact Ddsp| exact BplC| exact DIRw
-        | (rewrite ?length_app in *; cbn [length] in *; lia)| lia| lia| lia| assumption| ]
+        | (rewrite ?length_app in *; cbn [length] in *; (clear - PHI LSf; lia))| (clear - QLO; lia)| (clear - QHI; lia)|
+        (clear - P1; lia)| assumption| ]
     | bytes_at _ _ _ (zb8 (46 :: _ :: _ ++ [_])) =>
       call (pcx_pnum_spec false q rr cv dp dsp);
         [ reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| exact CC| (left; reflexivity)| exact Ddp| exact Ddsp| exact BplC| exact DIRw
-        | (rewrite ?length_app in *; cbn [length] in *; lia)| lia| lia| lia| assumption| ]
+        | (rewrite ?length_app in *; cbn [length] in *; (clear - PHI LSf; lia))| (clear - QLO; lia)| (clear - QHI; lia)|
+        (clear - P1; lia)| assumption| ]
     end end.
   all: try match goal with H : exists _ : word, _ |- _ => destruct H as [fpj H] end.
   all: lazymatch goal with H : rw_cells asegs ?mm (?qq + -2216) _ |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename H into DIR4 end.
@@ -841,7 +874,7 @@ Proof using RIP.
   all: try (solve [pick_oa]).
   all: try (left; split; reflexivity). all: try (right; split; reflexivity). all: try (right; split; [reflexivity| discriminate]).
   all: try (intros _; reflexivity). all: try (intros X; discriminate X).
-  all: cbn [length app]; repeat (rewrite length_app; cbn [length app]); lia.
+  all: cbn [length app]; repeat (rewrite length_app; cbn [length app]); (clear; lia).
 Qed.
 
 (* [comment removed for export] *)
@@ -873,17 +906,20 @@ Proof using RIP.
   pose proof (munch_refl [(q - PCOM_DEPTH, q)] m) as MU. pose proof (wmono_refl asegs m) as WM.
   pose proof BY as BYf. zidle1 BYf.
   call (pcom_head_spec RIP q A ap (zb8 body) lo);
-    [ reflexivity | reflexivity | reflexivity | exact ST | lia | exact LOLO' | lia | exact S16
-    | exact CS | rewrite length_zb8; exact L1 | rewrite length_zb8; lia | rewrite length_zb8; exact CHK | exact PCX | exact MI | ].
+    [ reflexivity | reflexivity | reflexivity | exact ST | (clear - LO; lia) | exact LOLO' | (clear - SPH; lia) | exact
+    S16
+    | exact CS | rewrite length_zb8; exact L1 | rewrite length_zb8; (clear - AB; lia) | rewrite length_zb8; exact CHK |
+    exact PCX | exact MI | ].
   destruct PC1 as (jb & FRb). destruct PC2 as (jd & DIR). destruct POST as (ja & FRa). rename PC into ST1, PC0 into FRh.
-  call (pcom_setup_spec q jd); [reflexivity | reflexivity | reflexivity | reflexivity | exact DIR | exact S16 | lia | assumption | ].
+  call (pcom_setup_spec q jd); [reflexivity | reflexivity | reflexivity | reflexivity | exact DIR | exact S16 |
+  (clear - LO LOLO SPH; lia) | assumption | ].
   lazymatch goal with H : rw_cells asegs ?mm (?qq + -2216) DIR0 |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename H into DIR1 end.
   lazymatch type of MU with munch _ m ?mm =>
     pose proof (agree_of_munch _ _ _ (fun x => x < q + -2320 \/ q <= x) MU ltac:(intros xq Hxq; cbn beta in Hxq; cbn [outside]; lia)) as AG1 end.
   unfold zidle in BYf.
   eapply evt_mono.
   { eapply (pcx_list_spec (length (body ++ [0])) (body ++ [0]) args cin n q A ap lo slots ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11);
-      try exact WK; try exact DIR1; try exact FRh; try exact LOLO'; try assumption; try lia.
+      try exact WK; try exact DIR1; try exact FRh; try exact LOLO'; try assumption; try (clear - LO LOLO; lia).
     all: try (rewrite length_app; cbn [length]; lia).
     - apply (bytes_at_agree asegs m _ _ _ BYf). apply (agree_sub _ _ _ _ AG1). intros xq Hxq. rewrite length_zb8, length_app in Hxq. cbn [length] in Hxq. cbn. lia.
     - intros i w a Hn Ha SA. destruct (VS i w a Hn Ha SA) as [VR VO]. split; [| exact VO].
@@ -894,11 +930,14 @@ Proof using RIP.
   lazymatch type of MU with munch _ m ?m1 =>
     pose proof (agree_of_munch _ _ _ (fun x => outside (ckW q) x) MU2 (fun x H => H)) as AG2;
     assert (FRa2 : rw_cells asegs m' (q + -2240) [CB 24 ja]) by
-      (apply (rw_cells_agree asegs m1 m' _ _ FRa); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn [cells_size csize Nat.add] in Hxq; unfold ckW; cbn [outside]; lia);
+      (apply (rw_cells_agree asegs m1 m' _ _ FRa); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn
+      [cells_size csize Nat.add] in Hxq; unfold ckW; cbn [outside]; (clear - Hxq; lia));
     assert (FRb2 : rw_cells asegs m' (q + -2176) [CB 2072 jb]) by
-      (apply (rw_cells_agree asegs m1 m' _ _ FRb); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn [cells_size csize Nat.add] in Hxq; unfold ckW; cbn [outside]; lia);
+      (apply (rw_cells_agree asegs m1 m' _ _ FRb); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn
+      [cells_size csize Nat.add] in Hxq; unfold ckW; cbn [outside]; (clear - Hxq; lia));
     assert (FRh2 : rw_cells asegs m' (q + -104) (pcom_saved ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11)) by
-      (apply (rw_cells_agree asegs m1 m' _ _ FRh); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn [cells_size csize pcom_saved Nat.add] in Hxq; unfold ckW; cbn [outside]; lia)
+      (apply (rw_cells_agree asegs m1 m' _ _ FRh); [| exact WM2]; apply (agree_sub _ _ _ _ AG2); intros xq Hxq; cbn
+      [cells_size csize pcom_saved Nat.add] in Hxq; unfold ckW; cbn [outside]; (clear - Hxq; lia))
   end.
   release_frame FRa2 ST2 (q + -2216). release_frame DIR2 ST2 (q + -2176). release_frame FRb2 ST2 (q + -104).
   unfold pcom_saved in FRh2. release_frame FRh2 ST2 q.

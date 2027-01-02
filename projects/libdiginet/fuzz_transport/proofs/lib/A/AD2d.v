@@ -3,7 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2d.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; other line numbers in 2 comments. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD2d.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -96,7 +98,7 @@ Variable xst : nat -> (word -> bool) -> (word -> option byte) -> Prop.
 Hypothesis LOOPL : loop_L_x B xst.
 Hypothesis RUNQM : run_QM_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
-(* Shape copied from the in-tree ported donor AD1v.v:121-127 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor AD1v.v:122-128 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
@@ -110,7 +112,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
@@ -391,7 +393,7 @@ assert (Hwin : forall a, usp - 65536 <= a < usp -> apresent (w_H W) (ms_mem ms1)
 apply (RUNQM sp brk mbase inp xw xd ws W ms1 _ ly S a0 p data pb cap rnd Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs Hlk ltac:(unfold dlen; lia) Hplpos); [| exact E60].
 fold buf E3. change (if config_len data =? 0 then sPM0 else sPM1 (Z.of_nat (calls data))) with (if c0 then sPM0 else sPM1 k).
 split; [exact HS2|]. split; [exact E41|]. split; [exact E42|]. split.
-(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (AD1w.v:69-70).  This is a
+(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (AD1w.v:71-72).  This is a
    CONSTRUCTION site: the witness comes out of the consumed [HR] and goes straight back. *)
 { destruct HR as (rnd0 & HR0). exists rnd0.
 eapply (runs_at_frame E3 (ss_facts (if c0 then sPM0 else sPM1 k)) (ss_mem (sQ c0 k)));

@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma inf_loop_of_arms, which no proof uses, is taken out; files that
+   nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Z_infl_defs Zg_infl_defs Zg_infl_loop.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Z_infl_defs Zg_infl_defs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -36,12 +38,3 @@ Record arms_okg (flush : Z) : Prop := mkArms {
   a_BAD : arm_stmtg flush BAD PC_BAD arm_BAD;
   a_MEM : arm_stmtg flush MEM PC_MEM arm_MEM
 }.
-
-Lemma inf_loop_of_arms : forall flush, arms_okg flush -> forall X w x8 ms,
-  ix_flush X = flush -> ILOOP X w PC_DISPATCH x8 (Z_to_bv 64 (is_mode (w_s w))) ms -> ix_ok X -> WINV w -> ATY (w_s w) -> PATG X w ->
-  PHI w < 64 * (ic_avail_in (w_c w) + ic_avail_out (w_c w) + 64) ->
-  evt psegs (LPOST X (inf_loop ivar_ref flush w)) ms.
-Proof.
-  intros flush [H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13 H14 H15 H16 H17 H18 H19 H20 H21 H22 H23].
-  exact (inf_loop_spec flush H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13 H14 H15 H16 H17 H18 H19 H20 H21 H22 H23).
-Qed.

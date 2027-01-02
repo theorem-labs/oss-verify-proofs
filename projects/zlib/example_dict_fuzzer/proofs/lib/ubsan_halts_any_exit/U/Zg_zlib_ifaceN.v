@@ -3,35 +3,44 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the common stream state and cursor contracts. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit. *)
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Buffers Segment.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks
+  Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMalloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Monad
+  asan_agrees_alloc_forced_only.Spec.Stdio.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZInst.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target Prog.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Zg_zlib_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Target
+  asan_agrees_alloc_forced_only.Spec.Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Rnd.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Zg_zlib_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Zlib_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import Inflate HarnessSmall ZApiInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import Inflate HarnessSmall
+  ZApiInst.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 #[local] Transparent the_zapi.
 
-Notation zi_wantsG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_zlib_iface.zi_wantsG.
-Notation i_wantsG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_zlib_iface.i_wantsG.
-Notation i_okG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_zlib_iface.i_okG.
-Notation i_windowG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_zlib_iface.i_windowG.
+Notation zi_wantsG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_zlib_iface.zi_wantsG.
+Notation i_wantsG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_zlib_iface.i_wantsG.
+Notation i_okG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_zlib_iface.i_okG.
+Notation i_windowG := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_zlib_iface.i_windowG.
 
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 Notation za := the_zapi.

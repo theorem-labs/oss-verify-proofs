@@ -1,21 +1,91 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_llcall.v, SHA-256
+   dea45930599e3a81bfb8b686d970e24d962d074a8b959383a164d103c2446797; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 (* inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152, 792, 1368, 7144) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem StoreFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac InitMem
+  StoreFast.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanCtrl.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg RtCells ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require AImg
+  Stdio_kitAndRtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C7_Iface.
+Import C7_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ABase.
+
+Import C7_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ABytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require
+  AsanStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require KitCore_general.
+Import KitCore_general.ABase AsanStatementsAndWalkKit.AMalloc_iface.
+Import AsanStatementsAndWalkKit.AUri_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AArr U2AObj U2AClient U2AStore U2AIface InfABase InfAKit InfAGlue InfPure InfPure_type
-  InfPure_w7 InfA_w7base InfPure_table InfPure_itab InfA_w6base ItAPure U2AIface_fit2_draft InfA_itcall InfA_llpost.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow U2AKit
+  U2AArrAnd3More U2AObj U2GlueAndU2Client U2ABlobAndU2AStore U2IfaceAnd2More InfABase InfAKit InfAGlue
+  InfPure_entryAnd3More InfPure_type InfPure_w7 Inf_uwAnd6More InfPure_table InfPure_cldAnd2More ItAPureAndItBridgeA
+  U2Iface_fit2AndIt_glue InfA_itcall Inf_llpostAndInf_length.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.U2AObj
+  U2GlueAndU2Client.U2AClient U2ABlobAndU2AStore.U2AStore U2IfaceAnd2More.U2AIface InfABase InfAKit
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfPure_type InfPure_w7
+  Inf_uwAnd6More.InfA_w7base
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfPure_table
+  InfPure_cldAnd2More.InfPure_itab Inf_uwAnd6More.InfA_w6base ItAPureAndItBridgeA.ItAPure
+  U2Iface_fit2AndIt_glue.U2AIface_fit2 InfA_itcall Inf_llpostAndInf_length.InfA_llpost.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -43,9 +113,8 @@ Section S.
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
   Notation GARM2 cx ly Lb X := (garm2_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
-  (* 1.4 stores the codes pointer into distcode as well as lencode (0x8f2cc), so the
-     state handed to inflate_table has dc = CDyn 0.  st_dc0 / sinv_dc0 carry sinv across that store (in LENLENS no
-     clause of sinv reads dc beyond its range). *)
+  (* 1.4 stores the codes pointer into distcode as well as lencode, so the state handed to inflate_table has dc = CDyn
+     0. st_dc0 / sinv_dc0 carry sinv across that store (in LENLENS no clause of sinv reads dc beyond its range). *)
   Definition st_dc0 (st : ist) : ist :=
     IST (t_mode st) (t_last st) (t_flags st) (t_cin st) (t_cout st) (t_hold st) (t_bits st) (t_out st) (t_ret st)
         (t_length st) (t_offset st) (t_extra st) (t_lc st) (CDyn 0) (t_lb st) (t_db st)
@@ -66,12 +135,11 @@ Section S.
       split; [exact M6|]. split; [exact M7|]. split; [exact M8|]. split; [exact M9| exact M10].
   Qed.
 
-  (* ll_call re-stated at its 1.4 pc 0x8f2a0, the join of the fill / no-fill paths.
-     a0 = &distcode (S+128), a1 = &lencode (S+120), a3 = &next (S+160), t0 = codes (S+1384), t2 = lens (S+168) were
-     loaded at 0x8f1dc .. 0x8f1ec (a0 / a1 again at 0x8f298 / 0x8f22c on the fill path).  s7 = (S+156)sh (the have
-     shadow, set at 0x8ea2c), t4 = left (moved to s6 at 0x8f2e4), s10 = next_in.  Slot 496 is stale in LENLENS (it
-     pulls bytes in s10), so vnext is free.  Then next := lencode := distcode := codes, lenbits := 7, and the CODES
-     call 0x8f31c (ra = 0x8f320) -> ll_post. *)
+  (* ll_call at 1.4: the join of the fill / no-fill paths. a0 = &distcode (S+128), a1 = &lencode (S+120), a3 = &next
+     (S+160), t0 = codes (S+1384), t2 = lens (S+168) were loaded before the join (a0 / a1 again on the fill path). s7 =
+     (S+156)sh (the have shadow, set), t4 = left (moved to s6), s10 = next_in. Slot 496 is stale in LENLENS (it pulls
+     bytes in s10), so vnext is free. Then next := lencode := distcode := codes, lenbits := 7, and the CODES call ->
+     ll_post. *)
   Lemma ll_call : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z)
       (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x1 x6 x12 x14 x15 x16 x17 x22 x28 x30 x31 : word) (m : amem),

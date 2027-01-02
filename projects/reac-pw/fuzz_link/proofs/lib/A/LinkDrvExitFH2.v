@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3h.v, with its module paths changed, names TfibSyms -> BoxregSyms and its addresses moved to libreac/fuzz_boxreg's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/AE3h.v, with its module paths and module names changed; 605 of its 757 lines of code are new or changed and 1572 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader flag carried into exf_mid (LinkDrvExitF.v's sbm_rdr)). *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -826,5 +827,3 @@ Theorem exf_head_link : exf_head_tfa PcapB AD1k.xst.
 Proof. exact (exf_head_ok PcapB PcapB_syms AD1k.xst tfib_xst_frame). Qed.
 
 End q.
-
-Print Assumptions exf_head_link.

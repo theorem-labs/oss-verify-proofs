@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: 10 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -80,18 +81,3 @@ Lemma spreG_Bi_cells : forall G po lv, dsBi_cells (spreG G po lv) = dsBi_cells (
 Proof. intros. reflexivity. Qed.
 Lemma spreG_C_cells : forall G po lv, dsC_cells (spreG G po lv) = dsC_cells (s_raw G).
 Proof. intros. reflexivity. Qed.
-Lemma spreG_lt : forall G po lv m L, dlt m L (s_raw G) -> dlt m L (spreG G po lv).   Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_dt : forall G po lv m L, ddt m L (s_raw G) -> ddt m L (spreG G po lv).   Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_bt : forall G po lv m L, dbt m L (s_raw G) -> dbt m L (spreG G po lv).   Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_blc : forall G po lv m L, dblc m L (s_raw G) -> dblc m L (spreG G po lv). Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_heap : forall G po lv m L, dheap m L (s_raw G) -> dheap m L (spreG G po lv). Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_dep : forall G po lv m L, ddep m L (s_raw G) -> ddep m L (spreG G po lv). Proof. intros G po lv m L H. exact H. Qed.
-
-Lemma spreG_win : forall G po lv m L, u8arr psegs m (dl_Aw L) (av8 (blk_bytes (G 1%N) 65536) 65536) -> dwin m L (spreG G po lv).
-Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_prev : forall G po lv m L, u16arr psegs m (dl_Ap L) (av16 (blk_ush (G 2%N) 32768) 32768) -> dprev m L (spreG G po lv).
-Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_head : forall G po lv m L, u16arr psegs m (dl_Ah L) (av16 (blk_ush (G 3%N) 32768) 32768) -> dhead m L (spreG G po lv).
-Proof. intros G po lv m L H. exact H. Qed.
-Lemma spreG_pend : forall G po lv m L, u8arr psegs m (dl_Ab L) (av8 (blk_bytes (G 4%N) 65536) 65536) -> dpend m L (spreG G po lv).
-Proof. intros G po lv m L H. exact H. Qed.

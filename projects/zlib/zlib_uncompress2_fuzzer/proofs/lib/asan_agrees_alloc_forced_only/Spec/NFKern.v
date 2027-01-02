@@ -1,24 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/NFKern.v, SHA-256
+   8e2a42e32d19241706edf8418f8fb222e65c4123d2690eb044ad161f8c2a9c2c; names of files that are joined now; comments added
+   or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode NodesMm04.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc KInv KStep PState KLink KEv Relim StepB EKPlace Gap.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineSteps_MStateAndPropExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineSteps_MStateAndPropExec.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineSteps_MStateAndPropExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode NodesMm04.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim STree
+  MallocAnd3More KInv KStepAnd2More RSimAnd8More KEv LB_KernelAndEKPlace.
+Import Prelim STree MallocAnd3More.Malloc KInv KStepAnd2More.KStep KStepAnd2More.PState RSimAnd8More.KLink KEv
+  KStepAnd2More.Relim RSimAnd8More.StepB LB_KernelAndEKPlace.EKPlace RSimAnd8More.Gap.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* + the OPTION 4 window premise (APPENDED), the one Lib/NodesMm04
-   nstep_mmap_rw/none_err_refusable now take. *)
+(* + the mmap window's premise, the one Lib/NodesMm04 nstep_mmap_rw/none_err_refusable now take. *)
 Lemma nstep_mmap_anon_err_forced : forall len prot mo rsp mo' evs,
   0 < len -> mmap_len len < 2^63 -> (prot = PROT_NONE \/ prot = PROT_RW) ->
   nstep (NMmap 0 len prot MAPF) mo rsp mo' evs ->
   errno_of (eff_ret rsp) <> None ->
   LMm.task_unmapped_base + mmap_len len <= mmap_top (m_vmmaps mo) ->
-  (prot = PROT_RW /\ Mmap.mmap_grant_refusable (Z_to_bv 64 MAPF) mo (mmap_len len) = true)
-  \/ (prot = PROT_NONE /\ Mmap.mmap_reserve_refusable mo (mmap_len len) = true).
+  (prot = PROT_RW /\ MmapAndMprotect.Mmap.mmap_grant_refusable (Z_to_bv 64 MAPF) mo (mmap_len len) = true)
+  \/ (prot = PROT_NONE /\ MmapAndMprotect.Mmap.mmap_reserve_refusable mo (mmap_len len) = true).
 Proof.
   intros len prot mo rsp mo' evs Hlen Hlen2 Hp H He Hwin. pose proof (mmap_len_ge len Hlen) as ML.
   destruct (errno_of (eff_ret rsp)) as [e|] eqn:E; [|congruence].
@@ -33,7 +42,7 @@ Lemma NF_mmap_anon : forall len prot mo,
   0 < len -> mmap_len len < 2^63 -> (prot = PROT_NONE \/ prot = PROT_RW) ->
   m_vm_lazy mo = [] -> m_vm_materialized mo = [] ->
   vm_live_bytes (m_vmmaps mo) + mmap_len len <= vm_limit (m_vmmaps mo) ->
-  Mmap.vm_gap_available (m_vmmaps mo) (mmap_len len) = true ->
+  MmapAndMprotect.Mmap.vm_gap_available (m_vmmaps mo) (mmap_len len) = true ->
   LMm.task_unmapped_base + mmap_len len <= mmap_top (m_vmmaps mo) ->
   NF (NMmap 0 len prot MAPF) mo.
 Proof.
@@ -107,7 +116,7 @@ Proof.
     enough (a + n <= lo \/ lo + m <= a) as D.
     { destruct D as [D|D]; [rewrite (proj2 (Z.leb_le _ _) D); reflexivity| rewrite (proj2 (Z.leb_le _ _) D); apply orb_true_r]. }
     apply In_lranges in Hin as [H|[(b0 & l0 & H & E)|[(b0 & l0 & k & H & E)|(b0 & l0 & H & E)]]].
-    + (* kl_resv is an exists at ; KEv KL_resv_in, as KEv itself does. *)
+    + (* kl_resv is an exists; KEv KL_resv_in, as KEv itself does. *)
       apply (KL_resv_in _ _ _ _ HK) in H as ([e sz] & E & H). unfold wwZ in E. cbn [fst snd] in E. injection E as <- <-.
       pose proof (region_free_In _ _ _ _ _ Hrf (in_or_app _ _ _ (or_introl H))) as D. rewrite Ua, Un in D. exact D.
     + injection E as -> ->. rewrite round_up_pg_eq. fold (mmap_len l0). apply Dgm. left; exact H.

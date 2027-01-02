@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD1w.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD1w.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -30,7 +31,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor YD1v.v:31-32 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -39,7 +40,7 @@ Variable B : asyms.
    [entry_stack_fits] is DROPPED rather than kept: it is implied by [entry_launch_ok_va]
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED: this file consumed it
    nowhere -- grep for [entry_stack_fits] over YD1w.v returns no hit.  Firing control for
-   that zero: the same query fires on YD2i.v:264 and YD2i.v:754, two genuine direct
+   that zero: the same query fires on YD2i.v:265 and YD2i.v:755, two genuine direct
    consumptions, in a section that is not one of these Props. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
@@ -73,7 +74,7 @@ bv_unsigned (ew E A_BUF) = sptr_addr B ly pb /\ bv_unsigned (ew E A_LEN) = dlen 
    EXISTENTIALLY here instead of becoming a fourteenth parameter: the arity is unchanged and
    every one of those call sites still typechecks.  Providers have the draw in hand, so the
    witness is free; consumers that merely re-frame the fact ([YD2g]) [destruct] and re-[exists].
-   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:791-796)
+   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:817-820)
    this conjunct is bound as [HR] and never used again in the proof body.  Firing control for
    that zero: the same scan over the same body finds [HAR], [HTOP] and [HFI] used repeatedly. *)
 (exists rnd : EntryDraw, runs_at (bv_unsigned sp) (mrestrict (w_H W) (ms_mem ms))

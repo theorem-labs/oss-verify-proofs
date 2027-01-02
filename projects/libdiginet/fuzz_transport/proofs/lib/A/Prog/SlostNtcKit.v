@@ -33,7 +33,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -41,7 +41,7 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

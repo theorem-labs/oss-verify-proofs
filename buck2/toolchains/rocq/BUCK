@@ -1,0 +1,19 @@
+load(":defs.bzl", "rocq_image")
+load(":images.bzl", "IMAGES")
+
+# For each image of images.bzl: its tree, `<role>-<digest>-tree`, and its toolchain, `<role>-<digest>`.
+[rocq_image(image = image) for image in sorted(IMAGES)]
+
+# The image list, which the projects' generator reads.
+filegroup(
+    name = "image_list",
+    srcs = ["images.bzl"],
+    visibility = ["PUBLIC"],
+)
+
+# Every file of this package, from which a tool test's action takes the files that it reads (buck2/python/gen.py).
+filegroup(
+    name = "py",
+    srcs = glob(["**"], exclude = ["**/*.pyc", "**/__pycache__/**"]),
+    visibility = ["PUBLIC"],
+)

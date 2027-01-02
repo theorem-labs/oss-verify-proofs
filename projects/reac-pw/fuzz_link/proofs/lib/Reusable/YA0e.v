@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0e.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair the launch adds to the reserved ledger; the channel-reader premise; the CONFIG_RSEQ auxv layout; the kernel maps left out of segments_reserved; the launch's channel-reader flag fdchan reads, carried as cs_ok's co_rdr (reac-repacer/fuzz_uci's form)). *)
+(* Modified by Theorem Labs, 2026-12: in part made from reac-pw/fuzz_qdisc lib/Reusable/YA0e.v,
+   SHA-256 410aa08a1492b2b451b407eebc1b36b9cefb9ef5997a16b29ed413991335f874: the field [co_totsz] of [cs_ok] adds up the
+   image's own segments and the mappings, without the kernel's own pair (vvar and vDSO), which [gap_ok] counts now. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -225,7 +228,9 @@ co_kinds : Forall (fun m => am_kind m = KRWLAZY ->
 forall a : word, bv_unsigned (edenot E (am_base m)) <= bv_unsigned a < bv_unsigned (edenot E (am_base m)) + bv_unsigned (edenot E (am_len m)) ->
 in_ivs (bv_unsigned a) (vm_noaccess (m_vmmaps model)) = false
 /\ page_in_ranges (page_base a) (m_vm_lazy model) = true) (a_maps cs);
-co_totsz : sum_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= a_totsz cs;
+(* The sum is over the image's own segments: [a_totsz] is the image's budget.  The launch's
+   vvar and vDSO pair, which [vm_reserved] holds too, is counted in YK09.v's [gap_ok]. *)
+co_totsz : sum_sizes (segments_reserved SEGS ++ vm_maps (m_vmmaps model)) <= a_totsz cs;
 co_napos : Forall (fun iv => 0 < bv_unsigned (snd iv)) (vm_noaccess (m_vmmaps model));
 co_brk   : vm_brk (m_vmmaps model) = edenot E (a_brk cs);
 co_sbrk  : bv_unsigned (vm_start_brk (m_vmmaps model)) <= bv_unsigned (vm_brk (m_vmmaps model));

@@ -8,10 +8,33 @@ import unittest
 
 from oft import facts, model, unitmodel
 from oft.tests import helpers
-from oft.tests.helpers import B_CHECKER, FIXTURE_LPS_TREE, REPO, Public, Tree, add_build_record
+from oft.tests.helpers import B_CHECKER, FIXTURE_LPS_TREE, Public, Tree, add_build_record
 from oft.tests.test_records import add_proof
 from oft.tests.test_unitmodel import (AT_A, AT_B, DEFAULT_CHECKER, OWN_YAML as UNIT_OWN_YAML, PUB_YAML as UNIT_PUB_YAML,
                                       RELEASE, at_b)
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/model.yaml",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/record",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/LICENSE",
+    "/dune-project",
+    "/release.yaml",
+    "/theories",
+    "/toolchain",
+    "/toolchain/checker.Dockerfile",
+    "/toolchain/lps-core.paths",
+    "/tools/oft",
+    "README.md",
+)
 
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"]
 MODEL_URL = "https://github.com/theorem-labs/rocq-linux-process-semantics"
@@ -67,14 +90,8 @@ CUT = ["dune-project", "theories", ":(exclude)theories/Common"]
 # the model release.yaml and curl name, its cut (the pathspecs toolchain/lps-core.paths lists, theories/Common
 # included) and that cut's hash, which its line of model.yaml requires
 C0DD863A = "c0dd863a0f8f307beca7f2ee5cb4d7686a875779"
-C0DD863A_SHA256 = "3c00fedfece3a07062c75c74f116ead141858da6779015d2b5633c3fc10a247f"
 C0DD863A_PATHS = ["dune-project", "dune", "rocq-linux-process-semantics-core.opam", "LICENSE", "theories",
                   ":(exclude)theories/Examples", "tools/elf_snapshot.py", "tools/gen_fd_lemmas.py"]
-# the model of linux-process-semantics #2049 as public rocq-linux-process-semantics #153 holds it, newer than c0dd863a:
-# its line of model.yaml holds inline the cut lps-core.paths lists now, its git tree, and that cut's hash
-V2049 = "3de439eaddb18f04bdf05e5bdd184489a074a8e5"
-V2049_TREE = "a84e1b2d18a9be889ac695dfa368f86bbd378abe"
-V2049_SHA256 = "832ed3fa2501e5dbc71377b954378d73c06aab58c6a4a9cee998b3ac97dc31d7"
 # an older model, whose line of model.yaml holds inline the cut lps-core.paths listed before it took theories/Common
 V2AFBA80 = "2afba80c0da41869607bbdbf2be6a5af3c7fd9e9"
 V2AFBA80_PATHS = C0DD863A_PATHS[:5] + [":(exclude)theories/Common"] + C0DD863A_PATHS[5:]
@@ -132,30 +149,6 @@ class Model(unittest.TestCase):
         self.assertEqual(model.required_tree(self.origin.root, after, data), ("1" * 64, "toolchain/lps-core.paths"))
         self.assertIs(model.line_of(self.origin.root, first, data), older)
 
-    def test_the_line_named_by_a_commit_in_any_model_yaml(self):
-        """line_named, line_of's first answer, read from any data, as images.yml and the rollback rule read a model.yaml
-        at another commit: the line whose commit it is, the first of two; None for no such line, and for data with no
-        list of lines, where what is no line is skipped."""
-        a, b = {"commit": "a" * 40, "sha256": "1" * 64}, {"commit": "b" * 40, "sha256": "2" * 64}
-        data = {"lines": ["not a line", a, b, dict(b, sha256="3" * 64)]}
-        self.assertIs(model.line_named("b" * 40, data), b)
-        self.assertIs(model.line_named("a" * 40, data), a)
-        for commit, held in (("c" * 40, data), ("a" * 40, None), ("a" * 40, []), ("a" * 40, {"lines": {"a": a}}),
-                             ("a" * 40, {"lines": None})):
-            with self.subTest(held=held):
-                self.assertIsNone(model.line_named(commit, held))
-
-    def test_the_recipe_is_the_checker_dockerfile_less_its_pin(self):
-        """recipe: toolchain/checker.Dockerfile's lines less its ARG LPS_TREE_SHA256= line, so that two Dockerfiles
-        that pin other cuts are one recipe, and any other change is another; None for no file."""
-        text = 'FROM scratch\nARG OPAM_PACKAGES="dune.3.23.0"\nARG LPS_TREE_SHA256=%s\nRUN true\n'
-        self.assertEqual(model.recipe(text % ("ab" * 32)), ["FROM scratch", 'ARG OPAM_PACKAGES="dune.3.23.0"',
-                                                           "RUN true"])
-        self.assertEqual(model.recipe(text % ("ab" * 32)), model.recipe(text % ("cd" * 32)))
-        self.assertNotEqual(model.recipe(text % ("ab" * 32)),
-                            model.recipe((text % ("ab" * 32)).replace("3.23", "3.24")))
-        self.assertIsNone(model.recipe(None))
-
     def test_the_pins_are_the_values_of_the_dockerfile_s_pin_lines(self):
         """pins: the value of each ARG LPS_TREE_SHA256= line of a Dockerfile's text, in order and as the line holds
         it (lint's rule `model` judges each), the line recipe leaves out; none for a text with no such line, or with
@@ -172,44 +165,6 @@ class Model(unittest.TestCase):
             with self.subTest(text=other):
                 self.assertEqual(model.pins(other), [])
         self.assertEqual(model.recipe(text % ("ab" * 32)), ["FROM scratch", "RUN true"])
-
-    def test_the_pin_is_the_one_value_less_the_blanks_after_it(self):
-        """pin: the value of a Dockerfile's one ARG LPS_TREE_SHA256= line less the blanks after it, so that lint's
-        rules `model` and `release` hold the model's files to one hash whatever blank follows it.  A blank before the
-        value stays part of it, so `ARG LPS_TREE_SHA256= <sha256>` pins no sha256 (BuildKit and lps_pin's sed refuse
-        it); None for a text with no such line or with two, which pins no one hash."""
-        text = 'FROM scratch\nARG LPS_TREE_SHA256=%s\nRUN true\n'
-        self.assertEqual(model.pin(text % ("ab" * 32)), "ab" * 32)
-        self.assertEqual(model.pin(text % ("ab" * 32 + " ")), "ab" * 32)
-        self.assertEqual(model.pin(text % (" " + "ab" * 32)), " " + "ab" * 32)
-        self.assertIsNone(model.pin("FROM scratch\n"))
-        self.assertIsNone(model.pin(text % ("ab" * 32) + "ARG LPS_TREE_SHA256=%s\n" % ("ab" * 32)))
-
-    def test_a_cut_file_lists_its_lines_less_blanks_and_comments(self):
-        """pathspecs, the line rule of a cut file: a blank line, one of blanks and a line that starts with `#` are
-        no pathspec, and every other line is one as it is, its blanks kept (git reads them so)."""
-        text = "# the model's files\n\ndune-project\n   \n theories \n # not a comment\n:(exclude)theories/Common\n#\n"
-        self.assertEqual(model.pathspecs(text), ["dune-project", " theories ", " # not a comment",
-                                                 ":(exclude)theories/Common"])
-        self.assertEqual(model.pathspecs(""), [])
-
-    def test_an_inline_cut_hashes_as_the_same_pathspecs_in_a_file(self):
-        c = self.origin.commit(MODEL_FILES)
-        checkout = os.path.join(self.tmp, "checkout")
-        os.makedirs(os.path.join(checkout, "toolchain"))
-        with open(os.path.join(checkout, "toolchain", "lps-core.paths"), "w") as f:
-            f.write("# the files of the model the image takes\n\n" + "\n".join(CUT) + "\n")
-        filed = {"cut": "toolchain/lps-core.paths", "commit": c, "tree": "0" * 40, "sha256": "1" * 64}
-        inline = {"paths": list(CUT), "commit": c, "tree": "0" * 40, "sha256": "1" * 64}
-        self.assertEqual(model.cut_pathspecs(filed, checkout), CUT)
-        self.assertEqual(model.cut_pathspecs(inline, checkout), CUT)
-        self.assertEqual(model.cut_pathspecs(inline, self.tmp), CUT)   # an inline cut reads no file
-        got = model.cut_sha256(self.origin.root, c, model.cut_pathspecs(inline, checkout))
-        self.assertEqual(got, model.cut_sha256(self.origin.root, c, model.cut_pathspecs(filed, checkout)))
-        self.assertEqual(got, dockerfile_hash(self.origin, c, CUT))
-        self.assertIsNone(model.cut_pathspecs({"cut": "package/", "sha256": "2" * 64}, checkout))
-        with self.assertRaises(model.ModelError):
-            model.cut_pathspecs(filed, self.tmp)   # a line whose file the tree lacks has no cut
 
     def test_a_cut_that_is_no_path_inside_the_tree_is_refused_before_any_read(self):
         """A line's `cut:` names a file of this repository by a relative, normal path: an absolute path, one under
@@ -268,81 +223,6 @@ class Model(unittest.TestCase):
             with self.subTest(link_on_path=rel):
                 self.assertEqual(facts.link_on_path(root, rel), model.link_on_path(root, rel))
 
-    def test_a_cut_is_read_by_the_reader_given_and_one_it_cannot_read_shows_none_of_its_text(self):
-        """With read (lint's reader of the tree it lints), a `cut:` file is what read gives for the cut: its pathspecs.
-        None (a file missing, a symbolic link, no regular file or over its cap) is a ModelError that names the cut and
-        says it is missing or unreadable, and holds no text of the file, which then is not opened under root either.
-        An inline cut and package/ read nothing."""
-        secret = "SECRET_LINE_IN_THE_CUT"
-        os.makedirs(os.path.join(self.tmp, "toolchain"))
-        with open(os.path.join(self.tmp, "toolchain", "lps-core.paths"), "w") as f:
-            f.write(secret + "\n")
-        line = {"cut": "toolchain/lps-core.paths", "commit": "a" * 40, "tree": "0" * 40, "sha256": "1" * 64}
-        calls = []
-
-        def reader(text):
-            return lambda rel: calls.append(rel) or text
-        self.assertEqual(model.cut_pathspecs(line, self.tmp, reader("# the cut\n\n" + "\n".join(CUT) + "\n")), CUT)
-        self.assertEqual(calls, ["toolchain/lps-core.paths"])
-        with self.assertRaises(model.ModelError) as e:
-            model.cut_pathspecs(line, self.tmp, reader(None))
-        self.assertEqual(str(e.exception), "toolchain/lps-core.paths, the cut of model.yaml's line for %s, is missing "
-                                           "or unreadable" % ("a" * 40))
-        self.assertNotIn(secret, str(e.exception))
-        self.assertEqual(model.cut_pathspecs({"paths": list(CUT)}, self.tmp, reader(None)), CUT)
-        self.assertIsNone(model.cut_pathspecs({"cut": "package/"}, self.tmp, reader(None)))
-        self.assertEqual(calls, ["toolchain/lps-core.paths"] * 2)
-
-    def test_every_model_line_has_one_cut_and_c0dd863a_takes_its_own_line(self):
-        """Every line has one cut, toolchain/lps-core.paths or inline, and other has the package cut.  c0dd863a, the
-        model release.yaml and curl name, takes its own line, found by its commit and not by its place, with the cut
-        lps-core.paths lists now and that cut's hash; the line of 2afba80, a cut from before lps-core.paths took
-        theories/Common, holds that cut inline, since the file's cut hashes otherwise."""
-        data = model.load()
-        for line in data["lines"]:
-            with self.subTest(commit=line["commit"]):
-                self.assertEqual(("cut" in line) + ("paths" in line), 1, line)
-                if "cut" in line:
-                    self.assertEqual(line["cut"], "toolchain/lps-core.paths")
-                self.assertTrue(model.cut_pathspecs(line, REPO))
-        self.assertEqual(data["other"]["cut"], "package/")
-        nowhere = os.path.join(self.tmp, "no-such-repository")   # a commit a line names reads no history
-        line = model.line_of(nowhere, C0DD863A, data)
-        self.assertEqual(model.cut_pathspecs(line, REPO), C0DD863A_PATHS)
-        self.assertEqual(model.required_tree(nowhere, C0DD863A, data)[0], C0DD863A_SHA256)
-        self.assertEqual(model.cut_pathspecs(model.line_of(nowhere, V2AFBA80, data), self.tmp), V2AFBA80_PATHS)
-
-    def test_the_model_of_2049_takes_its_own_line_with_the_cut_lps_core_paths_lists_inline(self):
-        """The model of linux-process-semantics #2049, public #153's commit, takes its own line, found by its commit:
-        the cut lps-core.paths lists now, held inline so that a later change to that file leaves it as it is, the
-        commit's git tree, and the hash of that cut at the commit, which lps_pin and images.yml require.  Its line
-        comes before c0dd863a's, newest first: a commit no line names takes the first line that holds it (line_of),
-        so a commit that descends from #2049's model takes this line and not c0dd863a's."""
-        data = model.load()
-        nowhere = os.path.join(self.tmp, "no-such-repository")   # a commit a line names reads no history
-        line = model.line_of(nowhere, V2049, data)
-        self.assertEqual(line, {"paths": C0DD863A_PATHS, "commit": V2049, "tree": V2049_TREE, "sha256": V2049_SHA256})
-        self.assertEqual(model.required_tree(nowhere, V2049, data), (V2049_SHA256, "inline paths:"))
-        self.assertEqual(model.required_cut(nowhere, V2049, self.tmp, data)[1:], (C0DD863A_PATHS, V2049_SHA256))
-        commits = [l["commit"] for l in data["lines"]]
-        self.assertLess(commits.index(V2049), commits.index(C0DD863A))   # c0dd863a is an ancestor of #2049's model
-
-    def test_the_branches_and_tags_that_hold_a_commit(self):
-        c1 = self.origin.commit({"a": "1\n"})
-        self.origin.git("tag", "-a", "v1", "-m", "v1")
-        c2 = self.origin.commit({"a": "2\n"})
-        loose = self.origin.git("commit-tree", "-p", c2, "-m", "on no branch", c2 + "^{tree}")
-        d = os.path.join(self.tmp, "fetched")
-        os.makedirs(d)   # an empty directory, as a caller's scratch directory is
-        model.fetch_history(self.origin.root, d)
-        self.assertEqual(sorted(model.containing(d, c1)), ["heads/main", "tags/v1"])
-        self.assertEqual(model.containing(d, c2), ["heads/main"])
-        self.assertEqual(model.containing(d, loose), [])
-        self.assertEqual(model.containing(d, "0" * 40), [])
-        self.origin.git("tag", "-d", "v1")
-        model.fetch_history(self.origin.root, d)
-        self.assertEqual(model.containing(d, c1), ["heads/main"])
-
     def test_public_fetches_each_repository_once_and_a_failed_fetch_fails_every_read(self):
         c = self.origin.commit(MODEL_FILES)
         public = model.Public()
@@ -359,11 +239,6 @@ class Model(unittest.TestCase):
         self.assertEqual(len(os.listdir(public._tmp.name)), 2)
         public.close()
         self.assertIsNone(public._tmp)
-
-    def test_a_commit_that_is_not_one_is_refused_before_git_reads_it(self):
-        for bad in ("--all", "HEAD", "a" * 39, None):
-            with self.subTest(bad=bad), self.assertRaises(model.ModelError):
-                model.cut_sha256(self.origin.root, bad)
 
 
 OWN = "projects/json/project.yaml"

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segD.v, with its module paths and module names changed; 1714 of its 1814 lines of code are new or changed and 1932 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): segment S13 of the walk
    of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0): the statement
    lt_seg_S13_stmt of lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, from the cut K85994 (0x85994, after the two callocs) to
@@ -175,6 +177,8 @@ Definition s21_sl2 (wlo whi : Z) : YP09.region :=
     [YP09.mkChunk 176 (CVal 8 (SAlu ALU_ADD (SAlu ALU_SRL (SOff 35 0x2000) (SLit 3)) (SOff 32 0)));
      YP09.mkChunk 184 (CVal 8 (SOff 34 0)); YP09.mkChunk 192 (CVal 8 (SOff 35 0));
      YP09.mkChunk 200 (CVal 8 (SOff 32 0)); YP09.mkChunk 216 (CVal 8 (SOff 35 0x2000))].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s21_seed2 : forall pc (ta ma : nat) (rt rm : bv 5) w1 h1 w2 h2 (W : world SEGS) regs mem s1 fr m cap fl mn tv mv,
   Z.of_nat ta = bv_unsigned rt -> Z.of_nat ma = bv_unsigned rm ->
   regions_wf [s21_sl1 w1 h1; s21_sl2 w2 h2] = true -> 16 <= w1 -> h1 <= 128 -> 128 <= w2 -> h2 <= 224 ->

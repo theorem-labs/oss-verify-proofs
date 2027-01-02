@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the run_segments robustness facts of the syscall nodes; the reader fact threaded through the read loop; writev's iovec access charging; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 2 other modules in place of removed files with the same code; Reusable.YK0h and 12 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -179,8 +181,8 @@ rewrite Hch. cbn [negb].
    where this script wrote the literal [(getr regs 11, 16%nat)]. It reads the length word at
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
-   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1272) --
-   read_u64_ms then word_add_BV (YP0n.v:1013). iovec_entry_accesses has read_iovec_entry's
+   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1278) --
+   read_u64_ms then word_add_BV (YP0n.v:1019). iovec_entry_accesses has read_iovec_entry's
    shape, outer match on a+8 and inner on a, so the ledger reduces to the literal. *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }

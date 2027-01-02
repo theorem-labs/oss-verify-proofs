@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma f_len_set_op, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms InflateGarbBase InflateGarbFast.
@@ -54,7 +55,6 @@ Lemma fset_len_same : forall f, fset_len f (f_len f) = f.
 Proof. intros []; reflexivity. Qed.
 Lemma f_op_set_op : forall f v, f_op (fset_op f v) = v.  Proof. intros [] v; reflexivity. Qed.
 Lemma f_len_set_len : forall f v, f_len (fset_len f v) = v.  Proof. intros [] v; reflexivity. Qed.
-Lemma f_len_set_op : forall f v, f_len (fset_op f v) = f_len f.  Proof. intros [] v; reflexivity. Qed.
 Lemma f_len_cp1 : forall x f, f_len (cp1 x f) = f_len f.  Proof. intros x []; reflexivity. Qed.
 
 

@@ -152,7 +152,7 @@ Qed.
 (* Moving cells and depot facts between two readings of memory.                                                       *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 
-(* Port-from: lib/A/AFix.v:335 cell_holds_agree, restated free of that file's section. *)
+(* Port-from: lib/A/AFix.v:357 cell_holds_agree, restated free of that file's section. *)
 Lemma cell_holds_agree' : forall ly (rd rd' : reader) c,
   (forall k, 0 <= k < Z.max 1 (Z.of_nat (c_w c)) -> rd' (aeval B ly (c_at c) + k) = rd (aeval B ly (c_at c) + k)) ->
   cell_holds B ly rd c -> cell_holds B ly rd' c.

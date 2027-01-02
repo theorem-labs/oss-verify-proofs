@@ -7,6 +7,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 329 of its 374 lines of code are new or changed and 1879 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TickEpi.v, with its module names changed; 432 of its 478 lines of code are new or changed and 328 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TickAckl_kit.v, with its module paths, module names and numbers changed; 94 of its 384 lines of code are new or changed and 188 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* TickBAckl_kit: the lemmas the ack-lost piece of diginet_session_tick's image-B walk (lib/B/Prog/TickBAckl.v, the
    code 0x89524 .. 0x8962c) uses beyond the kit, all closed. Image B's twin of image A's TickAckl_kit.v, at image B's
    statement (lib/B/Prog/diginet_session_tick_cg.v tick_ack_w1, tick_ack_ntc, tick_wr), cut file (lib/B/Prog/TickCutB.v
@@ -70,7 +74,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TGNA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.TransportGNotice.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -80,9 +84,9 @@ Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TSF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSessFacts.
-Module LB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Bytes.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
+Module LB := OSSVerify.Common.Lib.Bytes.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs: generated for reac-repacer/fuzz_uci by tools/startup/gen_ad2.py (frozen 195f6e6ef088) from fuzz_uci.asan, its atable (A/AB12.v), its TSEGS window (A/AB1h.v), its owned statics (A/AF0m.v) and the 50 hand-off states of A/AB01.v; the donor A/AD2i.v and A/AD2j.v give the text only *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the entry layout at the run's CONFIG_RSEQ flag: the per-flag block head below the strings, the flag taken by the spellings and the VT, cjust, rjust and entry_check tests, entry_check_all over the computed hand-off states at both flags, and the TOP-anchored stack strings, as reac-pw/fuzz_segconf's form (itself libreac/fuzz_identity's) with this unit's image values, thread-id and canary variables; the launch input that leaves the SIGPIPE default free; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded, 13 line numbers in comments corrected, 1 comment stands at
+   another place. *)
 (* Read from: fuzz_uci.asan (reac-repacer/fuzz_uci asan) sha256 6ea017c24525e6946fa06dc7e3075459ad2c5146d59af49873bf3c51a46e885d; unstripped twin sha256 56822e263d767986a76ec862cbfbee7571b0e64df2413ad18d7201205a7563fb *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YK1b.
@@ -20,6 +24,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import AX2. Import AX2B. Import AX2S. Import APC. Import APG. Import APSG.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 Definition eSp0 : expr := EAlu ALU_ADD (EMd M_MUL (ELit 32768) (EVar 0)) (EMd M_MUL (ELit 16) (EVar 6)).
 Lemma eSp0_e_sp0 : eSp0 = e_sp0.
@@ -178,6 +183,8 @@ Definition entry_check (two : bool) (rz : Z) (ch : acs) : bool :=
 && forallb (rjust two rz ch) (R_stk :: R_hdr two :: IMG_REGIONS)
 && forallb (rcheck two rz ch) (seq 0 32)
 && afd_eqb (a_fd ch) FdStd && Z.eqb (pc ch) TFIB_MAIN)%bool.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* LPS 727298f3: each flag's hand-off states are checked at that flag's spellings. *)
 Lemma entry_check_all : forall b, forallb (fun ch => entry_check true (rseq_z b) ch && entry_check false (rseq_z b) ch)
 (HS_tfib_list_r (rseq_z b)) = true.
@@ -245,8 +252,8 @@ Qed.
 #[local] Notation u := (uE E).
 #[local] Notation usp := (bv_unsigned sp).
 (* The TOP-anchored stack: [z_strs]/[z_argv]/[z_envs]/[z_execfn] count down from [ztop],
-   while [z_envp]/[z_auxv]/[z_rand] stay on [zsp] (YP08.v:196-207 against YP08.v:504-505).
-   [z_rand] also gained the run's own rseq flag as its second argument (YP08.v:199). *)
+   while [z_envp]/[z_auxv]/[z_rand] stay on [zsp] (YP08.v:198-207 against YP08.v:506-507).
+   [z_rand] also gained the run's own rseq flag as its second argument (YP08.v:201). *)
 #[local] Notation efn := (in_execfn inp).
 #[local] Notation krs := (kb_rseq (in_kernel inp)).
 #[local] Notation RZ := (rseq_z krs).
@@ -355,8 +362,8 @@ destruct n as [|[|[|[|[|[|[|[|[|n]]]]]]]]]; try lia. unfold xwE.
 replace ((9 <=? S (S (S (S (S (S (S (S (S n))))))))) && (S (S (S (S (S (S (S (S (S n)))))))) <=? 40))%nat with true
 by (symmetry; apply andb_true_iff; split; apply Nat.leb_le; lia). reflexivity.
 Qed.
-(* [layout_facts] is EIGHT conjuncts at 75d69e00 (YP08.v:753-762) and no longer carries
-   [z_rand + 16 < 2^63]; the surviving form of that one is [YP08.z_rand_end] (YP08.v:695).
+(* [layout_facts] is EIGHT conjuncts at 75d69e00 (YP08.v:752-760) and no longer carries
+   [z_rand + 16 < 2^63]; the surviving form of that one is [YP08.z_rand_end] (YP08.v:693).
    Conjuncts 4+6+7 chain [z_rand + 16 <= z_strs <= ztop <= SP_HI]. *)
 Let LF : z_envp usp argv = usp + 16 + 8 * Z.of_nat (length argv)
 /\ z_auxv usp argv envp = z_envp usp argv + 8 * Z.of_nat (length envp) + 8
@@ -381,7 +388,7 @@ Let LF_rand : z_rand usp krs argv envp
 Proof. pose proof LF as H. tauto. Qed.
 (* THE ORDER FLIPPED.  Pre-revision the strings block sat BELOW the random block
    ([z_strs <= z < z_rand] was the covered range).  At 75d69e00 [z_strs] counts DOWN from
-   [ztop], and [layout_facts]'s fourth conjunct (YP08.v:756) puts the random block BELOW the
+   [ztop], and [layout_facts]'s fourth conjunct (YP08.v:755) puts the random block BELOW the
    strings: [z_rand + 16 <= z_strs].  Every range in this file that was written
    [z_strs .. z_rand] therefore has to become [z_strs .. ztop]. *)
 Let LF_rand_strs : z_rand usp krs argv envp + 16 <= z_strs ztop argv envp efn.
@@ -396,7 +403,7 @@ Proof. pose proof LF as H. tauto. Qed.
 Let LF_sp : SP_LO <= usp <= SP_HI.
 Proof. pose proof LF as H. tauto. Qed.
 (* [z_rand + 16 < 2^63] is no longer a conjunct of [layout_facts]; its surviving form is
-   [YP08.z_rand_end] (YP08.v:695). *)
+   [YP08.z_rand_end] (YP08.v:693). *)
 Let LF_rand_end : z_rand usp krs argv envp + 16 < 2 ^ 63.
 Proof. exact (YP08.z_rand_end TSEGS TPH inp mbase Asan.M.init_pc sp brk rdraw Hsp Hva Hve Hvl Hlau). Qed.
 (* The strings block runs UP from [z_strs] to [ztop]: [YP08.stack_tail_end] (YP08.v:633). *)
@@ -711,10 +718,10 @@ pose proof LF_envp. pose proof LF_auxv. pose proof LF_rand. pose proof LF_rand_s
 pose proof LF_argv0. pose proof LF_sum. pose proof LF_top. pose proof LF_sp as L7.
 unfold SP_LO, SP_HI in L7.
 (* base 6 is [z_rand] ([EL6]).  Its bounds are proved, no premise added: above, [LF_rand_end] is
-   Reusable/YP08.v's Lemma [z_rand_end] (YP08.v:692, from the stack layout: z_rand_strs, str_bounds,
+   Reusable/YP08.v's Lemma [z_rand_end] (YP08.v:693, from the stack layout: z_rand_strs, str_bounds,
    top_le) through this section's entry hypotheses; below, [AUXV_BYTES krs = 432 + 32 * rseq_z krs] is
    [auxv_bytes_rz] (vm_compute of AUXV_BYTES, this file) and [0 <= rseq_z krs <= 1] is Reusable/YK09.v's
-   [rseq_z_range] (YK09.v:2285). *)
+   [rseq_z_range] (YK09.v:2287). *)
 pose proof LF_rand_end. pose proof (auxv_bytes_rz krs). pose proof (rseq_z_range krs).
 assert (BND : 0 <= base_val EL (r_base r) + r_lo r /\ base_val EL (r_base r) + r_hi r <= 2 ^ 64).
 { destruct (r_base r) as [[|[|[|[|[|[|[|n]]]]]]]|]; try discriminate HB; apply andb_prop in HB as [B1 B2]; apply Z.leb_le in B1; apply Z.leb_le in B2;
@@ -730,7 +737,7 @@ apply andb_prop in H as [H1 H]. apply andb_prop in H as [_ H3]. rewrite H1, H3. 
 Qed.
 Definition H1 : word -> bool := fun a => (HID a && negb (argH E a) && negb (sliverb sp a))%bool.
 #[local] Notation m1 := (mrestrict H1 FULL).
-(* The SAME term as YP08's own [m0] abbreviation (YP08.v:507), so the [m0_*] lemmas below
+(* The SAME term as YP08's own [m0] abbreviation (YP08.v:511), so the [m0_*] lemmas below
    land on it without a conversion step: [wrap_mem] takes the whole [ProcInput] now. *)
 #[local] Notation m0 := (wrap_mem inp mbase TPH entryw sp rdraw).
 Lemma H1_sub : hsub H1 HID.
@@ -772,7 +779,7 @@ Lemma m1_pristine : forall a : word, argH E a = true -> m1 a = m0 a.
 Proof. intros a Ha. unfold mrestrict, H1. rewrite Ha. cbn. rewrite andb_false_r. cbn. exact (HM a Ha). Qed.
 (* THE RANGE FLIPPED WITH THE ANCHOR.  Pre-revision the strings block was [z_strs .. z_rand]
    (strings below the random block, both counted up from sp).  At 75d69e00 [z_strs] counts
-   DOWN from [ztop] and [layout_facts] conjunct 4 (YP08.v:756) puts the random block BELOW
+   DOWN from [ztop] and [layout_facts] conjunct 4 (YP08.v:755) puts the random block BELOW
    the strings, so the strings block is [z_strs .. ztop]; its upper end is
    [YP08.stack_tail_end] (YP08.v:633), named [LF_tail_end] above. *)
 Lemma argH_range2 : forall z, z_strs ztop argv envp efn <= z < ztop -> argH E (Z_to_bv 64 z) = true.
@@ -892,7 +899,7 @@ pose proof LF_envp. pose proof LF_auxv. pose proof LF_rand. pose proof LF_rand_s
 pose proof LF_argv0 as L5. pose proof LF_sum. pose proof LF_top. pose proof LF_tail_end.
 pose proof LF_sp as L7. unfold SP_LO, SP_HI in L7.
 pose proof (proj1 Hva) as HA. pose proof EL0 as E0'. pose proof EL1 as E1'. pose proof EL6 as E6'.
-(* [z_rand]'s bounds, proved as in [rjust_sound]: YP08.z_rand_end (YP08.v:692), auxv_bytes_rz, YK09.rseq_z_range *)
+(* [z_rand]'s bounds, proved as in [rjust_sound]: YP08.z_rand_end (YP08.v:693), auxv_bytes_rz, YK09.rseq_z_range *)
 pose proof LF_rand_end. pose proof (auxv_bytes_rz krs). pose proof (rseq_z_range krs).
 assert (B0 : z_strs ztop argv envp efn <= z_argv ztop argv envp efn 0
 /\ z_argv ztop argv envp efn 0 + Z.of_nat (length (nth 0 argv [])) + 1
@@ -966,7 +973,7 @@ pose proof LF_argv0. pose proof LF_sum. pose proof LF_tail_end.
 pose proof LF_top as HTop. unfold SP_HI in HTop.
 pose proof LF_sp as L7. unfold SP_LO, SP_HI in L7.
 pose proof (proj1 Hva) as HA. pose proof (proj1 Hve) as HEv.
-(* [z_rand]'s bounds, proved as in [rjust_sound]: YP08.z_rand_end (YP08.v:692), auxv_bytes_rz, YK09.rseq_z_range *)
+(* [z_rand]'s bounds, proved as in [rjust_sound]: YP08.z_rand_end (YP08.v:693), auxv_bytes_rz, YK09.rseq_z_range *)
 pose proof LF_rand_end. pose proof (auxv_bytes_rz krs). pose proof (rseq_z_range krs).
 unfold runs_main_tfa. cbn [app]. apply Forall_cons; [|apply Forall_cons; [| apply Forall_app; split]].
 - cbn [fst snd]. rewrite (length_envp_block (ed_top rdraw) argv envp efn).

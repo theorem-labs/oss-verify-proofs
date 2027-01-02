@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 210 of its 234 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMrt_lift.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMrt_lift.v to lib/A/Rt/FMrt_lift.v, and the Requires of the moved files follow; the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fm's runtime contracts in the donor's form, the generic half (RtStr lane).
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:214): the register map is moved with
@@ -44,7 +46,7 @@ Module LE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

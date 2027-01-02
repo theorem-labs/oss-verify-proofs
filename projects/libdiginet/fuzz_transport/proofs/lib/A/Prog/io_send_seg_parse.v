@@ -10,6 +10,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/notice_seg_lost.v, with its numbers changed; 316 of its 437 lines of code are new or changed and 274 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/notice_seg_data.v, with its module paths and module names changed; 344 of its 398 lines of code are new or changed and 383 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* io_send_seg_parse: the parse of the image-A walk of io_send (fuzz_transport.asan e89be137db17; the statement is
    lib/A/Prog/io_send_cg.v), from the cut IOS_PARSE (0x82db8, io_send_seg_cut.v ios_at_parse) to the join
    IOS_AT 0x314 (0x83074, where the parse's arms meet), as one segment lemma in continuation form: ios_parse_seg.
@@ -69,13 +73,13 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TCt := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.TContract.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 
 (* ------------------------------------------------------------------ *)
 (* The 80 bytes of the struct at the join                              *)

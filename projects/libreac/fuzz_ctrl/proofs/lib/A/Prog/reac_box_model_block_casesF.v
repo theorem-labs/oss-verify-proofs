@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 617 of its 632 lines of code are new or changed and 233 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires the files without F of the same runs; RB_F and mb_hide are those of reac_box_model_block_binvF.v. The comments below cite reac_box_model_block_cases.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
 (* Footprint (_F) re-run of reac_box_model_block_cases.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF: upd0_F, rom_at_F and join_app_F by the same script, addr_keep_app_F, four_bytes_F and shadow4_addr_F with `hide_sec.` only, cs_join_F, cs1_F, cs2_F and cs3_F with `hide_sec.` and footprint steps, and the new lemmas sh1_F, fk_sh4_F and fk_shadow4_sub.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -46,8 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases.
+  reac_box_model_block_base reac_box_model_block_epi.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
   sh_word_on asan_memset_c_on asan_memset_cF_on asan_memcpy_c_on asan_memcpy_cF_on
   asan_stack_malloc_c_on reac_box_model_block_c_on
@@ -61,9 +61,6 @@ Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
-Module BCS := reac_box_model_block_cases.
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module BINVF := reac_box_model_block_binvF.
@@ -271,7 +268,7 @@ Section MainF.
   Notation BI := (B.BI ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m FS).
   Notation EB := (B.EB ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS row nb).
   Let BV_F := ltac2:(inst_exact @BINVF.BV_F).
-  Notation RB := (BINV.RB sp gp tp p o off A).
+  Notation RB := (BINVF.RB_F sp gp tp p o off A).
 
   (* The section facts of the proved files at this section's variables (the section-closing generalization
      abstracted each over the variables it used, so they cannot be applied by name). *)
@@ -298,8 +295,8 @@ Section MainF.
   Let win_shadow_sub := ltac2:(inst_exact @BINV2F.win_shadow_sub).
 
   (* Hide a hypothesis from lia (its disjunctions and implications make every lia call search them). *)
-  Ltac hide H := let T := type of H in change (BCS.mb_hide T) in H.
-  Ltac unhide H := unfold BCS.mb_hide in H.
+  Ltac hide H := let T := type of H in change (BINVF.mb_hide T) in H.
+  Ltac unhide H := unfold BINVF.mb_hide in H.
   Ltac hide_sec := hide HP; hide HN; hide HO; hide AP; hide ANB; hide AO; hide AJ1; hide AJ2; hide NDJ;
     hide HA; hide HS16.
 
@@ -441,7 +438,7 @@ Section MainF.
     assert (DOJ : o + 32 <= JOIN_0013 \/ JOIN_0014 + 32 <= o)
       by (hide_sec; destruct (HO Ho0) as (_ & _ & H); exact H).
     hide_sec. unfold HIGHMEM_BEG, APPMEM_END in HHM', HAE'.
-    unfold RB, BINV.RB. step. step. step.
+    unfold RB, BINVF.RB_F. step. step. step.
     eapply (cl_mc_F fr f spc j n w56 mc (zeros 32) J 0x85f00 0 32 JA JB); try eassumption.
     - apply ret_pc_even; [lia | reflexivity].
     - lia.
@@ -454,8 +451,8 @@ Section MainF.
     - cbn [Z.of_nat]. rewrite Z.add_0_r. unfold JOIN_0013, JOIN_0014 in *. clear -DOJ EJA; lia.
     - cbn [Z.of_nat]. left. unfold JOIN_0013, JOIN_0014 in *. clear -EJA HHM'; lia.
     - intros u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mc1 PI1.
-      (* the state of a cl_*_F continuation is written with binvF's RB_F, the alias of BINV.RB *)
-      unfold BINVF.RB_F, BINV.RB. step.
+      (* the state of a cl_*_F continuation is written with binvF's RB_F *)
+      unfold BINVF.RB_F. step.
       eapply (fin1_F fr f spc j n w56 mc1 (upd_bytes (zeros 32) 0 JB) J); try eassumption.
       rewrite <- EX. apply (upd0_F (zeros 32) JB). unfold zeros. rewrite repeat_length. lia.
   Qed.
@@ -474,7 +471,7 @@ Section MainF.
     pose proof PI as ((_ & _ & _ & MIc & _) & _).
     destruct (bv_jx_F fr f spc j n w56 mc (zeros 32) J HK Hp0 Ho0 PI) as (_ & _ & _ & _ & _ & _ & _ & JJ1 & _).
     pose proof (JJ1 Eb) as AJ.
-    unfold RB, BINV.RB. step. step.
+    unfold RB, BINVF.RB_F. step. step.
     eapply (cs_join_F fr f spc j n w56 mc J JOIN_0014 J14); try eassumption.
     - right. reflexivity.
     - apply rom_at_F; [exact MIc | vm_compute; reflexivity].
@@ -504,7 +501,7 @@ Section MainF.
     pose proof PI as ((_ & _ & _ & MIc & _) & _).
     destruct (bv_jx_F fr f spc j n w56 mc (zeros 32) J HK Hp0 Ho0 PI) as (_ & _ & _ & _ & _ & _ & _ & _ & JJ2).
     pose proof (JJ2 Eb) as AJ.
-    unfold RB, BINV.RB. step. step. step.
+    unfold RB, BINVF.RB_F. step. step. step.
     eapply (cs_join_F fr f spc j n w56 mc J JOIN_0013 J13); try eassumption.
     - left. reflexivity.
     - apply rom_at_F; [exact MIc | vm_compute; reflexivity].
@@ -653,7 +650,7 @@ Section MainF.
     pose proof (FAP 63 ltac:(lia)) as AF63.
     unfold app_mem, LOWMEM_END, HIGHMEM_BEG, APPMEM_END in AF0, AF63.
     hide_sec.
-    unfold RB, BINV.RB.
+    unfold RB, BINVF.RB_F.
     step.
     chk_core (p + 266) RX (Z_to_bv 5 12) SH pre_sr add1.
     step. rewrite rs_zx16. step. step. step.
@@ -754,7 +751,7 @@ Section MainF.
       + cbn [Z.of_nat]. exact (fk_shadow4_sub fr f spc j n w56 HK).
       + intros u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mcf PIf.
         pose proof PIf as ((MUf & WMf & RMf & MIf & _) & _).
-        unfold BINVF.RB_F, BINV.RB. step. step.
+        unfold BINVF.RB_F. step. step.
         wstS (fr / 8 + off + 4) 1%nat. step. norm_store.
         lazymatch goal with
         | |- evtF _ _ _ (MS _ _ _ _ _ (write_to_mem ?m0 (wa ?aw) ?lw) _) =>

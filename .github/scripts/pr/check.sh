@@ -35,10 +35,10 @@ set -euo pipefail
 # fails safe.  After the kill no trap runs.  A cancel while check-units.sh runs prints nothing here, as the
 # trap is set only after it exits; its output is in the check-logs-* artifact.  Nothing
 # check-units.sh printed can hold the token, which did not exist yet.  The file is printed whole, so the log
-# keeps each line its readers read: the proves lines that the check-of-record tool under dev/stream/bin/
-# reads, and what tools/oft/tests/test_check_logs.py reads; no tool reads its `oft check:` count line or its
-# FAIL and error lines any more.  GitHub prints this run text in the job's log too, so no line of it holds the
-# count text that oft check prints when no step failed, which a reader of that line would take for its own.
+# keeps each line that tools/oft/tests/test_check_logs.py reads; no tool reads its proves lines, its
+# `oft check:` count line or its FAIL and error lines.  GitHub prints this run text in the job's log too, so
+# no line of it holds the count text that oft check prints when no step failed, which a reader of that line
+# would take for its own.
 # Under the base's digest pin the tools the plan job names are the checked change's own, so check-units.sh is
 # then itself that change's code, running on this host: the guard holds its standard streams and its
 # containers', and nothing more (OSSV-832's Design point 8 names that case; OSSV-909, which made this guard,

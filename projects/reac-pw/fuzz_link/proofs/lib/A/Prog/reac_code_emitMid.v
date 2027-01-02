@@ -53,6 +53,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 695 of its 778 lines of code are new or changed and 1468 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_code_emitEntry.v; 397 of its 516 lines of code are new or changed and 659 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_code_emit (fuzz_link.asan 0x89be4) on image A: the MIDDLE phase of its walk, `em_mid` of
    lib/A/Prog/reac_code_emitDefs.v. From the cut EM_f1_ra (+0x120, wrapper_fprintf returned) the code
      +0x120          sb zero, 4(s5): F's shadow byte 4 := 0 (the va_list slot F + 0x20 addressable)
@@ -166,6 +168,8 @@ Proof. intros regs r. rewrite Z_to_bv_bv_unsigned. reflexivity. Qed.
 Lemma md_sbm_fds : forall m m', same_but_materialized m m' -> m_fds m' = m_fds m /\ m_fs m' = m_fs m.
 Proof. intros m m' H. rewrite H. apply wvb_fds_fs. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem em_mid : (forall fx' : YK11.FPState, em_from SK B fx' (em_v1_inv B)) -> em_from SK B fx (em_f1_inv B).
 Proof.
 intros NEXT fxe cx fpos k2 ly3 S3 W3 ms3 md3 Hfxr Hfrm HBASE HJ3 HGI.

@@ -14,6 +14,8 @@
    No address is typed in this file (generated names, vm_compute values, cells read off a goal), so port/a2b.py
    gives its asan-ubsan twin lib/AU/PresetD1sitesBIPf.v. Rule 24: no function is proved here (driver layer). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,7 +72,7 @@ assert (CF5 : AE3mcf.STDOUT_BSZ = ltac:(zval AE3mcf.STDOUT_BSZ)) by reflexivity;
 assert (CF6 : AE3mcf.F_STDOUT = ltac:(zval AE3mcf.F_STDOUT)) by reflexivity;
 assert (CF7 : AE2pcf.FILE_SZ = ltac:(zval AE2pcf.FILE_SZ)) by reflexivity.
 
-(* AD1k.v:148 tfib_img_not_owned over ARcf, through a8's alc_owned_image and AD1y's in_img_hull (the image hull
+(* AD1k.v:151 tfib_img_not_owned over ARcf, through a8's alc_owned_image and AD1y's in_img_hull (the image hull
    [TFIB_IMG_LO, TFIB_IMG_END), which covers every cell the exit and printf sites read). *)
 Lemma low_not_owned_cf : forall ly S Hp (W : world tfibsegs) mem md a,
 ARcf tfibsegs B ly S Hp W mem md -> AF0x.TFIB_IMG_LO <= a < AF0x.TFIB_IMG_END ->
@@ -238,7 +240,7 @@ Qed.
 (* The two vfprintf walks with the memnorm keep are MNW's (lib/A/PresetD1sitesAmn.v, the twins of AE3mcf's), at
    the keep form of the two intrinsic texts. *)
 
-(* The stdout buffer [STDOUT_BUFA, STDOUT_BUFA + STDOUT_BSZ) (AE3mcf.v:44, AImgFacts.SOBUF_LO + 8) and the format
+(* The stdout buffer [STDOUT_BUFA, STDOUT_BUFA + STDOUT_BSZ) (AE3mcf.v:48, AImgFacts.SOBUF_LO + 8) and the format
    string FMT / FMT_d are the two shadow facts the printf sites need; each is tfib_zero_shadow_facts_cf at
    vm_compute's choice of range, so nothing here depends on how the generated list splits .bss. *)
 (* [fdchan] has three conjuncts at LPS 727298f3: the descriptor, the channel's [w_is0] gate and the model's

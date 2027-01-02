@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1r.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build; each program call of the loop takes the call index j and GI_cmdA j (lib/A/Prog/CmdGlob.v), read from the image chunks the loop state keeps over GI's bytes, and its footprint includes the program's statics cmd_PG, of which the loop state keeps only GI's bytes, restored after the call from GI_cmdA (j + 1); each call gets astack_pres from the stack window below usp and the carried stk_top (AD1v.v) above it, and the loop keeps stk_top across the call (astack_pres_journal) and the driver code between calls; a call may return in another float state (C3's pass 5b), so the loop is proved at every float state and the sites it reaches after a call are hypotheses for all float states, with frm0 carried to the next call from the call's fcsr clause; ml_free gets the trace's length (tr_admit_len) instead of its membership in the universe (C5 model laws); STDOUT_static checks the owned statics by one boolean scan; in_ro_range takes fuzz_command's RELRO start 0xa5740; lia's euclidean-division flag is set Local (the file exports no setting). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD1r.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -1217,7 +1218,7 @@ Theorem tfib_loop_L {fx : YK11.FPState} (B : asyms) (HB : SegBSyms B) (ARL : AR_
 (FREE : forall (fy : YK11.FPState), free_site_tfa (fx := fy) B) (FREEN : forall (fy : YK11.FPState), free_null_site_tfa (fx := fy) B)
 (EXITL : forall (fy : YK11.FPState), exit_leaf_tfa (fx := fy) B xst) (XFR : xst_frame_tfa xst) : loop_L_x B xst.
 Proof.
-(* [loop_L_x] here is the A lane's (AD1w.v:250): no [fx]/[P] binders, [fx] is this Section's
+(* [loop_L_x] here is the A lane's (AD1w.v:251): no [fx]/[P] binders, [fx] is this Section's
    Context, and [tfib_loop_L_at] takes the site hypotheses itself; [eapply] fills the Section
    arguments it discharged with from the binders above. *)
 intros sp brk mbase inp xw xd E W ms md ly S a0 p data pb pq cap q j r fs rnd Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs.

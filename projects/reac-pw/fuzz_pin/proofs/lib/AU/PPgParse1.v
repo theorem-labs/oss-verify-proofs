@@ -11,6 +11,8 @@
    the cut states are image B's (lib/AU/PPgParseCx.v) and the addresses are image B's (the refusal exit 0x80e98,
    the live exit 0x80cd0); the registers of the tests are image B's (s2 = sa, s5 = lb, s9 = mo); the proof text is
    the A file's. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_box_pin_parse of reac-pw/fuzz_pin, image B (fuzz_pin.asan-ubsan): segment 1 of the walk, 0x80cac -> 0x80cd0
    or 0x80e98. The code tests sa = 0 (`beqz s2`, to 0x80e98 with a3 = -1); then it makes the instrumented check of
    the 1-byte load at sa: the shadow byte of sa is loaded, and when it is not 0 the slow path 0x80f40-0x80f44
@@ -78,6 +80,8 @@ Hypothesis TL : TfibLib B.                Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis FFL : frame_flag_lawP tfibsegs B.
 Variables RLO RHI cat : Z.  Variables TP DP : nat -> Z.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_seg1 : PP_seg1 B MT RLO RHI cat TP DP.
 Proof.
 unfold PP_seg1. intros RC2 RC4.

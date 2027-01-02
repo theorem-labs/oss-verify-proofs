@@ -6,6 +6,10 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 1201 of its 1295 lines of code are new or changed and 671 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op6a: Lemma lc_op6a_ok : lc_op6a_stmt B MT XL RLO RHI, the segment OP6A of the image-B
    walk of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v): from the
    cut ARM6 (lc_st_arm cx op 6, +0x864) to the cut MSET (lc_st_mset, +0x8e8: the call of m_set, which this segment
@@ -70,14 +74,14 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module LMem := OSSVerify.Common.Lib.Mem.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -476,7 +480,7 @@ Qed.
 
 Ltac lc6_reg HS r v H tac :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -688,7 +692,7 @@ Qed.
 
 (* The registers of LC6_KEEP a symbolic state still holds as their own atoms. *)
 Lemma lc6_rk_st : forall {fx : YK11.FPState} E ss (H : word -> bool) ms regs0 extra,
-  OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok segs E ss (restrict H ms) ->
+  OSSVerify.Common.Reusable.YP0l.st_ok segs E ss (restrict H ms) ->
   env_agree 32 (Ereg regs0 extra) E ->
   forallb (fun r : bv 5 => sv_eqb (sr_get (ss_regs ss) r) (SOff (Z.to_nat (bv_unsigned r)) 0)) LC6_KEEP = true ->
   lc6_rk regs0 (ms_regs ms).

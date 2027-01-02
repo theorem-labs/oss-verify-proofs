@@ -13,6 +13,8 @@
    Proof style as the A walk; B's code is not A's: B CALLS skip_ws at four sites (A inlines the white-space loops), so
    B's stages cut at those calls, and B's UBSan checks (one trap, the unimp 0x853d8) sit between them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one symbolic state is computed before the run that reads it; in a choice of cases
+   lia is tried last, not first. *)
 (* The ASan + UBSan walk of parse_items (fs.asan-ubsan 0x84e70, pf.c:211-264) against
    lib/B/FSH_Fn_reader.parse_items_spec k: STAGES.
    rule 24: proved new on image B (a Theorem Labs lane's lookup, CONFIRM 08:0xZ: no released proof of parse_items on any ASan image of
@@ -556,8 +558,8 @@ assert (FR : forall x, 0 <= x < 2 ^ 64 -> ~ (spZ regs - 144 <= x < spZ regs) -> 
   lazymatch type of Hin with In _ ?rs => let rs' := eval vm_compute in rs in change (In r rs') in Hin end.
   repeat (destruct Hin as [<-|Hin]; [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
     rewrite ?(MState.unsigned_lit x) in Hr by lia;
-    first [ lia | rewrite E2 in Hr; lia | rewrite E10, (MState.unsigned_lit q) in Hr by lia; lia
-          | rewrite E11, (MState.unsigned_lit v) in Hr by lia; lia ] |]); destruct Hin. }
+    first [ rewrite E2 in Hr; lia | rewrite E10, (MState.unsigned_lit q) in Hr by lia; lia
+          | rewrite E11, (MState.unsigned_lit v) in Hr by lia; lia | lia ] |]); destruct Hin. }
 rewrite (st_ok_restrict_mkst tfibsegs (w_H W) _ _ ms HS eq_refl).
 apply (KC (ms_regs ms) (ms_mem ms) mat); [| | exact HJ | exact HARU].
 - unfold pi_callA.
@@ -773,6 +775,8 @@ assert (SHOK : sh_ok tfibsegs fs_Bx pi_SHR E (mrestrict (w_H W) memR)).
     intros x Hx. cbn [Z.min Z.max] in Hx. apply Happp. lia. }
 change memR with (ms_mem (mkst regsR (Z_to_bv 64 0x84f5c) memR (seg_rom tfibsegs))) in HJ, HARU, SHOK.
 (* ---- 0x84f5c .. 0x84fac: the shadow checks, the end test, the cursor byte, jal grow ---- *)
+lazymatch type of HSc with st_ok _ _ ?s0 _ =>
+  let s1 := eval vm_compute in s0 in change s0 with s1 in HSc end. (* the run reads a normal form of the state *)
 fsw_aj_run_to_tokU pitems_tbl_ok HSc HJ HARU SHOK fs_Bspan A_grow.
 { lazymatch goal with |- awr_ok ?sg ?bb ?Ee ?rs ?a1 ?a2 ?a3 ?a4 ?a5 ?a6 ?a7 ?a8 =>
     let rs' := eval vm_compute in rs in change (awr_ok sg bb Ee rs' a1 a2 a3 a4 a5 a6 a7 a8) end.
@@ -792,10 +796,10 @@ assert (FR : forall x, 0 <= x < 2 ^ 64 -> ~ (sp0 - 144 <= x < sp0) -> ~ (q <= x 
   lazymatch type of Hin with In _ ?rs => let rs' := eval vm_compute in rs in change (In r rs') in Hin end.
   repeat (destruct Hin as [<-|Hin]; [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
     rewrite ?(unsigned_lit_small x) in Hr by lia;
-    first [ lia | rewrite E2 in Hr; lia
+    first [ rewrite E2 in Hr; lia
           | rewrite E9, unsigned_lit_small in Hr by lia; lia
           | rewrite E19, unsigned_lit_small in Hr by lia; lia
-          | rewrite EX0, unsigned_lit_small in Hr by lia; lia ] |]); destruct Hin. }
+          | rewrite EX0, unsigned_lit_small in Hr by lia; lia | lia ] |]); destruct Hin. }
 rewrite (st_ok_restrict_mkst tfibsegs (w_H W) _ _ ms HSc eq_refl).
 lazymatch type of HSc with st_ok _ ?Ee _ _ => set (E' := Ee) in * end.
 assert (EE : forall j, (j < 54)%nat -> ew E' j = ew E j)
@@ -1003,6 +1007,8 @@ assert (SHOK : sh_ok tfibsegs fs_Bx pi_SHR E (mrestrict (w_H W) memR)).
     intros x Hx. cbn [Z.min Z.max] in Hx. apply Happp. lia. }
 change memR with (ms_mem (mkst regsR (Z_to_bv 64 0x84f5c) memR (seg_rom tfibsegs))) in HJ, HARU, SHOK.
 (* ---- 0x84f5c .. the ret 0x852fc: the close, the depth check, the epilogue ---- *)
+lazymatch type of HSc with st_ok _ _ ?s0 _ =>
+  let s1 := eval vm_compute in s0 in change s0 with s1 in HSc end. (* the run reads a normal form of the state *)
 fsw_aj_run_tokU pitems_tbl_ok HSc HJ HARU SHOK fs_Bspan.
 { lazymatch goal with |- awr_ok ?sg ?bb ?Ee ?rs ?a1 ?a2 ?a3 ?a4 ?a5 ?a6 ?a7 ?a8 =>
     let rs' := eval vm_compute in rs in change (awr_ok sg bb Ee rs' a1 a2 a3 a4 a5 a6 a7 a8) end.
@@ -1022,10 +1028,10 @@ assert (FR : forall x, 0 <= x < 2 ^ 64 -> ~ (sp0 - 144 <= x < sp0) -> ~ (q <= x 
   lazymatch type of Hin with In _ ?rs => let rs' := eval vm_compute in rs in change (In r rs') in Hin end.
   repeat (destruct Hin as [<-|Hin]; [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
     rewrite ?(unsigned_lit_small x) in Hr by lia;
-    first [ lia | rewrite E2 in Hr; lia
+    first [ rewrite E2 in Hr; lia
           | rewrite E9, unsigned_lit_small in Hr by lia; lia
           | rewrite E19, unsigned_lit_small in Hr by lia; lia
-          | rewrite EX0, unsigned_lit_small in Hr by lia; lia ] |]); destruct Hin. }
+          | rewrite EX0, unsigned_lit_small in Hr by lia; lia | lia ] |]); destruct Hin. }
 lazymatch type of HSc with st_ok _ ?Ee _ _ => set (E' := Ee) in * end.
 assert (EE : forall j, (j < 54)%nat -> ew E' j = ew E j)
   by (intros j Hj; unfold E'; rewrite !ew_ewset_other by lia; reflexivity).

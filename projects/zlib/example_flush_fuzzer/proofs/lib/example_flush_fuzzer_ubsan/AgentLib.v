@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas v_add_lit, v_sub_lit and v_addi_lit, which no proof uses, are taken
+   out; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -9,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import
-  PropExec CatExec CatSim SeqExec StreamExec FileSim ShapeAlg StoreOk.
+  PropExec CatExec CatSim SeqExec ShapeAlg StoreOk.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -34,22 +36,6 @@ Open Scope bv_scope.
 
 Lemma u64_lit : forall z, (0 <= z < 2 ^ 64)%Z -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. apply Z_to_bv_small. unfold bv_modulus. lia. Qed.
-
-Lemma v_add_lit : forall a b, (0 <= a)%Z -> (0 <= b)%Z -> (a + b < 2 ^ 64)%Z ->
-  v_add (Z_to_bv 64 a) (Z_to_bv 64 b) = Z_to_bv 64 (a + b).
-Proof.
-  intros a b Ha Hb Hab. unfold v_add. rewrite !u64_lit by lia. reflexivity.
-Qed.
-
-Lemma v_sub_lit : forall a b, (0 <= b <= a)%Z -> (a < 2 ^ 64)%Z ->
-  v_sub (Z_to_bv 64 a) (Z_to_bv 64 b) = Z_to_bv 64 (a - b).
-Proof.
-  intros a b Hab Ha. unfold v_sub. rewrite !u64_lit by lia. reflexivity.
-Qed.
-
-Lemma v_addi_lit : forall a i, (0 <= a < 2 ^ 64)%Z ->
-  v_addi (Z_to_bv 64 a) i = Z_to_bv 64 (a + i).
-Proof. intros a i Ha. unfold v_addi. rewrite u64_lit by lia. reflexivity. Qed.
 
 Lemma Z_to_bv_64_mod : forall z, Z_to_bv 64 z = Z_to_bv 64 (z mod 2 ^ 64).
 Proof.

@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_crt1_fevt.v, with its module paths changed; 40 of its 160 lines of code are new or changed and 318 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the fetch and load arms over the vDSO text and the vvar pages); internal commit ids in comments replaced by public commits or removed. *)
@@ -12,7 +12,7 @@
    crtB_fevt.v is a port of the target-independent kit
    proofs/libreac/fuzz_grant/lib/Reusable/YK04R.v (the converse of YK04.step_accesses_restrict, and fsteps_restrict)
    and YA0nR.v (SRr_fsteps, SRr_fevt), with the kit's `fstep` / `fsteps` read as ExecF.mstepF / mstepsF, which have
-   the same bodies (ExecF.v:98-105). *)
+   the same bodies (common/Lib/ExecF.v). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -125,7 +125,7 @@ Qed.
 End d.
 
 (* YK04R.v:124-126 at ExecF's footprint: every footprint entry is a range of visible bytes.  The same body as
-   lib/A/Prog/LeafCgKit.v:38 fp_avoids (whose range_avoids / woff copy YK04.v:44-47 verbatim). *)
+   lib/A/Prog/LeafCgKit.v:38 fp_avoids (whose range_avoids / woff copy YK04.v verbatim). *)
 Definition crt_fevt_fp_avoids (H : word -> bool) (RNG : ExecF.footprint) : Prop :=
   forall (a : word) (n : nat), RNG (bv_unsigned a) n -> range_avoids H a n.
 

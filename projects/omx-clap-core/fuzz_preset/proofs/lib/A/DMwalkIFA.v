@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMwalkIF.v (file sha256 dcd705c22ea1) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; #102 pin 1be0f53d96cb); module paths changed; its 7 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 3 code pcs the tool read as sizes, by the internal file funcpair.py), and 42 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 23 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1 of a Theorem Labs lane's walk lanes, brief, the internal working note, not in this delivery of the lane's
    frame directory, section 'Lane B1'): the INTERFACE of the real-merge drain walk at
    omx-clap-core/fuzz_preset's asan image A' (the donor's is at cgif_file_fuzzer's asan-ubsan image) - the statement head of every slice, so the slices can be written in
@@ -28,24 +31,24 @@
    Section Variable with its premise where a slice needs one.
 
    Facts a slice may cite (file:line), beside the Stdlib and the LPS semantics:
-   - the model: YG00.v (batch, b_bytes :149, sum_bytes YG01.v:210, all_batches YG01.v:154, pop_batches :518,
+   - the model: YG00.v (batch, b_bytes :149, sum_bytes YG01.v:319, all_batches YG01.v:154, pop_batches :518,
      do_recycle :510, recycle_chunk :495, cache_dealloc), YG00cf.v (merge_batches_cf :283-297, maybe_drain_cf),
-     DMspec.v (merge_split_cf :50, recycle_body_cf :56, drain_body_cf :61, acall_post_x :102);
-   - the cells: YG0n.v (batch_cells :77, qc_cells :89, quar_cells :95), YG0f.v (cell_holds :262);
-   - the segments of the merge walk: DMsegDA.v (at_MB :49, merge_test :71, postDm :72), DMseg_mbe.v (segE :178,
+     DMspec.v (merge_split_cf :51, recycle_body_cf :57, drain_body_cf :62, acall_post_x :103);
+   - the cells: YG0n.v (batch_cells :79, qc_cells :91, quar_cells :97), YG0f.v (cell_holds :263);
+   - the segments of the merge walk: DMsegDA.v (at_MB :50, merge_test :71, postDm :72), DMseg_mbe.v (segE :178,
      at_MBH :119), DMseg_mbh.v (segH :274, at_ADV :153, at_EXH :160, at_TOCOPY :165, at_TOTAIL :174, postH :182),
-     DMseg_mbc.v (segC :192, postC :131), DMseg_mbt.v (segT :398, at_TCONT :222, at_TEXIT :231, postT :237),
+     DMseg_mbc.v (segC :192, postC :127), DMseg_mbt.v (segT :398, at_TCONT :222, at_TEXIT :231, postT :237),
      DMseg_rj.v (segR :197, at_RJL :129, at_RJX :138, postR :145);
-   - the dequeue loop after the merge: DMdeq.v (deq_pre :675, tfib_deq_ok :707, ATDR :193);
+   - the dequeue loop after the merge: DMdeq.v (deq_pre :676, tfib_deq_ok :690, ATDR :179);
    - the released DoRecycle walk and its DIface restatement: YFhd / YFhg / YFhl / YFhf / YFhi / YFhk / YFh9 / YFha /
      YFhb / YFhc, DGif1da.v / DGif1db.v / DGif1dc.v / DGif1daE.v / DGif1daM.v;
    - the released recycle callees: YFg0 / YFfi / YFez / YFgk / YFgy / YFgz (CacheDealloc), YFfs / YFg7 / YFgs /
      YFfr / YFh7 / YFf3 / YFg8 / YFg9 / YFgv / YFf4 (Recycle), FGt.v / FGc.v / FGk.v / FGs.v / FGw.v
      (EnsureFreeArraySpace, allocator-relation free), and their DIface restatements DGif1dr.v / DGif1drM.v /
      DGif1drMr.v / DGif1dIE.v;
-   - the interface types: DMiface.v (qview :74, dmem_q :117, rcc_pre_x :135, cd_pre_x :147, KSTACK_CF :132, the
-     di_*_t types :174-254), DIfaceR.v (acall_raw_x :50), ErrnoG.v (errno_kept :63), MemnormT (memnorm_keep),
-     MnDrain.v (de_drain_m_t :48), MnRecycle.v (de_rchunk_m_t :47, de_cdealloc_m_t :61).
+   - the interface types: DMiface.v (qview :76, dmem_q :119, rcc_pre_x :137, cd_pre_x :163, KSTACK_CF :134, the
+     di_*_t types :174-254), DIfaceR.v (acall_raw_x :52), ErrnoG.v (errno_kept :66), MemnormT (memnorm_keep),
+     MnDrain.v (de_drain_m_t :52), MnRecycle.v (de_rchunk_m_t :51, de_cdealloc_m_t :65).
    A slice that needs a fact from a file not in this list asks a Theorem Labs lane before it states a new premise. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -141,12 +144,12 @@ mb_bfacts : forall b, In b L0 ->
   kHighMemBeg <= addrb ly b /\ addrb ly b + kBatchBytes <= ASAN_CEIL /\ addrb ly b mod 8192 = 0 /\
   (1 <= length (b_items b) <= Z.to_nat kBatchSlots)%nat /\
   (addrb ly b + kBatchBytes <= spr - 16 \/ spr + 32 <= addrb ly b);
-(* List.NoDup, the Stdlib one: DMdeq.dq_ND (DMdeq.v:680), the consumer, is List.NoDup, while the ambient NoDup
+(* List.NoDup, the Stdlib one: DMdeq.dq_ND (DMdeq.v:681), the consumer, is List.NoDup, while the ambient NoDup
    is stdpp's (DMiface.qview's qv_nodup, DMiface.v:96, is stdpp's; DMdrainQ.nodup_of_stdpp bridges the two) *)
 mb_nodup : List.NoDup (map b_self L0);
 mb_nn : forall k, In k (flat_map b_items L0) -> 0 <= ck_n k;
 mb_iw : forall k, In k (flat_map b_items L0) -> 0 <= iw k < 2 ^ 64;
-(* the byte bound the walk's arithmetic uses: DMiface.qview's qv_bytes (DMiface.v:105), not a size literal *)
+(* the byte bound the walk's arithmetic uses: DMiface.qview's qv_bytes (DMiface.v:106), not a size literal *)
 mb_bytes : sum_bytes L0 <= 2 ^ 31;
 (* the global list's header (count, first, last, bytes) at inst + o_quar + 160 .. 192 *)
 mb_hdr : val_mem tfibsegs m0 (A_QUAR + 160) 8 (zl L0) /\ val_mem tfibsegs m0 (A_QUAR + 168) 8 (fa ly L0 0) /\
@@ -164,7 +167,7 @@ mb_cells : lcn ly iw m0 L0 0;
 mb_pres : forall a, spr - 16 <= a < spr + 32 -> apresent (w_H W) mem0 a;
 mb_bpres : forall b a, In b L0 -> bobj_of ly b a -> apresent (w_H W) mem0 a
 }.
-(* H1 builds DMseg_mbe.SS0's seed (st_ok at 0x34554) from these facts, as DMdeq.SEED1_ok (DMdeq.v:374) builds
+(* H1 builds DMseg_mbe.SS0's seed (st_ok at 0x34554) from these facts, as DMdeq.SEED1_ok (DMdeq.v:375) builds
    YFgl's from its cells; no seed is assumed here. *)
 
 (* The callee-saved registers and gp / tp MergeBatches returns unchanged (DMseg_mbh.SREGSX, DMseg_mbt.SREGSX). *)
@@ -180,7 +183,7 @@ Definition mbwin (Lk ex : list batch) (a : Z) : Prop :=
 
 (* The return at 0x34418: the kept list [Lk] is the global list, the extracted (emptied) batches [ex] are the temp
    list at Recycle's sp, and the global byte word has lost kBatchBytes per extracted batch - merge_split_cf's
-   (gm, ex) exactly (DMspec.v:51-56). *)
+   (gm, ex) exactly (DMspec.v:52-57). *)
 Definition mb_post (W' : world tfibsegs) (c' : config) : Prop :=
 let Lk := fst (MB L0) in let ex := snd (MB L0) in
 W' = W /\ exists regs' mem' mat,
@@ -283,7 +286,7 @@ End mb.
    DGif1dI / DGif1dr for the cgif instance).  They are stated here, not in DMiface.v / DGif0.v, which are
    a Theorem Labs lane's files.
    - [di_rview_x_t]: DMiface.di_rview_t plus the class-24 region's allocated bound.  DoRecycle's segments need it
-     at every cut (YFhc.fh_Hb YFhc.v:93, DMrec.RZ.fh_Hb DMrec.v:94, the s7 bound DGif1db.v:198, region_in_prim);
+     at every cut (YFhc.fh_Hb YFhc.v:93, DMrec.RZ.fh_Hb DMrec.v:86, the s7 bound DGif1db.v:198, region_in_prim);
      the released walk takes it from Wf inside YFhf.slot_carved (YFhf.v:70-79), and DMiface.qview's qv_geom
      (DMiface.v:92-95) holds only at Drain's entry and bounds by kFreeArrayOffset, which is larger.  The bound is
      NOT the literal 2 ^ 31: that is cgif's event-derived wr_mapped_bound (YG06.v:132, YFgq.v:133), while the cf
@@ -306,7 +309,7 @@ Variable RMAXD : Z.
 (* The upper bound is kFreeArrayOffset, not 2 ^ 32 (reviewer RevIF2, finding 4): the class's free array sits at
    region_off c + kFreeArrayOffset and ImgBaseDG's puser covers region_base .. + rg_alloc_user, so an allocated
    part above kFreeArrayOffset would put the free-array stores INSIDE puser and make cdealloc_g_t's puser frame
-   false; YFgk's fh_Hoff (YFgk.v:153) wants RELv + class_size <= kFreeArrayOffset for the same reason.  Both
+   false; YFgk's fh_Hoff (YFgk.v:157) wants RELv + class_size <= kFreeArrayOffset for the same reason.  Both
    instances fit: 2 ^ 31 at cgif, kFreeArrayOffset at cf.  Lane B2 uses the same premise in EnqGbase. *)
 Definition rmaxd_ok : Prop := 2 ^ 31 <= RMAXD <= kFreeArrayOffset.
 Definition di_rview_x_t : Prop :=
@@ -322,7 +325,7 @@ End rd.
    COUNT-0 batch arm (its RIx demands 1 <= count).  H2 restates it over [ARXr] and [DRq], with fuel [length P]
    and that arm (0x3477c ld s6 = count, 0x34780 beqz -> 0x347a8; the shell is DMrec.v's module RZ).
    H2 also writes the twins of the three places that fix the class-24 region bound at the LITERAL 2 ^ 31 -
-   DMrec.RZ.fh_Hb (DMrec.v:94), YFhc.fh_Hb (YFhc.v:93) and the s7 step they carry (DGif1db.v:198) - restated as
+   DMrec.RZ.fh_Hb (DMrec.v:86), YFhc.fh_Hb (YFhc.v:93) and the s7 step they carry (DGif1db.v:198) - restated as
    b + kBatchBytes <= ly_space ly + region_off kBatchClass + RMAXD (reviewer RevIF2, finding 3; the class
    computation at 0x347bc-0x347c4, bits 32..36 of b - base, stays 24 for every RMAXD <= 2 ^ 32). *)
 Section dr.
@@ -337,7 +340,7 @@ Variable RMAXD : Z.
 Definition DRSTACK_X : Z := 2176.
 
 (* Recycle calls DoRecycle with a0 = inst + o_quar, a1 = Recycle's sp (the temp list), a2 = T + t_cache
-   (DMseg_rj.at_RJX, DMseg_rj.v:139-145; DMdeq.ATDR, DMdeq.v:194-208).  The model premises are the instance's:
+   (DMseg_rj.at_RJX, DMseg_rj.v:139-145; DMdeq.ATDR, DMdeq.v:200-214).  The model premises are the instance's:
    [ARXr] at the cut, [DRq] with every chunk and every batch object of [P] still to recycle.
    [inst = as_inst B] is NOT redundant: DoRecycle overwrites a0 at 0x34708 and builds the allocator address as a
    CONSTANT with auipc at 0x3471c / 0x34724 (the space-base load at 0x347a8 reads A_ALLOCATOR + 32; DMrec.RZ's
@@ -435,7 +438,7 @@ forall S its zs k, DRq S its zs -> In k its -> 0 <= ck_n k < NMAXD /\ ck_extent 
    The free-array growth arm (ReturnToAllocator 0x3514c -> EnsureFreeArraySpace 0x35474) IS reached at cf and
    must be walked, through the released allocator-relation-free callee FGt.tfib_efa_spec (FGt.v:85-88): cgif
    refutes it from the invariant's free-array room (DGif1dr.v:26-30, YFfi.v:462, YG0l.return_room), but that room
-   is event-derived (the remaining event budget) and a Theorem Labs lane dropped it at cf (YG01cf.v:52-64; a Theorem Labs lane 00:0xZ), so it
+   is event-derived (the remaining event budget) and a Theorem Labs lane dropped it at cf (YG01cf.v:53-65; a Theorem Labs lane 00:0xZ), so it
    is neither a premise here nor a field.  The stack then reaches 1264 bytes (frames 48 + 64 + 128 and FGt's
    RSTACK 1024), inside KSTACK_CF = 2048.  H3's FIRST deliverable is the list of fields FGt.efa_pre's 13
    premises (FGt.v:56-79: the vm reservation, the map, the budget, the shadow presence, mf's alignment and
@@ -464,7 +467,7 @@ getr regs 13 = w64 (ly_space ly + off) /\
    take different arms), the allocated part's alignment (wr_alloc_al, YFfi.v:85, which with the RMAXD bound
    gives fh_Hoff's RELv + class_size <= kFreeArrayOffset), the mapped free array's bound and its alignment
    (wr_fa_bound, YFfi.v:86; seed atoms YFgk.v:121 and FGt.efa_pre's FGt.v:61), the count bound FGt.efa_pre asks
-   (FGt.v:60), and the growth step's room, which refutes ensure_free_array's mcheck (YG00.v:266, an IFail arm
+   (FGt.v:60), and the growth step's room, which refutes ensure_free_array's mcheck (YG00.v:268, an IFail arm
    that asafe makes False). *)
 Definition cd_model (S : astate) (c off : Z) : Prop :=
 1 <= c <= 30 /\ st_cache_inited S = true /\
@@ -494,7 +497,7 @@ amreal tfibsegs (cache_dealloc c off X) W (cfg_at tfibsegs A_CDealloc regs mem m
 
 (* CacheDealloc's model RETURNS with the state [S']: either at once, or - on the free-array growth arm, whose
    root is the request KMapFreeArray (YG00.v:267, ensure_free_array) - through a GRANTED answer of that request
-   (aGranted, YG00.v:104), the only continuation amreal follows without spinning (YG0d.v:77-84).  The consumer
+   (aGranted, YG00.v:106), the only continuation amreal follows without spinning (YG0d.v:77-84).  The consumer
    names the grant its walk saw; the only granted answer is 1 (aGranted z := z =? 1). *)
 Definition cd_returns (c z : Z) (S S' : astate) : Prop :=
 cache_dealloc c z S = IRet (tt, S') \/

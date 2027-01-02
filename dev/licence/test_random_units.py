@@ -47,6 +47,9 @@ import unittest
 import test_made_from as t
 from test_made_from import ANTHROPIC, MULTI, OWN, code, derived, far, mf, relocated
 
+TEST_DATA = ("made_from.py", "/tools/oft/rocq.py")
+TEST_NAMED = (".", "/projects")
+
 CASES = int(os.environ.get("MADE_FROM_RANDOM_UNITS", "35"))
 # seconds per case: well over the slowest of the first 3,000 (1.1 s where they were measured), and short, since a run
 # that does not end is stopped only by this limit: a case over it fails (its SIGALRM).  Each command line run of a case

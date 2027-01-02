@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/FillWinModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 156 of its 193 lines of code are new or changed and 410 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the premises of LEAF are proved by their place; the lemma HFL, which no proof
+   uses, is taken out; the faster step tactics of Lib/WalkMem.v are loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -19,6 +21,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_dimgA ZA_env ZA_trkit Z_trees_iface Z_defl_iface Z_defl_kitA Z_bkit Zg_defl_ifaceA Zg_readbufA Zg_stoA_kit Zg_stoA_head.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Z_fwA.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -85,7 +88,6 @@ Variables (Σ : rts RT) (c : Z) (Q : machine_state -> Prop).
 
 Lemma HGEOM : lo + 0x10180 <= bv_unsigned (r_sp r) /\ bv_unsigned (r_sp r) + 16 <= 2^47 /\ 0x7fff7f800000 <= lo.
 Proof. pose proof (ctx_geomB RT Σ0 L flush inp rest0 lo r me CTX) as (A1 & A2 & A3 & _). split; [exact A1| split; [exact A2| exact A3]]. Qed.
-Lemma HFL : 0 <= flush <= 5. Proof. exact (sc_fl _ _ _ _ _ _ _ _ _ CTX). Qed.
 
 Local Ltac prep DI0 m' :=
   pose proof HGEOM as (LO & SPH & LOS);
@@ -205,14 +207,16 @@ Proof.
   zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
   -
     zstep. sl. zstep. zs. name_mem mB.
-    apply (LEAF mB); first [assumption | exact MU
-        | (subst iv; replace (n <? 32768 - ds_insert X3) with true by (symmetry; apply Z.ltb_lt; lia);
-           first [unfold dsA_cells; dsred; rewrite ?EWSZ, ?EHW, ?ELA; close_cells GA | unfold dsD_cells; dsred; close_cells GD])].
+    apply (LEAF mB);
+      [subst iv; replace (n <? 32768 - ds_insert X3) with true by (symmetry; apply Z.ltb_lt; lia); unfold dsA_cells; dsred; rewrite ?EWSZ, ?EHW, ?ELA; close_cells GA
+      | subst iv; replace (n <? 32768 - ds_insert X3) with true by (symmetry; apply Z.ltb_lt; lia); unfold dsD_cells; dsred; close_cells GD
+      | first [assumption | exact MU] ..].
   -
     zstep. zstep. sl. zstep. zs. name_mem mB.
-    apply (LEAF mB); first [assumption | exact MU
-        | (subst iv; replace (n <? 32768 - ds_insert X3) with false by (symmetry; apply Z.ltb_ge; lia);
-           first [unfold dsA_cells; dsred; rewrite ?EWSZ, ?EHW, ?ELA; close_cells GA | unfold dsD_cells; dsred; close_cells GD])].
+    apply (LEAF mB);
+      [subst iv; replace (n <? 32768 - ds_insert X3) with false by (symmetry; apply Z.ltb_ge; lia); unfold dsA_cells; dsred; rewrite ?EWSZ, ?EHW, ?ELA; close_cells GA
+      | subst iv; replace (n <? 32768 - ds_insert X3) with false by (symmetry; apply Z.ltb_ge; lia); unfold dsD_cells; dsred; close_cells GD
+      | first [assumption | exact MU] ..].
 Qed.
 End RD2.
 End READ2.

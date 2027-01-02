@@ -1,45 +1,50 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two; lia's entry points first run ZArithSel's hypothesis selection
+   (Local redefinitions after its Requires); a duplicate definition deleted (one copy is kept in
+   asan_ubsan_agrees_alloc_forced_only/CkB/CkBImg.v); it now imports asan_ubsan_agrees_alloc_forced_only/CkB/CkBImg.v
+   (for asan_reserved), which holds the kept copy. *)
+(* Modified by Theorem Labs, 2026-12: its redefinition of zify_pre_extra made Local; 3 Local redefinitions
+   of tactics from Stdlib's Zify and PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the proof of a_ro_addr now applies the lemma ro_addr_4segs of
+   asan_agrees_alloc_forced_only/Lib/Image.v in place of a case split on every segment bound. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/BImg.v, SHA-256
+   5e3201cba087504f46afad1755a1a2e8c96467e9da9a7cd3423d9b8de8c8d25f; addresses, sizes and names are this target's; the
+   end of the image is a variable or a field, not a number; names of files that are joined now; comments added or
+   reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ImgTop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.CkB Require Import CkBImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec MemAnd3More RegsEquivAnd2More.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState MemAnd3More.Mem
+  RegsEquivAnd2More.Image.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Export Tgt_zlib_uncompress2_fuzzer_both.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
-Ltac zify_pre_extra ::= atop_facts.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac zify_pre_extra ::= atop_facts.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition bsegs : list Segment := Tgt_zlib_uncompress2_fuzzer_both.M.loaded_segments.
 Definition b_init_pc : N := Tgt_zlib_uncompress2_fuzzer_both.M.init_pc.
 Definition b_phdrs : PhdrInfo := Tgt_zlib_uncompress2_fuzzer_both.M.phdrs.
-
-Definition a_ro_lo   : Z := 0x10000.   Definition a_ro_hi   : Z := 0x3b000.
-Definition a_text_lo : Z := 0x3b000.   Definition a_text_hi : Z := 0xce000.
-Definition a_rw1_lo  : Z := 0xce000.  Definition a_rw1_hi  : Z := 0xd3000.
-Definition a_rw2_lo  : Z := 0xd3000.  Definition a_rw2_hi  : Z := 0x67f000.
-
-Definition asan_reserved : list (Z * Z) :=
-  [(0x10000, 0x2b000); (0x3b000, 0x93000); (0xce000, 0x5000); (0xd3000, 0x5ac000)].
-
-Lemma reservedZ_asan : reservedZ bsegs = asan_reserved.
-Proof. vm_compute. reflexivity. Qed.
-
-Lemma segments_reserved_asan :
-  segments_reserved bsegs =
-  [(Z_to_bv 64 0x10000, Z_to_bv 64 0x2b000); (Z_to_bv 64 0x3b000, Z_to_bv 64 0x93000);
-   (Z_to_bv 64 0xce000, Z_to_bv 64 0x5000); (Z_to_bv 64 0xd3000, Z_to_bv 64 0x5ac000)].
-Proof. vm_compute. reflexivity. Qed.
-
-Lemma reserved_top_asan : reserved_top (segments_reserved bsegs) = 0x67f000.
-Proof. vm_compute. reflexivity. Qed.
-
-Lemma a_seg_flags :
-  map (fun s => (Z.of_N (seg_base s), Z.of_N (seg_size s), seg_readable s, seg_writable s, seg_executable s)) bsegs
-  = [(0x10000, 0x2b000, true, false, false); (0x3b000, 0x93000, true, false, true);
-     (0xce000, 0x5000, true, true, false); (0xd3000, 0x5ac000, true, true, false)].
-Proof. vm_compute. reflexivity. Qed.
 
 Lemma a_find_segment_1 : forall z, 0 <= z ->
   find_segment bsegs z 1 =
@@ -53,13 +58,8 @@ Proof. intros z Hz. reflexivity. Qed.
 Lemma a_ro_addr : forall a : word,
   ro_addr bsegs a = ((0x10000 <=? bv_unsigned a) && (bv_unsigned a <? 0xce000))%bool.
 Proof.
-  intros a. unfold ro_addr. rewrite a_find_segment_1 by (pose proof (bv_unsigned_in_range 64 a); lia).
-  pose proof (bv_unsigned_in_range 64 a) as R.
-  destruct (Z.leb_spec0 0x10000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x3b000);
-  destruct (Z.leb_spec0 0x3b000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0xce000);
-  destruct (Z.leb_spec0 0xce000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0xd3000);
-  destruct (Z.leb_spec0 0xd3000 (bv_unsigned a)); destruct (Z.leb_spec0 (bv_unsigned a + 1) 0x67f000);
-  destruct (Z.ltb_spec0 (bv_unsigned a) 0xce000); cbn; try reflexivity; lia.
+  intros a. pose proof (bv_unsigned_in_range 64 a) as [R _].
+  eapply ro_addr_4segs; [exact (a_find_segment_1 _ R)|..]; first [reflexivity | lia].
 Qed.
 
 
@@ -103,6 +103,9 @@ Lemma ref_mrd_overlay : forall m (x : word),
   (bv_unsigned x + 1 <= 0x10000 \/ 0x67f000 <= bv_unsigned x)%Z -> mrd bsegs m x = m x.
 Proof. intros m x Hx. unfold mrd. destruct (m x); [reflexivity|]. apply ref_seg_rom_none. exact Hx. Qed.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF.
-Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.ExecF.
 Notation rng_aimg RNG := (rng RNG 0x10000 0x66f000).
+
+(** This build's image end, for the shared definitions and lemmas that name it. *)
+#[export] Instance b_top : ImgTop.imgTopT := ImgTop.mk_top 0x67f000 eq_refl.

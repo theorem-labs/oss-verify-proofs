@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1p.v and A/AD1q.v, with their module paths changed and their addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1p.v's argc <> 2 branch, A/AD1q.v's tfib_srealizesX and A/FSTfibParts.v's run-ceiling instantiation, over the twins of lib/BudgetWit/AW at the 16 GiB limit, as libreac/fuzz_identity's lib/BudgetWit/AsanWitness.v is made; adds the budget-premise witness for the ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch); the budget premise read over the run's segments with the vDSO pair (YK18_w.srealizes_never_refused_run), as libreac/fuzz_pcap's and omx-clap-core/fuzz_manifest's copies of this file have it). *)
+(* Modified by Theorem Labs, 2026-12: one unused import removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -22,7 +23,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import Y
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import YA0e_w YA0d_w YA0f_w YA02_w YA00_w YA0h_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB12.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB1h_w AB1k_w YB1j_w AB1p_w AB1l_w.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB05_w AB01r_w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB01r_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG0f YG00 YG01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import YG0n_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AF0m.

@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/F_pop_arg.v,
+   SHA-256 c96f12ebaea749f5b351c0b064f13140f8a8c99eaf24fb968492edf3734e6292, with the same code but for folder names. *)
 (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)

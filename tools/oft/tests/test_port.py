@@ -20,6 +20,29 @@ from oft import facts, generate, layout, nsrename, paths, port
 from oft.tests import helpers, test_nsrename
 from oft.tests.test_fetch_check import HAVE_ZSTD, make_release
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_FOLDERS = (
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_SCANS = {
+    "/tools/oft": {
+        "except": {
+            "/tools/oft/tests": "tests, which the copies of PortBranchCase and PortBranchNamespaceCase leave out",
+        },
+    },
+}
+TEST_NAMED = (
+    "/docs/statements.md",
+    "/docs/versioning.md",
+    "/oft",
+    "/tests",
+    "/tools",
+    ".",
+    "README.md",
+)
+NO_ACTION_SKIP_REASONS = ("zstd is not installed",)
+
 OFT = os.path.dirname(os.path.abspath(port.__file__))   # tools/oft
 PORT_CHECK = os.path.join(OFT, "ci", "port-check.sh")
 

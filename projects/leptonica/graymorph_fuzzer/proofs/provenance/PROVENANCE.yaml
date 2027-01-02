@@ -204,6 +204,9 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'gc_cc in lib/K5/AS/StartupCoGenCheck.v, and gc_m, gc_row and gc_one in lib/K5/AS/StartupCoGen.v: lib/K5/AS/StartupCoGen.v
+    of leptonica/edge_fuzzer, projects/leptonica/edge_fuzzer/proofs/, at theorem-labs/oss-verify-proofs commit 07c9dc0b0c67ecc958335a5a694601b3276fb07c'
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh

@@ -58,6 +58,8 @@
    32, 40, 48, 56, 104, 144 are LENGTHs (node field and frame offsets); 2 ^ 64 - 1 is the WORD -1; 2 ^ 44, 2 ^ 47, 2 ^ 54,
    4096 and 16560 are DERIVED / LENGTH bounds (shadow span, address space, capacity, page, STK_parse_items' leaf part);
    register and atom indices are DERIVED (the engine's numbering). No ADDRESS: every pc is VAL A_TEXT + PIAT PI_O_*. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; tauto gets no hypothesis
+   where it needs none. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -139,7 +141,8 @@ apply (pa_entry_st_ok_full (fx := fy) (L := B_prog_listing) (PI := PI_prog_B)).
   apply regs_ok_pin; [apply regs_ok_pin; [apply regs_ok_pin; [apply regs_ok_Eimg_Ereg| |]| |]| |];
   try (intros X; discriminate X).
   + rewrite H22, D19 by lia. reflexivity.
-  + rewrite H24, (pi_denot_shx E (SOff 19 40) SHADOW_OFF (v + 40) (D19 40 ltac:(lia)) E26) by (unfold SHADOW_OFF; lia).
+  + rewrite H24, (pi_denot_shx E (SOff 19 40) SHADOW_OFF (v + 40) (D19 40 ltac:((clear - Hv; lia))) E26) by
+  (unfold SHADOW_OFF; (clear - Hv; lia)).
     reflexivity.
   + rewrite H10. reflexivity.
 - vm_compute. reflexivity.
@@ -881,11 +884,13 @@ destruct res as [[t r] |].
   pose proof HSRC as (HGt & Ht4 & Htc & Htam & Htra & Hhull).
   pose proof HINc as (Vp & Ve & Vd & Hrwq & Hq8 & Ht0 & Htl & Hple & Hlen & HGx & Hdqt & Hd032).
   rewrite Hlen in Htc, Htam, Htra, Hhull.
-  assert (FQ : forall x, q <= x < q + 24 -> av_F v x) by (intros x Hx; split; lia).
-  assert (FT : forall x, text <= x < text + len -> av_F v x) by (intros x Hx; split; lia).
+  assert (FQ : forall x, q <= x < q + 24 -> av_F v x) by (intros x Hx; split;
+  (clear - Hspq Hqe A3 A4 A5 A6 C1 HSTK Hx Hqv; lia)).
+  assert (FT : forall x, text <= x < text + len -> av_F v x) by (intros x Hx; split; (clear - TLb1 C1 Ht4 Hx Htv; lia)).
   assert (FSH : forall x, 0 <= x < 2 ^ 47 -> av_F v (shadow_of_addr SHADOW_OFF x)).
   { intros x Hx. unfold shadow_of_addr. pose proof (Z.div_pos x 8 ltac:(lia) ltac:(lia)).
-    pose proof (Z.div_lt_upper_bound x 8 (2 ^ 44) ltac:(lia) ltac:(lia)). unfold kHighMemBeg, SHADOW_OFF in *. split; lia. }
+    pose proof (Z.div_lt_upper_bound x 8 (2 ^ 44) ltac:(lia) ltac:(lia)). unfold kHighMemBeg, SHADOW_OFF in *.
+    split; (clear - H H0 Hvsh Hx; lia). }
   assert (HIN1 : pj_in_okR SEGS (rdW Wc (ms_mem ms)) q text len pc (Z.of_nat d + 1) tb).
   { split; [apply (pi_val_agr SEGS (av_F v) _ _ _ _ _ AGR); [intros kk Hkk; apply FQ; lia | exact Vp]|].
     split; [apply (pi_val_agr SEGS (av_F v) _ _ _ _ _ AGR); [intros kk Hkk; apply FQ; lia | exact Ve]|].
@@ -914,19 +919,19 @@ destruct res as [[t r] |].
     pose proof (Z.div_pos text 8 ltac:(lia) ltac:(lia)).
     pose proof (Z.div_lt_upper_bound (text + len - 1) 8 (2 ^ 44) ltac:(lia) ltac:(lia)).
     pose proof (Z.div_pos (SHADOW_OFF + text / 8) 8 ltac:(unfold SHADOW_OFF; lia) ltac:(lia)).
-    unfold kHighMemBeg, SHADOW_OFF in *. split; lia. }
+    unfold kHighMemBeg, SHADOW_OFF in *. split; (clear - TLb1 C1 Hs0 H Hvsh; lia). }
   (* the container with its new member, at the store's memory (PItems_shape.v pis_snoc, then the n field) *)
   assert (SAME1 : forall x, 4096 <= x < YM05.alloc_ceiling -> ~ (v <= x < v + 56) ->
     pis_same SEGS (rdW Wc memc) (rdW Wc (ms_mem ms)) x)
-    by (intros x Hx Hxv; apply (av_same_agr (av_F v) _ _ x AGR); split; lia).
+    by (intros x Hx Hxv; apply (av_same_agr (av_F v) _ _ x AGR); split; (clear - C1 Hx Hxv; lia)).
   assert (Hh1 : pj_hdrR SEGS (rdW Wc (ms_mem ms)) v (5 + pis_oz o) 0 0 kids keys (Z.of_nat n + 1) (Z.of_nat cap)).
   { rewrite <- av_ty. apply (pis_hdr_n SEGS (rdW Wc memc) (rdW Wc (ms_mem ms)) v _ 0 0 kids keys (Z.of_nat n) (Z.of_nat cap)
       (Z.of_nat n + 1) Hh); [lia | exact VN1 | |].
-    - intros x Hx Hx'. unfold mbyte. rewrite (AGR x); [reflexivity | split; lia].
+    - intros x Hx Hx'. unfold mbyte. rewrite (AGR x); [reflexivity | split; (clear - Hvb Hx Hx'; lia)].
     - intros x Hx Hw. destruct (Z_lt_dec x (v + 40)) as [Hl|Hl]; [|destruct (Z_lt_dec x (v + 48)) as [Hl2|Hl2]].
       + apply (pi_wr_agr SEGS (av_F v) _ _ x AGR); [split; lia | exact Hw].
-      + apply WR1. lia.
-      + apply (pi_wr_agr SEGS (av_F v) _ _ x AGR); [split; lia | exact Hw]. }
+      + apply WR1. clear - Hl Hl2; lia.
+      + apply (pi_wr_agr SEGS (av_F v) _ _ x AGR); [split; (clear - Hvb Hx Hl2; lia) | exact Hw]. }
   assert (Hlts' : length (map snd acc ++ [t]) = Nat.succ n) by (rewrite length_app, Hlts; cbn [List.length]; rewrite Nat.add_1_r; reflexivity).
   assert (HDIKV : forall b, In b (Di ++ Dk ++ Dv) -> In b D0)
     by (intros b Hb; apply HINs; apply in_or_app; right; exact Hb).
@@ -1045,7 +1050,7 @@ destruct res as [[t r] |].
     by (intros rr z Hz ->; exact (HP z Hz)).
   assert (G : forall rr : bv 5, In rr [2; 3; 4; 8; 9; 18; 19; 20; 23; 25; 26; 27]%bv -> getr regs2 rr = getr regs rr).
   { intros rr Hr. rewrite <- (KMS rr Hr). cbn [In] in Hr.
-    let tac z := (apply (KR _ z); [apply av_cs; cbn [In]; tauto | apply bv_eq; reflexivity]) in
+    let tac z := (apply (KR _ z); [apply av_cs; cbn [In]; (clear; tauto) | apply bv_eq; reflexivity]) in
     repeat (destruct Hr as [<- | Hr];
       [first [ tac 2 | tac 3 | tac 4 | tac 8 | tac 9 | tac 18 | tac 19 | tac 20 | tac 23 | tac 25 | tac 26 | tac 27 ] |]);
     destruct Hr. }
@@ -1093,7 +1098,7 @@ destruct res as [[t r] |].
     - lia.
     - lia.
     - rewrite Eshi. lia.
-    - intros a Ha (rr & Hrr & Hra). destruct Hrr as [<- | []]. cbn [fst snd] in Hra. lia.
+    - intros a Ha (rr & Hrr & Hra). destruct Hrr as [<- | []]. cbn [fst snd] in Hra. clear - Hqv Ha Hra; lia.
     - intros b m Hb _ _. rewrite Hab. exact Hb.
     - intros a kk Hak. pose proof HLG as (_ & _ & HFc & _).
       exact (proj1 (proj2 (proj1 (Forall_forall _ _) HFc (a, kk) Hak))).

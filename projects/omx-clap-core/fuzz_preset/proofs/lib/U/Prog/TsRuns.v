@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/ct/lib/CtRepP/W_c2i_ibuf.v, with its module paths and module names changed; 330 of its 352 lines of code are new or changed and 506 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the symbolic step is the faster one of StepFast.v. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -11,6 +12,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Bytes
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Ltac cell_of_bytes bs ::=

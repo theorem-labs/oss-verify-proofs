@@ -1,4 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeCallocRt.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* libreac/fuzz_decode: the runtime-entry contracts the calloc walk consumes, at the addresses measured in this
    unit's two ASan images.  The walk of the calloc chain (the trampoline, ___interceptor_calloc and asan_calloc,
    lib/A/DecodeCallocTbl.v) steps through those three functions only; every function they call is taken as a
@@ -143,7 +144,7 @@ Definition decode_getpc_spec_A : Prop := getpc_specP tfibsegs DEC_A_GetCurrentPc
 (* ============================================================================================================
    The facts the image settles.  [img_cell segs a n v]: the image's own bytes at [a, a + n) are v, little-endian
    ([mbyte] of the empty memory is [seg_rom], the loaded segment's byte).  Each is decided by [vm_compute] against the
-   image module, through YCbq.v:2452 val_mem_of_rdword.  The four cells are the static ones the contracts and the
+   image module, through YCbq.v:2853 val_mem_of_rdword.  The four cells are the static ones the contracts and the
    walk read through: the GOT slot UnwindFast loads PageSizeCached's address from (premise [got_ps] of
    [unwind_specP]), the GOT slot and the variable asan_calloc loads the fill's target from (the pc of
    [zero_fill_specP]), and the GOT slot the interceptor loads common_flags_dont_use's address from (the byte at

@@ -8,6 +8,7 @@
    its variables renumbered ([vsh]) and its one [PVia] join state and floor replaced
    ([PlanRegen.pvia_set]); the recorded [YB01.HS_trb] and [YB03.JS_trb_band] were written against
    the released model's launch. *)
+(* Modified by Theorem Labs, 2026-12: the definitions moved to YB01rd.v, the computed join states to YB01r0.v and YB01r1.v, one file per value of CONFIG_RSEQ, and the computed hand-off states to YB01r0l.v, YB01r0g.v, YB01r1l.v and YB01r1g.v, one file per value and range of EVar 6; all are exported here. *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -20,64 +21,12 @@ Import ListNotations.
 Import AX2. Import APG.
 Open Scope Z_scope.
 
-(* the certificate's own check, at flag [r], from state [cs] under loop context [lc] *)
-Definition chk_from (r : Z) (HS : nat -> option acs) (lc : option loopctx) (cs : acs) (p : plan) : cres :=
-check TSEGS (mk_itab_ranges TSEGS startup_plan_trb_ranges) TRB NX0G YA02.LIMIT r (XNG TSEGS trb_XN1) XE0 XB0 HS
-(fun _ _ => true) 0%nat 400000%nat 3000%nat lc cs p.
-(* the same check run once by [check_coll] (YA0c.v), giving each hand-off it reaches to
-   PlanRegen's [hvisit], from [bm] (the collector's fuel left and its hand-off map) *)
-Definition coll_from (r : Z) (lc : option loopctx) (cs : acs) (p : plan) (bm : nat * list (nat * acs)) : cres * (nat * list (nat * acs)) :=
-check_coll TSEGS (mk_itab_ranges TSEGS startup_plan_trb_ranges) TRB NX0G YA02.LIMIT r (XNG TSEGS trb_XN1) XE0 XB0
-(fun _ _ => true) 0%nat 400000%nat _ hvisit 3000%nat lc cs p bm.
-Definition chk (r : Z) (HS : nat -> option acs) (p : plan) : cres :=
-chk_from r HS None (init_acs_of_g r TRB) p.
+From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Export YB01rd YB01r0 YB01r1 YB01r0l YB01r0g YB01r1l YB01r1g.
 
-(* 0. The plan's variables, renumbered to the new run (the probe record of this unit,
-   notes/probe-cgif__cgif_rgb_fuzzer.md, rounds P4 and P5).  The launch has two more plan
-   variables ([V_G] at 9, [V_GID] at 11, so the released [V_HW] 9 is 10 now, NX0G 10 -> 12),
-   and the run reads two auxv values no variable denotes, so its fresh variables are four
-   higher: a probe build of this unit (markers ZZVIAB_ARMS0/1) stops the unrenumbered run at
-   the band arms' [PCaseDisj (ELit 2147446784) (escale 4096 (EVar 275))] with register 10
-   holding [4096 * EVar 279], at both flags.  Two more fresh variables come between the band
-   join and the plan's [PBump 391]: with the four-shift alone, the next probe build
-   (markers ZZCONTB_END0/1) stops the run from the computed join state at [PBump 395] with the
-   counter at 397, at both flags.  Read, not chosen. *)
-Definition vsh (v : nat) : nat :=
-if Nat.ltb v 9 then v else if Nat.eqb v 9 then 10%nat
-else if Nat.ltb v 391 then (v + 4)%nat else (v + 6)%nat.
-Definition plan_sh : plan := psh vsh startup_plan_trb.
-(* 1. The plan with its join state refused: the run up to the [PVia] and the state there.
-   No hand-off lies before the [PVia]; if one did, this would stop at it and the certificate
-   would be red. *)
-Definition plan_stop : plan := pvia_set JS_STOP 0 plan_sh.
-Definition cs_via (r : Z) : acs :=
-match chk r (fun _ => None) plan_stop with CErr _ (PVia _ _ _ _ _) cs => cs | _ => JS_STOP end.
-(* 2. The join state: the join of the two arms' end states; its floor is its own counter. *)
-Definition js_of (r : Z) (cs : acs) : acs :=
-match via_arms plan_sh with
-| Some karms =>
-match via_join (fun lc c p => chk_from r (fun _ => None) lc c p) node_casedisj_g 1 cs karms with
-| Some js => js
-| None => JS_STOP
-end
-| None => JS_STOP
-end.
-(* 3. The plan with that join state, and every hand-off state of the run, collected by
-   checking the [PVia]'s continuation from the join state, which is what [check] does
-   there: in one run ([collect_handoffs1]), the map [collect_handoffs] makes in one run per
-   state it adds. *)
-Definition plan_r (js : acs) : plan := pvia_set js (nxt js) plan_sh.
-Definition cont : plan := match via_cont plan_sh with Some k => k | None => PContra end.
-Definition HSL (r : Z) (js : acs) : list (nat * acs) :=
-collect_handoffs1 120 (coll_from r None js cont) [].
-
-Definition CS_VIA_0 : acs := Eval vm_compute in cs_via 0.
-Definition CS_VIA_1 : acs := Eval vm_compute in cs_via 1.
-Definition JS_0 : acs := Eval vm_compute in js_of 0 CS_VIA_0.
-Definition JS_1 : acs := Eval vm_compute in js_of 1 CS_VIA_1.
-Definition HSL_0 : list (nat * acs) := Eval vm_compute in HSL 0 JS_0.
-Definition HSL_1 : list (nat * acs) := Eval vm_compute in HSL 1 JS_1.
-
+(* Each flag's hand-off states: the two ranges of [EVar 6] have no hand-off in common, so a look-up finds the one
+   state its hand-off has. *)
+Definition HSL_0 : list (nat * acs) := HSL_0g ++ HSL_0l.
+Definition HSL_1 : list (nat * acs) := HSL_1g ++ HSL_1l.
 Definition JS_trb_r (r : Z) : acs := if Z.eqb r 1 then JS_1 else JS_0.
 Definition startup_plan_trb_r (r : Z) : plan := plan_r (JS_trb_r r).
 Definition HSL_r (r : Z) : list (nat * acs) := if Z.eqb r 1 then HSL_1 else HSL_0.

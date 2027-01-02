@@ -11,7 +11,7 @@
      Section hypothesis, PST_unowned, is not used by that theorem (it serves fuzz_alloc_peak_reset / fail only);
    - SK fixed at a Theorem Labs lane's preset_sink_head (lib/A/PresetCfnA.v of the #102 interface, which builds on the #102 integration line since its:
      prh_ledger at thirteen arguments).
-   The one premise left is BCMP: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:265 abcmp_realizes_xm) at
+   The one premise left is BCMP: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:273 abcmp_realizes_xm) at
    the listing's __wrap_bcmp; owner: the bcmp realizer's lane, a Theorem Labs lane (its po_memcmp_cf row with the nested bcmp
    row, Reusable/YGcallCmp.v:3-6). No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

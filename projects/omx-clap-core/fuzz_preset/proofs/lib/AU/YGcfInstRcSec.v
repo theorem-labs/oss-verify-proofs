@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstRcSec.v (round-3 cf layer, field round 3; reply-rccf; file sha256 b249de0dd331) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstRcSec.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b (second hand of the lane): the SECONDARY arm of
    __asan::QuarantineCallback::Recycle's read fields over the drain's cut relation, the cf twin of
    YFf4.rs_fin_ARm (YFf4.v:1080).
@@ -98,7 +99,7 @@ intros g A Bq lo len Hn. induction A as [|[lo' len'] A IH]; cbn [app in_rangesb]
 - rewrite IH. reflexivity.
 Qed.
 
-(* copies of YFf4.v:20-48 (that file is not required here: it fixes the zify euclidean-division flag globally) *)
+(* copies of YFf4.v:22-50 (that file is not required here: it fixes the zify euclidean-division flag globally) *)
 Lemma nth_error_removelast_lt : forall {A} (l : list A) j, (S j < length l)%nat ->
 nth_error (YG00.removelast l) j = nth_error l j.
 Proof.

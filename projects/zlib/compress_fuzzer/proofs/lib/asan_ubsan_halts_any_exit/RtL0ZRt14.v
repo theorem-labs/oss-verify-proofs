@@ -6,7 +6,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.Pn
   Base Checksum Chunk ZBitsIn Inflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import
   ZRepro ZReproL0C ZReproL0D ZReproL0E.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import RtL0ZRt.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import ZRepro14 ZReproL0C14 ZReproL0E14.
 
 Unset Lia Cache.

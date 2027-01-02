@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** reac_segconf_parse_file, UBSan build (image 1696d6c34ffd): piece P2, the line driver (family F3,
     lib/U/Prog/reac_segconf_parse_file_pieces_c.v, S_P2). Written new.
 
@@ -15,7 +17,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Frame Step Tac ZBridge FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec pf_pieces_spec pfA_facts.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env refuse_c reac_segconf_parse_file_c

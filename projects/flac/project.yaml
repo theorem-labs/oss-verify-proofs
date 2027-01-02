@@ -69,3 +69,11 @@ assets:
     file: flac-src.MANIFEST.tsv
     bytes: 1661
     sha256: 9799776e7def1eff5340e70296f5fd785e3da719c73bf18011900d5374f873db
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: c0dd863a0f8f307beca7f2ee5cb4d7686a875779
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f

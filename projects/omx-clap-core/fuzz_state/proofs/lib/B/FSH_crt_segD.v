@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YE05.v, with its module paths changed; 2671 of its 2756 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA.v; 712 of its 808 lines of code are new or changed and 2660 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip 0x81b9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan-ubsan (image
    tfibsegs = lib/B/YB1v.v, the pinned fuzz_state.asan-ubsan sha256
    5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc008e51491f44c053d204): the B twin of the ASan walk of lib/B/FSH_Fn_crt.v
@@ -236,7 +238,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Variable B : asyms.
 (* the image facts of B (owner RELOC: TfibLib discharges them in the final instance; the same names and types as
-   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:297-300, with S0's single shadow-cell hypothesis) *)
+   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:300-303, with S0's single shadow-cell hypothesis) *)
 Hypothesis HSS : FsShadowSyms B.
 Hypothesis HGUAR : as_got_uar B = fs_D_GOT_uar.
 Hypothesis HUCELL : as_uar_cell B = fs_D_uar_cell.

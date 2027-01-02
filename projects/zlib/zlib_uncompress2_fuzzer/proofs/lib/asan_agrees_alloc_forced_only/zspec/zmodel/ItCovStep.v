@@ -1,11 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/ItCovStep.v, SHA-256
+   0efe7648ff3032802a5db8bf44151fe02af5d4ba398aa86fa04402e9c6498f3e; only the library's path; names of files that are
+   joined now. *)
+(* Modified by Theorem Labs, 2026-12: one lemma that nothing uses left out; loads and names of other files brought up to
+   date. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItCovBits ItCovPre ItCovMath.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Prog ZIface
+  InflateState Inftrees ItCovMathAnd3More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Prog ZIface
+  InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ModelRel.
+Import ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ItCovBits.
+Import ItCovBits ItCovMathAnd3More.ItCovPre ItCovMathAnd3More.ItCovMath.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -28,9 +39,6 @@ Lemma fill_body_eq : forall here incr huff drop next f (t : arr),
   fill_body here incr huff drop next (f, t) =
   (negb (wrap32 (f - incr) =? 0), (wrap32 (f - incr), arr_set t (next + (Z.shiftr huff drop + wrap32 (f - incr))) here)).
 Proof. intros. unfold fill_body. destruct (negb (wrap32 (f - incr) =? 0)); reflexivity. Qed.
-
-Lemma fill_hits_false_lo : forall base incr q x, x < base -> fill_hits base incr q x = false.
-Proof. intros. unfold fill_hits. destruct (Z.leb_spec base x); [lia|reflexivity]. Qed.
 
 Lemma it_fill_loop : forall here incr huff drop next (tbl : arr) (r : nat) (n : Z) (t : arr),
   0 < incr -> (1 <= r)%nat -> Z.of_nat r * incr < 2 ^ 32 -> Z.of_nat r <= n ->

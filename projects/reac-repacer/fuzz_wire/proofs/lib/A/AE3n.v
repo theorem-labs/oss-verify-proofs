@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the decimal addresses inside the format string, FMT_usage + 7 and + 9, are fuzz_grant.asan's 88332 and 88334. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE3n.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: the carried 2026-10 line on the copy from cgif_file_fuzzer's A/AE3n.v and the one that names fuzz_grant.asan's 88332 and 88334 describe libreac/fuzz_grant's A/AE3n.v, before its names GrantSyms became WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; this file writes FMT_usage + 7 and + 9 as 88033 and 88035. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -139,6 +141,8 @@ Hypothesis ASTRNLEN : astrnlen_realizesM B (pc_wrap_strnlen (as_code B)).
 Let HBcode := ts_code B TL.
 Lemma lit_usage1_range : Forall (fun z => 0 <= z < 256) lit_usage1. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
 Lemma lit_usage2_range : Forall (fun z => 0 <= z < 256) lit_usage2. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem tfib_vfprintf_usage_A1 : forall ly S (W : world tfibsegs) regs mem md ch ap s (str : list byte) L cval T,
 ecall_pre tfibsegs B ly S W regs mem md ->
 2 ^ 44 <= spZ regs -> ly_stk_lo ly + VF_STK <= spZ regs ->

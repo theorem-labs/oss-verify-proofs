@@ -1,22 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(** * HaltsUFO — example_large_fuzzer UBSan halts over the filtered run (twin of [Halts.halts_ubsan])
+(* Modified by Theorem Labs, 2027-01: files of ubsan_agrees_alloc_forced_only are loaded in place of their namesakes
+   in ubsan_halts_any_exit; comments are brought up to date. *)
+(** * HaltsUFO: the UBSan build of example_large_fuzzer halts
 
-    Submission 4's [Halts.halts_ubsan] proved the may-fail statement over the lps patch-04 spec, from the UBSan
-    build's program tree ([U.Impl_closed.impl_U_of_zlib]) exactly as [Halts.halts_plain] did from the plain
-    build's.  Since the tier-0 port the node relation is the filtered one, and [HaltsFO.halts_core_of_impl]
-    turns any build's program tree into the forced-only core; this file applies it to the UBSan build. *)
+    [HaltsFO.halts_core_of_impl] turns a build's program tree into the forced-only core; this file applies it
+    to the tree of the UBSan build ([U.Impl_closed.impl_U_of_zlib]). *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Image.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Image.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Stage.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ModelInv.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import ModelInv.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Tgt_example_large_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit Require Import HaltsFO.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_halts_any_exit.U Require Zlib_iface Zlib_closed Impl_closed.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Zlib_iface Zlib_closed
+  Impl_closed.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

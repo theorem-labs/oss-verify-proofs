@@ -50,7 +50,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -64,6 +64,8 @@ Variable Up : list (Z * Z).
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* Small helpers.                                                                                                    *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma map_eq_In_loc : forall {X Y : Type} (f g : X -> Y) (l : list X) x,
   map f l = map g l -> In x l -> f x = g x.
 Proof.
@@ -96,8 +98,8 @@ apply (AF0x.val_mem_ext (mrestrict H m) (mrestrict H' m') a w v); [|exact HV].
 intros k Hk. apply mbyte_eq_of_aview. apply HE. lia.
 Qed.
 
-(* AFex.v:19 / AFfl.v:20 pairwise_nth, inlined: lib/A/AFex.v does not compile in this tree
-   (batch_geom, AFex.v:245), so it must not be a dependency of this file. *)
+(* AFex.v:19 / AFfl.v:25 pairwise_nth, inlined: lib/A/AFex.v does not compile in this tree
+   (batch_geom, AFex.v:247), so it must not be a dependency of this file. *)
 Lemma pairwise_nth_loc {X} (R : X -> X -> Prop) : forall (l : list X) i j x y,
   pairwise R l -> nth_error l i = Some x -> nth_error l j = Some y -> (i < j)%nat -> R x y.
 Proof.

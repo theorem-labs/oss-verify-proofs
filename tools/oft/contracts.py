@@ -113,15 +113,15 @@ def fact_ids(repo, units, commits):
 
 
 def load_facts(repo, commit, facts_at):
-    """{build: (path, object id, [symbols.Sym])} of each symbol fact facts_at lists ({build: (path, object id)}) at
-    commit, read by one git.  keys.NoKey for a fact over symbols.CAP and one that does not parse."""
+    """{build: (path, object id, stripped sha256, [symbols.Sym])} of each symbol fact facts_at lists ({build: (path,
+    object id)}) at commit, read by one git.  keys.NoKey for a fact over symbols.CAP and one that does not parse."""
     data = blobs(repo, [oid for _path, oid in facts_at.values()])
     out = {}
     for build, (path, oid) in facts_at.items():
         try:
             if len(data[oid]) > symbols.CAP:
                 raise ValueError("%d bytes, over the %d-byte cap" % (len(data[oid]), symbols.CAP))
-            out[build] = (path, oid, symbols.parse(data[oid].decode("utf-8"))[1])
+            out[build] = (path, oid, *symbols.parse(data[oid].decode("utf-8")))
         except (ValueError, UnicodeDecodeError) as e:
             raise keys.NoKey("%s at %s: %s" % (path, commit, e))
     return out
@@ -131,7 +131,7 @@ def symbol_tables(loaded, commit):
     """{build: symbols.Table} of each symbol fact loaded (load_facts) at commit: what symbols.resolve resolves a
     reference against.  keys.NoKey for one whose names give one identifier twice."""
     tables = {}
-    for build, (path, _oid, rows) in loaded.items():
+    for build, (path, _oid, _sha256, rows) in loaded.items():
         try:
             tables[build] = symbols.table(rows)
         except ValueError as e:

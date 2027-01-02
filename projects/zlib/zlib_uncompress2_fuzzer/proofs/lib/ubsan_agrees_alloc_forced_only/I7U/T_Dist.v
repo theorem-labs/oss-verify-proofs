@@ -1,20 +1,35 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require IConj.
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/I7U/T_Dist.v, SHA-256
+   2da775e8ab0aa587f050ddad95dbdf36b759378fd11d6168b22bcd8e070692ae; stated over the image's own segments in place of
+   one run's; names of files that are joined now; lemmas name the section variables that they use. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require ZIface InflateState InflateInv InflateInvTab.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S Require S_MatchL S_DistL.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require TBase.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Require
+OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateInvTabAndInflateInv.
+
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOkAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_MatchL.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_DistL.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.BaseAndClDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2
+  S_ZBF_general.
 
 Module T_MatchL.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
@@ -22,10 +37,17 @@ Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.microm
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_MatchL.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.TBase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_MatchL.
+Import BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -37,17 +59,20 @@ Definition L_MLOOP_T : Z := 95512.
 Definition L_MAFTER_T : Z := 95560.
 Definition L_SETLEN_T : Z := 95584.
 
-Lemma mem_u32_u8_t {RCa1 : RunCtx}  : forall M a v, mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M a v -> mem_u8 (run_segments R_segs rc_inp rc_sp rc_mb) M a v.
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma mem_u32_u8_t  : forall M a v, mem_u32 R_segs M a v -> mem_u8 R_segs M a v.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros M a v H. unfold mem_u32, mem_u8, mem_is in *.
-  pose proof (mem_is_firstn (run_segments R_segs rc_inp rc_sp rc_mb) M a (Z_to_le_bytes 4 v) 1 H ltac:(cbn; lia_std)) as H1.
+  pose proof (mem_is_firstn R_segs M a (Z_to_le_bytes 4 v) 1 H ltac:(cbn; lia_std)) as H1.
   cbn [firstn Z_to_le_bytes] in H1. exact H1.
 Qed.
+End FXG.
 
 Ltac tld1 Ha i Hr :=
   lazymatch type of Ha with mem_arr 1 _ _ ?base ?n ?f =>
   let pc := zpc in
-  Rfd pc ltac:(fun F E D => eapply (zu_lbu_arr' (run_segments R_segs rc_inp rc_sp rc_mb) _ _ _ _ _ _ _ _ _ _ base n f i);
+  Rfd pc ltac:(fun F E D => eapply (zu_lbu_arr' R_segs _ _ _ _ _ _ _ _ _ _ base n f i);
      [exact F | exact E | exact D | zhalted | exact Ha | znorm; lia | lia | apply Hr; lia | ]); znorm end.
 
 Ltac tstore_arrP fd Ha i HP HPres :=
@@ -70,21 +95,26 @@ Ltac tstore_arrP fd Ha i HP HPres :=
       end
   end.
 
-Lemma out_arr_t {RCa1 : RunCtx}  : forall M ob osz, mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz -> 0 <= ob -> 0 <= osz -> ob + osz <= two64 ->
-  exists fo, mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo /\ (forall i, 0 <= i < osz -> 0 <= fo i < 256).
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma out_arr_t  : forall M ob osz, mem_wr R_segs M ob osz -> 0 <= ob -> 0 <= osz -> ob + osz <= two64 ->
+  exists fo, mem_arr 1 R_segs M ob osz fo /\ (forall i, 0 <= i < osz -> 0 <= fo i < 256).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros M ob osz W H1 H2 H3. destruct (mem_wr_arr_exists_R M ob osz W H1 H2 H3) as [fo [A B]].
   exists fo. split; [exact A | intros i _; apply B].
 Qed.
+End FXG.
 
-Lemma mloop_w_t {RCa1 : RunCtx}  : forall (N : nat) (P : mem -> Prop) Rb l M MD T (ob osz w wn si c m : Z) (fo fw : Z -> Z),
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma mloop_w_t  : forall (N : nat) (P : mem -> Prop) Rb l M MD T (ob osz w wn si c m : Z) (fo fw : Z -> Z),
   m_halted MD = None ->
   zget_l Rb l kA1 = w + si -> zget_l Rb l kS1 = ob + c -> zget_l Rb l kA3 = w + si -> zget_l Rb l kA4 = ob + c ->
   zget_l Rb l kA2 = m ->
   1 <= m -> m <= Z.of_nat N -> m < 2147483648 -> 0 <= si -> si + m <= wn -> 0 <= c -> c + m <= osz ->
   0 < ob -> ob + osz <= 140737488355328 -> 0 < w -> w + wn <= 140737488355328 -> ZSEP (w + wn <= ob \/ ob + osz <= w) ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz -> mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M w wn fw -> (forall i, 0 <= i < wn -> 0 <= fw i < 256) ->
+  mem_wr R_segs M ob osz -> mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_arr 1 R_segs M w wn fw -> (forall i, 0 <= i < wn -> 0 <= fw i < 256) ->
   P M -> (forall M' a v, P M' -> ob <= a -> a + 1 <= ob + osz -> P (wbytes M' (w64 a) (Z_to_le_bytes 1 v))) ->
   (forall R' M' (fo' : Z -> Z),
      zget R' kA1 = w + si + m -> zget R' kS1 = ob + c + m -> zget R' kA5 = ob + c + m -> zget R' kA2 = 0 ->
@@ -92,11 +122,11 @@ Lemma mloop_w_t {RCa1 : RunCtx}  : forall (N : nat) (P : mem -> Prop) Rb l M MD 
      zget R' kS0 = zget_l Rb l kS0 -> zget R' kS2 = zget_l Rb l kS2 -> zget R' kRA = zget_l Rb l kRA ->
      zget R' kS10 = zget_l Rb l kS10 -> zget R' kS7 = zget_l Rb l kS7 -> zget R' kS9 = zget_l Rb l kS9 ->
      zget R' kS3 = zget_l Rb l kS3 -> zget R' kS11 = zget_l Rb l kS11 -> zget R' kA0 = zget_l Rb l kA0 ->
-     mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M' ob osz -> mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M' ob osz fo' -> (forall i, 0 <= i < osz -> 0 <= fo' i < 256) ->
-     mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M' w wn fw -> P M' ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_MAFTER_T (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_MLOOP_T (zupd Rb l) M MD) T.
-Proof.
+     mem_wr R_segs M' ob osz -> mem_arr 1 R_segs M' ob osz fo' -> (forall i, 0 <= i < osz -> 0 <= fo' i < 256) ->
+     mem_arr 1 R_segs M' w wn fw -> P M' ->
+     realizes R_segs (zcfg R_segs L_MAFTER_T (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_MLOOP_T (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   induction N as [|N IH]; intros P Rb l M MD T ob osz w wn si c m fo fw Hh La1 Ls2 La3 La4 La2 Hm1 Hm2 Hm31 Hsi1 Hsi2 Hc1 Hc2
     Hob1 Hob2 Hw1 Hw2 Swob Wob HOB Rfo Hwin Rfw HP HPres K; [lia|].
   zkeys. unfold L_MLOOP_T, L_MAFTER_T in *. pose proof two64_eq as TW64.
@@ -125,14 +155,17 @@ Proof.
     eapply (K R' M' fo'); try assumption; try lia.
     all: cbv [zget_l] in *; cbn [alookup Pos.eqb] in *; assumption.
 Qed.
+End FXG.
 
-Lemma mloop_o_t {RCa1 : RunCtx}  : forall (N : nat) (P : mem -> Prop) Rb l M MD T (ob osz s c m : Z) (fo : Z -> Z),
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma mloop_o_t  : forall (N : nat) (P : mem -> Prop) Rb l M MD T (ob osz s c m : Z) (fo : Z -> Z),
   m_halted MD = None ->
   zget_l Rb l kA1 = ob + s -> zget_l Rb l kS1 = ob + c -> zget_l Rb l kA3 = ob + s -> zget_l Rb l kA4 = ob + c ->
   zget_l Rb l kA2 = m ->
   1 <= m -> m <= Z.of_nat N -> m < 2147483648 -> 0 <= s -> s <= c -> c + m <= osz ->
   0 < ob -> ob + osz <= 140737488355328 ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz -> mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_wr R_segs M ob osz -> mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
   P M -> (forall M' a v, P M' -> ob <= a -> a + 1 <= ob + osz -> P (wbytes M' (w64 a) (Z_to_le_bytes 1 v))) ->
   (forall R' M' (fo' : Z -> Z),
      zget R' kA1 = ob + s + m -> zget R' kS1 = ob + c + m -> zget R' kA5 = ob + c + m -> zget R' kA2 = 0 ->
@@ -140,11 +173,11 @@ Lemma mloop_o_t {RCa1 : RunCtx}  : forall (N : nat) (P : mem -> Prop) Rb l M MD 
      zget R' kS0 = zget_l Rb l kS0 -> zget R' kS2 = zget_l Rb l kS2 -> zget R' kRA = zget_l Rb l kRA ->
      zget R' kS10 = zget_l Rb l kS10 -> zget R' kS7 = zget_l Rb l kS7 -> zget R' kS9 = zget_l Rb l kS9 ->
      zget R' kS3 = zget_l Rb l kS3 -> zget R' kS11 = zget_l Rb l kS11 -> zget R' kA0 = zget_l Rb l kA0 ->
-     mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M' ob osz -> mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M' ob osz fo' -> (forall i, 0 <= i < osz -> 0 <= fo' i < 256) ->
+     mem_wr R_segs M' ob osz -> mem_arr 1 R_segs M' ob osz fo' -> (forall i, 0 <= i < osz -> 0 <= fo' i < 256) ->
      P M' ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_MAFTER_T (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_MLOOP_T (zupd Rb l) M MD) T.
-Proof.
+     realizes R_segs (zcfg R_segs L_MAFTER_T (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_MLOOP_T (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   induction N as [|N IH]; intros P Rb l M MD T ob osz s c m fo Hh La1 Ls2 La3 La4 La2 Hm1 Hm2 Hm31 Hs1 Hs2 Hc2
     Hob1 Hob2 Wob HOB Rfo HP HPres K; [lia|].
   zkeys. unfold L_MLOOP_T, L_MAFTER_T in *. pose proof two64_eq as TW64.
@@ -173,16 +206,22 @@ Proof.
     eapply (K R' M' fo'); try assumption; try lia.
     all: cbv [zget_l] in *; cbn [alookup Pos.eqb] in *; assumption.
 Qed.
+End FXG.
 
-Definition PM {RCa1 : RunCtx}  (cx : ictx) (fin : Z -> Z) (M0 : mem) (md : Z) (st : ist) (lf cf : Z -> Z) (M : mem) : Prop :=
-  s_std cx fin M /\ mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_p cx + 8) md /\ st_rest (run_segments R_segs rc_inp rc_sp rc_mb) cx st M /\ s_ret cx st M /\ s_lo cx st M /\
-  mem_arr 2 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_p cx + 168) N_LENS lf /\ mem_arr 4 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_p cx + 1384) N_CODES cf /\
-  mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 M (fp_loop cx).
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Definition PM  (cx : ictx) (fin : Z -> Z) (M0 : mem) (md : Z) (st : ist) (lf cf : Z -> Z) (M : mem) : Prop :=
+  s_std cx fin M /\ mem_u32 R_segs M (c_p cx + 8) md /\ st_rest R_segs cx st M /\ s_ret cx st M /\ s_lo cx st M /\
+  mem_arr 2 R_segs M (c_p cx + 168) N_LENS lf /\ mem_arr 4 R_segs M (c_p cx + 1384) N_CODES cf /\
+  mpostL R_segs M0 M (fp_loop cx).
+End FXG.
 
-Lemma PM_store {RCa1 : RunCtx}  : forall cx fin M0 md st lf cf M a v,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma PM_store  : forall cx fin M0 md st lf cf M a v,
   ctx_ok ROMHI_T cx -> PM cx fin M0 md st lf cf M -> c_ob cx <= a -> a + 1 <= c_ob cx + c_osz cx ->
   PM cx fin M0 md st lf cf (wbytes M (w64 a) (Z_to_le_bytes 1 v)).
-Proof.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros cx fin M0 md st lf cf M a v CX H Ha1 Ha2.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. open_cx CX.
   dand H as (STD & Hm & SR & RET & SLO & HL & HC & HP0). open_std STD. unfold PM. icx_cbn. cbv [N_LENS N_CODES] in *.
@@ -191,8 +230,9 @@ Proof.
   zmem_transport M a (Z_to_le_bytes 1 v).
   split_conj; try assumption; try close_std; try exact HAG.
 Qed.
+End FXG.
 End T_MatchL.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require T_DistL.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.T_DistL.
 
 Module T_Match.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
@@ -200,11 +240,19 @@ Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.microm
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_MatchL.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_MatchL.
 Import T_MatchL.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.TBase.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.TBase
+  BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -228,13 +276,15 @@ Ltac close_mregs := unfold m_regs; cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS2 kS3 kA0 
                    kS1 kS9 kS4 kS6 kS9 kS7 kS5 kS10 kS11 kS0 kT3 kT4 kT5 kT6]; split_conj;
                    first [zreg | match goal with |- ?G => idtac "close_mregs FAIL" G; fail end].
 
-Theorem match_t {RCa1 : RunCtx}  : forall cx fin MD T M0 Rb l M st lf cf,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem match_t  : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_T cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = MATCH -> sinv cx st lf cf ->
   s_regs_disp cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_MATCH (zupd Rb l) M MD) T.
-Proof.
+  realizes R_segs (zcfg R_segs L_MATCH (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   pose proof SI as SI0. dand SI as (RNG_ & WIN_ & PROG_ & MODE_).
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. pose proof CX as CX0. open_cx CX.
@@ -249,7 +299,8 @@ Proof.
         match goal with H : MATCH = MATCH -> _ |- _ => exact (H eq_refl) end).
   dand HMA as (HL1 & HL16 & HO17). clear MODE_.
   unfold s_regs_disp, s_fix, s_vars in RG; icx_cbn; destr_conj RG.
-  open_kmem KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS N_CODES] in Hlens, Hcodes.
+  open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS
+    N_CODES] in Hlens, Hcodes.
   zkeysb. unfold L_MATCH, L_M08, L_M28, L_M30, L_MLEFT0, L_MLOOP_T, L_MAFTER_T, L_SETLEN_T, L_DISP, L_LEAVE_LD in *.
   cbv [JTAB_ADDR] in *. pose proof two64_eq as TW64.
   fp_frame_from HP0.
@@ -284,7 +335,7 @@ Proof.
     PM (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin M0 MATCH
        (st_upd (IST MATCH last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)
                MATCH copy (length - copy)) lf cf M' ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95560 (zupd R' []) M' MD) T).
+    realizes R_segs (zcfg R_segs 95560 (zupd R' []) M' MD) T).
   { intros R' M' copy MR G15 Hc1 Hc2 Hc3 HPM. open_mregs MR. cbv [kA5] in G15.
     clear LFT OUT SRET Hmode SREST C12 C24 C64 C68 C92 C96 C100 C104 C112 C120 C124 C128 C132 C136 C140 C144 C60 C72 C7144 Q136 Q56
           HAG ROM Wstk Wp Wob Ww FRM CST HK Hin Hlens Hcodes.
@@ -326,7 +377,7 @@ Proof.
     | inl so => zget R2 kA1 = ob + so /\ 0 <= so /\ so <= cout
     | inr si => zget R2 kA1 = w + si /\ 0 <= si /\ si + copy <= 32768 /\ w <> 0
     end ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95488 (zupd R2 []) M MD) T).
+    realizes R_segs (zcfg R_segs 95488 (zupd R2 []) M MD) T).
   { intros R2 copy src MR Q12 Q13 Q14 Hk1 Hk2 Hk3 HSRC. open_mregs MR. cbv [kA2 kA3 kA4 kA1] in Q12, Q13, Q14, HSRC.
     clear C60 C72 C7144 Q56 Q136.
     assert (Q11 : exists from, zget R2 12 = from) by (eexists; reflexivity). destruct Q11 as [from Q11].
@@ -380,7 +431,7 @@ Proof.
     | inl so => zget R' kA1 = ob + so /\ 0 <= so /\ so <= cout
     | inr si => zget R' kA1 = w + si /\ 0 <= si /\ si + copy0 <= 32768 /\ w <> 0
     end ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95480 (zupd R' []) M MD) T).
+    realizes R_segs (zcfg R_segs 95480 (zupd R' []) M MD) T).
   { intros R' copy0 src MR G12 G13 G14 Hc1 Hc2 HSRC. open_mregs MR. cbv [kA2 kA3 kA4 kA1] in G12, G13, G14, HSRC.
     assert (Q11 : exists from, zget R' 12 = from) by (eexists; reflexivity). destruct Q11 as [from Q11].
     assert (HS2 : forall copy, copy <= copy0 -> match src with inl so => zget R' 12 = ob + so /\ 0 <= so /\ so <= cout
@@ -443,7 +494,8 @@ Proof.
     - apply (sinv_bad_of _ _ _ _ SI0).
     - pose proof (meas_bad_of (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
                     (IST MATCH last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)) as MB.
-      unfold SBase.bad_of in MB. cbn [t_mode t_last t_flags t_cin t_cout t_hold t_bits t_out t_ret t_length t_offset t_extra t_lc t_dc t_lb t_db
+      unfold BaseAndClDefs.SBase.bad_of in MB. cbn [t_mode t_last t_flags t_cin t_cout t_hold t_bits t_out t_ret
+        t_length t_offset t_extra t_lc t_dc t_lb t_db
         t_ncode t_nlen t_ndist t_shave t_nx t_whave t_wnext] in MB. change (rank MATCH) with 14 in MB. clear - MB. lia.
     - unfold s_regs_disp, s_fix, s_vars; icx_cbn; zkeys; split_conj; zreg.
     - unfold k_mem, st_at, s_lo, s_ret; icx_cbn; cbv [N_LENS N_CODES BAD]; split_conj; try assumption; try close_std; try exact HAG; try sbk. }
@@ -455,7 +507,7 @@ Proof.
     m_regs u p q n ob K0 cin cout hold bits 0 R' ->
     zget R' kA2 = cp -> zget R' kA1 = w + si -> zget R' kA3 = w ->
     1 <= cp -> cp < 98304 -> 0 <= si -> si + cp <= 32768 ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95448 (zupd R' []) M MD) T).
+    realizes R_segs (zcfg R_segs 95448 (zupd R' []) M MD) T).
   { intros R' cp si MR G12 G11 G13 Hc1 Hc98 Hsi1 Hsi2. open_mregs MR. cbv [kA2 kA1 kA3] in G12, G11, G13.
     zstep Rfd. zbool.
     zstep Rfd. zbool.
@@ -496,14 +548,17 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ ?Rx _ _) _ =>
       eapply (J08 Rx (offset - (cout - cout0)) (wnext - (offset - (cout - cout0)))) end; try zreg; try lia; close_mregs.
 Qed.
+End FXG.
 
-Theorem lit_t {RCa1 : RunCtx}  : forall cx fin MD T M0 Rb l M st lf cf,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem lit_t  : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_T cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = LIT -> sinv cx st lf cf ->
   s_regs_disp cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_LIT (zupd Rb l) M MD) T.
-Proof.
+  realizes R_segs (zcfg R_segs L_LIT (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   pose proof SI as SI0. dand SI as (RNG_ & WIN_ & PROG_ & MODE_). clear WIN_ MODE_.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. pose proof CX as CX0. open_cx CX.
@@ -512,7 +567,8 @@ Proof.
   unfold RNG in RNG_; icx_cbn; cbv [N_CODES N_LENS] in RNG_; destr_conj RNG_.
   unfold PROG, Wm in PROG_; icx_cbn. dand PROG_ as (PR1 & PR2 & PR3).
   unfold s_regs_disp, s_fix, s_vars in RG; icx_cbn; destr_conj RG.
-  open_kmem KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS N_CODES] in Hlens, Hcodes.
+  open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS
+    N_CODES] in Hlens, Hcodes.
   zkeysb. unfold L_LIT, L_LEAVE_L0, L_LEAVE_LD2, L_REDISP in *. cbv [JTAB_ADDR] in *. pose proof two64_eq as TW64.
   fp_frame_from HP0.
   open_K K. clear KD KRD1 KB0 KB5 KB5B KB1 KL KLL KRT.
@@ -562,18 +618,25 @@ Proof.
     replace (osz - (cout + 1)) with (osz - cout - 1) by lia.
     split_conj; try assumption; try close_std; try exact HAG; try exact SREST; try sbk.
 Qed.
+End FXG.
 
-Theorem arm_MATCH_t {RCa1 : RunCtx}  : arm_stmt L_MATCH MATCH.
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem arm_MATCH_t  : arm_stmt L_MATCH MATCH.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   eapply match_t; try eassumption. dand RG as (A & B & _). split; [exact A | exact B].
 Qed.
+End FXG.
 
-Theorem arm_LIT_t {RCa1 : RunCtx}  : arm_stmt L_LIT LIT.
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem arm_LIT_t  : arm_stmt L_LIT LIT.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   eapply lit_t; try eassumption. dand RG as (A & B & _). split; [exact A | exact B].
 Qed.
+End FXG.
 End T_Match.
 
 Module T_DistX.
@@ -582,12 +645,21 @@ Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.microm
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInvTab.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_DistL.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv InflateInvTabAndInflateInv.InflateInvTab.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import S_ZBF_general.S_Fast1
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_DistL.
 Import T_Match.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.T_DistL.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.TBase.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.TBase
+  BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -613,13 +685,15 @@ Ltac close_xregs := unfold x_regs; cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS2 kS3 kA0 
 Ltac kcbv_in H := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS2 kS3 kA0 kA1 kA2 kA3 kA4 kA5 kA6 kA7
                    kS1 kS9 kS4 kS6 kS9 kS7 kS5 kS10 kS11 kS0 kT3 kT4 kT5 kT6] in H.
 
-Theorem distext_t {RCa1 : RunCtx}  : forall cx fin MD T M0 Rb l M st lf cf,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem distext_t  : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_T cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = DISTEXT -> sinv cx st lf cf ->
   x_entry cx st Rb l -> zget_l Rb l kA4 = t_extra st -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_DXBODY_T (zupd Rb l) M MD) T.
-Proof.
+  realizes R_segs (zcfg R_segs L_DXBODY_T (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG La4 KM K.
   pose proof SI as SI0. dand SI as (RNG_ & WIN_ & PROG_ & MODE_). clear WIN_.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. pose proof CX as CX0. open_cx CX.
@@ -633,7 +707,8 @@ Proof.
         match goal with H : DISTEXT = DISTEXT -> _ |- _ => exact (H eq_refl) end).
   dand HDE as (HX15 & HL1 & HL16 & HO16). clear MODE_.
   unfold x_entry, s_fix in RG; icx_cbn; destr_conj RG.
-  open_kmem KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS N_CODES] in Hlens, Hcodes.
+  open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [LFT OUT]. icx_cbn. cbv [N_LENS
+    N_CODES] in Hlens, Hcodes.
   zkeysb. unfold L_DXBODY_T, L_DXSM_T, L_DXLOOP_T, L_DXE8_T, L_LVX_XD_T, L_LEAVE_LD2, L_MATCH in *. cbv [JTAB_ADDR] in *.
   pose proof two64_eq as TW64.
   fp_frame_from HP0.
@@ -649,16 +724,16 @@ Proof.
     cin <= ci -> ci <= n -> 0 <= B -> B <= 40 -> 0 <= H -> H < 2 ^ B -> B <= 8 * ci ->
     8 * (n - ci) + B <= 8 * (n - cin) + bits -> 0 <= off -> off < 98304 ->
     s_std (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin M' ->
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 8) DISTEXT ->
-    st_rest (run_segments R_segs rc_inp rc_sp rc_mb) (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
+    mem_u32 R_segs M' (p + 8) DISTEXT ->
+    st_rest R_segs (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
       (IST DISTEXT last flags ci cout H B out ret length off extra lc dc lb db ncode nlen ndist shave nx whave wnext) M' ->
     s_ret (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
       (IST DISTEXT last flags ci cout H B out ret length off extra lc dc lb db ncode nlen ndist shave nx whave wnext) M' ->
     s_lo (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
       (IST DISTEXT last flags ci cout H B out ret length off extra lc dc lb db ncode nlen ndist shave nx whave wnext) M' ->
-    mem_arr 2 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 168) 320 lf -> mem_arr 4 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 1384) 1444 cf ->
-    framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X [(u - 1024, 1024); (u, 112); (p, 7176); (ob, osz)]) M' ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95240 (zupd R' []) M' MD) T).
+    mem_arr 2 R_segs M' (p + 168) 320 lf -> mem_arr 4 R_segs M' (p + 1384) 1444 cf ->
+    framed (fun X => mpostL R_segs M0 X [(u - 1024, 1024); (u, 112); (p, 7176); (ob, osz)]) M' ->
+    realizes R_segs (zcfg R_segs 95240 (zupd R' []) M' MD) T).
   { intros R' M' ci H B off XR G14 G12 G26 G24 G20 G10 Hc1 Hc2 HB1 HB2 HH1 HH2 HBc HWm Ho1 Ho2 STD' Hm' SR' RET' SLO' HL' HC' HAG'.
     open_xregs XR. kcbv_in G14; kcbv_in G12; kcbv_in G26; kcbv_in G24; kcbv_in G20; kcbv_in G10.
     clear Q136 Q56 Hback ROM Wstk Wp Wob Ww FRM CST HK Hin Hmode SREST SRET LFT OUT Hlens Hcodes HAG SBK.
@@ -682,7 +757,7 @@ Proof.
     x_regs u p ob K0 cout R' ->
     zget R' kA3 = q + ci -> zget R' kS7 = n - ci -> zget R' kA1 = B -> zget R' kS9 = H -> zget R' kA4 = extra ->
     cin <= ci -> ci <= n -> extra <= B -> B <= 40 -> 0 <= H -> H < 2 ^ B -> B <= 8 * ci -> B = bits + 8 * (ci - cin) ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95168 (zupd R' []) M MD) T).
+    realizes R_segs (zcfg R_segs 95168 (zupd R' []) M MD) T).
   { intros R' ci H B XR G14 G24 G12 G20 G15 Hc1 Hc2 HxB HB40 HH1 HH2 HBc HB.
     open_xregs XR. kcbv_in G14; kcbv_in G24; kcbv_in G12; kcbv_in G20; kcbv_in G15. clear KLL2.
     repeat match goal with H : forall i : Z, _ |- _ => clear H end.
@@ -772,11 +847,14 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ ?Rx _ _) _ => eapply (JE8 Rx cin hold bits) end; try zreg; try lia.
     close_xregs.
 Qed.
+End FXG.
 
-Theorem arm_DISTEXT_t {RCa1 : RunCtx}  : arm_stmt L_DISTEXT DISTEXT.
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem arm_DISTEXT_t  : arm_stmt L_DISTEXT DISTEXT.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
-  pose proof KM as KM0. open_kmem KM. destruct SAT as [Hmode SREST].
+  pose proof KM as KM0. open_kmem_general KM. destruct SAT as [Hmode SREST].
   pose proof SREST as SR0. unfold st_rest in SR0. dand SR0 as (_ & _ & _ & _ & _ & _ & C100 & _).
   dand RG as (FIX & VARS & _). pose proof FIX as FIX0. unfold s_fix in FIX. destr_conj FIX.
   pose proof VARS as VARS0. unfold s_vars in VARS. destr_conj VARS.
@@ -795,6 +873,7 @@ Proof.
   - exact KM0.
   - exact K.
 Qed.
+End FXG.
 End T_DistX.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -802,14 +881,22 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require Import ZIface InflateState InflateInv InflateInvTab.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S Require Import S_MatchL S_DistL.
-Import T_MatchL. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require Import T_DistL. Import T_DistX.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require Import TBase.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Import InflateInvTabAndInflateInv.InflateInv.
+Import InflateInvTabAndInflateInv.InflateInvTab.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_MatchL.
+Import S_ZBF_general.S_Fast1.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_DistL.
+Import T_MatchL. Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.T_DistL. Import T_DistX.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.TBase.
+Import BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -858,16 +945,18 @@ Ltac zbool0 := zsetreg 0 ltac:(rewrite ?mod_small_u64 by zlia;
 Ltac zbool1 := zsetreg 1 ltac:(rewrite ?mod_small_u64 by zlia;
   lazymatch goal with |- 1 = Z.b2z ?b' => replace b' with true; [reflexivity | symmetry; first [apply Z.ltb_lt; zlia | apply Z.eqb_eq; zlia]] end).
 
-Theorem dist_t {RCa1 : RunCtx}  : forall cx fin MD T M0 Rb l M st lf cf,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem dist_t  : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_T cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = DIST -> sinv cx st lf cf ->
   d_entry cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_DIST (zupd Rb l) M MD) T.
-Proof.
+  realizes R_segs (zcfg R_segs L_DIST (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   pose proof SI as SI0. dand SI as (RNG_ & WIN_ & PROG_ & MODE_). clear WIN_.
-  pose proof KM as KM0. open_kmem KM. open_std STD.
+  pose proof KM as KM0. open_kmem_general KM. open_std STD.
   assert (TLV : tables_live cx st cf).
   { assert (ML : codes_liveP (t_mode st) -> tables_live cx st cf) by mode_get MODE_.
     apply ML. rewrite Hmd. unfold codes_liveP. cbv [LEN_ DIST LIT]. lia. }
@@ -913,8 +1002,8 @@ Proof.
     0 <= bk1 -> bk1 <= 192 ->
     PM (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin M0 DIST
        (IST DIST last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf M' ->
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 7164) bk1 ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 94964 (zupd R' []) M' MD) T).
+    mem_u32 R_segs M' (p + 7164) bk1 ->
+    realizes R_segs (zcfg R_segs 94964 (zupd R' []) M' MD) T).
   { intros R' M' ci B H e bk1 XR G22 G23 G26 G30 G31 G15 G13 G20 Hbe CLS Hc1 Hc2 HbB HB40 HH1 HH2 HBc HWm Hk1 Hk2 HPM' BK1.
     open_xregs XR. kcbv_in G22; kcbv_in G23; kcbv_in G26; kcbv_in G30; kcbv_in G31; kcbv_in G15; kcbv_in G13; kcbv_in G20.
     clear Q136 Q56 HtD KL KLL2 BK SBK0 HPM0 ROM Wstk Wp Wob Ww FRM CST HK Hin Hmode SREST SRET LFT OUT Hlens Hcodes HAG.
@@ -965,7 +1054,8 @@ Proof.
       - pose proof (meas_bad_of (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
                       (IST DIST last flags ci cout (H / 2 ^ code_bits e) (B - code_bits e) out ret length offset extra
                            lc dc lb db ncode nlen ndist shave nx whave wnext)) as MB.
-        unfold SBase.bad_of in MB. cbn [t_mode t_last t_flags t_cin t_cout t_hold t_bits t_out t_ret t_length t_offset t_extra
+        unfold BaseAndClDefs.SBase.bad_of in MB. cbn [t_mode t_last t_flags t_cin t_cout t_hold t_bits t_out t_ret
+          t_length t_offset t_extra
           t_lc t_dc t_lb t_db t_ncode t_nlen t_ndist t_shave t_nx t_whave t_wnext] in MB.
         change (rank DIST) with 16 in MB. clear - MB ME1. lia.
       - unfold s_regs_disp, s_fix, s_vars; icx_cbn; zkeys; split_conj; zreg.
@@ -1000,7 +1090,7 @@ Proof.
   assert (KX1 : forall R' (H' : Z),
     zget R' kS9 = H' -> 0 <= H' -> H' < 2 ^ (bits + 8 * (n - cin)) -> bits + 8 * (n - cin) <= 14 -> bits + 8 * (n - cin) <= 8 * n ->
     x_regs u p ob K0 cout R' -> zget R' kT6 = Z.shiftl (n - cin) 32 -> zget R' kS7 = n - cin -> zget R' kS10 = q + cin -> zget R' kS3 = bits ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 95976 (zupd R' []) M MD) T).
+    realizes R_segs (zcfg R_segs 95976 (zupd R' []) M MD) T).
   { intros R' H' G20 HH1 HH2 HB14 HBn XR G32 G24 G26 G10. open_xregs XR. kcbv_in G20; kcbv_in G32; kcbv_in G24; kcbv_in G26; kcbv_in G10.
     clear J1C KD KLL2.
     pose proof SRET as SRET'. unfold s_ret in SRET'. icx_cbn.
@@ -1030,7 +1120,7 @@ Proof.
     zget R' kT3 = code_bits (rdD (Z.land (2 ^ db + -1) H)) ->
     cin <= ci -> ci <= n -> B = bits + 8 * (ci - cin) -> B <= 40 -> code_bits (rdD (Z.land (2 ^ db + -1) H)) <= B ->
     0 <= H -> H < 2 ^ B -> B <= 8 * ci ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 94656 (zupd R' []) M MD) T).
+    realizes R_segs (zcfg R_segs 94656 (zupd R' []) M MD) T).
   { intros R' ci B H XR G12 G30 G14 G6 G7 G16 G15 G17 G18 G13 G20 G31 G8 G29 Hc1 Hc2 HB HB40 HbB HH1 HH2 HBc.
     open_xregs XR. kcbv_in G12; kcbv_in G30; kcbv_in G14; kcbv_in G6; kcbv_in G7; kcbv_in G16; kcbv_in G15; kcbv_in G17;
     kcbv_in G18; kcbv_in G13; kcbv_in G20; kcbv_in G31; kcbv_in G8; kcbv_in G29.
@@ -1205,11 +1295,15 @@ Proof.
     destr_conj KP. zimps.
     eapply (JL1 R' ci' B' H'). all: jfin.
 Qed.
+End FXG.
 
-Theorem arm_DIST_t {RCa1 : RunCtx}  : arm_stmt L_DIST DIST.
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem arm_DIST_t  : arm_stmt L_DIST DIST.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hmd SI RG KM K.
   eapply dist_t; try eassumption. dand RG as (A & B & _).
   dand A as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8).
   unfold d_entry. split_conj; try assumption.
 Qed.
+End FXG.

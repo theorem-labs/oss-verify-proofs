@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b: the lemma library of the drain's
    CUT relation YGcfInstDrainR.ARcfR, in Module RL.
    rule 24: no function proved (kind: relation-level facts of the instance's cut relation; mechanical twin of the
@@ -11,12 +12,16 @@
    same script, by these substitutions and nothing else: ARmcf -> ARmcfR, amc_X -> amr_X (amc_wf -> amr_wfr),
    wfc_X -> wfr_X, WfP_cf -> WfR_cf, ARcf -> ARcfR, YG01cf.mapped_bound_cf -> YG03cf.mapped_bound_r_cf.  Sources,
     (taken by path):
-   - the fourteen laws' statements, YG0dcf.v:324-414 (Definitions AR_*_law_cf over ARcfR);
+   - the fourteen laws' statements, YG0dcf.v:326-416 (Definitions AR_*_law_cf over ARcfR);
    - YG0scf.v:30-615 (helpers and the twelve non-shadow laws' proofs);
    - YG0qcf.v:30-716 (the owned-set lemmas and AR_frame_law_ok_cf);
-   - YG0tcf.v:40-478 (fp_zones and the *_in_cf family, the zero-shadow and shadow-address zone facts).
+   - YG0tcf.v:42-480 (fp_zones and the *_in_cf family, the zero-shadow and shadow-address zone facts).
    Inside Module RL every name is the source's, so RL.X is the ARcfR twin of X.  Image-free and event-free (no event-count
    term, no event regime, no event-keyed budget appears). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; 6 line numbers in comments
+   corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -39,7 +44,7 @@ Local Open Scope Z_scope.
 Module RL.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The laws' statements over ARcfR (YG0dcf.v:324-414).                                                               *)
+(* The laws' statements over ARcfR (YG0dcf.v:326-416).                                                               *)
 Section G. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Section J.
 Variable segs : list Segment.
@@ -118,7 +123,7 @@ forall ly S Hp W mem md a, ARcfR segs B ly S Hp W mem md ->
 (exists cid pos, In (cid, pos) (frames S) /\ a = flag_addr ly cid pos)) ->
 ~ in_zr a (ly_img ly) /\ ~ in_img segs a.
 
-(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:64-77:
+(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:66-79:
    cgif's AR_frame_law (YG0d.v:445) with two changes: the owned bytes that may change are
    the hidden-head shadow bytes of Hp and Hp', and each such byte that shadow_ok_cf governs
    takes the value shadow_ok_cf at Hp' demands; the result is ARcfR at Hp', given that every
@@ -143,6 +148,8 @@ End G.
 Section j. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------- *)
 (* cf forms of cgif helpers that live outside YG0s.v.                            *)
 (* YG07.v:175, with the class window re-based on wrc_mapped_bound.               *)
@@ -788,6 +795,8 @@ Ltac show := match goal with |- ?g => idtac g end.
 Section s.
 Variable segs : list Segment.
 Variable B : asyms.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ALedger_same_cf: the layer's YG0qcf.ALedger_same_cf (YG0qcf.v:37), not a copy (the copy broke on the ledger's
    new fields; a Theorem Labs lane / Main 2026-10-30). *)
 Lemma nc_img_cf : forall ly S Hp rd a, ARmcfR B ly S Hp rd -> in_zr a (ly_img ly) -> ~ aclient_byte B ly S a.
@@ -1481,9 +1490,9 @@ End s.
 End j.
 
 (* ------------------------------------------------------------------------------------------------------------ *)
-(* YG0tcf.v:40-478 over ARcfR: the cells' footprint (fp_zones and the *_in_cf / *_nf_cf family), the zero-shadow
+(* YG0tcf.v:42-480 over ARcfR: the cells' footprint (fp_zones and the *_in_cf / *_nf_cf family), the zero-shadow
    range facts and the shadow-address zone facts.  YG0tcf's three LAWS (astack_free / astack_malloc / head frame,
-   :478 on) are NOT ported: they rest on WfP_cf-level model lemmas (YG05cf.stack_free_ok_cf) that a cut, which has
+   :480 on) are NOT ported: they rest on WfP_cf-level model lemmas (YG05cf.stack_free_ok_cf) that a cut, which has
    only WfR_cf, does not carry, and the drain's walks do not use them. *)
 #[local] Ltac ceil ::= let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold ASAN_CEIL in H2.
 Section T. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
@@ -1496,6 +1505,8 @@ Local Abbreviation cnf_of_range := (YG0t.cnf_of_range B).
 Local Abbreviation Forall_cnf_of_range := (YG0t.Forall_cnf_of_range B).
 Local Abbreviation Forall_cell_holds_agree_nf := (YG0t.Forall_cell_holds_agree_nf B).
 Local Abbreviation ahs_transfer_grow := (YG0t.ahs_transfer_grow segs B).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma nf_sec_cf : forall ly S Hp rd e a, ARmcfR B ly S Hp rd -> In e (sec_extents ly S) -> fst e <= a < fst e + snd e -> nf ly a.
 Proof.
 intros ly S Hp rd e a M He Ha. pose proof (amr_layout _ _ _ _ _ M) as LO. eapply nf_of_disjoint; [exact LO | | |exact Ha].

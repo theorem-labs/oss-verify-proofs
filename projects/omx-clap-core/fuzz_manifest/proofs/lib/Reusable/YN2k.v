@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN2k.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: equations of closed terms are computed by vm_compute before reflexivity. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia FunctionalExtensionality.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import
@@ -94,7 +95,7 @@ intros s Hc. unfold area_from_mmap, open_area, new_region, bind, get, put, ret, 
 rewrite Hc. cbn [Z.eqb ibind].
 eexists. split; [reflexivity|]. split; [reflexivity|].
 intros z Hz. rewrite (proj2 (Z.eqb_neq _ _) Hz). cbn [negb ibind].
-eexists. split; [reflexivity|]. intros z2. cbn beta. destruct (z2 =? 0); reflexivity.
+eexists. split; [reflexivity|]. intros z2. cbn beta. destruct (z2 =? 0); (vm_compute; reflexivity).
 Qed.
 Lemma am_area_BD : forall s, st_avail_meta_area_count s = 0 -> st_brk s = BrkDead ->
 am_area s = (rs <- area_from_mmap ;; if rs then open_area true else ret false) s.

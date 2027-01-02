@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* reac_served_unmark_all (reac_served_mark.c:94-107) on image A (fuzz_link.asan 0x89ed4, 1148 bytes; listing
    (internal path) (internal record, sha256 9bc7ee7c887a)): at exit, take away
    exactly the marks this run wrote that are still its own, and clear the list. a0 = m, which may be NULL. The plain
@@ -31,7 +33,7 @@
      +0x350..+0x424 the frame's magic word, meta_fill_f5 (0x55f7c) over the frame's shadow and the inline flag
                    store that releases the class-3 frame (+0x370 `ld a0, 0x1f8(s3); sb zero, 0(a0)`)
      +0x428..+0x464 restore, pop, ret.
-   That is link_spec's `unmark` (link_spec.v:457-472): for each kept name, read its alias; an interface that is
+   That is link_spec's `unmark` (link_spec.v:459-474): for each kept name, read its alias; an interface that is
    gone, or whose alias somebody changed since, is left alone; the rest get an empty alias written; then the
    whole 516-byte structure is zeroed.
 

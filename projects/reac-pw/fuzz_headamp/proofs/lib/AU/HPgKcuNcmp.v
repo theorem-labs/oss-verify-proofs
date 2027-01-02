@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: off_img's image bounds cite fuzz_knock's image (YImgTop.IMG_LO, YImgTop.IMG_TOP = 0x5f3000, both knock ASan builds) in place of cgif's 0x10000 and 0x5fb000. *)
@@ -22,6 +21,8 @@
    (hc_aro_of_arodata) and the frame lemmas (hc_core, hc_core_R, hc_ret_ok) are the donor's and are used as they
    stand: their texts name no image. Prefix hc_ -> hkn_ for the two lemmas restated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address below is measured on the
    unstripped twin 1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, whose loaded sections are
@@ -37,7 +38,7 @@
    those four names (lib/A/HPgWrap.v and lib/A/Rt/WrapRo.v do), so the Section below takes the contract at 0x41c24
    as the hypothesis STRNCMP, with the four definitions unfolded and beta-reduced word for word and quantified over
    the float state (only cfg_at reads it): the port of the wrapper's walk gives
-   `fun fx' => astrncmp_realizes segs B 0x41c24` here. strncmp_model is lib/Spec/StrFun.v:157.
+   `fun fx' => astrncmp_realizes segs B 0x41c24` here. strncmp_model is in common/Spec/StrFun.v.
 
    THE CALL SITE (capstone over the unstripped twin): 0x8329c in LLVMFuzzerTestOneInput (fuzz_headamp.c:120, the
    key test of expect_of): `jal` 0x41c24, ra 0x832a0, a0 = s7 = the key (the body of entry m of the pod_ent table

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1165 of its 1242 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): SEGMENT CB2
    (Copies) of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201), row R7-4 (a Theorem Labs lane's
    CB2, brief, the internal file brief-r74.md; plan, the internal file PLAN-cno-caw-102.md 5.2 row "CB2 Copies |
@@ -73,7 +74,7 @@
    NAMED ARGUMENT (ONE argument; not a stand-in lemma):
      IMG_SHADOW - the shadow of every byte of the image band [pa_lo, pa_hi) is present at every ARcf state, `ARcf .. ->
        pa_lo <= a < pa_hi -> aview (shadow_addr a) <> None`: the same words as CB0's B' range fact cnb0_img_shadow_vis
-       (Cno102B_E0.v :505-507; = YImgShadowCoverCf.img_shadow_vis_cf_at SEGS B pa_lo pa_hi). RE-FIT to the kit Batch 2:
+       (Cno102B_E0.v :547-549; = YImgShadowCoverCf.img_shadow_vis_cf_at SEGS B pa_lo pa_hi). RE-FIT to the kit Batch 2:
        kept_at bounds a kept global by PA's pa_lo / pa_hi (PRH_Base.v 3004a98fe2d9 :1021, :1044), no longer by
        YImgTop's IMG_LO / IMG_TOP, so the fact is stated over that band. NOT derivable from ARcf; the top supplies it
        (at the instance, YImgShadowCoverCf.img_shadow_vis_cf_at_of_cover). Only the kept_at image cases of the input's

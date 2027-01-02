@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-10: ml_malloc gets the trace's length (tr_admit_len) instead of its membership in the universe (C5 model laws). *)
 (* Modified by Theorem Labs, 2026-10: the driver's call-site view (PM_tailL) and the join state at A_CM (CM_mem, built on IMG_L: PM_tailCM) also clip out fuzz/alloc.c's statics FS_PSTAT_FP, and the loop entry discharges the library invariant LI 0 (lib_inv_init) from the image bytes of those statics in the pre-loop state (PL_pstat_img) (ported from: a working branch A/AD2e.v). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/A/AD2e.v). *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; statements and proof scripts unchanged. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -113,6 +115,12 @@ Proof. vm_compute. repeat split; reflexivity. Qed.
 Lemma rsPL_checks : regions_wf (WIN (-208) :: rsPL) = true /\ mem_atoms_lt K_PC (WIN (-208) :: rsPL) = true /\ forallb drv_win_ok (WIN (-208) :: rsPL) = true.
 Proof. vm_compute. repeat split; reflexivity. Qed.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AE2k AD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 #[local] Ltac sub_piece Hr :=
 eapply region_ok_sub; [| cbn; lia | exact Hr]; split; [reflexivity|]; split; [cbn; lia|]; split; [cbn; lia|];
@@ -172,7 +180,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).

@@ -1,11 +1,22 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; the symbolic step is the faster one of StepFast.v; slow calls of lia get only the facts that they
+   need; lia and tauto get no hypothesis where they need none. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memchr_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec WriterSpecFacts.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Definition b64r (c : Z) : Z :=
@@ -502,7 +513,7 @@ Section Loop.
   Qed.
 
   Lemma head_nil : forall pre, at_head [] pre.
-  Proof.
+Proof using DLS DQG DQL DQS DQT DTS HL0 HL8 HLEN HLO LB8.
     intros pre. unfold at_head.
     intros six pad w m x1 t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 E HD HS HP HW DM.
     pose proof (dmem_read m six pre [] DM E) as HR. cbn [app hd] in HR.
@@ -556,7 +567,7 @@ Section Loop.
           -- apply bytes_at_write_other; [exact QB|lia|rewrite length_le8; lia|].
              rewrite length_map, length_le8. lia.
           -- apply munch_write; [|lia|rewrite length_le8; lia|].
-             ++ eapply munch_weaken; [|exact MU]. unfold sub_fp. cbn [outside]. tauto.
+             ++ eapply munch_weaken; [|exact MU]. unfold sub_fp. cbn [outside]. clear; tauto.
              ++ rewrite length_le8. cbn [inside]. right. left. lia.
           -- apply wmono_write. exact WM.
           -- apply mem_inv_store; [exact MI|]. rewrite length_le8. exact HS8.
@@ -656,7 +667,8 @@ Section Loop.
           replace (6 * Z.of_nat (length six) mod 8 + 6) with (6 * Z.of_nat (length (six ++ [v])) mod 8)
             by (rewrite HK; apply bits_lt2; lia).
           rewrite <- SN.
-          eapply (advance c rest pre (six ++ [v]) 0 w' m'); [exact IH | exact E | exact HD1 | lia | lia | exact HW1 | ].
+          eapply (advance c rest pre (six ++ [v]) 0 w' m'); [exact IH | exact E | exact HD1 | (clear - HS HK; lia) |
+          (clear; lia) | exact HW1 | ].
           apply (dmem_six m' six); [exact SN | exact DM'].
         * assert (HSN : six_bytes (six ++ [v]) =
             six_bytes six ++ [Z.shiftr ((bv_unsigned w mod 64) * 64 + v) (6 * Z.of_nat (length six) mod 8 + -2) mod 256]).
@@ -669,11 +681,12 @@ Section Loop.
             rewrite HSN, length_app in B1. cbn [length] in B1. lia. }
           assert (HSq : store_ok rsegs m' (wa (q + Z.of_nat (length (six_bytes six)))) 1 = true).
           { destruct DM' as (_ & _ & _ & _ & _ & WQ & _). apply (wr_at_store_ok rsegs m' q (b64_M tb) _ 1 WQ); lia. }
-          step. rewrite (ltu_lit (18446744073709551615 - q) (Z.of_nat (length (six_bytes six)))) by lia. if_false.
+          step. rewrite (ltu_lit (18446744073709551615 - q) (Z.of_nat (length (six_bytes six)))) by
+          (clear - Q0 Q1 HN1; lia). if_false.
           step. step.
           step. rewrite (addiw_lit (6 * Z.of_nat (length six) mod 8) (-2)) by lia.
           step. step.
-          rewrite (store_byte w' (6 * Z.of_nat (length six) mod 8 + -2)) by lia.
+          rewrite (store_byte w' (6 * Z.of_nat (length six) mod 8 + -2)) by (clear - H3; lia).
           rewrite HW'.
           remember (Z.shiftr (bv_unsigned w mod 64 * 64 + v) (6 * Z.of_nat (length six) mod 8 + -2) mod 256)
             as bt eqn:Hbt.
@@ -682,7 +695,8 @@ Section Loop.
             by (rewrite HK; apply bits_ge2; lia).
           replace (Z.of_nat (length (six_bytes six)) + 1) with (Z.of_nat (length (six_bytes (six ++ [v]))))
             by (rewrite HSN, length_app; cbn [length]; lia).
-          eapply (advance c rest pre (six ++ [v]) 0 w'); [exact IH | exact E | exact HD1 | lia | lia | exact HW1 | ].
+          eapply (advance c rest pre (six ++ [v]) 0 w'); [exact IH | exact E | exact HD1 | (clear - HS HK; lia) |
+          (clear; lia) | exact HW1 | ].
           apply dmem_store; [exact DM' | exact HSN | exact HN1].
     - step. if_true. step. eapply fail_done; [|exact DM']. rewrite HD. apply scan_bad; assumption.
   Qed.

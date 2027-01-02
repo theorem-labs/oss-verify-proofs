@@ -1,10 +1,10 @@
 # Where the proofs come from
 
 The proofs were written by automated proving systems: language-model agents
-that write Rocq proof scripts. Before a proof is published, `oft check` checks
-it in the checker image, and a weekly run checks every proof again
-([checking.md](checking.md)). A proof is accepted because the Rocq kernel
-checks it, not because of who or what wrote it.
+that write Rocq proof scripts. Before a proof is published, `oft lint` and
+`oft check` check it, the second in the checker image, and a weekly run checks
+every proof again ([checking.md](checking.md)). A proof is accepted because it
+passes both, not because of who or what wrote it.
 
 ## The proving task
 

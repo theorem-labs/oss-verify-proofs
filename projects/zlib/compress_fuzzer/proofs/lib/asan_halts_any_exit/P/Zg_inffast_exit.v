@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ff_exit, which no proof uses, is taken out; the faster step tactics of
+   Lib/WalkStore.v are loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Z_infl_defs Z_infl_defs2 Z_infl_pure Z_infl_c_pure Z_infl_c_tab Zg_infl_iface Zg_inffast_defs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem RefInffast_run.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -53,60 +56,6 @@ Definition ff_exit_post (X : ictx) (w : iw) (sv : ffsave) (m : mem) : machine_st
 
 Local Ltac exit_walk FR ZS GA :=
   do 11 zs.
-
-Lemma ff_exit : forall (X : ictx) s c r sv f mm (x1 x5 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word) m,
-  ix_ok X -> ff_restored s c r -> ff_typed X s c r -> FINV X s c f -> exit_ok f = true ->
-  FFMg X s c sv (brk_s s mm) (brk_c c mm) f m ->
-  iframe X r m -> stk psegs m (ix_lo X) (ff_sp X) -> ilens m (ix_L X) s -> iwork m (ix_L X) s ->
-  munch (ix_W X) (ix_m0 X) m -> wmono psegs (ix_m0 X) m ->
-  evt psegs (ff_exit_post X (LOAD (ff_post s c r (ffx_of s c r) (ff_fin f) mm)) sv m)
-    (FFX X s c r f x1 x5 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 m).
-Proof.
-  intros X s c r sv f mm x1 x5 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 m XO HRS HT FI XOK HM FRM STK Gl Gw MU WM.
-  ffx_pose HRS HT.
-  destruct HRS as (E1 & E2 & E3 & E4 & E5 & E6).
-  destruct HT as (Pin & Pout & Rn & Rh & Rnh & Rin31 & Rp & Rl & Rpl & Rout31 & Rout & Rbeg & Bin & Bout & Bwin & Rb & Rhold
-               & Rlb & Rdb & CPL & CPD & Rws & Rwh & Rwn & Rsane & Wnone & Wz & Whas).
-  rewrite <- E1, <- E2, <- E3, <- E4 in *. clear E1 E2 E3 E4.
-  destruct FI as (Fb & Fh & Fin & Fout & Fob & Fbytes).
-  unfold exit_ok in XOK. apply Z.leb_le in XOK. rewrite shiftr3_div8 in XOK by lia.
-  destruct HM as (FR & GA & GT & ZS & Gc & Gwin & IN & OUT & MI & ARRS & LAY).
-  destruct FRM as (jf & FRM). unfold iframe_cells in FRM. unfold ix_W in MU. unfold iin in IN. unfold iout in OUT.
-  ix_open XO. unfold FFX, PC_FF_EXIT, ff_sp in *. unfold ff_frame_cells in FR.
-  assert (RH64 : 0 <= f_hold f < 2^64).
-  { split; [lia|]. eapply Z.lt_le_trans; [exact (proj2 Fh)|]. apply Z.pow_le_mono_r; lia. }
-  pose proof (av8_zlength (ix_input X) (arr_len (ix_input X)) ltac:(lia)) as LIN.
-  pose proof (iout_bytes_length (ix_rest0 X) (icset_outbuf c (f_ob f)) (f_out f) ltac:(cbn [ic_outbuf icset_outbuf]; lia)) as LOB.
-  apply (f_equal Z.of_nat) in LOB.
-  pose proof (munch_refl [(il_S (ix_L X), il_S (ix_L X) + 40); (il_As (ix_L X) + 96, il_As (ix_L X) + 108)] m) as MUf.
-  pose proof (wmono_refl psegs m) as WMf.
-
-  destruct mm as [[md [g|]]|]; cbn [brk_s brk_c] in GA, ZS; open_isA GA; open_izs ZS;
-    (zs; rewrite srliw3_small by lia; pose proof (conj (Z.div_pos (f_bits f) 8 ltac:(lia) ltac:(lia)) (Z.div_lt_upper_bound (f_bits f) 8 8 ltac:(lia) ltac:(lia))) as RQ;
-     set (q := f_bits f / 8) in *;
-     do 10 zs; rewrite clang_mask32 by (rewrite land7_mod8 by lia; Z.div_mod_to_equations; lia);
-     do 6 zs; do 14 zs; release_frame FR STK (bv_unsigned (ix_sp X) + -224); zs;
-     itr_groups MUf WMf;
-     apply evt_done; unfold ff_exit_post; do 16 eexists; split; [reflexivity|];
-     split; [exact MUf|]; split; [exact WMf|]; split; [assumption|];
-     unfold ff_post, LOAD; cbn [w_s w_c w_r];
-     unfold ff_fin; cbn [f_in f_out f_hold f_bits f_ob fset_in fset_bits fset_hold];
-     rewrite ff_giveback_bits, zmask_ones, shiftr3_div8, !ff_avail_if by (rewrite ?land7_mod8 by lia; Z.div_mod_to_equations; lia); fold q;
-     apply IMEM_intro; inorm;
-     [ exists jf; unfold iframe_cells; inorm; exact FRM
-     | exact STK
-     | eexists _, _, _, _, _; unfold izs_call_cells, izs_priv_cells, Z_ZCALLOC, Z_ZCFREE; cbn [app]; inorm; close_cells ZS
-     | constructor; inorm;
-       [ unfold isA, isA_cells; inorm; close_cells GA
-       | unfold isT, isT_cells; inorm; exact GT
-       | unfold ilens; inorm; exact Gl | unfold iwork; inorm; exact Gw | unfold icodes; inorm; exact Gc
-       | unfold iwin; inorm; unfold iwin in Gwin; exact Gwin
-       | unfold iarrs; inorm; exact ARRS | unfold ilay_ok; inorm; exact LAY ]
-     | exact IN
-     | unfold iout; erewrite iout_bytes_ext by reflexivity; exact OUT
-     | assumption | exact MU | exact WM ]).
-  all: rewrite le4_swrap32_add; do 3 f_equal; lia.
-Qed.
 
 Definition ff_brk_post (X : ictx) (s : inflate_state) (c : icall) (r : iregs) (sv : ffsave) (f : ffs) (mm : option (Z * option Z)) (m : mem)
   : machine_state -> Prop :=

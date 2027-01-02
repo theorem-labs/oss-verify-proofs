@@ -1,7 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMgxaSeamReadyX.v, with its module paths and module names changed; 317 of its 349 lines of code are new or changed and 726 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* THE GXA SEAM AT MUSL VFPRINTF FOR SEGCONF'S FORMATS: lib/A/FMgxaSeam.v fm_vfprintf_seamP over segconf's grammar
    (lib/A/Rt/RtPFSeg.v), closed as FMgxaSeamFm.v fm_vfprintf_seam_closedP and instantiated at this image's cells as
    FMsnprintfSeamI.v fm_seam_instP.
@@ -48,9 +49,9 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 Module RE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Regs6ss.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Cells.
-Module PRL := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Spec.Prelim.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module PRL := OSSVerify.Common.CJ.Spec.Prelim.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GAF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module GVA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf.

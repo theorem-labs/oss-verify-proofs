@@ -4,6 +4,8 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0w.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw; the CONFIG_RSEQ-sized auxiliary vector in the stack bounds; bytes_at_app named). *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,6 +18,7 @@ From OSSVerify.reac_repacer.fuzz_lock.images Require Import Ubsan.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN3v. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b YL0v YL0k YL0p.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -40,6 +43,8 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem src0_open_failed : forall regs mem model (e : Z),
 0 < e < 4096 ->
 m_halted model = None -> m_vm_lazy model = [] ->

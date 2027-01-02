@@ -6,6 +6,8 @@
    is not relocated to this unit's lib/Reusable.  Everything after them is new. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the line references of its ordinary comments into this library's files point at the lines they name, or name what they cite: twenty-two that named other lines are corrected, four into Reusable/YGCalloc.v, whose comment lines this change also moved, and eighteen into Reusable/YG00.v, YGAlloc.v, YG07.v, YG0d.v, YG01.v, YG0n.v and YCbq.v; eleven of these, the four into YGCalloc.v, the five into YG0d.v and one each into YGAlloc.v and YG00.v, now name what they cite in place of a line number; the sentence on how cgif refutes a NULL result now says that its references are this unit's, and the comment on calloc_addr_side calls the lines it cites in YCbq.v this unit's copy of cgif's malloc call rule, aj_malloc_at04, and says that the copy adds one admits_fix step before them, where it called them cgif's rule. The carried 2026-10 line above says that cgif's YG0u.v is not relocated to this unit's lib/Reusable; it is: lib/Reusable/YG0u.v, whose own Modified by lines say that it was copied from that file, declares malloc_gen_ns and malloc_ok_ns, and Reusable/YG05.v Requires it. This file Requires neither YG0u.v nor any module that loads it, and keeps its own copies of the two theorems of lib/Reusable/YG0u.v, which differ from those in one hypothesis name only. Its copies of the two theorems and of the tactics splits and ff04_leaf differ from cgif's file by more than the module paths that the carried line names: the theorems as lib/Reusable/YG0u.v's do, except that they keep cgif's name Hx31 where YG0u.v has Hxo, and the tactics are Local here. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 (* The allocator-model side of calloc's contract (lib/Reusable/YGCalloc.v).
 
    calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:417 [malloc]); a Theorem Labs lane's
@@ -25,7 +27,7 @@
      YGCalloc.v acalloc_realizesP and acalloc04_rule.
    - [In tr U]: the trace premise of the Allocate statement (YGAlloc.v:91).
 
-   cgif refutes a NULL result of a granted malloc path from the model law record (this unit's YCbq.v:1597-1615: YG0d.v
+   cgif refutes a NULL result of a granted malloc path from the model law record (this unit's YCbq.v:1603-1621: YG0d.v
    ml_malloc_ns gives [fst r = PNull -> ns = false], YG0d.v atok_apath_flag turns the path's flag into [ns],
    YG0d.v last_flag_true closes it).  The same argument is used here, with the law discharged by its released
    proof (cgif YG0u.v:198 malloc_ok_ns, copied below) instead of being assumed: no [model_laws] hypothesis is left.
@@ -33,7 +35,7 @@
    THE SPLIT for YGCalloc.v [acalloc04_rule]'s post (res = the returned a0, ly2 / S2 = the post's layout
    and state, S2 = snd r):
    - from the model ([calloc_model_post]): the block is not PNull; [st_nev S2 = st_nev Sc + 1] (the journal's event
-     count); [frames S2 = frames Sc]; [secs_ext Sc S2] (YCbq.v:853 secs_ext_length turns it into the journal's
+     count); [frames S2 = frames Sc]; [secs_ext Sc S2] (YCbq.v:858 secs_ext_length turns it into the journal's
      section-count bound); [Wf] of S2; [qtight Sc -> qtight S2]; the block table [blocks S2 = blocks Sc ++
      [(fst r, nm * sz)]] with the new block fresh; [blocks_bytes S2 = blocks_bytes Sc + nm * sz].
    - from the machine walk: the return configuration; the journal's AR, layout_le, wle, same_io, unchanged-memory
@@ -291,7 +293,7 @@ destruct (atok_apath _ _ _ trc r (calloc_model_atok U S nm sz tr HU HW HR Hnm Hs
 destruct r as [p S2]. unfold malloc_post in HQ. destruct HQ as (_ & Hnev & _). exact Hnev.
 Qed.
 
-(* The granted path's end satisfies malloc's post at flag true, and is not PNull (the argument of YCbq.v:1602-1615). *)
+(* The granted path's end satisfies malloc's post at flag true, and is not PNull (the argument of YCbq.v:1608-1621). *)
 Lemma calloc_granted_post : forall U S nm sz tr r,
 universe_ok U -> Wf U S -> aregime S ->
 0 <= nm -> 0 <= sz -> nm * sz < MALLOC_MAX -> blocks_bytes S + nm * sz <= LIVE_MAX -> In tr U ->
@@ -373,7 +375,8 @@ intros segs B ly S W mem md H.
 exact (conj (am_universe _ _ _ _ (proj1 H)) (am_wf _ _ _ _ (proj1 H))).
 Qed.
 
-(* The address side (YCbq.v:1607-1625, in aj_malloc_at04, this unit's copy of cgif's malloc call rule, which adds one admits_fix
+(* The address side (YCbq.v:1613-1631, in aj_malloc_at04, this unit's copy of cgif's malloc call rule, which adds one
+   admits_fix
    step before those lines): with AR at the call, the post's layout_le and AR at the post (all from the machine walk) and the
    model's block-table equation, the block table at addresses gains exactly (sptr_addr B ly2 p, n), and that address is at least 4096. *)
 Lemma calloc_addr_side : forall segs B lyc ly2 Sc S2 W mem md W2 mem2 md2 p n,

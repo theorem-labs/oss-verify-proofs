@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest (no address literal changed). *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 for fuzz_manifest; primary-region offset bounds use kFreeArrayOffset instead of 2 ^ 31; the case split over Tfib_zero_shadow no longer assumes the donor's five ranges. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import Sorting.Permutation.
@@ -27,6 +29,8 @@ Hypothesis Hst : ck_state k = CQuarantined.
 Hypothesis Hb : ck_beg k = PPrim off.
 Hypothesis Hni : ~ In (ck_beg k) (map ck_beg (q_items X)).
 Hypothesis Hci : st_cache_inited X = true.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition X1 : astate := set_chunks (del_chunk (st_chunks X) (ck_beg k)) X.
 Let c : Z := prim_class off.
 Let x : Z := off - region_off c.

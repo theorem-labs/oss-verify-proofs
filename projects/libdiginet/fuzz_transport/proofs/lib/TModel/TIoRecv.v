@@ -171,6 +171,8 @@ Ltac gk_calls_w B0 HL0 :=
   | _ => progress gk_calls B0 HL0
   end.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Lemma m_rx_gk : forall B0, length B0 = Z.to_nat W_LEN ->
   forall I F B B' n r, gkeep B0 B -> m_rx_m I F B n = Some (B', r) -> gkeep B0 B'.
 Proof.

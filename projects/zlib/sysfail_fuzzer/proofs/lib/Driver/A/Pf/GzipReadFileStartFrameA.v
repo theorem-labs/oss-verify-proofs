@@ -14,9 +14,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzOpenSA G
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA AciLocaleSA AMalloc_iface.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipOpenSystemA GzipOpenAfterA GzipReadFileFrameA.
 Import ListNotations. Local Open Scope Z_scope.
-Module H := AMalloc_iface.
-Module C := GzCallInstSA.
-Module P := TrampSysStmt.
 Local Notation wz := (Z_to_bv 64).
 Local Notation back := (wz (AddrAS.f_gz_read+1308)).
 Local Notation depth := TrampSysStmt2SA.READ_DEPTH_A.
@@ -24,9 +21,9 @@ Local Notation pin := (GzCallA.gz_locale_pinA psegsAS AciLocaleSA.LOCP_SA).
 Section Frame.
 Context {rc:runConstT}.
 Local Notation AI := AInstanceFSA.AI_SA.
-Definition pre resv := @GzOpenSA.cpreA rc (H.AHEAP AI) C.gzc_sched_repA C.gzc_rauxv_okA
-  C.gzc_sys_preA C.gzc_errno_preA C.gzc_errno_addrA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA
-  ArmStmtSA.atraces_okA (fun l=>H.aresv_ok l resv).
+Definition pre resv := @GzOpenSA.cpreA rc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI) GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_rauxv_okA
+  GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_RATPA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA
+  ArmStmtSA.atraces_okA (fun l=>OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok l resv).
 Definition cleared {ptr obj:Type} (d:DState.dstate ptr DslZlibS.zt obj) :=
   GzipReadFileFrameA.state d (DslZlibS.zt_sys (DState.d_t d)) 0.
 
@@ -38,11 +35,11 @@ Lemma push_at resv D T required ticks L R m st d lb lib fk ra sp tp fc lo B delt
 Proof.
   intros SP need budget pos deep aligned even parent inv stack.
   pose proof parent as [(_ & _ & _ & _ & cap & sc & _) _].
-  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sc) as (_ & _ & room). fold SP in cap,room.
-  eapply (GzDpostSeqA.gz_call_pre_pushA psegsAS AddrAS.img_lo AddrAS.img_hi (H.AHEAP AI)
-    C.gzc_sched_repA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA
-    C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSA.atraces_okA (fun l=>H.aresv_ok l resv)
-    (C.gzc_pre_frameA AI _ _) C.gzc_sys_pre_lawA C.gzc_sys_pushA C.gzc_errno_pushA D T required ticks L R m m st d lb lib fk ra resume sp tp fc (SP-delta) lo B).
+  destruct (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sc) as (_ & _ & room). fold SP in cap,room.
+  eapply (GzDpostSeqA.gz_call_pre_pushA psegsAS AddrAS.img_lo AddrAS.img_hi (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI)
+    GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_sys_cellsA GzCallInstSA.gzc_errno_addrA
+    GzCallInstSA.gzc_RATPA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA ArmStmtSA.atraces_okA (fun l=>OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok l resv)
+    (GzCallInstSA.gzc_pre_frameA AI _ _) GzCallInstSA.gzc_sys_pre_lawA GzCallInstSA.gzc_sys_pushA GzCallInstSA.gzc_errno_pushA D T required ticks L R m m st d lb lib fk ra resume sp tp fc (SP-delta) lo B).
   - exact parent.
   - exact need.
   - change (SP-D<=SP-delta-required);lia.
@@ -76,7 +73,7 @@ Proof.
 Qed.
 
 Lemma prepare resv D T L R m final st d lb lib fk ra sp tp fc lo B :
-  let SP:=bv_unsigned sp in let E:=C.gzc_errno_addrA tp in
+  let SP:=bv_unsigned sp in let E:=GzCallInstSA.gzc_errno_addrA tp in
   4416<=D -> pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> pin m tp ->
   munch [(SP-272,SP);(E,E+4)] m final -> wmono psegsAS m final -> mem_inv psegsAS final ->
   stk psegsAS final lo SP -> rw_cells psegsAS final E [C4 (wz 0)] ->
@@ -86,18 +83,18 @@ Proof.
   intros SP E deep entry pinned changed wm inv stack err.
   pose proof entry as [(_ & _ & _ & _ & cap & sys & _ & _ & floor & _)
     (thread & _ & even & _ & _ & _ & _ & _ & ticks & _)].
-  pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (cells & _ & room).
+  pose proof (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (cells & _ & room).
   change (ATOP+4096<=lo) in floor. pose proof (@ATOP_lo rc) as atoplo. change (ATOP_MIN<=ATOP) in atoplo. fold SP in cap,room.
-  assert (sys':C.gzc_sys_cellsA final (DslZlibS.zt_sys (DState.d_t d))).
+  assert (sys':GzCallInstSA.gzc_sys_cellsA final (DslZlibS.zt_sys (DState.d_t d))).
   { eapply SysCellsP.sys_cells_magree;[exact (DrvAgree.magree_of_munch psegsAS _ _ _ changed wm)| |exact cells].
-    intros x within. assert (P.SYS_END AddrAS.d_fabsent<=ATOP_MIN) by (apply Z.leb_le;reflexivity).
-    assert (E+4<=P.PLAN_TAB AddrAS.d_fabsent \/ P.SYS_END AddrAS.d_fabsent<=E)
+    intros x within. assert (TrampSysStmt.SYS_END AddrAS.d_fabsent<=ATOP_MIN) by (apply Z.leb_le;reflexivity).
+    assert (E+4<=TrampSysStmt.PLAN_TAB AddrAS.d_fabsent \/ TrampSysStmt.SYS_END AddrAS.d_fabsent<=E)
       by (unfold E;rewrite thread;first [left;apply Z.leb_le;reflexivity|right;apply Z.leb_le;reflexivity]).
-    change (P.PLAN_TAB AddrAS.d_fabsent<=x<P.SYS_END AddrAS.d_fabsent) in within.
+    change (TrampSysStmt.PLAN_TAB AddrAS.d_fabsent<=x<TrampSysStmt.SYS_END AddrAS.d_fabsent) in within.
     change (~(SP-272<=x<SP) /\ ~(E<=x<E+4) /\ True);intuition lia. }
   pose proof (GzipOpenSystemA.restore resv D T 272 L R st d lb lib fk lo B ra sp tp fc m final SP
     (DslZlibS.zt_sys (DState.d_t d)) 0 ltac:(lia) ltac:(lia) ltac:(lia) entry
-    ltac:(intros x away;apply changed;unfold P.errno_ivl in away;cbn [outside] in *;tauto) wm inv stack sys' err) as post.
+    ltac:(intros x away;apply changed;unfold TrampSysStmt.errno_ivl in away;cbn [outside] in *;tauto) wm inv stack sys' err) as post.
   destruct (GzipOpenAfterA.next resv D T D T L R R m st d lb lib fk ra sp tp fc lo B st
     (cleared d) final lib fc ra entry pinned post ltac:(lia) even eq_refl eq_refl (Z.le_refl _) ticks)
     as (parent & locale). split;[exact parent|]. split;[|exact locale].

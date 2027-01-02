@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK12.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK12.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ flag and the auxv; the launch's ProcInput (kernel build, exec file name, SIGPIPE disposition) and entry; the stack strings at the top of the stack VMA); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -96,8 +97,8 @@ Section c.
 (* Every lemma of this section takes the whole declared prefix of its variables, in
    order, so callers can apply it positionally whatever its proof happens to use --
    the same convention, and for the same reason, as YP08.v:482-484.  Without this,
-   discharge keeps only the variables a given proof USES, and the six positional
-   call sites in YA02.v (:715, :813, :840, :849, :880, :918, :961) are written for
+   discharge keeps only the variables a given proof USES, and the positional
+   call sites in a target's Reusable/YA02.v are written for
    the full prefix and silently land arguments in the wrong slots. *)
 Local Set Default Proof Using "All".
 Variable segs : list Segment.

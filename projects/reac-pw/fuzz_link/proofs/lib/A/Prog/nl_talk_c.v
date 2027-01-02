@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* nl_talk (reac_link_alias.c:37-93) on image A (fuzz_link.asan 0x88974, 1504 bytes; listing
    (internal path) (internal record, sha256 628c2741aace)): the library sends one request and
    reads the answer until its ACK or its RTM_NEWLINK. a0 = req, a1 = len, a2 = kind, a3 = kind_n, a4 = alias,
@@ -38,7 +41,7 @@
    arm (+0x90..+0xbc, +0x51c) is not taken under the premises (link-a/form/FORM.md (internal record, sha256 13aeff774164)
    section 4.2, the recorded answer 3): the switch cell holds 1 by AR's const law (asyms_ok.aso_const_law,
    Reusable/YG0f.v:194: `z4 (as_uar_cell B) 1`), and with `aside_room Sc [(9, 1)]` frame_alloc_9 returns frame_addr >= 4096
-   (astack_malloc_realizes YG0d.v:292-307, stack_malloc_progressP YCbq.v:803-805, frames_bounds YCbq.v:447-450). The walk
+   (astack_malloc_realizes YG0d.v:292-307, stack_malloc_progressP YCbq.v:804-806, frames_bounds YCbq.v:448-451). The walk
    needs the class-9 widening of AsanAPI.aa_stack_malloc and the frame_alloc_9 / frame_release_9 contracts (the lib/A frame,
    link-a/form/FORM.md (internal record, sha256 13aeff774164) section 10 item 7; written new, from scene's class-8 files).
 
@@ -92,7 +95,7 @@
    What does NOT carry over from the plain text:
    - errno in the write set. On image A the write set is also a premise (`ajw`), and errno is not in LA_G, not in a
      block, not in a frame: no caller could meet it. The journal and apost's `akept` already let errno change
-     (YCbq.v:359, link_amem.v akept's image clause), so the A write set drops it.
+     (YCbq.v:360, link_amem.v akept's image clause), so the A write set drops it.
    - `errno_at regs` (tp - 164) is `as_errno B`, with `as_errno B = as_tp B - 164` as a premise (gp, tp are apre's).
    - `frame_apart_gnl regs 16592` (link-a/form/FORM.md (internal record, sha256 13aeff774164) section 1a: the window is on the
      real stack above alloc_ceiling, g_nl is an image byte). The plain K and its stack probes of the receive buffer: see above.

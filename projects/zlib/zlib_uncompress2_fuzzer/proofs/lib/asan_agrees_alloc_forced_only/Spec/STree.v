@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/STree.v, SHA-256
+   4d48445658209f5175a673e8f850e1cb5dea72a6300ae77a3163ec0b0beecffb; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import List.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -37,9 +41,6 @@ Inductive steq (R : Type) : stree R -> stree R -> Prop :=
 Lemma steq_refl : forall R (t : stree R), steq t t.
 Proof. induction t; constructor; auto. Qed.
 
-Lemma sbind_ret_r : forall R (t : stree R), steq (sbind t (fun r => SRet r)) t.
-Proof. induction t; simpl; constructor; auto. Qed.
-
 Lemma sbind_assoc : forall R S T (t : stree R) (f : R -> stree S) (g : S -> stree T),
   steq (sbind (sbind t f) g) (sbind t (fun r => sbind (f r) g)).
 Proof. induction t; intros; simpl. apply steq_refl. constructor; auto. Qed.
@@ -57,21 +58,11 @@ Proof.
   - induction 1; constructor; auto.
 Qed.
 
-Lemma strel_mono : forall R1 R2 (RR RR' : R1 -> R2 -> Prop) t1 t2,
-  (forall a b, RR a b -> RR' a b) -> strel RR t1 t2 -> strel RR' t1 t2.
-Proof. induction 2; constructor; auto. Qed.
-
 Lemma strel_sbind : forall R1 R2 S1 S2 (RR : R1 -> R2 -> Prop) (SS : S1 -> S2 -> Prop)
   t1 t2 (f1 : R1 -> stree S1) (f2 : R2 -> stree S2),
   strel RR t1 t2 -> (forall r1 r2, RR r1 r2 -> strel SS (f1 r1) (f2 r2)) ->
   strel SS (sbind t1 f1) (sbind t2 f2).
 Proof. induction 1; intros; simpl; auto. constructor; auto. Qed.
-
-Lemma strel_smap : forall R1 R2 S1 S2 (RR : R1 -> R2 -> Prop) (SS : S1 -> S2 -> Prop)
-  t1 t2 (f1 : R1 -> S1) (f2 : R2 -> S2),
-  strel RR t1 t2 -> (forall r1 r2, RR r1 r2 -> SS (f1 r1) (f2 r2)) ->
-  strel SS (smap f1 t1) (smap f2 t2).
-Proof. intros. unfold smap. eapply strel_sbind; eauto. intros; constructor; auto. Qed.
 
 Lemma strel_trans_eq : forall R1 R2 (RR : R1 -> R2 -> Prop) t1 t2 t3,
   strel RR t1 t2 -> strel eq t2 t3 -> strel RR t1 t3.
@@ -96,15 +87,8 @@ Fixpoint eruns (R : Type) (o : O) (t : stree R) {struct t} : stree (O * R) :=
       end
   end.
 
-Lemma eruns_ret : forall R o (r : R), eruns o (SRet r) = SRet (o, r).
-Proof. reflexivity. Qed.
-
 Lemma eruns_vis_keep : forall R o e (k : A -> stree R),
   sel o e = None -> eruns o (SVis e k) = SVis e (fun a => eruns (upd o e a) (k a)).
-Proof. intros. simpl. rewrite H. reflexivity. Qed.
-
-Lemma eruns_vis_sel : forall R o e a (k : A -> stree R),
-  sel o e = Some a -> eruns o (SVis e k) = eruns (upd o e a) (k a).
 Proof. intros. simpl. rewrite H. reflexivity. Qed.
 
 Lemma eruns_sbind : forall R S o (t : stree R) (g : R -> stree S),
@@ -130,9 +114,6 @@ Fixpoint srun (R : Type) (o : O) (t : stree R) {struct t} : list (E * A) * O * R
   end.
 End RUN.
 
-Definition srun0 (f : E -> A) (R : Type) (t : stree R) : list (E * A) * R :=
-  let '(tr, _, r) := srun (fun (_ : unit) e => (f e, tt)) tt t in (tr, r).
-
 End STREE.
 
 Arguments SRet {E A R} r.
@@ -143,7 +124,6 @@ Arguments steq {E A R} _ _.
 Arguments strel {E A R1 R2} RR _ _.
 Arguments eruns {E A O} sel upd {R} o t.
 Arguments srun {E A O} oracle {R} o t.
-Arguments srun0 {E A} f {R} t.
 
 Declare Scope stree_scope.
 Notation "x <-- c1 ;; c2" := (sbind c1 (fun x => c2))

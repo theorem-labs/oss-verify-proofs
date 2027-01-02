@@ -14,8 +14,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipAvailFrameA GzipAvailOuterA GzipRuntimePinA
   GzipAvailInputA GzipAvailMoveA GzAvailLoadWalkPfA WriterDirectA.
 Import ListNotations. Local Open Scope Z_scope.
-Module C:=GzCallInstSA. Module W:=GzAvailLoadWalkPfA. Module I:=GzipAvailInputA.
-Module F:=GzipAvailFrameA. Module M:=GzipAvailMoveA. Module O:=GzipAvailOuterA.
 Local Notation wz:=(Z_to_bv 64). Local Notation count b:=(Z.of_nat (length b)).
 Local Notation weak:=(GzCallA.gz_locale_pinA psegsAS AciLocaleSA.LOCP_SA).
 Local Notation strong:=(GzipRuntimePinA.pin psegsAS AciLocaleSA.LOCP_SA).
@@ -50,8 +48,8 @@ Section Prepare.
 Context {rc:runConstT} (resv:list (Z*Z)).
 Local Notation AI:=AInstanceFSA.AI_SA.
 Lemma owned D T L R m st d lb lib fk ra sp tp fc lo B p g bi ii obj nin off bs :
-  F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> rep m (tbl d lib) p g ->
-  I.input m (tbl d lib) p g bi ii obj nin off bs -> In obj lib ->
+  GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> rep m (tbl d lib) p g ->
+  GzipAvailInputA.input m (tbl d lib) p g bi ii obj nin off bs -> In obj lib ->
   AddrAS.img_hi<=ab3_addr obj -> ab3_addr obj+ab3_size obj<=ATOP ->
   exists self, blocks (tbl d lib) lib p g bi obj self.
 Proof.
@@ -60,12 +58,12 @@ Proof.
     & (self & hit & addr & fits) & _ & _ & _ & _ & _ & _ & _ & _ & _ & separated & _).
   assert (member:In self lib) by (eapply bmapA_In;exact hit).
   assert (inside:In bi (GzStateBlkA.gz_ownedA g)).
-  { unfold GzStateBlkA.gz_ownedA,gz_blks. rewrite (I.input_model _ _ _ _ _ _ _ _ _ _ input). cbn;auto. }
-  pose proof (separated bi obj inside (I.input_block _ _ _ _ _ _ _ _ _ _ input)).
+  { unfold GzStateBlkA.gz_ownedA,gz_blks. rewrite (GzipAvailInputA.input_model _ _ _ _ _ _ _ _ _ _ input). cbn;auto. }
+  pose proof (separated bi obj inside (GzipAvailInputA.input_block _ _ _ _ _ _ _ _ _ _ input)).
   assert (all:In (GzCallA.to_ablockS self) (GzCallA.gz_blocksA lb lib fk))
     by (apply in_or_app;left;apply in_map,in_or_app;now right).
-  pose proof (C.gzc_aheap_above_imgA AI _ _ _ _ _ _ heap all) as start.
-  pose proof (C.gzc_aheap_below_lawA AI _ _ _ _ _ _ heap all) as (_ & _ & end_).
+  pose proof (GzCallInstSA.gzc_aheap_above_imgA AI _ _ _ _ _ _ heap all) as start.
+  pose proof (GzCallInstSA.gzc_aheap_below_lawA AI _ _ _ _ _ _ heap all) as (_ & _ & end_).
   change (AddrAS.img_hi<=ab3_addr self) in start. exists self. rewrite <-addr in *;constructor;intuition lia.
 Qed.
 
@@ -73,17 +71,17 @@ Theorem call D T L R m st d lb lib fk p g lo B
     (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word)
     (f:bvmap 5 word) (fc:bv 32) :
   let q:=bv_unsigned sp-176 in
-  let joined:=(fun u0 u1 u2 u3:word=>W.gav_join_postA p ra sp gp tp 
+  let joined:=(fun u0 u1 u2 u3:word=>GzAvailLoadWalkPfA.gav_join_postA p ra sp gp tp 
     s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11  t5 t6 f fc) in
   176<=D -> bv_unsigned a0=p -> 0<gz_size g -> (gz_err g=0 \/ gz_err g= -5) -> gz_eof g=0 ->
-  F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
   rep m (tbl d lib) p g -> GzStateBlkA.gz_in_heapA (tbl d lib) g (lb++lib) -> GzReadM.gz_rhinv g ->
   evtF psegsAS R (fun ms=>let mf:=ms_mem ms in
     exists bi ii obj self nin off bs,
-    let base:=ab3_addr obj in let moved:=M.compact bs (gz_avail_in g) off in
+    let base:=ab3_addr obj in let moved:=GzipAvailMoveA.compact bs (gz_avail_in g) off in
     (exists u0 u1 u2 u3,joined u0 u1 u2 u3 mf lo ms) /\
-    I.input m (tbl d lib) p g bi ii obj nin off bs /\ blocks (tbl d lib) lib p g bi obj self /\
-    F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
+    GzipAvailInputA.input m (tbl d lib) p g bi ii obj nin off bs /\ blocks (tbl d lib) lib p g bi obj self /\
+    GzipAvailFrameA.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
     fields mf p g nin base /\ gz_fpA R p /\
     rw_cells psegsAS mf base [CB (length bs) moved] /\ length moved=length bs /\
     firstn (Z.to_nat (gz_avail_in g)) moved=GzStateP.zbytes (gz_slice ii off (off+gz_avail_in g)) /\
@@ -93,20 +91,20 @@ Theorem call D T L R m st d lb lib fk p g lo B
       f (wz AddrAS.f_gz_avail) fc None m (seg_rom psegsAS)).
 Proof.
   intros q joined deep addr size err eof0 call pin rep0 heap read.
-  destruct (I.entry resv D T L R m st d lb lib fk ra sp tp fc lo B a0 p g deep addr ltac:(lia) err eof0 call rep0 heap read)
+  destruct (GzipAvailInputA.entry resv D T L R m st d lb lib fk ra sp tp fc lo B a0 p g deep addr ltac:(lia) err eof0 call rep0 heap read)
     as (bi & ii & obj & nin & off & bs & data & listed & above & below & raw).
   destruct (owned D T L R m st d lb lib fk ra sp tp fc lo B p g bi ii obj nin off bs call rep0 data listed above below)
     as (self & region).
   pose proof data as [model hit ilen fits pending range cursor cell len live [sh app] fd32 fd0 cap0 ag0].
   pose proof raw as (_ & _ & _ & _ & eofcell & aicell & nextcell & incell & gz & _ & _ & geo & fp & _ & _ & cover).
   pose proof call as [(_ & _ & _ & _ & _ & sys & errno & _ & floor & _) (thread & _)].
-  pose proof (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
+  pose proof (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
   change (ATOP+4096<=lo) in floor. pose proof (@ATOP_hi rc) as hi. pose proof (@ATOP_lo rc) as floor0.
-  set (base:=ab3_addr obj) in *. assert (start:0<AddrAS.img_hi /\ C.gzc_errno_addrA (wz C.gzc_RATPA)+4<=AddrAS.img_hi)
+  set (base:=ab3_addr obj) in *. assert (start:0<AddrAS.img_hi /\ GzCallInstSA.gzc_errno_addrA (wz GzCallInstSA.gzc_RATPA)+4<=AddrAS.img_hi)
     by (split;[apply Z.ltb_lt|apply Z.leb_le];reflexivity).
   assert (shadow:shz psegsAS m base (count bs) /\ amem_rng base (count bs)) by (rewrite len;auto).
   pose proof region as [_ _ _ _ _ _ hlen habove hbelow separated _].
-  eapply evtF_mono;[eapply (M.call resv D T L R m st d lb lib fk p lo B obj bs (gz_err g) (gz_avail_in g) nin off);
+  eapply evtF_mono;[eapply (GzipAvailMoveA.call resv D T L R m st d lb lib fk p lo B obj bs (gz_err g) (gz_avail_in g) nin off);
     first [exact deep|exact call|exact raw|exact listed|exact above|exact below|exact cell|exact shadow|
       solve [intros pos;exact (proj2 (cursor pos))]|lia]|].
   intros ms (join & (actual & -> & byteslen & prefix & result) & mu & wm).
@@ -120,10 +118,10 @@ Proof.
     cbn [disjoint_from]. unfold q;intuition lia. }
   assert (shadow_free:forall y,SHB<=y<HIGHMEM_LO -> outside [(q,bv_unsigned sp);(base,base+gz_avail_in g)] y).
   { intros y band. cbn [outside]. unfold amem_rng,HIGHMEM_LO,SHB,q in *;intuition lia. }
-  assert (stronger:F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp)).
-  { pose proof (O.heap_store resv D T L R st d lb lib fk lo B ra sp tp fc m mf q base (gz_avail_in g) obj
+  assert (stronger:GzipAvailFrameA.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp)).
+  { pose proof (GzipAvailOuterA.heap_store resv D T L R st d lb lib fk lo B ra sp tp fc m mf q base (gz_avail_in g) obj
       (DslZlibS.zt_errno (DState.d_t d)) ltac:(lia) call pin ltac:(unfold q;lia) listed above (Z.le_refl _) ltac:(lia)) as keep.
-    rewrite O.state_same in keep. apply keep;[|exact wm|exact valid|].
+    rewrite GzipAvailOuterA.state_same in keep. apply keep;[|exact wm|exact valid|].
     - eapply munch_weaken;[|exact mu]. intros x out;cbn [outside] in *;tauto.
     - eapply rw_cells_transport;[exact (proj1 errno)|exact mu|exact wm|].
       rewrite thread;cbn [disjoint_from cells_size csize];unfold q;intuition lia. }

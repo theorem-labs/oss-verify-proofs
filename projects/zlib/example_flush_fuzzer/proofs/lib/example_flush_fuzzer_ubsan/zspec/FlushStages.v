@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
-  Prog ZIface DeflateState Deflate InflateState Inflate InflateSync HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessFlush HarnessFlushFacts.
+  Prog ZIface DeflateState Deflate InflateState Inflate InflateSync HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessFlushFacts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -68,4 +69,3 @@ Definition fl_icall3 (c : arr) (clen n : Z) : (inflate_state * ZRet) * option Z 
 Definition fl_is3 (c : arr) (clen n : Z) : inflate_state := fst (fst (fl_icall3 c clen n)).
 Definition fl_ir3 (c : arr) (clen n : Z) : ZRet := snd (fst (fl_icall3 c clen n)).
 Definition fl_iasked3 (c : arr) (clen n : Z) : option Z := snd (fl_icall3 c clen n).
-

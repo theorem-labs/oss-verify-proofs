@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Satisfiability of the cuts of the image-A walk of LLVMFuzzerTestOneInput (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v)
    at the unit's own instance.
 
@@ -9,7 +14,7 @@
       lib_site_x, at the `jal` before RA_LLVMF) satisfies the entry cut, at every frame position.
       CONDITIONAL: the entry cut is satisfiable exactly as far as lib_pre and those premises are. In this tree lib_pre
       is shown to hold only inside the driver loop's proof, at the call it makes and under that lemma's own premises
-      (lib/A/AD1r.v:636-645, the assertion PRE inside Theorem calls_loop, which the whole-program proof reaches
+      (lib/A/AD1r.v:642-651, the assertion PRE inside Theorem calls_loop, which the whole-program proof reaches
       through loop_L_x, lib/A/AD1p.v:78); no closed lemma exhibits a state satisfying it.
    2. The simulation invariant of the loop head is satisfiable at timg_A, closed (lc_agree_sat): InitOk.v
       prologue_ok at a zero world and the empty input.
@@ -46,7 +51,7 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module IOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.InitOk.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 
 Section s. Context {rc : YM05.RunCeil}.
 

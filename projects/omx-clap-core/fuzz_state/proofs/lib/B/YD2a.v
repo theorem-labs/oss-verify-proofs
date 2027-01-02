@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD2a.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/B/AD2a.v). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -27,11 +28,11 @@ Hypothesis HDIR : dir_arm_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw)
 (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
 (* The entry stack is TOP-anchored at 75d69e00: [YP08.z_strs] counts DOWN from
-   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:200-203 against
-   YP08.v:494-505, where [zsp] and [ztop] are two different abbreviations and
-   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:756-761).  So this
+   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (common/Reusable/YP08.v, where
+   [zsp] and [ztop] are two different abbreviations and
+   [layout_facts]'s fourth and seventh conjuncts separate them).  So this
    section carries the entry draw, and with it the launch premises YP08's own section header
-   now takes (YP08.v:477-493).  Premise order and names copied from the ported donor
+   now takes (its Section [t]).  Premise order and names copied from the ported donor
    YL0q Section b / YL0p.v:39-45: [Hsp Hargv Hva Hve Hvl Hlau Hvi], with
    [entry_stack_fits] DROPPED -- [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722) and nothing here consumed it as a
@@ -381,7 +382,7 @@ replace (length p + 1)%nat with (length (p ++ [NUL])) by (rewrite length_app; cb
 apply (success_branch W regs mem md' md'' ly (FdFile p (Z_to_bv 64 0)) _ Hregs Hmem HG HR HAR HFI HTOP0 Hfs Hfds Hcr HAI'' Hs).
 intros ms1 md1 HS1 HR1 HAI1 HAR1 HTOP1 HFI1 Hfs1 Hfds1 Hcr1.
 (* [eapply] + [eassumption]: [file_arm_tfa] gained the entry draw and the launch premises
-   (YD1v.v:137-152), so no call hard-codes its order (rule 25j). *)
+   (YD1v.v:138-153), so no call hard-codes its order (rule 25j). *)
 eapply HFILE; eassumption.
 Qed.
 Theorem tfib_open_dir :

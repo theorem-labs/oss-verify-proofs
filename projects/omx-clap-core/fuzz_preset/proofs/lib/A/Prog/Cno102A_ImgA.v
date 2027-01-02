@@ -1,6 +1,6 @@
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4; binaries
    pau-preset-102): FIVE WITNESSES of the cno A' base's image record cn_img (lib/A/Prog/Cno102A_Base.v d578dd949cdb
-   :172-194) at PA := PI_prog_A, PI := prh_img_A: the fields cni_base, cni_entry, cni_own, cni_pst_seg and cni_hi9, each
+   :173-195) at PA := PI_prog_A, PI := prh_img_A: the fields cni_base, cni_entry, cni_own, cni_pst_seg and cni_hi9, each
    stated exactly as the field there. Row R7-5 (holder a Theorem Labs lane), lane CnoTopA; task of the family lead a Theorem Labs lane
    (16:58Z; owner rule 16:45Z: an image premise needs a lemma closed by vm_compute at the real instance).
    rule 24: no function proved. rule 24: proves no function (kind: instance lemma of image facts).
@@ -25,8 +25,8 @@
    prh_img_A); the statements at PI_prog_A follow by conversion only (PI_prog_A's fields unfold to them), so no
    computation runs under the RunCeil variable rc, which no table reads.
      cni_entry: A_entry_check_no_overread (sigma 0x81904) and A_prog_base + CN_OFF = 0x815e0 + 4 * 201 = 0x81904;
-     cni_pst_seg: seg_rom (YK11.v :192) reads the image's own segment bytes (the generated page-rounded segments
-       materialize .bss as zero bytes), checked byte by byte over the seven cells (the seg_rom twin of S1ImgA's
+     cni_pst_seg: seg_rom (common/Reusable/YK11.v) reads the image's own segment bytes (the generated page-rounded
+       segments materialize .bss as zero bytes), checked byte by byte over the seven cells (the seg_rom twin of S1ImgA's
        pst_wv_A idiom);
      cni_hi9: the hi / lo pair of g_own_ran_out, A_prog_val (A_HI 9) = 0x5dda98, minus 1368 (0x558) = 0x5dd540.
    NAME GUARD (a Theorem Labs lane 19:32Z, the wrong-image name trap): the closure also loads the PLAIN image (lib/Img0.v), and a

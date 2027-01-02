@@ -2,9 +2,9 @@
 images.yml that copy and read it: the job copy's step that verifies the attestation of the digest -f copy_digest names
 before it copies it, and verify-pins' step that reads the copy of the pinned digest.  The script copies and reads with
 the real crane, here against a registry that crane serves on this machine (`crane registry serve`), seeded with images
-whose digests the cases make themselves, so nothing reaches the network.  crane is no tool of pr.yml's tests job: the
-cases that run it skip where no crane is on PATH (NO_CRANE).  The cases of `prepare`, whose download they stand in for,
-need none."""
+whose digests the cases make themselves, so nothing reaches the network.  A Buck2 test action lays crane, and pr.yml's
+tests job has none: the cases that run it skip outside an action where no crane is on PATH (NO_CRANE).  The cases of
+`prepare`, whose download they stand in for, need none."""
 import hashlib
 import io
 import json
@@ -22,9 +22,29 @@ from oft.tests import helpers, test_workflow_verdicts as verdicts
 from oft.tests.helpers import REPO
 from oft.tests.test_tests_image import LOCAL, PACKAGE, PLACEHOLDER, SCHEME, config
 
+TEST_DATA = (
+    "/.github/workflows/images.yml",
+    "/tools/oft/ci/project-models/tests-image-copy.sh",
+    "/tools/oft/ci/project-models/tests-image.py",
+    "/tools/oft/model.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+    "/tools/oft/unitmodel.py",
+    "/tools/oft/yamlio.py",
+)
+TEST_NAMED = ("/oft", "/release.yaml", "/tools", ".")
+TEST_OUTSIDE = {"crane": "outside/crane"}
+NO_ACTION_SKIP_REASONS = (
+    "no crane on PATH: these cases copy and read with crane, which a test action lays and pr.yml's tests job does not "
+    "install",
+)
+
 SCRIPT = os.path.join(REPO, "tools", "oft", "ci", "project-models", "tests-image-copy.sh")
-CRANE = shutil.which("crane")
-NO_CRANE = "no crane on PATH: these cases copy and read with crane, which pr.yml's tests job does not install"
+# In a test action crane is the pinned release that TEST_OUTSIDE lays, named here whether it is laid or not, so that an
+# action that lost it fails its cases.
+CRANE = (os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_OUTSIDE["crane"], "crane")
+         if os.environ.get("OSSV_TEST_ACTION") else shutil.which("crane"))
+(NO_CRANE,) = NO_ACTION_SKIP_REASONS
 # the test image's package and the copy's repository on the registry of a case, by their paths
 SOURCE = PACKAGE.split("/", 1)[1]
 COPY = "ar/ossv-test-images/oss-verify-tests"
@@ -101,13 +121,13 @@ class Served:
                                       stdout=subprocess.DEVNULL, stderr=f)
         self.addCleanup(server.wait)
         self.addCleanup(server.terminate)
-        port, deadline = None, time.monotonic() + 10
+        port, deadline = None, time.monotonic() + 60
         while port is None and time.monotonic() < deadline and server.poll() is None:
             with open(log) as f:
                 port = re.search(r"serving on port (\d+)", f.read())
             if port is None:
                 time.sleep(0.05)
-        self.assertIsNotNone(port, "crane registry serve named no port in 10 s")
+        self.assertIsNotNone(port, "crane registry serve named no port in 60 s")
         self.host = "127.0.0.1:" + port.group(1)
         self.copy = self.host + "/" + COPY
         with open(os.path.join(bin_dir, "crane"), "w") as f:
@@ -163,7 +183,6 @@ class Registry(Served, unittest.TestCase):
 
 
 @unittest.skipUnless(CRANE, NO_CRANE)
-@unittest.skipUnless(verdicts.HAVE_WORKFLOWS, verdicts.NO_WORKFLOWS)
 class ServedStep(Served, verdicts.AttestationStandIn):
     """A step of images.yml run as GitHub runs it (StandIn.run_step), with AttestationStandIn's gh and the case's
     registry as ghcr.io and as Artifact Registry."""

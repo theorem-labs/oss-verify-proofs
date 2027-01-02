@@ -7,6 +7,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module names and numbers changed; 995 of its 1105 lines of code are new or changed and 655 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_sl2.v, with its module paths and module names changed; 498 of its 633 lines of code are new or changed and 970 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* on_announce_seg_dnb: the lemmas of the desk notice piece of on_announce's image-A walk (on_announce_seg_dn.v proves
    OnannCut.v onann_dn_stmt, code +0x308 .. +0x3f0 = 0x87d7c .. 0x87e64):
    - the symbolic states: ss_dn at the cut (+0x308; runs 1 and 2: n's shadow bytes 42 .. 50, n's first 44 bytes,
@@ -61,7 +65,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -71,9 +75,9 @@ Module TN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TNeed.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module WN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.WalkNotify.
 Module OAL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.on_announce_lem.
 Module FPK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_frame_parse_kit.

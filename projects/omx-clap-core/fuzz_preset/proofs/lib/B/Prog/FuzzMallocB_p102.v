@@ -20,6 +20,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_relay_finish.v, with its module paths and module names changed; 2648 of its 2780 lines of code are new or changed and 4211 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/FuzzReallocB_p102.v, with its module names changed; 322 of its 379 lines of code are new or changed and 2723 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a conjunction of reads is split by its four conj, since repeat split
+   computed the listing. *)
 (* fuzz_preset, the #102 re-walk of fuzz_malloc on image B' (asan-ubsan, pinned d663f82d, unstripped twin c90d4fa5;
    merged alloc.c fuzz_malloc :80-93 with refused :70-78): B' 0x85d08, 45 instructions, frame 16, own out of line at
    0x85dbc. Slot B_prog_slot AS_fuzz_malloc of a Theorem Labs lane's #102 whole-program listing lib/B/Listing_prog.v /
@@ -69,6 +72,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the alloc.c statics fuzz_malloc touches, BY NAME (the internal file pins102.json objects[k], a working branch;
    the d42e listing keeps v4's 7..11 and gives the #102 statics 13 / 14) ---- *)
 Definition OBJ_g_count : nat := A_OBJ 7.
@@ -162,7 +167,7 @@ Definition fm_reads (i : nat) (o : nat) : Prop :=
    g_live (+0x64), g_peak (+0x70) and g_most (+0x8c) *)
 Lemma fm_reads_objs : fm_reads 5 OBJ_g_count /\ fm_reads 7 OBJ_g_fail_at /\ fm_reads 25 OBJ_g_live /\
   fm_reads 28 OBJ_g_peak /\ fm_reads 35 OBJ_g_most.
-Proof. repeat split; vm_compute; reflexivity. Qed.
+Proof. refine (conj _ (conj _ (conj _ (conj _ _)))); vm_compute; reflexivity. Qed.
 (* the malloc call at +0x44 (its return slot +0x48 = FM_K + 72), the TAIL call of own at +0x5c, the ret at +0xb0,
    and own right after the 45 instructions *)
 Lemma fm_call_slot : fm_slot 17 = Some (PCall AS___wrap_malloc (1%bv : bv 5)).

@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFfl.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFfl.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFfl.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -419,6 +421,8 @@ apply D_cases in HD as [[X Y]|[[X Y]|[[X _]|[X|[X|[X|[X|[X _]]]]]]]]; ceil; unfo
 - zd (KX 4 _ eq_refl ltac:(lia)).
 - zd (KX 5 _ eq_refl ltac:(lia)).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ok_other : forall x a, In x (st_chunks S) -> ck_beg x <> ck_beg k -> ck_base B ly x <= a < ck_base B ly x + ck_extent x -> ok a.
 Proof. geo'.
 intros x a Hx Hne Ha. pose proof (chunks_disjoint B ly S rd x k M Hx Hk Hne) as DJ.

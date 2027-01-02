@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AB1k.v (RELOC's port of
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), keeping only its table pattern, for check_round_trip's text range. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, lane CRT: the decode table of check_round_trip's own text, for the walk's symbolic runs
    (FSW_K.v fsw_run_AJU / fsw_run_to_AJU take `table_ok tfibsegs tbl`). The range is RELOC's AB1w.v names:
    tfib_A_check_round_trip = 0x81a9c .. tfib_E_check_round_trip = 0x82508, 2,668 bytes. build_table steps pc + 4
-   (Reusable/YP02.v:19-22), so the count is in 32-bit words: 667. MEASURED on the pinned fs.asan: those 2,668 bytes
+   (common/Reusable/YP02.v), so the count is in 32-bit words: 667. MEASURED on the pinned fs.asan: those 2,668 bytes
    decode to exactly 667 instructions (capstone, RISCV64 + C), so check_round_trip has no compressed instruction and
    every instruction it executes is a table entry. Its calls leave the range; the walk runs each segment up to its
    call, and the call step takes over there. *)

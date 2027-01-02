@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_slow.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 407 of its 469 lines of code are new or changed and 291 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,8 +12,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Requ
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA ZBridge Arr RzCPS.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_slow_frame Zg_slow_frame.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_defl_iface Z_slow_kit Z_slow_model Z_slow.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Zg_fast_model.  (* [14] for SF_st_hash in wrapS_sbody (used qualified) *)
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require RefDeflSafeLF.  (* c38: PF_fields in wrapS_fbo (used qualified) *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Zg_fast_model.  (* for SF_st_hash in wrapS_sbody, by its full name *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require RefDeflSafeLF.  (* for PF_fields in wrapS_fbo, by its full name *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel RefDeflSafeW RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeFB.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
@@ -20,7 +22,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit ZA_env Z_dimgA.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dkit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_defl_iface Z_trees_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_slowA_defs Z_slowA_pro Z_slowA_kit Z_slowA_hash Z_slowA_lm Z_slowA_kit2 Z_slowA_kit3 Z_slowA_fill Z_slowA_stages Z_slowA_tail1 Z_slowA_ledger Z_slowA_fbA Z_slowA_fbB Z_slowA_fbC Z_slowA_epi.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_slowA_defs Z_slowA_pro Z_slowA_kit Z_slowA_hash Z_slowA_lm Z_slowA_kit2 Z_slowA_kit3 Z_slowA_stages Z_slowA_tail1 Z_slowA_ledger Z_slowA_fbA Z_slowA_fbB Z_slowA_fbC Z_slowA_epi.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Zg_defl_ifaceA Zg_slowA_ledger Zg_slowA_epi Zg_slowA_fill Zg_slowA_kitD Zg_slowA_fbD Zg_slowA_tail.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -30,7 +32,7 @@ Local Notation wz := (Z_to_bv 64).
 Notation Box := P.Z_slow_kit.Box.
 Notation unbox := P.Z_slow_kit.unbox.
 
-(* [14] wrap's range: the slow loop keeps ds_wrap. The frame SF holds ds_wrap;
+(* wrap's range: the slow loop keeps ds_wrap. The frame SF holds ds_wrap;
    fill_window keeps it (fw_rest), flush_block_only keeps it (PF). *)
 Lemma wrapS_SF : forall a b, SF b = SF a -> ds_wrap b = ds_wrap a.
 Proof. intros a b E. unfold SF in E. congruence. Qed.

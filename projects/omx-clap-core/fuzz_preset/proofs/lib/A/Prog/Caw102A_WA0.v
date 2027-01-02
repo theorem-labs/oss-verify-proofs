@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Open_sh.v, with its module paths and module names changed; 1178 of its 1215 lines of code are new or changed and 43 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_WA2.v, with its module paths and module names changed; 450 of its 533 lines of code are new or changed and 1132 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): segment WA0 (lane CawA102R,
    a Theorem Labs lane; first proved by CawA102WA0, re-proved on the caw_pst base by CawRWA0, on the ledger base by CawDWA0, on
    the f97c re-keyed base by CawGWA0, on the batch kit's base by CawA102R.KWA0). INT102-READY on the kit's cut.
@@ -22,10 +26,10 @@
        Section variable DW is removed, and caw_pre / caw_seg_WA0 / prh_univ_closure / prh_univ_closure_lit lose their DW
        argument here (wa0_entry, wa0_trace, caw_wa0_holds);
    (2) takes the room counts as entry premises (:862-863); with the hull budget and HPOS after them caw_pre now has 27
-       conjuncts (Caw102A_Base.v:230-257), and (3) caw_pre is read BY NAME: its positional destructs (in wa0_entry and
+       conjuncts (Caw102A_Base.v:232-259), and (3) caw_pre is read BY NAME: its positional destructs (in wa0_entry and
        caw_wa0_holds; they now mis-bind, ck_frm0 moved by four, 23rd to 27th) are the base's projections caw_pre_fpre ..
        caw_pre_frm0. caw_seg_WA0 still takes caw_cnt D (the top gives it by caw_pre_cnt), and wa0_counts reads it as before;
-   (4) states THE OUTCOME (:879-888), which the base carries as caw_dead D, a new third conjunct of caw_at_null. It is
+   (4) states THE OUTCOME (:880-889), which the base carries as caw_dead D, a new third conjunct of caw_at_null. It is
        proved at the NULL arm from the malloc rule's granted path `apath (malloc_cf (size + 1) tr (cw_S D)) trc (PNull,
        S2)` with `gflag trc = true`, by PRH_Refute.prh_refute_at at U := as_universe B, k := length (caw_evs D) = 2, e :=
        HMal (size + 1) (read off the run by caw_run_at_nth), s := cw_S D (the malloc's own input state, where the entry
@@ -139,6 +143,8 @@ Variable SK : YI16.sink_head.
 Variable CTX0 : list (list Z).
 Hypothesis CWI : caw_img (PA := PA) B.
 Hypothesis PAL : PALib (rc := rc) (L := A_prog_listing) (PI := PA) B.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the statics are off the owned statics and errno: the base's cwi_pst_ok / cwi_pst_errno (no Section hypothesis) *)
 Let pal_pst_ok : forall a, Exists (in_zr a) prh_pst ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4) :=
@@ -673,5 +679,3 @@ psrr_branch_tok RUN BR HS2 SHOK3 wa0_Bspan.
 Qed.
 
 End s.
-
-Print Assumptions caw_wa0_holds.

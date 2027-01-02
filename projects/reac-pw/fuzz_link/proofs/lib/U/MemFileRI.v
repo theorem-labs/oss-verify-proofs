@@ -3,17 +3,19 @@
     The frame's R-form top ([ZComplete.plain_halts_from_runtime_contracts_R]) takes a resource invariant
     [RI pl j T A] with a driver obligation ([leaves (run_RI RI (payload data)) (driver_tree data)]), and the
     T-form slot contract turns into the R form through [lib_contract_x_R_all_of_T] given RI's step
-    (YL0i.v:455-461). [RI_G] (YL0i.v:84-85) only takes [T = []]; [RI_mf] takes the FILE block too:
+    (YL0i.v:453-459). [RI_G] (YL0i.v:82-83) only takes [T = []]; [RI_mf] takes the FILE block too:
     the allocator's blocks are bounded by the driver's bound plus the kept blocks ([TD [] T b0]), and [T] is
     empty or the one FILE block (which [mf_gi] forces). [mf_shape] is checksum_shape (the call returns 0 and
     writes nothing) with room for the kept block on top of the driver's bound [SBD]. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YO0i YO0f YO0d YO05 YO09 YO06 YO04 YI16 YL0g YL0i.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import TraceHalting ZTraceSpec AllocSlots AllocRoom MemFile.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK15 YM05 YM02 YO0i YO0f YO0d YO05 YO09 YO06
+  YO04 YI16 YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import TraceHalting ZTraceSpec AllocSlots AllocRoom.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import MemFile.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import DriverSlots.
 Import ListNotations.
 Local Open Scope Z_scope.
 

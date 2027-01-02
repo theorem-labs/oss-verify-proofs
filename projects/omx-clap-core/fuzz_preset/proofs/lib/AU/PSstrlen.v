@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* Theorem Labs, 2026-10-29 (PresetStrlenB, a Theorem Labs lane): fuzz_preset.asan-ubsan's (IMAGE B's) strlen
    interceptor, called at its trampoline __wrap_strlen 0x42e04 (`jal zero, 0x42e94` = ___interceptor_strlen), in the
    contract of the second allocator instance:
@@ -119,10 +121,10 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module NM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
-Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module L6 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Regs6ss.
-Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.RegisterBridge.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module L6 := OSSVerify.Common.Lib.Regs6ss.
+Module LR := OSSVerify.Common.Lib.RegisterBridge.
 Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Exec.
 Module BM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Mem.
 Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.K.Lib.Frame.

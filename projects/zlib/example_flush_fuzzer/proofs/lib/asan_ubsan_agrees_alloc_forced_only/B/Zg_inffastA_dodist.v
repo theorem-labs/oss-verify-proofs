@@ -1,8 +1,8 @@
-(* reloc-zl14c b0a69b7e4ef89dfd89a8c0b648bb85d7 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: nia gets only the two facts that it needs; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +18,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs Zg_inffastA_dkit Zg_inffastA_copy Zg_inffastA_copy3 Zg_inffastA_win Zg_inffastA_brk Zg_inffastA_dist Zg_inffastA_len Zg_inffastA_head.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -128,7 +129,10 @@ Proof.
     rewrite (land_zmask (Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i))) op) in DI, DOK |- * by lia.
     fnorm in DI. fnorm in DOK. fnorm.
     set (h1 := Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i))) in *.
-    assert (Rh1 : 0 <= h1 < 2^64) by (subst h1; rewrite Z.shiftr_div_pow2 by lia; pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)); split; [apply Z.div_pos; lia| apply Z.div_lt_upper_bound; [lia| nia]]).
+    assert (Rh1 : 0 <= h1 < 2^64).
+    { subst h1. rewrite Z.shiftr_div_pow2 by lia.
+      pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)) as PWc.
+      split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; [lia|]. clear - RH64 PWc. nia. }
     pose proof (Z.mod_pos_bound h1 (2 ^ op) ltac:(apply Z.pow_pos_nonneg; lia)) as Rmod.
     assert (Rpo : 2 ^ op <= 2 ^ 15) by (apply Z.pow_le_mono_r; lia). change (2 ^ 15) with 32768 in Rpo.
     set (i2 := code_val (code_at s (is_distcode s) i) + h1 mod 2 ^ op) in *.

@@ -5,6 +5,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjSame pj_get_c pj_get_str_c read_members_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 (* read_members (fuzz_preset.c:784-798 of the #102 source), out of line at READ_MEMBERS: the body walk against
@@ -27,7 +33,7 @@ Definition rm_key (k : Z) (K : list Z) : Prop :=
 
 Ltac rm_keyok :=
   unfold rm_key; refine (conj _ (conj _ (conj _ _)));
-  first [apply Z.leb_le; vm_compute; reflexivity | vm_compute; reflexivity].
+  first [vm_compute; reflexivity | apply Z.leb_le; vm_compute; reflexivity].
 
 Ltac rm_lit := first [reflexivity | apply bv_eq; vm_compute; reflexivity].
 

@@ -15,7 +15,9 @@
 # reads the floor, since a floor already over the cap settles it.  `minutes` is a positive whole number, and a unit
 # is read at most once a run.
 #   The two sweep runs are 42556340137 and 42597756616, both of 2026-11-09 in theorem-labs/oss-verify-proofs; a
-# unit has one reading rather than two where a shard died before it ran.  Run 46257439393, of 2026-11-29 in the
+# unit has one reading rather than two where a shard died before it ran.  A reading over the hosted cap is deleted when
+# later full checks suggest a time under the cap: the sweep leaves out a unit over the cap (its `--hosted`), so no later
+# run would correct the unit's row.  Run 46257439393, of 2026-11-29 in the
 # internal repository, is no sweep: it is a merge queue group's run, whose check job, on the sweep's 16-core runner,
 # checked one unit alone and was cancelled by GitHub when the queue removed the group, so its one reading is a floor.
 # That job's log has no `view of` line, so its minutes start at the start of the job's `check` step, and they take
@@ -115,7 +117,6 @@ msgpack-c/unpack_pack_fuzzer	42597756616	92	finished
 omx-clap-core/fuzz_manifest	42556340137	80	finished
 omx-clap-core/fuzz_manifest	42597756616	93	finished
 omx-clap-core/fuzz_preset	42556340137	191	finished
-omx-clap-core/fuzz_preset	42597756616	260	finished
 omx-clap-core/fuzz_state	42556340137	177	finished
 omx-clap-core/fuzz_state	42597756616	187	finished
 openssl/bignum	42556340137	60	finished

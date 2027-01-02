@@ -4,18 +4,16 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0s.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap's refusal under a may-fail allocator). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 1 other module in place of removed files with the same code; Reusable.R.Cfg and 14 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM02 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YN25_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN07_cf YN0t_cf YN0v_cf YN0r_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM06_cf YO0d_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM02 YP09 YO0i YO0f
+  YO0d YN03 YN25_cf YM05 YM06_cf YO0d_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02 YN07_cf YN0t_cf YN0v_cf
+  YN0r_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.

@@ -4,13 +4,13 @@
    The statics FS_PSTAT_FP (lib/A/FSPstat.v) lie in fs.asan's last RW segment [0xa1000, 0x5fd000) (images/Asan.v
    Asan_segment_003), so they are in_img, never hidden by a world's H (H_off_segments), and far below SHADOW_OFF, so no
    user-poisoned shadow byte of U is one of them. AR's frame law (Reusable/YG0d.v:438-445) keeps AR across a memory
-   change that leaves every OWNED byte alone and keeps every visible byte visible; AR_owned_image_law (YG0d.v:473-474)
+   change that leaves every OWNED byte alone and keeps every visible byte visible; AR_owned_image_law (YG0d.v:482-483)
    says an in-image byte is owned exactly when it is in as_owned_static B, and fs_img_facts' first conjunct
    (FSH_Gen.v fs_img_facts_at, projection fs_pstat_not_owned) says no static byte is.
    This file proves only the AR side of a store. The journal side (awr_byte / ajournal_after_write accepting a write
    whose bytes are inFP FP a /\ in_img segs a) is the core's (a Theorem Labs lane) and FSW_K's fsw_ajournal_writeU.
    port-from: the AR_frame_law use of cgif_file lib/A/AE2x.v:253-264 (al_frame over a write that leaves owned bytes
-   alone); the unpoison bookkeeping of FSW_K.v:63-84 (fsw_unpoison_high). No rename. *)
+   alone); the unpoison bookkeeping of FSW_K.v:64-85 (fsw_unpoison_high). No rename. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

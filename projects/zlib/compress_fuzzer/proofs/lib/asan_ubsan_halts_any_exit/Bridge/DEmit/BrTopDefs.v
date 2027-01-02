@@ -54,9 +54,6 @@ Lemma dst_rel_set_last_flush : forall s t pre_out pre_in v v', v = v' ->
   dst_rel s t pre_out pre_in -> dst_rel (DS.set_last_flush s v) (RD.setD_lastflush v' t) pre_out pre_in.
 Proof. intros s t pre_out pre_in v v' <- H. rel_unfold. autorewrite with s5f_last_flush. rel_close. Qed.
 
-Lemma mt_inv_set_status : forall t v, mt_inv t -> mt_inv (RD.setD_status v t).
-Proof. intros t v H. apply (mt_inv_frame t); first [reflexivity | exact H]. Qed.
-
 Lemma mt_inv_set_lastflush : forall t v, mt_inv t -> mt_inv (RD.setD_lastflush v t).
 Proof. intros t v H. apply (mt_inv_frame t); first [reflexivity | exact H]. Qed.
 
@@ -178,7 +175,3 @@ Proof.
   destruct F.
   split; [constructor; try assumption; lia | lia].
 Qed.
-
-Print Assumptions em_inv_of_DC.
-Print Assumptions st_inv_of_DC.
-Print Assumptions dst_rel_set_status.

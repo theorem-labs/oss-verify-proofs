@@ -5,22 +5,17 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0k.v for libdiginet/fuzz_transport; 2 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv memory facts (26 common pairs, the rseq pairs, AT_NULL) derived from the entry runs before the start-up cut; MD0 over the entry draw's vDSO run state (Run.init_config's with_vdso)); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 4 other modules in place of removed files with the same code; Reusable.YK0h and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of a removed file that only loaded the same
+   shared file. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP08.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN03.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL07 YL01 YL08 YL0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
+  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05 YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00
+  YH01 YH03 YH02 YN3e YL07 YL01 YL08 YL0d.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

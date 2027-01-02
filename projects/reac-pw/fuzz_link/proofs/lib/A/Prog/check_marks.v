@@ -55,6 +55,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpenB.v, with its module paths, module names and numbers changed; 660 of its 725 lines of code are new or changed and 1681 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/fuzz_recv_entry.v; 1027 of its 1110 lines of code are new or changed and 642 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* check_marks on image A (fuzz_link.asan 0x8848c, listing offset AF_check_marks = 0x62c0; listing
    (internal path) (internal record, sha256 0a5790c7d7c2)): the walk of its contract
    lib/A/Prog/check_marks_c.v `check_marks_acontract` (link_amem.v `aleaf_rd`, K = 32 + 2 * ESTACK = 8224,
@@ -720,6 +722,8 @@ Definition cm_Q G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc (W : world SEGS)
 
 (* THE ENTRY RUN: the frame, the shadow base, the two instrumented checks, the two counts, `bne` (decided),
    `blez`: an empty marks block returns; else the run reaches the loop head at +0x6c (KONT) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cm_start : forall G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k
     (regs : bvmap 5 word) gbs mbs,
   gx_ok SEGS B G ->
@@ -1275,6 +1279,7 @@ End w.
 Section img. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context (SK : YI16.sink_head).
 Context {PI : PAImg link_listing}.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem check_marks_aproof_img : forall B, PALib B -> LinkVals -> AF0m.PcapSyms B -> pa_segs = AB1v.tfibsegs ->
   forall rlo rhi, check_marks_acontract SK pa_segs rlo rhi B.
 Proof.

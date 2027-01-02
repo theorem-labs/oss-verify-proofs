@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN17.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YN17.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the Checks.Placement imports and the ledger-preservation obligations); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: both sides are unfolded before the last reflexivity. *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,7 +65,7 @@ rewrite Hhd.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
 rewrite mlookup_mupdate_same.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
-reflexivity.
+unfold inst_st, upd_meta, am_inst, am_inst0, aidx_of; cbv zeta. reflexivity.
 Qed.
 Lemma mupdate_mupdate : forall l p x y, mupdate (mupdate l p x) p y = mupdate l p y.
 Proof.

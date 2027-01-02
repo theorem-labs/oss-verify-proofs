@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemma sto_copy, which no proof uses, is taken out; comments are brought up
+   to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -50,72 +51,4 @@ Hypothesis RM5 : Box (length (cs_out_rev (ds_strm (fst (st_copy X4 left len)))) 
 Hypothesis KR : KRDO Q Z_STO_RDO (sb_lastv X flush) (fst (st_copy X4 left len)) (snd (st_copy X4 left len)).
 Hypothesis KR2 : KRDO Q Z_STO_RDO2 (sb_lastv X flush) (fst (st_copy X4 left len)) (snd (st_copy X4 left len)).
 
-Lemma sto_copy : KCOPY L flush ai0 rest0 lo r F fc me Q X X4.
-Proof using KR KR2 RM5 RN1 RAO4 E4bs RLEN RSTR RBS n1 len left CTX inp.
-  unfold KCOPY. intros until m'. intros INV.
-  pose proof INV as (DR & DOUT & RM & (j0 & FR) & STK & MU & WM & MI). unfold sto_frame in FR. unfold Z_STO_COPY, stoR7.
-  pose proof (tc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_STORED_STACK in LOsp.
-  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-  destruct DR as [ZS ST]. pose proof (st_lay _ _ _ _ ST) as LAY. lay_open LAY.
-  pose proof (tc_bel _ _ _ _ _ _ CTX) as BEL. pose proof BEL as BEL'. below_open BEL'.
-  pose proof (tc_io _ _ _ _ _ _ CTX) as IO. pose proof IO as IO'. io_open IO'.
-  unfold KRDO in KR, KR2.
-  zstep. br_cases K.
-  2:{
-    assert (EL0 : left = 0) by (subst left; lia).
-    unfold st_copy in KR2, RM5. replace (negb (left =? 0)) with false in KR2, RM5 by (rewrite EL0; reflexivity). cbn [fst snd] in KR2, RM5.
-    zs. unfold stoR, stoR7 in KR2. eapply KR2. exact INV. }
-  assert (NL0 : left <> 0) by (subst left; lia).
-  unfold st_copy in KR, RM5. replace (negb (left =? 0)) with true in KR, RM5 by (symmetry; apply Bool.negb_true_iff, Z.eqb_neq; exact NL0). cbn [fst snd] in KR, RM5.
-  pose proof (RN1 NL0) as RN.
-  assert (RN1' : 0 <= n1 <= len /\ n1 <= left) by (subst n1 left len; unfold lc_len; destruct (Z.ltb_spec (sb_len X) (ds_strstart X - ds_block_start X)); lia).
-
-  zs. zs. zstep. join_s3 (wz n1) 0x18098.
-  { if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia.
-    - replace (wz n1) with (wz (sb_len X))
-        by (f_equal; subst n1 left len; unfold lc_len; destruct (Z.ltb_spec (sb_len X) (ds_strstart X - ds_block_start X)); lia).
-      apply evt_done. reflexivity.
-    - zstep. replace (wz n1) with (wz (ds_strstart X - ds_block_start X))
-        by (f_equal; subst n1 left len; unfold lc_len; destruct (Z.ltb_spec (sb_len X) (ds_strstart X - ds_block_start X)); lia).
-      apply evt_done. reflexivity. }
-  intros ms' ->.
-  open_DST ST. open_A GA. open_zs ZS. open_win Gwin.
-  unfold dout in DOUT. pose proof (outv_length rest0 (ds_strm X4) (unbox _ RM)) as OL.
-  rewrite E4bs in GA.
-  zstep. zstep. zstep. zstep. zstep. zstep. rewrite ?Z.mod_small by lia.
-
-  remember (length (cs_out_rev (ds_strm X4))) as k eqn:Ek.
-  assert (KL : (k + Z.to_nat n1 <= length rest0)%nat).
-  { pose proof (unbox _ RM5) as R5. unfold st_lcopy in R5. dsred in R5. rewrite cs_emit_out_len, arr_slice_length', <- Ek in R5. lia. }
-  pose proof (u8arr_sub_bytes _ (dl_Aw L) _ (Z.to_nat (ds_block_start X)) (Z.to_nat n1) Gwin ltac:(rewrite av8_length; lia)) as SRC.
-  rewrite av8_slice in SRC by lia. rewrite Z2Nat.id in SRC by lia.
-  assert (LSRC : length (map (Z_to_bv 8) (arr_slice (ds_window X4) (ds_block_start X) n1)) = Z.to_nat n1) by (rewrite length_map; apply arr_slice_length').
-  destruct (u8arr_split3 _ (dl_NO L) _ k (Z.to_nat n1) DOUT ltac:(rewrite OL; lia)) as (O1 & O2 & O3). clear DOUT.
-  assert (LO1 : length (firstn k (outv rest0 (ds_strm X4))) = k) by (rewrite length_firstn, OL; lia).
-  assert (LO3 : length (skipn (k + Z.to_nat n1) (outv rest0 (ds_strm X4))) = (length rest0 - (k + Z.to_nat n1))%nat) by (rewrite length_skipn, OL; lia).
-  unfold sto_W, slow_W in MU.
-  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) =>
-    pose proof (munch_refl [(dl_NO L, dl_NO L + Z.of_nat (length rest0)); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + 212)] mc) as MUf;
-    pose proof (wmono_refl psegs mc) as WMf end.
-  zstep. call (memcpy_Z (dl_NO L + Z.of_nat k) (dl_Aw L + ds_block_start X) n1).
-  1:{ exact SRC. } 1:{ exact LSRC. } 1:{ exact O2. } 1:{ zsep. } 1:{ eassumption. } 1:{ lia. } 1:{ lia. } 1:{ lia. }
-  pose proof (u8arr_join3k _ (dl_NO L) _ _ _ k (Z.to_nat n1) LO1 O1 PC O3) as OUT.
-  fold (zb8 (arr_slice (ds_window X4) (ds_block_start X) n1)) in OUT.
-  rewrite <- (arr_slice_length' (ds_window X4) (ds_block_start X) n1) in OUT. rewrite Ek in OUT.
-  rewrite <- outv_emit in OUT by (rewrite <- Ek, arr_slice_length'; exact KL).
-  assert (OL' : length (outv rest0 (cs_emit (ds_strm X4) (arr_slice (ds_window X4) (ds_block_start X) n1))) = length rest0).
-  { apply outv_length. rewrite cs_emit_out_len, arr_slice_length', <- Ek. lia. }
-  clear O1 O3 PC POST SRC LSRC LO1 LO3.
-  do 14 zs.
-  tr_groups MUf WMf. unfold stoR, stoR7 in KR. eapply KR.
-  unfold st_lcopy. rewrite E4bs.
-  split; [split|].
-  - eexists _, _, _, _. unfold zs_call_cells, zs_priv_cells. cbn [app]. unfold cs_emit. dsred.
-    rewrite ?rev_append_rev, ?length_app, ?length_rev, ?arr_slice_length', <- ?Ek. close_cells ZS.
-  - constructor; [eexists _, _, _, _, _; unfold dsA_cells; dsred; close_cells GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
-                 | unfold dwin; dsred; exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY].
-  - split; [unfold dout; dsred; exact OUT|].
-    split; [constructor; dsred; rewrite cs_emit_out_len, arr_slice_length', <- Ek; exact KL|].
-    split; [eexists; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| assumption].
-Qed.
 End COPY.

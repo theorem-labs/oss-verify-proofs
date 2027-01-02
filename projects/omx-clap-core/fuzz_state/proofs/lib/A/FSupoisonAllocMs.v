@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-10: Htr is areq_ok S (KDepot tr), the depot walk's trace-length premise; the depot id bound after the insertion is 20482, from depot_ids_bound on wf_depot (depot_inv). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/AFk0.v; 1142 of its 2405 lines of code are new or changed and 92 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the NULL hint and page-aligned size of the malloc grant; the reservation tail past the image's reservations at the pointer-array commit); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* Threads UP through the donor secondary-malloc walk lib/A/AF0w.v -> AFio.v malloc_sec: AFjh.v seg0 (seed AFjx.v SEED_ok), AFjj.v segR, AFjs.v nodeS, AFju.v D1W_ok, AFjz.v LEAF_S (AFjy.v AR_transport at the unpoisoned memories), AFk0.v refuseS and Section h (grantS_ne, grantS_eq), AFio.v malloc_sec; with the secondary walk's region lemmas. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* The low shadow band of the constant cells ends at 0x800b4000 (the page above fs's last constant shadow cell, which ends at 0x800b34c4; AF0m.v Tfib_const_shadow), the same bound RELOC's Theorem Labs lane uses in AFhn / AFix / AFjb / AFju / AFkm / AFkz. *)
@@ -964,8 +966,8 @@ intros Hh m m' V a Hv. destruct (FSP.in_ush UP (bv_unsigned (Z_to_bv 64 a))) eqn
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The seed: AFjx.v:498 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
-(* the real memory by its region condition (seed_regions_off_ush). seg0U is AFjh.v:458 seg0 with this seed.        *)
+(* The seed: AFjx.v:506 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
+(* the real memory by its region condition (seed_regions_off_ush). seg0U is AFjh.v:462 seg0 with this seed.        *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma SEED_okU : st_ok tfibsegs E0 S0 (restrict (w_H W) (YK11.mkst regs0 (w64 0x53074) mem0 (YK11.seg_rom tfibsegs))).
 Proof.
@@ -1261,7 +1263,7 @@ repeat constructor.
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The mmap node: AFjs.v:514 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
+(* The mmap node: AFjs.v:515 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
 (* model and the Wf of the abstract state from it).                                                                   *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma nodeSU : forall {RT : Type} (sN : astate) (K : Z -> itree astate RT) (Q : RT -> world tfibsegs -> config -> Prop) (c1 : config),
@@ -1402,7 +1404,7 @@ intros e len a Hin Ha Hhi O. apply (FAR.apresent_of_unpoison (w_H W) UP mem0 a O
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* AFk0.v Section f: the ENOMEM leaf refuseSU (AFk0.v:798 refuseS) and QLEAFU, the any-U form of AFk0.v QLEAF.     *)
+(* AFk0.v Section f: the ENOMEM leaf refuseSU (AFk0.v:800 refuseS) and QLEAFU, the any-U form of AFk0.v QLEAF.     *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Local Abbreviation S1 := (@AFk0.S1 S).
 Local Abbreviation sec_body := (@AFk0.sec_body n).
@@ -1525,7 +1527,7 @@ cbn [In]; tauto. }
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The depot call: AFju.v:731 D1W_ok. Its depot and constant-cell preconditions come from AR of the unpoisoned       *)
+(* The depot call: AFju.v:733 D1W_ok. Its depot and constant-cell preconditions come from AR of the unpoisoned       *)
 (* memory and move to the real one: the depot zone and every constant cell are off UP (DZ_offU, const_offU).         *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section dw.
@@ -1610,7 +1612,7 @@ Qed.
 End dw.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The grant leaf: AFjz.v:1015 LEAF_S. AR_transport (AFjy.v:1774, S_AR_final) is applied at the unpoisoned memories: *)
+(* The grant leaf: AFjz.v:1016 LEAF_S. AR_transport (AFjy.v:1774, S_AR_final) is applied at the unpoisoned memories: *)
 (* fin_facts_unp moves the leaf's facts there (every byte they read is off UP: the thread object, the instance, the   *)
 (* pointer array, the depot zone, the constant cells, the new extent and its shadow); the frame and the presence are  *)
 (* the donor's on the real memories; UP stays inside live blocks (ablocks_lyF) and keeps its 0xf7 bytes.             *)
@@ -1810,7 +1812,7 @@ Qed.
 End lf.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The grant leaves: AFk0.v Section h (grantS_ne :1200, grantS_eq :1267) over the section's HAR (AR of the           *)
+(* The grant leaves: AFk0.v Section h (grantS_ne :1202, grantS_eq :1269) over the section's HAR (AR of the           *)
 (* unpoisoned memory). SHZ reads the new extent's shadow on the real memory (mapsh_offU); QSP3 reads the pointer     *)
 (* array on the real memory (vis_presentU); the depot call is D1W_okU; the leaf is LEAF_SU.                          *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -2301,7 +2303,7 @@ End f.
 End d.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* malloc_secU: lib/A/AFio.v:179 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
+(* malloc_secU: lib/A/AFio.v:181 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
 (* from AR of the unpoisoned memory at bytes off UP (junk_atU); the presence and the frame-pointer chain from the      *)
 (* kit (stack_present_real, chain_pre_real).                                                                          *)
 (* ---------------------------------------------------------------------------------------------------------------- *)

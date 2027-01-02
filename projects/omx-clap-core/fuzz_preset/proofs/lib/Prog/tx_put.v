@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bignum/lib/BnP/BnKit2.v, with its module paths and module names changed; 1014 of its 1028 lines of code are new or changed and 33 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the symbolic step is the faster one of StepFast.v; slow calls of
+   congruence and lia and tauto get only the facts that they need. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -17,6 +20,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require RegisterBridge R
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import memcpy_c tx_put_c.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope bv_scope.
 
 Ltac cell_of_bytes bs ::=
@@ -29,6 +38,8 @@ Ltac cell_of_bytes bs ::=
   | le1 (Z_to_bv 64 0) => constr:(C1 (Z_to_bv 8 0))
   end.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma bytes_at_munch : forall W m m' a bs,
   bytes_at rsegs m a bs -> munch W m m' -> (bs = [] \/ disjoint_from W a (Z.of_nat (length bs))) ->
   bytes_at rsegs m' a bs.
@@ -91,9 +102,10 @@ Proof.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
     eapply evt_cut;
     [ eapply (MC _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ src junk);
-      rewrite ?unsigned_lit by lia; first [eassumption | lia]
+      rewrite ?unsigned_lit by (clear - Hs Hd He Hb Hl Hn He1; lia); first [eassumption | (clear - He DS; lia)]
     | let ms' := fresh "ms'" in let PO := fresh "PO" in
-      intros ms' PO; unfold memcpy_post in PO; rewrite ?unsigned_lit in PO by lia; revert ms' PO;
+      intros ms' PO; unfold memcpy_post in PO; rewrite ?unsigned_lit in PO by (clear - Hd He Hb Hl Hn He1 Hs; lia);
+      revert ms' PO;
       post_call rsegs mm ]
   end.
   cbv delta [mkR].
@@ -749,7 +761,8 @@ Proof.
         split.
         { intros a Ha Ho1 Ho2 Hsc HE.
           assert (Hr : (0 <= a < 2 ^ 64)%Z) by (destruct Ha as [Ha|Ha]; [lia | apply in_img_range in Ha; lia]).
-          unfold scratch_k, spZ, tx_writes in Hsc, HE. apply OUTW; [exact Hr | lia | lia | lia]. }
+          unfold scratch_k, spZ, tx_writes in Hsc, HE. apply OUTW;
+          [exact Hr | (clear - Hsc; lia) | (clear - HE; lia) | (clear - TL FIT HE; lia)]. }
         split.
         { intros p k i Hin1 Hin2 Hi HE. destruct (mr_blocks _ _ LAWS _ _ _ _ _ _ _ MR0 Hin1 Hi) as (_ & H4 & Hc & _).
           unfold tx_writes in HE. refine (proj1 (OUTW _ _ _ _ _)); lia. }
@@ -760,8 +773,9 @@ Proof.
       { unfold blocks_kept. intros a k i Hin Hne Hi.
         destruct (block_facts _ _ _ _ _ _ i MR0 Hin Hi) as (_ & H4 & Hc & _).
         destruct (pairwise_in _ _ _ _ (mr_blocks_disjoint _ _ LAWS _ _ _ _ MR0) Hin BIN
-                    ltac:(intros E; inversion E; congruence)) as [D|D];
-          unfold ranges_disjoint in D; cbn [fst snd] in D; refine (proj1 (OUTW _ _ _ _ _)); lia. }
+                    ltac:(intros E; inversion E; (clear - Hne H0; congruence))) as [D|D];
+          unfold ranges_disjoint in D; cbn [fst snd] in D; refine (proj1 (OUTW _ _ _ _ _));
+          (clear - ACV Hi H4 Hc SPlo Tlo TL FIT D; lia). }
       assert (FL2 : mbytes B (ms_mem ms') (t + 24) (le4 (Z_to_bv 64 0))).
       { apply (mbytes_same mem); [exact FL0|]. intros i Hi. rewrite length_le4 in Hi. cbn in Hi.
         refine (proj1 (OUTW _ _ _ _ _)); lia. }
@@ -965,7 +979,7 @@ Proof.
       * rewrite H2', H8', H9', R10q, H18'.
         eapply (tx_after MC _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ fp_regs fp_csr (normalize rsegs m2)
                  _ _ _ _ f t s n q b0 len0 cap0 c (q + len0) (q + len0 + n) src junk2 z2);
-          try reflexivity; try eassumption; lia.
+          try reflexivity; try eassumption; (clear - Rl SRCL SPlo RSP Q4 QC ACV NEED Tlo; lia).
       * intros ms3 (can3 & s03 & HQ3 & HREL3 & RS3 & EQV3).
         destruct HQ3 as (t0'' & t1'' & t2'' & a0'' & a1'' & a2'' & a3'' & a4'' & a5'' & a6'' & a7'' & t3'' & t4'' & t5'' & t6'' &
                          m03 & -> & MU3 & WM3 & MI3 & REC3 & DB3).
@@ -993,7 +1007,8 @@ Proof.
           - intros a Ho.
             assert (Hc : (f <= a < f + 32 \/ t <= a < t + 24 \/ q + len0 <= a < q + len0 + n + 1)%Z)
               by (cbn [outside] in Ho; lia).
-            destruct Hc as [Hc|[Hc|Hc]]; [split; [lia | left; lia] | split; [lia | left; lia] |].
+            destruct Hc as [Hc|[Hc|Hc]]; [split; [(clear - ACV SPlo RSP Hc; lia) | left; (clear - SPlo Hc; lia)] |
+            split; [(clear - Tlo RSP T28 Hc; lia) | left; (clear - Tlo SPlo Hc; lia)] |].
             split; [lia | right]. replace a with (q + (a - q))%Z by lia. apply QNI. lia.
           - intros a Ho. pose proof (mr_owned_low _ _ LAWS _ _ _ _ _ MR2 Ho). cbn [outside].
             split; [lia|]. split; [lia|]. split; [|exact I]. intros Hd.
@@ -1008,14 +1023,16 @@ Proof.
           { intros a Ha Ho1 Ho2 Hsc HE.
             assert (Hr : (0 <= a < 2 ^ 64)%Z) by (destruct Ha as [Ha|Ha]; [lia | apply in_img_range in Ha; lia]).
             unfold scratch_k, spZ, tx_writes in Hsc, HE.
-            edestruct (OUT3 a) as [E3 W3]; [exact Hr | lia | lia | lia |].
+            edestruct (OUT3 a) as [E3 W3]; [exact Hr | (clear - Hsc; lia) | (clear - HE; lia) | (clear - TL HE; lia) |].
             edestruct (FRM a Ha Ho1 Ho2) as [E2 W2]; [unfold scratch_k; rewrite SP1; lia | lia |].
             edestruct (OUT1 a) as [E1 W1]; [exact Hr | lia | lia |].
-            split; [rewrite E3, E2, E1; reflexivity | tauto]. }
+            split; [rewrite E3, E2, E1; reflexivity | (clear - W3 W2 W1; tauto)]. }
           split.
           { intros p k i Hin1 Hin2 Hi HE. destruct (mr_blocks _ _ LAWS _ _ _ _ _ _ _ MR0 Hin1 Hi) as (_ & H4 & Hc & _).
             unfold tx_writes in HE.
-            edestruct (OUT3 (ptr_addr L p + i)%Z) as [E3 _]; [lia | lia | lia | lia |].
+            edestruct (OUT3 (ptr_addr L p + i)%Z) as [E3 _];
+            [(clear - ACV Hi H4 Hc; lia) | (clear - SPlo Hi Hc; lia) | (clear - Tlo SPlo Hi Hc; lia) |
+            (clear - TL HE; lia) |].
             edestruct (OUT1 (ptr_addr L p + i)%Z) as [E1 _]; [lia | lia | lia |].
             rewrite E3, (BLK p k i Hin1 Hin2 Hi), E1. reflexivity. }
           { intros a Hsc. unfold scratch_k, spZ in Hsc.
@@ -1024,7 +1041,8 @@ Proof.
             assert (W2 : writable_at (ms_segs B) m2 a).
             { destruct (Z_lt_ge_dec a f).
               - apply SCR. unfold scratch_k. rewrite SP1. lia.
-              - apply (proj2 (HI12 a ltac:(lia) ltac:(lia))). exact W1. }
+              - apply (proj2 (HI12 a ltac:((clear - ERRB SPlo RSP Hsc g; lia)) ltac:((clear - SPlo BLK0 g; lia)))).
+              exact W1. }
             apply (wmono_writable m2); [exact WM3' | exact W2]. } }
         split.
         { intros r Hr. unfold callee_saved in Hr.
@@ -1036,7 +1054,8 @@ Proof.
           first [ reflexivity
                 | transitivity (Z_to_bv 64 (bv_unsigned (YK11.getr regs 2))); [f_equal; unfold f; lia | apply Z_to_bv_bv_unsigned]
                 | lazymatch goal with |- _ = YK11.getr regs (Z_to_bv 5 ?k) =>
-                    transitivity (YK11.getr regs1 (Z_to_bv 5 k)); [apply (REGP k); unfold callee_saved; lia | gval HR1]
+                    transitivity (YK11.getr regs1 (Z_to_bv 5 k));
+                    [apply (REGP k); unfold callee_saved; (clear; lia) | gval HR1]
                   end ]. }
         split.
         { unfold blocks_kept. intros a k i Hin Hne Hi.

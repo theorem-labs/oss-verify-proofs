@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD29.v (donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> UciSyms. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/YD29.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> UciSyms. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's own kernel record and CONFIG_RSEQ flag; the exec file name; the launch premises valid_launch and entry_launch_ok_va; as libreac/fuzz_decode's port; the channel-reader flag carried to the exit leaf beside the fd table). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -20,6 +23,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YE2k YD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section c.
 Variable B : asyms.
@@ -55,6 +59,8 @@ destruct (r_base r) as [[|n]|]; try discriminate X; cbn [base_val] in Hw.
 - apply andb_prop in X as [X1 X2].
 apply orb_prop in X1 as [X1|X1]; apply Z.leb_le in X1; apply orb_prop in X2 as [X2|X2]; apply Z.leb_le in X2; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma so_not_owned : forall ly S W mem md a, AR tfibsegs B ly S W mem md -> STDOUT_MUT a -> ~ aowned B ly S a.
 Proof.
 intros ly S W mem md a HAR Ha X.
@@ -66,20 +72,20 @@ repeat (destruct Hin as [Heq|Hin]; [injection Heq as <- <-; lia|]). exact Hin.
 Qed.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
 Hypothesis Hargv : in_argv inp = [a0; p].
-(* Shape copied from the in-tree ported donor YD1v.v:119-125 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor YD1v.v's [cannot_open_tfa] / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
    [entry_stack_fits] is not added: [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722), and this section never had it.
-   [Hva] matches YP08's input-indexed validity hypothesis (YP08.v:493). *)
+   [Hva] matches YP08's input-indexed validity hypothesis (YP08.v:494). *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -87,7 +93,7 @@ Hypothesis Hvi : valid_input inp.
 #[local] Notation efn := (in_execfn inp).
 Let HWXi : wx_segs_nowrap tfibsegs := Hwx_tfa.
 (* [z_rand] remains SP-anchored and uses the run's rseq flag. This unit's [YP08]
-   retains the full section prefix, including unused image arguments (YP08.v:481-496). *)
+   retains the full section prefix, including unused image arguments (YP08.v:482-497). *)
 Lemma EL6 : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).

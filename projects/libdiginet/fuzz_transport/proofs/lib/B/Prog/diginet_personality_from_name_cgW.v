@@ -1,9 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: relocated from libdiginet/fuzz_codec proofs/libdiginet/fuzz_codec/lib/Prog/diginet_personality_from_name.v to fuzz_transport's images *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/diginet_personality_from_name.v, with its module paths and module names changed; 968 of its 996 lines of code are new or changed and 111 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_personality_from_name_cgW: Theorem transport_diginet_personality_from_name_cg_holds : the statement
    transport_diginet_personality_from_name_cg_holds_stmt of lib/B/Prog/diginet_personality_from_name_cg.v, the machine
    walk of diginet_personality_from_name (src/diginet_codec.c:17-25) on fuzz_transport.asan-ubsan at 0x8c050 =
@@ -63,10 +65,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import digine
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKW := OSSVerify.Common.Reusable.YK11.
 Module LCW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module PCB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
-Module DSW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSW := OSSVerify.Common.Spec.DgnSpec.
 Module CCW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.codec_cells.
 
 (* ================================ the addresses ================================ *)

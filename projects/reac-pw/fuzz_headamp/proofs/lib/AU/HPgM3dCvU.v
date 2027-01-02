@@ -6,6 +6,7 @@
    lib/AU/HPgM3dBaseU.v's cut CV (the write zone is [R - T_SEG_STK, R) and [R+0x88, R+0x90), s2 and s8 are not
    kept, no float register is written); the six block lemmas of image B's step from cut CV and its chain are new. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two facts get their short form from a stated type, not from a slow fold. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, the same loaded bytes except .note.gnu.build-id): the step from cut CV of the
@@ -1147,7 +1148,7 @@ SRr rsegs W3 (@cfg_at fx3 rsegs HVU_RA_LT regs3 mem3 md3) POST.
 Proof.
 intros fx3 ly3 S3 W3 regs3 mem3 md3 HM Hg H10 H18.
 pose proof (proj1 HM) as (HJ & _).
-pose proof (hvc_le3 hvc_s NearSF.MHALF_128) as Hl3. fold hvc_l in Hl3.
+assert (Hl3 : hvc_l = -1 \/ hvc_l = 0 \/ hvc_l = 1) by exact (hvc_le3 hvc_s NearSF.MHALF_128).
 eapply SRr_bind.
 { apply (hvc_c5 (fx := fx3) B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ regs3 hvc_t hvc_l HJ H10 H18);
   [lia | exact hvc_dec]. }
@@ -1179,7 +1180,7 @@ pose proof (hvu_at_get _ _ _ _ _ 9 hvc_R HK ltac:(unfold hvc_LK, hvc_R; hvu_in))
 pose proof (hvu_at_cell _ _ _ _ _ XR 0xa0 HQU_MHALF_HI HK ltac:(unfold hvc_LK; hvu_in)) as Ca0.
 cbn [hd_xv] in Ca0. fold hvc_R in Ca0.
 rewrite (Z.mod_small HQU_MHALF_HI) in Ca0 by (unfold HQU_MHALF_HI; lia).
-pose proof (hvc_ge3 hvc_s NearSF.HALF_128) as Hg3. fold hvc_g in Hg3.
+assert (Hg3 : hvc_g = -1 \/ hvc_g = 0 \/ hvc_g = 1) by exact (hvc_ge3 hvc_s NearSF.HALF_128).
 eapply SRr_bind.
 { apply (hvc_c4 (fx := fx3) B _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ regs3 hvc_R hvc_t hvc_g (SF.lo64 hvc_s) (SF.hi64 hvc_s)
     HJ R9 H10 H18 H24);

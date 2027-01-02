@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, lane CRT: the ASan contract of check_round_trip (fs.asan 0x81a9c, 667 insns; fuzz_state.c:278-314
    with round_trip_document fs.c:229-264 inlined), in the donor's per-function form through S0's wrappers
    (lib/A/FSH_Gen.v afn_preU / apost_baseU, lib/A/FSH_Base.v fpreU and the fs numerals). The meaning of every value
@@ -47,7 +51,7 @@ Variable B : asyms.
    The run, in order (MEASURED, every `jal` of 0x81a9c..0x82504): the class-3 frame; encode; malloc want and malloc
    same; decode; five pj_string and six pj_set building the document; pj_write; pj_parse; pj_get and pj_get_str; a
    second decode; two bcmp; then four fuzz_free, two pj_free and two free. 36 allocations and 36 frees, with at most
-   two reallocs inside pj_write's growth: EV_check_round_trip = 2 * 36 + 3 * 2 (FSH_Gen.v:57).
+   two reallocs inside pj_write's growth: EV_check_round_trip = 2 * 36 + 3 * 2 (FSH_Gen.v:61).
    The document is fixed by the harness, so the released crt_doc_ok (check_round_trip_stages_b.v:188-196) gives what
    pj_write and pj_parse need of it: pj_wf, depth <= 2, a 15-entry allocation trace, each entry + 16 <= CRT_SIZE,
    |wdoc| + 1 < 2^22 and dec_size (b64_enc bs) + 16 <= CRT_SIZE. depth <= 2 is why the live fake frames stay inside

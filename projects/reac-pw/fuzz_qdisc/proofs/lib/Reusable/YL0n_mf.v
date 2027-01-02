@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_qdisc/lib/Reusable/YL0n.v; 17 of its 156 lines of code are new or changed and 48 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the vvar/vDSO pair in the reserved ledger; the CONFIG_RSEQ-symbolic auxiliary vector). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -32,8 +33,8 @@ Hypothesis Hbrk : valid_brk src0segs brk.
 Hypothesis Hlim : SRC_LIM_MIN <= lim.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
-(* [entry_stack_fits] no longer determines the stack image: REPLACED by the three premises
-   YN3e's Section f takes (YN3e.v:189-194).  [argv] and [envp] are no longer free either --
+(* [entry_stack_fits] no longer determines the stack image: REPLACED by [Hvl] and
+   [Hlau], as YN3e's Section f takes them, and [Hvi].  [argv] and [envp] are no longer free either --
    every layout fact is stated over [inp] now (YP08.v:494-496). *)
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.

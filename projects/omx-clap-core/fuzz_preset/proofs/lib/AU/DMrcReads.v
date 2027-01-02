@@ -2,6 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (interface cgif/cgif_file_fuzzer lib/DMwalkIF.v
    (file sha256 e132437205e6; donor not released)): the READ FIELDS of
    __asan::QuarantineCallback::Recycle (0x348fc) over the opaque cut relation [ARXr] and recycle invariant [DRq].
@@ -66,7 +68,7 @@ forall X k ks zs, DRq X (k :: ks) zs -> apost (recycle_chunk k X) (fun r => DRq 
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* PRIMARY chunk: the CUT-READ field.  What YFh7.segRC reads at 0x348fc, as the released walk's own premise record
-   (YFgs.free_hyps, YFgs.v:142-162): at cgif this is YFfr.FH_ok (YFfr.v:473). *)
+   (YFgs.free_hyps, YFgs.v:147-167): at cgif this is YFfr.FH_ok (YFfr.v:487). *)
 Definition rc_prim_fh_t : Prop :=
 forall inst ly X k ks zs cbp W regs mem md off,
 rcc_pre_x B ARXr inst ly X k cbp W regs mem md -> DRq X (k :: ks) zs -> ck_beg k = PPrim off ->

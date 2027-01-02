@@ -28,6 +28,8 @@ Hypothesis HG : globals_free B API omx_G.
 Hypothesis REALLOC : realloc_contract_r B API F 0x17e00.
 Hypothesis FMALLOC : fuzz_malloc_contract B API F.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem fuzz_realloc_holds_s : fuzz_realloc_contract B API F.
 Proof.
   unfold fuzz_realloc_contract.

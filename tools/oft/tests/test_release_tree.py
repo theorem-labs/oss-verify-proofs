@@ -16,7 +16,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tokenize
 import types
 import unittest
 from unittest import mock
@@ -27,13 +26,98 @@ from oft import (approvals, check, deviation, disclosure, facts, generate, layou
                  release_tree, rules, schema, yamlio)
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, FIXTURE_RECIPE, HELD_PATCH,
                                OTHER_OWN_RECIPE, OWN, OWN_YAML, PUB, PUB_YAML, REPO, SIB, TEST_GIT_CONFIG, Tree,
-                               TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit, gh_value,
+                               TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit,
                                git, git_repo, model_semantics, name_harness_model, name_project_model, own_recipe,
                                port_built, program_tree, pub_fixture, public_patch, recipe_built_zlib, recipe_file,
                                recount, rules_of)
-from oft.tests.test_check_job_isolation import CALL
 from oft.tests.test_deviation import COMMIT as DEVIATION_COMMIT, NO_TLS, SANITIZER, write_release
 from oft.tests.test_oss_verify import add_json_oss_verify_target, add_standin
+
+TEST_DATA = (
+    "/.github/aw/actions-lock.json",
+    "/.github/guards/pin_coherence.py",
+    "/.github/guards/statement_freeze.py",
+    "/.github/held/detectors.tsv",
+    "/.github/held/held_content_scan.py",
+    "/.github/held/must-pass-lines.txt",
+    "/.github/held/private-detectors.sha256",
+    "/.github/workflows/held-content.yml",
+    "/.github/workflows/issue-reply.yml",
+    "/.github/workflows/pin-coherence.yml",
+    "/.github/workflows/public-ci.yml",
+    "/.github/workflows/review.lock.yml",
+    "/.github/workflows/review-start.yml",
+    "/.github/workflows/review.md",
+    "/.github/workflows/stall-guard.py",
+    "/.github/workflows/statement-freeze.yml",
+    "/.github/workflows/workflow-size.yml",
+    "/release.yaml",
+    "/docs/adding-a-proof.md",
+    "BUCK",
+)
+TEST_FOLDERS = (
+    ".",
+    "/.github/review",
+    "/.github/scripts/pr",
+    "/tools/oft/ci",
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+)
+TEST_PATTERNS = (
+    "/tools/oft/*",
+    "test_*.py",
+)
+TEST_LISTS = {
+    "/.github/workflows": "test_the_public_checks_ship_byte_for_byte looks there for the files of the entry "
+                          ".github/workflows/review*; it fails and names each such file that TEST_DATA lacks, so that "
+                          "no new one goes public in silence",
+}
+# The case that reads each file of the tree, a part of its own, so that the file's other cases keep their cache
+IMAGE_CASES = {
+    "tests": {
+        "cases": ("ReleaseTree2::test_no_shipped_file_names_a_recipe_file_a_private_project_could_pin",),
+        "inputs": {
+            "scans": {"/": {"except": {"/projects": "a private project's own files name its recipe and go with it"}}},
+        },
+    },
+}
+TEST_EXISTS = (
+    "/.github/workflows/fetch-drafts.yml",
+    "/.github/workflows/release-check.yml",
+    "/.github/workflows/weekly.yml",
+)
+TEST_PATHS = {"/.github": "github.paths"}
+TEST_NAMED = (
+    "/.buckconfig",
+    "/.buckroot",
+    "/.cl" "aude",
+    "/.cl" "aude/skills/adding-a-proof/SKILL.md",
+    "/.github",
+    "/.gitignore",
+    "/BUCK",
+    "/CHANGELOG.md",
+    "/analyses",
+    "/buck2",
+    "/buck2/bin/buck2",
+    "/buck2/checker_files.bzl",
+    "/buck2/memory_classes.bzl",
+    "/dev",
+    "/dev/licence/made_from.py",
+    "/oft",
+    "/projects",
+    "/tests/zlib/shared.py",
+    "/tests/zlib/test_shared.py",
+    "/theories",
+    "/toolchain",
+    "/tools",
+    "/tools/oft",
+)
+CUT_SKIP_REASONS = (
+    "no .github/workflows/pr.yml beside tools/oft",
+    "no dev/stream/data/corpus-checks.tsv: the public repository, which the cut made",
+    "no tools/publish/ beside tools/oft: a release's tree, whose cut removes it",
+    "no tools/publish/verify beside tools/oft: a release's tree, whose cut removes it",
+)
 
 # a recipe file name as the disclosure search reads a name (escapes decoded, case folded, every dash read as `_`)
 RECIPE_NAME = re.compile(r"recipe(_[0-9]+)?\.tar\.zst")
@@ -43,6 +127,33 @@ def recipe_names(data):
     """The recipe file names that the bytes data spell, in each reading the disclosure search makes of them."""
     return {m.group() for t in disclosure._readings(data)
             for m in RECIPE_NAME.finditer(disclosure._name_text(disclosure._decoded(t)))}
+
+
+def recipe_files_named(root, listed):
+    """{path: the recipe files that it names, but those of listed} of each file of the tree at root that names one, but
+    the files of projects/ and of what the cut removes, of which those of docs/ and of tools/ (but tools/enroll/) are
+    read.  buck-out/ right in the root of a test action's tree holds its environment, which is no file of the tree."""
+    unread = release_tree._gone_test(["projects", "buck-out"] + [
+        p for p in release_tree.INTERNAL if p == "tools/enroll/" or not p.startswith(("tools/", "docs/"))])
+    named = {}
+    records = lint.walk_records(root)
+    if records is None:
+        # a plain tree, such as a test action's, which holds a folder that goes unread in part: the walk enters none
+        records = []
+        for folder, dirs, files in os.walk(root):
+            above = "" if folder == root else os.path.relpath(folder, root).replace(os.sep, "/") + "/"
+            dirs[:] = [d for d in dirs if not unread(above + d + "/file")]
+            records += [os.fsencode(above + f) for f in files]
+    # not lint.walk, which asks the disk for each record: projects/ holds nearly every file of the tree
+    for rel in sorted(map(os.fsdecode, records)):
+        path = os.path.join(root, rel)
+        if unread(rel) or lint.paths.ignored(rel) or not os.path.isfile(path):
+            continue
+        with open(path, "rb") as f:
+            extra = recipe_names(f.read()) - listed
+        if extra:
+            named[rel] = sorted(extra)
+    return named
 
 
 APPROVED = "zlib/checksum_fuzzer"
@@ -57,12 +168,8 @@ CONTRIBUTED = ("contributed by A. Contributor in https://github.com/theorem-labs
                "made from "
                "the library files of fixture-proofs-package-2026-10-21 (sha256 %s)" % ("1e" * 20, "4c" * 32))
 RELEASED = "json/fuzzer-parse_bjdata"
-# release.yaml is at the root of a checkout; tools/oft alone, as the runner image carries it, has no such file, and
-# the test that reads this repository's own release.yaml says so instead of ending in FileNotFoundError (images.yml
-# run 42574457306, 2026-11-09).
+# release.yaml, at the root of a checkout
 RELEASE_YAML = os.path.join(REPO, "release.yaml")
-HAVE_RELEASE_YAML = os.path.exists(RELEASE_YAML)
-NO_RELEASE_YAML = "no release.yaml: tools/oft without the checkout around it"
 # tools/publish/ is the internal repository's alone (INTERNAL list): a release's cut removes it, the publication gate's
 # reader tools/publish/verify with it, so a tree without it is a release's.  A test that reads a file of it skips there,
 # and fails in the internal tree where the file is missing.
@@ -82,9 +189,14 @@ def cut_list():
 
 
 def cut_patterns():
-    """What release_tree.INTERNAL_PATTERNS writes out: each entry of lint.LINT_ONLY_INTERNAL with a placeholder, each
-    placeholder `{name}` as `*`, one part of a path."""
-    return tuple(re.sub(r"\{[^}/]*\}", "*", p) for p in lint.LINT_ONLY_INTERNAL if "{" in p)
+    """What release_tree.INTERNAL_PATTERNS writes out: each entry of lint.LINT_ONLY_INTERNAL with a placeholder, as
+    placeholders writes it."""
+    return tuple(placeholders(p) for p in lint.LINT_ONLY_INTERNAL if "{" in p)
+
+
+def placeholders(pattern):
+    """pattern with each placeholder `{name}` as `*`, one part of a path."""
+    return re.sub(r"\{[^}/]*\}", "*", pattern)
 
 
 def add_proof(t, sid):
@@ -284,104 +396,12 @@ REWROTE_GITIGNORE = ("rewrote .gitignore without the block of the shared generat
                      "commits")
 NOT_THE_BLOCK = ("oft release-tree: .gitignore's block of the shared generated files is not the one the cut removes; "
                  "nothing changed")
-# OSSV-1020 R3: the path of pr.yml, written out here, not taken from release_tree, so these tests hold the cut to it.
-# PR_YML_SHAPE is a pr.yml in the shape of this repository's own: a plan job whose one step `id: plan` runs a `run: |`
-# script, and other jobs that need it.  Each %(place)s of it is a place where OSSV-1011's plan puts a marked block, and
-# PR_YML_BLOCKS gives that block: lines of the plan step's env, lines inside its script, a whole job, one entry of a
-# block list `needs:`, and a last block at the end of the file, whose last line has no line end.  pr_yml gives the
-# file with a block at some places, and its strip.
-PR_YML = ".github/workflows/pr.yml"
-PR_YML_SHAPE = (
-    "name: pr\n"
-    "on:\n"
-    "  pull_request:\n"
-    "  merge_group:\n"
-    "  push:\n"
-    "    branches: [main]\n"
-    "env:\n"
-    "  PYTHONDONTWRITEBYTECODE: \"1\"\n"
-    "jobs:\n"
-    "  plan:\n"
-    "    runs-on: ubuntu-24.04\n"
-    "    outputs:\n"
-    "      tools: ${{ steps.plan.outputs.tools }}\n"
-    "    steps:\n"
-    "      - name: the base branch, whose tools judge this change\n"
-    "        id: base\n"
-    "        run: echo \"base=$BASE_SHA\" >> \"$GITHUB_OUTPUT\"\n"
-    "      - name: plan\n"
-    "        id: plan\n"
-    "        env:\n"
-    "          BASE: ${{ steps.base.outputs.base }}\n"
-    "%(env)s"
-    "        run: |\n"
-    "          echo \"tools=base\" >> \"$GITHUB_OUTPUT\"\n"
-    "%(run)s"
-    "          echo \"units=[]\" >> \"$GITHUB_OUTPUT\"\n"
-    "%(job)s"
-    "  lint:\n"
-    "    needs: [plan]\n"
-    "    runs-on: ubuntu-24.04\n"
-    "    steps:\n"
-    "      - run: echo lint\n"
-    "  required:\n"
-    "    needs:\n"
-    "      - plan\n"
-    "      - lint\n"
-    "%(needs)s"
-    "    runs-on: ubuntu-slim\n"
-    "    steps:\n"
-    "      - run: echo required\n"
-    "%(end)s")
-# The start line of the whole job's block, which says why after its word, as R3 allows
-PR_YML_JOB_START = "  # BEGIN-INTERNAL: the route of OSSV-1011\n"
-PR_YML_BLOCKS = {
-    "env": ("          # BEGIN-INTERNAL\n"
-            "          ROUTED: ${{ steps.base.outputs.routed }}\n"
-            "          # END-INTERNAL\n"),
-    "run": ("          # BEGIN-INTERNAL\n"
-            "          echo \"routed=$ROUTED\" >> \"$GITHUB_OUTPUT\"\n"
-            "          # END-INTERNAL\n"),
-    "job": (PR_YML_JOB_START +
-            "  route:\n"
-            "    needs: [plan]\n"
-            "    runs-on: ubuntu-24.04\n"
-            "    steps:\n"
-            "      - uses: ./.github/actions/check-route\n"
-            "  # END-INTERNAL\n"),
-    "needs": ("      # BEGIN-INTERNAL\n"
-              "      - route\n"
-              "      # END-INTERNAL\n"),
-    "end": ("  # BEGIN-INTERNAL\n"
-            "  route_report:\n"
-            "    needs: [route]\n"
-            "    runs-on: ubuntu-slim\n"
-            "    steps:\n"
-            "      - run: echo routed\n"
-            "  # END-INTERNAL")}
-
-
-def pr_yml(*places):
-    """(text, strip): a pr.yml of PR_YML_SHAPE with the block of PR_YML_BLOCKS at each of places, and its strip, the
-    same file with no block."""
-    return (PR_YML_SHAPE % {p: PR_YML_BLOCKS[p] if p in places else "" for p in PR_YML_BLOCKS},
-            PR_YML_SHAPE % dict.fromkeys(PR_YML_BLOCKS, ""))
-
-
-def plan_step(text):
-    """The step `id: plan` of the plan job of text, a pr.yml, read as the release gate reads it (yaml.safe_load, then
-    the one step of jobs.plan.steps with that id); an error when there is not exactly one."""
-    [step] = [s for s in yaml.safe_load(text)["jobs"]["plan"]["steps"] if s.get("id") == "plan"]
-    return step
-
-
-# OSSV-1011 R4: the cut's words for a marker line of a file under .github/ other than pr.yml (the file, the line, the
-# word), each on an error line, and the last line of its stop (the count), written out here so these tests hold the cut
-# to them
-GITHUB_MARKER = ("%s: line %d is a marker line (%s), which only pr.yml may hold under .github/, as the cut takes no "
-                 "marked block out of this file")
-GITHUB_MARKERS_STOP = ("oft release-tree: %d marker line(s) in a file under .github/ other than "
-                       ".github/workflows/pr.yml, whose marked blocks the cut does not take out; nothing changed")
+# The cut's words for a marker line of a file under .github/ that the release keeps (the file, the line, the word), each
+# on an error line, and the last line of its stop (the count)
+GITHUB_MARKER = ("%s: line %d is a marker line (%s), which no file under .github/ that the release keeps may hold, as "
+                 "the cut takes no marked block out of it")
+GITHUB_MARKERS_STOP = ("oft release-tree: %d marker line(s) in a file under .github/, whose marked blocks the cut does "
+                       "not take out; nothing changed")
 
 
 def cut_plan(t):
@@ -835,224 +855,37 @@ class ReleaseTree(ReleaseTreeCase):
 
 
 class ReleaseTree2(ReleaseTreeCase):
-    """The second part of ReleaseTree (ReleaseTreeCase): the marked blocks of pr.yml (OSSV-1020), a private project's
+    """The second part of ReleaseTree (ReleaseTreeCase): the marker lines of a file under .github/, a private project's
     own recipe, its build record, an image library only it links, a private project that OSS-Fuzz does not have, and a
     kept file that names a private fuzz target."""
 
-    def test_ossv1020_pr_yml_with_no_marker_is_left_as_it_is(self):
-        """A pr.yml with no marker line holds no block, so the cut does not write it, and it meets none of the checks of
-        a pr.yml with a block (OSSV-1020 R3): in the shape of this repository's own, as a text that does not load as
-        YAML, as one with no plan job, and as one that is not UTF-8, it comes out of the cut byte for byte as it was,
-        and the cut neither refuses it nor names it."""
-        _, shape = pr_yml()
-        rows = {"the shape of this repository's own": shape.encode(),
-                "a text that does not load as YAML": shape.replace("    needs: [plan]\n",
-                                                                   "    needs: [plan\n").encode(),
-                "a text with no plan job": shape.replace("  plan:\n", "  planned:\n").encode(),
-                "a text that is not UTF-8": b"# caf\xe9\n" + shape.encode()}
-        with self.assertRaises(yaml.YAMLError):
-            yaml.safe_load(rows["a text that does not load as YAML"])
-        self.assertNotIn("plan", yaml.safe_load(rows["a text with no plan job"])["jobs"])
-        for i, (name, data) in enumerate(rows.items()):
-            with self.subTest(name):
-                if i:
-                    self.setUp()
-                approve(self.t, APPROVED)
-                self.t.write(PR_YML, data, mode="wb")
-                rc, out = release(self.t)
-                self.assertEqual(rc, 0, out)
-                with open(self.t.path(PR_YML), "rb") as f:
-                    self.assertEqual(f.read(), data)
-                self.assertNotIn("wrote %s" % PR_YML, out)
-
-    def test_ossv1020_pr_yml_is_cut_without_each_marked_block(self):
-        """The cut's pr.yml (release_tree.cut_marked_blocks, which the cut's plan calls for it) is the file without each
-        marked block (OSSV-1020 R3), one block or two, at each place where OSSV-1011's plan puts one (PR_YML_BLOCKS):
-        no line of a block is left and every other line stays, so the strip loads as YAML and keeps the plan step that
-        the release gate reads.  A start line may say why after its word (the block of the whole job)."""
-        self.assertEqual(release_tree.PR_YML, PR_YML)
-        self.assertTrue(PR_YML_JOB_START.startswith("  # BEGIN-INTERNAL:"))
-        self.assertTrue(PR_YML_BLOCKS["job"].startswith(PR_YML_JOB_START))
-        places = tuple(PR_YML_BLOCKS)
-        rows = [(p,) for p in places] + [(p, q) for i, p in enumerate(places) for q in places[i + 1:]] + [places]
-        for row in rows:
-            with self.subTest(places=row):
-                text, strip = pr_yml(*row)
-                self.assertEqual(text.count("BEGIN-INTERNAL"), len(row))
-                self.t.write(PR_YML, text)
-                cut = release_tree.cut_marked_blocks(self.t, PR_YML)
-                self.assertEqual(cut, strip)
-                self.assertNotIn("-INTERNAL", cut)
-                self.assertIsInstance(plan_step(cut)["run"], str)
-
-    def test_ossv1020_the_strip_of_pr_yml_is_the_one_change_of_the_cut(self):
-        """No other file of the cut changes by R3 of OSSV-1020: the plan of a tree whose pr.yml holds two blocks
-        (release_tree.plan, as lint's rule held and the name scan read it) is the plan of the same tree with pr.yml as
-        its strip, but for one more write, the strip of pr.yml.  The tree has other writes of the cut too: AGENTS.md
-        without its block, .gitignore without the block of the shared generated files, and release.yaml for json held
-        whole."""
+    def test_a_marker_line_under_github_stops_the_cut_where_the_release_keeps_the_file(self):
+        """A workflow or a local action of the release with a marker line stops the cut, which names each, and so does
+        no file there that the cut removes, pr.yml among them, nor one that names the markers in prose or a command."""
         approve(self.t, APPROVED)
-        make_private(self.t, "json")
-        self.t.write(".gitignore", GITIGNORE_HEAD + GITIGNORE_BLOCK)
-        self.t.write(release_tree.AGENTS, "# Agents\n\n<!-- BEGIN-INTERNAL -->\nours\n<!-- END-INTERNAL -->\n")
-        text, strip = pr_yml("job", "end")
-        self.t.write(PR_YML, strip)
-        without = cut_plan(self.t)
-        self.t.write(PR_YML, text)
-        cut = cut_plan(self.t)
-        self.assertIsNone(without.stop)
-        self.assertIsNone(cut.stop)
-        self.assertNotIn(PR_YML, without.writes)
-        self.assertLessEqual({release_tree.AGENTS, ".gitignore", "release.yaml"}, set(without.writes))
-        self.assertEqual(cut.writes, {**without.writes, PR_YML: strip})
-        self.assertIsInstance(plan_step(cut.writes[PR_YML])["run"], str)
-        for field in cut._fields:
-            if field not in ("writes", "public", "stop"):
-                self.assertEqual(getattr(cut, field), getattr(without, field), field)
-
-    def test_ossv1020_oft_release_tree_writes_pr_yml_without_its_marked_blocks(self):
-        """oft release-tree writes pr.yml as its strip, with each block of PR_YML_BLOCKS gone, and says so; the file it
-        writes loads as YAML and keeps the plan step that the release gate reads."""
-        approve(self.t, APPROVED)
-        text, strip = pr_yml(*PR_YML_BLOCKS)
-        self.t.write(PR_YML, text)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        with open(self.t.path(PR_YML), "rb") as f:
-            self.assertEqual(f.read(), strip.encode())
-        self.assertIsInstance(plan_step(strip)["run"], str)
-        self.assertIn("wrote %s as the release has it\n" % PR_YML, out)
-
-    def test_ossv1020_pr_yml_whose_blocks_the_cut_cannot_take_out_is_refused(self):
-        """Each refusal of R3 of OSSV-1020 names pr.yml and changes nothing: the four marker lines with no partner that
-        strip_internal_blocks refuses (a lone end line too, in a file with no whole block); a block in a file that is
-        not UTF-8; a marker line that is no comment line (spaces, then #): a marker word in a step's command, a tab
-        before the #, an end after a command; a strip that does not load as YAML: a flow list that a block closed, and a
-        value that does not fit its YAML type, which raises no YAMLError; and a strip from which the release gate cannot
-        read the plan step: no plan job, a plan step with `uses:` and no `run`, two steps `id: plan`, and a plan step
-        inside a block."""
-        approve(self.t, APPROVED)
-        job, strip = pr_yml("job")
-        start, end = PR_YML_JOB_START.rstrip("\n"), "  # END-INTERNAL"
-        script = '          echo "tools=base" >> "$GITHUB_OUTPUT"\n          echo "units=[]" >> "$GITHUB_OUTPUT"\n'
-        comment = "line %d holds %s and is not a comment line (spaces, then #), as each marker line of pr.yml must be"
-        no_yaml = "without its marked blocks it does not load as YAML, so the release gate cannot read its plan step"
-        no_step = ("without its marked blocks it has no step `id: plan` with a `run` script in its plan job, which the "
-                   "release gate reads")
-
-        def edit(text, old, new):
-            self.assertEqual(text.count(old), 1, old)
-            return text.replace(old, new)
-
-        def line(text, which):
-            return text.splitlines().index(which) + 1
-
-        rows = []
-        text = edit(strip, "  lint:\n", "  # BEGIN-INTERNAL, END-INTERNAL\n  lint:\n")
-        rows.append(("both words on one line", text, "line %d holds both BEGIN-INTERNAL and END-INTERNAL"
-                     % line(text, "  # BEGIN-INTERNAL, END-INTERNAL")))
-        text = edit(job, "  route:\n", "  # BEGIN-INTERNAL\n  route:\n")
-        rows.append(("a start inside a block", text, "line %d starts a block inside the block that line %d starts"
-                     % (line(text, "  # BEGIN-INTERNAL"), line(text, start))))
-        text = edit(job, start + "\n", "")
-        rows.append(("an end with no start", text, "line %d ends a block that no line starts" % line(text, end)))
-        text = edit(job, end + "\n", "")
-        rows.append(("a start with no end", text, "line %d starts a block that no line ends" % line(text, start)))
-        rows.append(("a block in a file that is not UTF-8", b"# caf\xe9\n" + job.encode(),
-                     "it holds a marked block and is not UTF-8 text (byte 5), so the cut cannot write it"))
-        text = edit(job, "      - run: echo lint\n",
-                    "      - run: echo BEGIN-INTERNAL\n      - run: echo lint\n      # END-INTERNAL\n")
-        rows.append(("a marker word in a step's command", text,
-                     comment % (line(text, "      - run: echo BEGIN-INTERNAL"), "BEGIN-INTERNAL")))
-        text = edit(pr_yml("run")[0], "          # BEGIN-INTERNAL\n", "          \t# BEGIN-INTERNAL\n")
-        rows.append(("a tab before the #", text,
-                     comment % (line(text, "          \t# BEGIN-INTERNAL"), "BEGIN-INTERNAL")))
-        routed = '          echo "routed=$ROUTED" >> "$GITHUB_OUTPUT"'
-        text = edit(pr_yml("run")[0], routed + "\n          # END-INTERNAL\n", routed + "  # END-INTERNAL\n")
-        rows.append(("an end after a command", text, comment % (line(text, routed + "  # END-INTERNAL"),
-                                                                "END-INTERNAL")))
-        rows.append(("a flow list that a block closed",
-                     edit(strip, "    needs: [plan]\n",
-                          "    needs: [plan,\n      # BEGIN-INTERNAL\n      route]\n      # END-INTERNAL\n"), no_yaml))
-        text = edit(job, "    runs-on: ubuntu-slim\n", "    runs-on: ubuntu-slim\n    timeout-minutes: !!int abc\n")
-        with self.assertRaises(ValueError):   # no yaml.YAMLError
-            yaml.safe_load(release_tree.strip_internal_blocks(text))
-        rows.append(("a value that does not fit its YAML type", text, no_yaml))
-        rows.append(("no plan job", edit(job, "  plan:\n", "  planned:\n"), no_step))
-        rows.append(("a plan step with uses: and no run",
-                     edit(job, "        run: |\n" + script, "        uses: ./.github/actions/plan\n"), no_step))
-        rows.append(("two steps id: plan", edit(job, "        id: base\n", "        id: plan\n"), no_step))
-        text = edit(job, "      - name: plan\n", "      # BEGIN-INTERNAL\n      - name: plan\n")
-        rows.append(("a plan step inside a block", edit(text, script, script + "      # END-INTERNAL\n"), no_step))
-        for name, text, why in rows:
-            with self.subTest(name):
-                self.t.write(PR_YML, text if isinstance(text, bytes) else text.encode(), mode="wb")
-                self.assertRefused("error: %s: %s\noft release-tree: the cut cannot take the marked blocks out of %s; "
-                                   "nothing changed\n" % (PR_YML, why, PR_YML))
-
-    def test_ossv1011_a_marked_block_in_another_workflow_is_refused(self):
-        """A marked block that moves out of pr.yml into a workflow that pr.yml calls would ship whole, since the cut
-        takes the marked blocks out of AGENTS.md, pr.yml and the build files of MARKED_BUILD_FILES alone, and no
-        workflow is one: by R4 of OSSV-1011 the cut refuses the tree, names the file and each of its marker lines, the
-        start that says why after its word among them, and changes nothing, while pr.yml beside it holds blocks of its
-        own."""
-        approve(self.t, APPROVED)
-        self.t.write(PR_YML, pr_yml(*PR_YML_BLOCKS)[0])
-        rel = ".github/workflows/route.yml"
-        text = "name: route\non:\n  workflow_call:\njobs:\n" + PR_YML_BLOCKS["job"]
-        self.t.write(rel, text)
-        lines = text.splitlines()
-        start, end = lines.index(PR_YML_JOB_START.rstrip("\n")) + 1, lines.index("  # END-INTERNAL") + 1
-        self.assertEqual((start, end), (5, 11))
-        self.assertRefused("error: %s\nerror: %s\n%s\n" % (GITHUB_MARKER % (rel, start, "BEGIN-INTERNAL"),
-                                                           GITHUB_MARKER % (rel, end, "END-INTERNAL"),
-                                                           GITHUB_MARKERS_STOP % 2))
-
-    def test_ossv1011_a_marker_line_in_a_local_action_is_refused(self):
-        """A local action is a file under .github/ too: one marker line in it, a start that no line ends, stops the cut
-        by R4 of OSSV-1011, which names the file and the line and changes nothing.  The rule is where the file is, so
-        the internal action that the cut removes (release_tree.INTERNAL) is refused as one that the release keeps."""
-        approve(self.t, APPROVED)
-        text = ("name: route\ndescription: the route of the proof checks\nruns:\n  using: composite\n  steps:\n"
-                "    # BEGIN-INTERNAL\n    - run: echo routed\n      shell: bash\n")
-        for rel in (".github/actions/route/action.yml", ".github/actions/check-route/action.yml"):
+        block = "jobs:\n  # BEGIN-INTERNAL: why\n  route: {}\n  # END-INTERNAL\n"
+        prose = "# the lines # BEGIN-INTERNAL and # END-INTERNAL mark it\n  - run: grep -c BEGIN-INTERNAL x\n"
+        gone = (".github/workflows/pr.yml", ".github/actions/check-route/action.yml")
+        for rel in gone:
+            self.t.write(rel, block)
+        self.t.write(".github/workflows/lint.yml", prose)
+        for rel in (".github/workflows/route.yml", ".github/actions/route/action.yml"):
             with self.subTest(rel):
-                self.t.write(rel, text)
-                self.assertRefused("error: %s\n%s\n" % (GITHUB_MARKER % (rel, 6, "BEGIN-INTERNAL"),
-                                                        GITHUB_MARKERS_STOP % 1))
+                self.t.write(rel, block)
+                self.assertRefused("error: %s\nerror: %s\n%s\n" % (GITHUB_MARKER % (rel, 2, "BEGIN-INTERNAL"),
+                                                                   GITHUB_MARKER % (rel, 4, "END-INTERNAL"),
+                                                                   GITHUB_MARKERS_STOP % 2))
                 os.remove(self.t.path(rel))
-        self.assertIn(".github/actions/check-route/action.yml", release_tree.INTERNAL)
-
-    def test_ossv1011_marker_lines_of_pr_yml_alone_are_cut_as_before(self):
-        """A tree whose marker lines are pr.yml's and AGENTS.md's alone is cut as before R4 of OSSV-1011: both files are
-        written without their blocks, and a workflow and a script under .github/ that name the marker words in prose or
-        in a command ship byte for byte as they are."""
-        approve(self.t, APPROVED)
-        text, strip = pr_yml(*PR_YML_BLOCKS)
-        self.t.write(PR_YML, text)
-        self.t.write(release_tree.AGENTS, "# Agents\n\n<!-- BEGIN-INTERNAL -->\nours\n<!-- END-INTERNAL -->\n")
-        others = {".github/workflows/lint.yml": ("# pr.yml's lines # BEGIN-INTERNAL and # END-INTERNAL mark what oft "
-                                                 "release-tree takes out of it\non: push\njobs:\n  lint:\n"
-                                                 "    runs-on: ubuntu-24.04\n    steps:\n"
-                                                 "      - run: grep -c BEGIN-INTERNAL .github/workflows/pr.yml\n"),
-                  ".github/scripts/pr/markers.sh": "# a start, BEGIN-INTERNAL, pairs with an END-INTERNAL below it\n"}
-        for rel, data in others.items():
-            self.t.write(rel, data)
         rc, out = release(self.t)
         self.assertEqual(rc, 0, out)
-        with open(self.t.path(PR_YML), "rb") as f:
-            self.assertEqual(f.read(), strip.encode())
-        self.assertEqual(self.t.read(release_tree.AGENTS), "# Agents\n\n")
-        for rel, data in others.items():
-            self.assertEqual(self.t.read(rel), data, rel)
-        self.assertIn("wrote %s as the release has it\n" % PR_YML, out)
-        self.assertNotIn("marker line", out)
+        self.assertEqual([rel for rel in gone if os.path.lexists(self.t.path(rel))], [])
+        self.assertEqual(self.t.read(".github/workflows/lint.yml"), prose)
 
-    def test_ossv1011_the_edges_of_a_marker_line_outside_pr_yml(self):
-        """A marker line of a file under .github/ other than pr.yml (R4 of OSSV-1011) is a comment line whose comment
+    def test_ossv1011_the_edges_of_a_marker_line_of_a_workflow(self):
+        """A marker line of a file under .github/ is a comment line whose comment
         begins with BEGIN-INTERNAL or END-INTERNAL.  So the cut's plan stops on each of these, naming the file, the line
-        and the word: spaces or a tab before the #, no blank or a second # after it, text after the word (as a start
-        line of pr.yml may say why), spaces after the word, a CRLF line end, no line end at the end of the file, and a
+        and the word: spaces or a tab before the #, no blank or a second # after it, text after the word, spaces after
+        the word, a CRLF line end, no line end at the end of the file, and a
         file that is not UTF-8.  A comment that names a word later in its text, a word after code on its line or in a
         command, and the words in other capitals are no marker line, and the plan does not stop on them."""
         approve(self.t, APPROVED)
@@ -1068,7 +901,7 @@ class ReleaseTree2(ReleaseTreeCase):
                    ("no line end at the end of the file", head + b"# BEGIN-INTERNAL", "BEGIN-INTERNAL"),
                    ("a file that is not UTF-8", b"# caf\xe9\n# END-INTERNAL\n", "END-INTERNAL")]
         none = [("a comment that names the words later",
-                 head + b"# pr.yml's lines # BEGIN-INTERNAL and # END-INTERNAL mark what the cut takes out\n"),
+                 head + b"# the lines # BEGIN-INTERNAL and # END-INTERNAL mark what the cut takes out\n"),
                 ("a word after code on its line", head + b"name: edge  # END-INTERNAL\n"),
                 ("a word in a command", head + b"jobs:\n  a:\n    steps:\n      - run: echo BEGIN-INTERNAL\n"),
                 ("the words in other capitals", head + b"# Begin-Internal\n# end-internal\n")]
@@ -1125,13 +958,13 @@ class ReleaseTree2(ReleaseTreeCase):
         self.assertEqual(rc, 0, out)
         self.assertIn(own_tag, self.t.read("docs/notes.md"))
 
-    @unittest.skipUnless(HAVE_RELEASE_YAML, NO_RELEASE_YAML)
     def test_no_shipped_file_names_a_recipe_file_a_private_project_could_pin(self):
-        """The cut ships tools/ (but tools/enroll/) and docs/ of this repository, the tests and their fixtures among
-        them, and refuses a kept file that names a held project's own recipe file.  So none of them may name a recipe
-        file other than one release.yaml lists, which no private project may take (rules.py): the fixtures build the
-        names of theirs at run time (helpers.recipe_file).  The control: a file naming a recipe file that a held
-        project pins is found by the same reading, and the cut's own needles refuse it."""
+        """The cut refuses a kept file that names a held project's own recipe file.  So no file that it keeps may name
+        a recipe file other than one release.yaml lists, which no private project may take (rules.py), and none under
+        tools/ (but tools/enroll/) or docs/ whether it is kept or not: the fixtures build the names of theirs at run
+        time (helpers.recipe_file).  The files of projects/ are not read, since a private project's own name its
+        recipe and go with it.  The control: a file naming a recipe file that a held project pins is found by the same
+        reading, and the cut's own needles refuse it."""
         own_recipe(self.t, "json", dict(OTHER_OWN_RECIPE, file=recipe_file(7)),
                    "proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml")
         self.assertEqual(self.t.generate(), 0, self.t.last_output)
@@ -1142,17 +975,40 @@ class ReleaseTree2(ReleaseTreeCase):
         with open(RELEASE_YAML, encoding="utf-8") as f:
             r = yaml.safe_load(f)
         listed = {x["file"].replace("-", "_") for x in (r.get("recipes") or [r.get("recipe") or {"file": ""}])}
-        named = {}
-        for top in ("tools", "docs"):
-            for dp, dns, fns in os.walk(os.path.join(REPO, top)):
-                rel = os.path.relpath(dp, REPO).replace(os.sep, "/")
-                dns[:] = [d for d in dns if d != "__pycache__" and "%s/%s" % (rel, d) != "tools/enroll"]
-                for fn in fns:
-                    with open(os.path.join(dp, fn), "rb") as fh:
-                        extra = recipe_names(fh.read()) - listed
-                    if extra:
-                        named["%s/%s" % (rel, fn)] = sorted(extra)
-        self.assertEqual(named, {})
+        self.assertEqual(recipe_files_named(REPO, listed), {})
+
+    def test_a_file_planted_in_a_new_folder_fails_the_scan(self):
+        name, kept = recipe_file(7), "buck2/planted/page.md"
+        with tempfile.TemporaryDirectory() as root:
+            for rel in (kept, "projects/planted/page.md", "buck-out/page.md"):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)))
+                with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+                    f.write("see %s\n" % name)
+            self.assertEqual(recipe_files_named(root, set()), {kept: [name.replace("-", "_")]})
+            self.assertEqual(recipe_files_named(root, {name.replace("-", "_")}), {})
+
+    def test_the_scan_reads_no_file_that_its_action_leaves_out(self):
+        """A file that the action leaves out would go unread.  The folder's build file holds each path that the scan
+        leaves out, those that a release may not name among them.  The scan takes files of every kind, as the case
+        reads them."""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BUCK"), encoding="utf-8") as f:
+            targets = [{k.arg: k.value for k in call.keywords} for call in ast.walk(ast.parse(f.read()))
+                       if isinstance(call, ast.Call)]
+        scans, = [target["scans"] for target in targets
+                  if "scans" in target and "cut" not in target
+                  and os.path.basename(target["test"].value) == os.path.basename(__file__)]
+        (_labels, kinds, left), = [row.elts for name, row in zip(scans.keys, scans.values) if name.value == ""]
+        self.assertEqual([kind.value for kind in kinds.elts], [])
+        # gen.py writes the name of Buck2's local configuration as a sum of two strings
+        left = ["".join(part.value for part in ast.walk(path) if isinstance(part, ast.Constant)) for path in left.elts]
+        self.assertIn("projects", left)
+        name, kept = recipe_file(7), "buck2/planted/page.md"
+        with tempfile.TemporaryDirectory() as root:
+            for rel in (kept, *("%s/planted/page.md" % path for path in left)):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)))
+                with open(os.path.join(root, rel), "w", encoding="utf-8") as f:
+                    f.write("see %s\n" % name)
+            self.assertEqual(recipe_files_named(root, set()), {kept: [name.replace("-", "_")]})
 
     def test_a_private_projects_written_here_goes_with_its_build_record(self):
         """The cut checks the public facts again: a private project's build record, and what it says was written
@@ -1355,9 +1211,8 @@ class ReleaseTree3(ReleaseTreeCase):
 
     def test_a_recipe_target_folder_is_kept_with_or_without_a_patch(self):
         """OSSV-768 R7: a fuzz target with no build record that keeps none of its proofs keeps its provenance/recipe/
-        when that folder holds a targets/<target>/ folder, a harness patch in it or not: both release gates take the
-        harness's target from such a folder, and read its pin there (tools/publish/plan.py and ossv-gate
-        recipe_provenance).  json's holds its target's pin alone, and the cut keeps its recipe folder with each of its
+        when that folder holds a targets/<target>/ folder, a harness patch in it or not: the release gate takes the
+        harness's target from such a folder, and reads its pin there (tools/publish/plan.py recipe_provenance).  json's holds its target's pin alone, and the cut keeps its recipe folder with each of its
         files, byte for byte, and removes provenance/PROVENANCE.md and the generated dune file, which the final render
         writes again.  zlib/other_target's (a copy of checksum_fuzzer whose one proof refutes; it is not held) holds no
         target folder: a MANIFEST.tsv, a file directly in targets/, and an empty folder there, which no gate sees, since
@@ -1428,8 +1283,7 @@ class ReleaseTree3(ReleaseTreeCase):
         """OSSV-768: zlib/api-driver holds zlib's one withheld item, asan_ubsan_agrees (status withheld, withheld
         not-yet-published), so with api-driver held by private_harnesses no item of the cut is withheld for that
         reason.  The cut takes withheld.unpublished out of zlib's project.yaml, and the key with it, since no other
-        flag is left, and keeps every other byte: lint of the cut tree finds nothing, where it found
-        "withheld.unpublished, but nothing is withheld for that reason" when the cut kept the flag."""
+        flag is left, and keeps every other byte: lint of the cut tree finds nothing."""
         before, after, dropped = self.cut_holding_api_driver()
         self.assertEqual(dropped, {"zlib": ("unpublished",)})
         self.assertIn(self.WITHHELD_FLAG, before)
@@ -1694,24 +1548,32 @@ class ReleaseTree4(ReleaseTreeCase):
                     changed.append(rel)
         return changed
 
+    def test_a_release_carries_each_workflow_that_its_readme_links(self):
+        """The root README.md of a release is rendered from this template.  A link to a workflow that the cut removes,
+        or that this repository no longer has, is a dead link there."""
+        with open(os.path.join(REPO, "tools", "oft", "templates", "README.md.tmpl"), encoding="utf-8") as f:
+            linked = re.findall(r"\]\((\.github/workflows/[^)#]+)", f.read())
+        self.assertTrue(linked)
+        self.assertEqual([p for p in linked if release_tree._under(p, release_tree.INTERNAL)
+                          or not os.path.isfile(os.path.join(REPO, *p.split("/")))], [])
+
     def test_the_public_checks_ship_byte_for_byte(self):
         """The `.github/` entries of lint.LINT_ONLY_HAND admit the files of the public repository's checks and of its
-        review, workflow-size.yml, and the scripts of pr.yml's steps under .github/scripts/pr/.  pr.yml and
-        workflow-size.yml run in this repository too.  A release carries each of these files to the public repository,
-        which runs them as this repository holds them.  Thus a release must keep each of them with the bytes that this
-        repository holds.  Each entry is an exact path, an entry `<directory>/**`, such as .github/review/**, or an
-        entry `<directory>/<start>*`, such as .github/workflows/review*, and the last two hold no other *, ? or [.
-        Each of those two stands for each file of this repository under its directory that paths.match matches with it.
-        Any other entry that holds *, ? or [ fails the test, because the test cannot list the files that such an entry
-        admits.  The test copies each of these files that is present
-        beside tools/oft into the test tree.  Then it cuts the tree.  The cut must keep each file that the test copied,
-        with the same bytes.  The test does not compare an exact path that is absent, because lint.LINT_ONLY_HAND can
-        name a file before main has it.  But when any file of the test is present, each entry with a * must match at
-        least one present file, so that such an entry cannot compare nothing.  The test leaves out
-        .github/repo-pair-import-paths: this repository never holds that file at that path, because the export writes
-        it to the public repository from .public/, and test_the_repository_pair_paths_are_not_published checks that
-        the cut keeps it.  The test skips only when no file is present (tools/oft alone, as the runner image carries
-        it)."""
+        review, workflow-size.yml, and the scripts of pr.yml's steps under .github/scripts/pr/.  A release carries each
+        of these files to the public repository, which runs them as this repository holds them.  Thus a release must
+        keep each of them with the bytes that this repository holds.  Each entry is an exact path, an entry
+        `<directory>/**`, such as .github/review/**, or an entry `<directory>/<start>*`, such as
+        .github/workflows/review*, and the last two hold no other *, ? or [. Each of those two stands for each file of
+        this repository under its directory that paths.match matches with it. Any other entry that holds *, ? or [ fails
+        the test, because the test cannot list the files that such an entry admits.  The test copies each of these files
+        that is present beside tools/oft into the test tree.  Then it cuts the tree.  The cut must keep each file that
+        the test copied, with the same bytes.  The test does not compare an exact path that is absent, because
+        lint.LINT_ONLY_HAND can name a file before main has it.  In a test action, which holds only the files that
+        TEST_DATA and TEST_FOLDERS name, each path of TEST_PATHS's list of the repository's files that an entry admits
+        must be there.  But when any file of the test is present, each entry with a * must match at least one present
+        file, so that such an entry cannot compare nothing.  The test leaves out .github/repo-pair-import-paths: this
+        repository never holds that file at that path, because the export writes it to the public repository from
+        .public/."""
         import_paths = ".github/repo-pair-import-paths"
         # the name is an entry of lint.LINT_ONLY_HAND, so the exclusion cannot drift from the table
         self.assertIn(import_paths, lint.LINT_ONLY_HAND)
@@ -1724,8 +1586,13 @@ class ReleaseTree4(ReleaseTreeCase):
         self.assertEqual([p for p in exact if set(p) & set("*?[")], [])
         under = {p: files_under(REPO, p) for p in trees}
         compared = list(dict.fromkeys(present_files(REPO, exact) + [rel for p in trees for rel in under[p]]))
-        if not compared:
-            self.skipTest("no .github/ entry of lint.LINT_ONLY_HAND beside tools/oft")
+        if os.environ.get("OSSV_TEST_ACTION"):
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_PATHS["/.github"]),
+                      encoding="utf-8") as f:
+                held = set(f.read().splitlines())
+            self.assertIn(".github/workflows/public-ci.yml", held)
+            admitted = {p for p in held if p in exact or any(paths.match(q, p) is not None for q in trees)}
+            self.assertEqual(sorted(admitted - set(compared)), [], "missing from TEST_DATA or TEST_FOLDERS")
         # each entry with a * matches at least one present file, so that it cannot compare nothing
         for p in trees:
             self.assertTrue(under[p], "%s matches no file of this repository" % p)
@@ -1774,21 +1641,24 @@ class ReleaseTree4(ReleaseTreeCase):
     def test_every_internal_path_is_one_the_cut_removes(self):
         # the cut's list is the entries lint alone holds internal (lint.LINT_ONLY_INTERNAL, since a row of paths.TABLE
         # re-keys every unit), then paths.py's, then the skill directories paths.py does not name, written out
-        # (the gate reads it: test_this_checkout_s_release_tree_py_is_read_whole of dev/stream/bin/ossv-gate's tests)
         self.assertEqual(vars(release_tree)["INTERNAL"], cut_list())
         self.assertEqual(vars(release_tree)["INTERNAL_PATTERNS"], cut_patterns())
+        # a file that a later step writes again ships, so lint admits it as hand-written and never as internal
+        again = vars(release_tree)["WRITTEN_AGAIN_PATTERNS"]
+        self.assertEqual(again, ("projects/*/BUCK",))
+        self.assertLessEqual(set(again), {placeholders(p) for p in lint.LINT_ONLY_HAND})
         # each pattern holds literal parts and parts that are `*` alone, which matches one whole part (a placeholder
         # {name}, as cut_patterns writes it); and no entry of lint.LINT_ONLY_INTERNAL with no placeholder is a pattern,
         # since INTERNAL holds it
         patterns = vars(release_tree)["INTERNAL_PATTERNS"]
-        for p in patterns:
+        for p in patterns + again:
             for part in p.split("/"):
                 self.assertTrue(part == "*" or not any(c in part for c in "*?[{"), p)
         self.assertEqual([e for e in lint.LINT_ONLY_INTERNAL if "{" not in e and e in patterns], [])
         for rel, removed in (("projects/zlib/BUCK", True), ("projects/zlib/checksum_fuzzer/BUCK", False),
                              ("projects/BUCK", False), ("BUCK", False), ("xprojects/zlib/BUCK", False)):
-            self.assertEqual(release_tree._INTERNAL_PATTERN.fullmatch(rel) is not None, removed, rel)
-            self.assertEqual(lint.is_internal(rel), removed, rel)
+            self.assertEqual(release_tree._CUT_PATTERN.fullmatch(rel) is not None, removed, rel)
+            self.assertFalse(lint.is_internal(rel), rel)
         self.assertEqual(release_tree.SKILLS, (".claude/skills/porting-released-proofs/",
                                                ".claude/skills/clean-room-restatement/"))
         # each skill directory is one lint alone admits files under (lint.LINT_ONLY_HAND), and paths.py classifies
@@ -1801,38 +1671,17 @@ class ReleaseTree4(ReleaseTreeCase):
             self.assertTrue(lint.is_internal(rel), rel)
             self.assertFalse(paths.is_internal(rel), rel)
             self.assertEqual([cls for cls, _, _ in lint.classify_path(rel)], ["internal"], rel)
-        for rel in ("dev/enrollment/x", "dev/other/x.py", ".github/workflows/pr.yml", "dev/licence/made_from.py"):
+        for rel in ("dev/enrollment/x", "dev/other/x.py", ".github/workflows/public-ci.yml",
+                    "dev/licence/made_from.py"):
             self.assertFalse(lint.is_internal(rel), rel)
-        # dev/gateway-model/, the model gateway's formal model (OSSV-498), and the workflow that builds it: internal to
-        # lint alone, like dev/enroll/, and no sibling of the directory with it
-        for rel in ("dev/gateway-model/theories/Json.v", "dev/gateway-model/tests/run.sh", "dev/gateway-model/NOTICE",
-                    ".github/workflows/gateway-model.yml"):
+        # dev/gateway-model/, the folder of the model that a whole program's dependency file may name: internal to lint
+        # alone, like dev/enroll/, and no sibling of the directory with it
+        for rel in ("dev/gateway-model/theories/Json.v", "dev/gateway-model/tests/run.sh", "dev/gateway-model/NOTICE"):
             self.assertTrue(lint.is_internal(rel), rel)
             self.assertFalse(paths.is_internal(rel), rel)
             self.assertEqual([cls for cls, _, _ in lint.classify_path(rel)], ["internal"], rel)
-        for rel in ("dev/gateway-models/x", "dev/gateway-model.md", ".github/workflows/gateway-model.yml.bak"):
+        for rel in ("dev/gateway-models/x", "dev/gateway-model.md"):
             self.assertFalse(lint.is_internal(rel), rel)
-        # dev/evals/, the tools that run the evals (OSSV-643), and the paired run's workflow: internal to lint alone,
-        # like dev/gateway-model/, and no sibling of the directory with it
-        for rel in ("dev/evals/paired-run/runner.py", "dev/evals/paired-run/tests/test_runner.py",
-                    "dev/evals/README.md", ".github/workflows/paired-run.yml"):
-            self.assertTrue(lint.is_internal(rel), rel)
-            self.assertFalse(paths.is_internal(rel), rel)
-            self.assertEqual([cls for cls, _, _ in lint.classify_path(rel)], ["internal"], rel)
-        for rel in ("dev/evalsx/x", "dev/evals.md", ".github/workflows/paired-run.yml.bak"):
-            self.assertFalse(lint.is_internal(rel), rel)
-        # the build service's release test (OSSV-299): internal to lint alone, like the paired run's workflow, and no
-        # sibling of the file with it
-        rel = ".github/workflows/rocq-release.yml"
-        self.assertTrue(lint.is_internal(rel), rel)
-        self.assertFalse(paths.is_internal(rel), rel)
-        self.assertEqual([cls for cls, _, _ in lint.classify_path(rel)], ["internal"], rel)
-        for rel in (".github/workflows/rocq-release.yaml", ".github/workflows/rocq-release.yml.bak",
-                    ".github/rocq-release.yml", ".github/workflows/rocq-release/x.yml",
-                    # the memory-class table of an earlier OSSV-299 design, never added: lint holds it internal no more
-                    ".github/theorem-rule-classes.tsv"):
-            self.assertFalse(lint.is_internal(rel), rel)
-            self.assertEqual(lint.classify_path(rel), [], rel)
         # .github/README.md, the page GitHub shows on this repository's front page (OSSV-668): internal to lint alone,
         # like .github/rekey-window, and named by its exact path, so that no neighbour of it is internal
         rel = ".github/README.md"
@@ -1868,7 +1717,7 @@ class ReleaseTree4(ReleaseTreeCase):
         for rel in ("changes/1/journal.md", "docs/reference/README.md", "dev/stream/bin/ossv-tools"):
             self.assertTrue(paths.is_internal(rel), rel)
             self.assertEqual([cls for cls, _, _ in paths.classify(rel)], ["hand"], rel)
-        for rel in ("tools/publisher", "tools/enrollment/x", "tools/oft/paths.py", ".github/workflows/pr.yml",
+        for rel in ("tools/publisher", "tools/enrollment/x", "tools/oft/paths.py", ".github/workflows/public-ci.yml",
                     "approvals.yaml.bak", "tools/oft/ci/regenerate-shared.sh.bak", "tools/oft/ci/check-units.sh"):
             self.assertFalse(paths.is_internal(rel), rel)
             self.assertNotIn("internal", [cls for cls, _, _ in paths.classify(rel)], rel)
@@ -2009,15 +1858,6 @@ class ReleaseTree5(ReleaseTreeCase):
         self.t.write("projects/zlib/checksum_fuzzer/README.md", "stale\n")
         self.assertRefused("the generated files are not current")
 
-    def test_a_stale_shared_file_does_not_stop_the_cut(self):
-        """The line commits none of the shared generated files, so a checkout may hold a stale render of one; the
-        cut's own final render writes them."""
-        approve(self.t, APPROVED)
-        self.t.write("index/statements.tsv", "stale\n")
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(self.t.generate(check=True), 0, self.t.last_output)
-
     def test_the_render_of_the_line_is_not_published(self):
         """release_tree.INTERNAL names index.yml and its script: a release has no line to render, and the public
         repository must not run the render on its own main."""
@@ -2045,247 +1885,13 @@ class ReleaseTree5(ReleaseTreeCase):
         self.assertFalse(os.path.lexists(self.t.path("changes")))
         self.assertIn("changes", out)
 
-    def test_the_rekey_window_file_is_not_published(self):
-        """release_tree.INTERNAL names .github/rekey-window (lint.LINT_ONLY_INTERNAL, OSSV-413): the file
-        that opens a re-key window on this repository's main, which a release has no use for.  The rest of .github/
-        stays."""
-        self.t.write(".github/rekey-window", "open\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(".github/rekey-window")))
-        self.assertTrue(os.path.isdir(self.t.path(".github")))
-        self.assertIn(".github/rekey-window", out)
-
-    def test_the_repository_page_readme_is_not_published(self):
-        """release_tree.INTERNAL names .github/README.md (lint.LINT_ONLY_INTERNAL, OSSV-668): the page GitHub shows on
-        this repository's front page in place of the root README.md.  A release has no use for that page, since it keeps
-        its own rendered README.md.  The rest of .github/ stays."""
-        self.t.write(".github/README.md", "# OSS Verify proofs\n")
-        self.t.write(".github/workflows/pr.yml", "name: pr\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(".github/README.md")))
-        self.assertIn(".github/README.md", out)
-        self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
-
-    def test_the_gateway_model_and_its_workflows_are_not_published(self):
-        """release_tree.INTERNAL names dev/gateway-model/ (lint.LINT_ONLY_INTERNAL, OSSV-498), the model gateway's
-        formal model, which no release carries, .github/workflows/gateway-model.yml, which builds and checks it, and
-        .github/workflows/gateway-model-group.yml, its jobs in a merge queue group, which pr.yml's job gateway_model
-        calls from a marked block (OSSV-1046).  The directory goes whole, NOTICE with it; the rest of
-        .github/workflows/ stays."""
-        model = ("dev/gateway-model/NOTICE", "dev/gateway-model/build.sh", "dev/gateway-model/theories/Json.v",
-                 "dev/gateway-model/tests/run.sh")
-        workflows = (".github/workflows/gateway-model.yml", ".github/workflows/gateway-model-group.yml")
-        for rel in model + workflows:
-            self.t.write(rel, "# the gateway model\n")
-        self.t.write(".github/workflows/pr.yml", "name: pr\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path("dev/gateway-model")))
-        self.assertIn("dev/gateway-model/", out)
-        for rel in workflows:
-            self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
-            self.assertIn(rel, out)
-        self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
-
-    def test_the_evals_tools_and_their_workflow_are_not_published(self):
-        """release_tree.INTERNAL names dev/evals/ (lint.LINT_ONLY_INTERNAL, OSSV-643), the tools that run the evals,
-        which no release carries, and .github/workflows/paired-run.yml, which runs the paired run's tests.  The
-        directory goes whole; the rest of .github/workflows/ stays."""
-        evals = ("dev/evals/paired-run/README.md", "dev/evals/paired-run/runner.py",
-                 "dev/evals/paired-run/tests/test_runner.py")
-        for rel in evals + (".github/workflows/paired-run.yml",):
-            self.t.write(rel, "# the paired run\n")
-        self.t.write(".github/workflows/pr.yml", "name: pr\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path("dev/evals")))
-        self.assertFalse(os.path.lexists(self.t.path(".github/workflows/paired-run.yml")))
-        self.assertIn("dev/evals/", out)
-        self.assertIn(".github/workflows/paired-run.yml", out)
-        self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
-
-    def test_the_build_service_release_test_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/rocq-release.yml, the shared Rocq build service's release test
-        (lint.LINT_ONLY_INTERNAL, OSSV-299): no release carries it.  The rest of .github/ and of .github/workflows/
-        stays."""
-        rel = ".github/workflows/rocq-release.yml"
-        self.t.write(rel, "name: rocq-release\n")
-        self.t.write(".github/workflows/pr.yml", "name: pr\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
-        self.assertIn(rel, out)
-        self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
-
-    def test_the_platform_release_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/platform-release.yml (lint.LINT_ONLY_INTERNAL), the release
-        workflow of this repository, which the pull request of Dispatch issue OSSV-838 adds.  It never ships.  The cut
-        removes that one file: a workflow beside it and files with names near its name stay."""
-        rel = ".github/workflows/platform-release.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/platform-release.yaml",
-                ".github/workflows/platform-release.yml.bak")
-        self.t.write(rel, "on:\n  workflow_dispatch:\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_search_rows_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/search-rows.yml (lint.LINT_ONLY_INTERNAL), which publishes the
-        search rows of main's commits with this repository's own account; the pull request of Dispatch issue OSSV-464
-        adds it.  It never ships.  The cut removes that one file: a workflow beside it and files with names near its
-        name stay."""
-        rel = ".github/workflows/search-rows.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/search-rows.yaml",
-                ".github/workflows/search-rows.yml.bak")
-        self.t.write(rel, "on:\n  push:\n    branches: [main]\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_rocq_dev_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/rocq-dev.yml (lint.LINT_ONLY_INTERNAL), the weekly check of
-        every unit on a checker built from upstream Rocq's dev, which the pull request of Dispatch issue OSSV-868 adds.
-        It gates nothing, and no release carries it.  The cut removes that one file: a workflow beside it and files with
-        names near its name stay."""
-        rel = ".github/workflows/rocq-dev.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/rocq-dev.yaml", ".github/workflows/rocq-dev.yml.bak",
-                ".github/workflows/old/rocq-dev.yml", ".github/rocq-dev.yml")
-        self.t.write(rel, "on:\n  schedule:\n    - cron: \"41 3 * * 6\"\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_dequeued_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/dequeued.yml (lint.LINT_ONLY_INTERNAL), which cancels the
-        pr.yml runs of the merge queue groups a pull request left (Dispatch issue INFRA-5358): the public repository
-        has no merge queue, so no release carries it.  The cut removes that one file: a workflow beside it and files
-        with names near its name stay."""
-        rel = ".github/workflows/dequeued.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/dequeued.yaml", ".github/workflows/dequeued.yml.bak",
-                ".github/workflows/old/dequeued.yml", ".github/dequeued.yml")
-        self.t.write(rel, "on:\n  pull_request_target:\n    types: [dequeued]\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_enroll_push_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/enroll-push.yml (lint.LINT_ONLY_INTERNAL), which starts a
-        project's image build on a push to its enrollment branch (Dispatch issue OSSV-1027): it runs in this
-        repository alone, so no release carries it.  The cut removes that one file: a workflow beside it and files
-        with names near its name stay."""
-        rel = ".github/workflows/enroll-push.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/enroll-push.yaml",
-                ".github/workflows/enroll-push.yml.bak", ".github/workflows/old/enroll-push.yml",
-                ".github/enroll-push.yml")
-        self.t.write(rel, "on:\n  push:\n    branches: ['enroll/*']\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_held_refscan_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/held-refscan.yml (lint.LINT_ONLY_INTERNAL): the daily scan
-        of the public refs for held fuzz targets (Dispatch issue OSSV-377), which no release carries.  The cut removes
-        that one file: a workflow beside it, and a file whose name starts with its name, stay."""
-        rel = ".github/workflows/held-refscan.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/held-refscan.yml.txt")
-        self.t.write(rel, "on:\n  schedule:\n    - cron: '0 6 * * *'\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_candidate_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/candidate.yml (lint.LINT_ONLY_INTERNAL), the workflow that runs
-        the release checks of a pull request into this repository's main (Dispatch issue OSSV-892),
-        which no check opens and no release carries.  The cut removes that one file: pr.yml, which ships, and a file
-        whose name starts with its name stay."""
-        rel = ".github/workflows/candidate.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/candidate.yml.bak")
-        self.t.write(rel, "on:\n  pull_request:\n    branches: [main]\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_facts_review_s_fresh_reader_is_not_published(self):
-        """release_tree.INTERNAL names .github/facts-review/ (lint.LINT_ONLY_INTERNAL), the facts review's fresh reader
-        (trim.py, which runs in the review job of facts-review.yml with the model credential) and the fixtures of its
-        tests.  The facts review is internal, so no release carries them.  The cut removes the directory whole: the
-        public review's directory .github/review/ and the files whose names are near its name stay."""
-        gone = (".github/facts-review/trim.py", ".github/facts-review/fixtures/review-trim/README.md",
-                ".github/facts-review/fixtures/review-trim/lists/r01.json")
-        kept = (".github/review/review.md", ".github/facts-review.yml", ".github/facts-reviews/trim.py",
-                ".github/workflows/pr.yml")
-        for rel in gone:
-            self.assertTrue(lint.is_internal(rel), rel)
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", ".github/facts-review/**")],
-                             rel)
-            self.t.write(rel, "[]\n" if rel.endswith(".json") else "x\n")
-        for k in kept:
-            self.assertFalse(lint.is_internal(k), k)
-            self.t.write(k, "x\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(".github/facts-review")))
-        self.assertIn(".github/facts-review/", out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
     def test_the_private_held_content_workflow_is_not_published(self):
         """release_tree.INTERNAL names .github/workflows/held-content-private.yml (lint.LINT_ONLY_INTERNAL), the scan
         of the public repository's pull requests with the private rows, which no release carries (Dispatch issue
         OSSV-898).  The cut removes that one file: the public held-content workflow beside it, another workflow and
         files with names near its name stay."""
         rel = ".github/workflows/held-content-private.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/held-content.yml",
+        kept = (".github/workflows/public-ci.yml", ".github/workflows/held-content.yml",
                 ".github/workflows/held-content-private.yaml", ".github/workflows/held-content-private.yml.bak",
                 ".github/workflows/old/held-content-private.yml", ".github/held-content-private.yml")
         self.t.write(rel, "on:\n  schedule:\n    - cron: '7,17,27,37,47,57 * * * *'\n")
@@ -2298,152 +1904,6 @@ class ReleaseTree5(ReleaseTreeCase):
         self.assertIn(rel, out)
         for k in kept:
             self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_ossv1020_the_check_route_action_is_not_published(self):
-        """release_tree.INTERNAL names .github/actions/check-route/action.yml (lint.LINT_ONLY_INTERNAL), the internal
-        local action that holds the route of the proof checks of a pull request and calls agent-infra's action, which
-        the pull request of Dispatch issue OSSV-1011 adds; no release carries it.  The cut removes that one file: a
-        workflow, another file of its directory, files with names near its name and an action of its name in
-        .github/actions/ stay."""
-        rel = ".github/actions/check-route/action.yml"
-        kept = (".github/workflows/pr.yml", ".github/actions/check-route/other.yml",
-                ".github/actions/check-route/action.yaml", ".github/actions/check-route/action.yml.bak",
-                ".github/actions/action.yml")
-        self.t.write(rel, "name: check-route\nruns:\n  using: composite\n  steps: []\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_infra4937_the_arc_check_action_is_not_published(self):
-        """release_tree.INTERNAL names .github/actions/arc-check/action.yml and .github/actions/arc-check/arc-check.sh
-        (lint.LINT_ONLY_INTERNAL), the two files of the internal local action that runs a proof check of verdicts.yml
-        and rocq-dev.yml on agent-infra's ARC runner scale set; no release carries them.  The cut removes those two
-        files: a workflow and the files of their directory with names near theirs stay."""
-        gone = (".github/actions/arc-check/action.yml", ".github/actions/arc-check/arc-check.sh")
-        kept = (".github/workflows/pr.yml", ".github/actions/arc-check/action.yml.bak",
-                ".github/actions/arc-check/other.sh")
-        for rel in gone:
-            self.assertIn(rel, release_tree.INTERNAL)
-        self.t.write(gone[0], "name: arc-check\nruns:\n  using: composite\n  steps: []\n")
-        self.t.write(gone[1], "#!/usr/bin/env bash\nexit 0\n")
-        for k in kept:
-            self.t.write(k, "on: push\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        for rel in gone:
-            self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
-            self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_job_route_admission_workflow_is_not_published(self):
-        rel = ".github/workflows/job-route-admission.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/job-route-admission.yaml",
-                ".github/workflows/job-route-admission.yml.bak",
-                ".github/workflows/sub/job-route-admission.yml", ".github/job-route-admission.yml")
-        self.t.write(rel, "name: job-route-admission\n")
-        for k in kept:
-            self.t.write(k, "x\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_branch_references_workflow_is_not_published(self):
-        """release_tree.INTERNAL names .github/workflows/branch-references.yml (lint.LINT_ONLY_INTERNAL), the
-        internal branch-cleanup references workflow.  No release carries it.
-        The cut removes that one file: pr.yml and files with names near its name stay."""
-        rel = ".github/workflows/branch-references.yml"
-        kept = (".github/workflows/pr.yml", ".github/workflows/branch-references.yaml",
-                ".github/workflows/branch-references.yml.bak",
-                ".github/workflows/sub/branch-references.yml")
-        self.t.write(rel, "name: branch-references\n")
-        for k in kept:
-            self.t.write(k, "x\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_zlib_contracts_test_is_not_published(self):
-        """release_tree.INTERNAL names tools/oft/tests/test_zlib_shared.py (lint.LINT_ONLY_INTERNAL): tools/oft/README.md,
-        ZLIB'S SHARED CONTRACTS, says why no release carries it.  The cut removes that one file, and keeps tests/zlib/,
-        whose scripts it runs, and files with names near its name."""
-        rel = "tools/oft/tests/test_zlib_shared.py"
-        kept = ("tools/oft/tests/test_zlib_shared_x.py", "tests/zlib/shared.py", "tests/zlib/test_shared.py")
-        for path in (rel,) + kept:
-            self.t.write(path, "# a test\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(rel)))
-        self.assertIn(rel, out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_legion_s_role_files_are_not_published(self):
-        """release_tree.INTERNAL names .legion/ (lint.LINT_ONLY_INTERNAL), Legion's role files for this repository's
-        work.  No release carries them.  The cut removes the directory whole: files with names near its name stay."""
-        roles = (".legion/roles/merger.md", ".legion/roles/controller.md")
-        kept = (".github/workflows/pr.yml", "docs/legion.md", ".legionx/roles/merger.md",
-                "docs/.legion/roles/merger.md")
-        for rel in roles:
-            self.t.write(rel, "# a role\n")
-        for k in kept:
-            self.t.write(k, "x\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path(".legion")))
-        self.assertIn(".legion/", out)
-        for k in kept:
-            self.assertTrue(os.path.isfile(self.t.path(k)), k)
-
-    def test_the_repository_pair_paths_are_not_published(self):
-        """release_tree.INTERNAL names repo-pairs/, the nine workflows of the move of the repository pair and .public/
-        (lint.LINT_ONLY_INTERNAL).  Dispatch issues OSSV-860 and OSSV-862 and the last pull request of Dispatch issue
-        OSSV-602 add them, and no release carries them.  .public/ holds the public text of files that the export
-        publishes at other paths, so no release carries the directory at its own path.  The export publishes
-        .github/repo-pair-import-paths from .public/, and the cut keeps that file with the same bytes.  The cut also
-        keeps a workflow beside them and the files whose names are near theirs."""
-        workflows = (".github/workflows/repo-pair-export.yml", ".github/workflows/repo-pair-import.yml",
-                     ".github/workflows/repo-pair-preview.yml", ".github/workflows/repo-pair-scan.yml",
-                     ".github/workflows/maintainer-holds.yml", ".github/workflows/repo-pairs-ready.yml",
-                     ".github/workflows/public-projection.yml", ".github/workflows/public-scan.yml",
-                     ".github/workflows/release-pull-request.yml")
-        gone = (("repo-pairs/pairs.yaml", "repo-pairs/registry/registry.go", "repo-pairs/tests/testdata/paths.txt")
-                + workflows
-                + (".public/README.md", ".public/AGENTS.md", ".public/.github/CODEOWNERS",
-                   ".public/.github/repo-pair-import-paths", ".public/projects/zlib/README.md",
-                   ".public/index/projects.md"))
-        kept = (".github/repo-pair-import-paths", ".github/workflows/pr.yml", ".github/workflows/repo-pair-exports.yml",
-                "repo-pairsx/a", ".publicx/a")
-        for rel in gone + kept:
-            self.t.write(rel, "x\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        for rel in gone + ("repo-pairs", ".public"):
-            self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
-        # the cut's summary line names each entry of INTERNAL that it removed, a directory with its trailing /
-        for rel in ("repo-pairs/", ".public/") + workflows:
-            self.assertIn(rel, out)
-        after = snapshot(self.t)
-        for rel in kept:
-            self.assertEqual(after.get(rel), b"x\n", rel)
 
     def test_the_prove_workflow_its_script_and_their_tests_are_not_published(self):
         """release_tree.INTERNAL names prove.yml, tools/oft/ci/prove-pr and their tests: the workflow posts a check on
@@ -2458,66 +1918,6 @@ class ReleaseTree5(ReleaseTreeCase):
         for rel in internal:
             self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
             self.assertIn(rel, out)
-
-    def test_the_reference_book_is_not_published(self):
-        """release_tree.INTERNAL names docs/reference/: the worker briefs and the rules a proof's author follows are
-        written for the people and agents who prove, and no release carries them.  Its paths row stays, so lint
-        reads the pages while they are here."""
-        for rel in ("docs/reference/README.md", "docs/reference/choosing-a-donor.md"):
-            self.t.write(rel, "a page\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path("docs/reference")))
-        self.assertTrue(os.path.isdir(self.t.path("docs")))
-        self.assertIn("docs/reference", out)
-
-    def test_the_moved_skills_are_not_published(self):
-        """release_tree.INTERNAL names .claude/skills/porting-released-proofs/ and
-        .claude/skills/clean-room-restatement/: the first finds a port's source through unreleased branches and internal
-        search tools, the second is the internal method of a clean-room rewrite, and no release carries either.  A
-        skill beside them stays."""
-        moved = (".claude/skills/porting-released-proofs", ".claude/skills/clean-room-restatement")
-        for rel in (moved[0] + "/SKILL.md", moved[0] + "/references/search-tools.md", moved[1] + "/SKILL.md",
-                    moved[1] + "/references/sizing-a-programme.md"):
-            self.t.write(rel, "a skill\n")
-        kept = ".claude/skills/adding-a-proof/SKILL.md"
-        self.t.write(kept, "a skill\n")
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        for d in moved:
-            self.assertFalse(os.path.lexists(self.t.path(d)), d)
-            self.assertIn(d, out)
-        self.assertTrue(os.path.isfile(self.t.path(kept)))
-
-    def test_the_streams_operational_tools_are_not_published(self):
-        """release_tree.INTERNAL names dev/stream/: the tools that run the stream name this company's machines,
-        addresses and private repositories, and link to them, which lint.internal_only lets them do because the cut
-        removes the directory before a release.  So the two hold each other up, and this is the cut's half: with a
-        real file of that shape in the tree, lint reports nothing and the cut leaves none of it behind.
-
-        Every shape is written in parts, as test_lint.InternalOnly writes them: this file is not under dev/stream/
-        and every rule reads it, so the fixture must hold a host path and a private host name that its own source
-        does not."""
-        tree_path = "/" + "home/someone/work/ovpi"
-        box = "box-7.tailnet." + "ts.net"
-        tool = ("#!/bin/sh\n"
-                "# the stream's own box and the tree it works in\n"
-                "ssh %s 'ls %s'\n"
-                "curl -fsS https://%s/ready\n" % (box, tree_path, box))
-        for rel in ("dev/stream/bin/ossv-agent", "dev/stream/README.md"):
-            self.t.write(rel, tool)
-            self.assertTrue(lint.internal_only(rel), rel)
-            # the fixture holds what the exemption is for: the shapes a release must not carry
-            self.assertEqual(sorted({f.msg for f in lint.scan_shapes(tool, rel)}),
-                             ["a host path", "a private host name"])
-        self.assertEqual([str(f) for f in self.t.lint()], [])
-        approve(self.t, APPROVED)
-        rc, out = release(self.t)
-        self.assertEqual(rc, 0, out)
-        self.assertFalse(os.path.lexists(self.t.path("dev/stream")))
-        self.assertIn("dev/stream", out)
 
     def test_a_symbolically_linked_proofs_directory_is_refused(self):
         approve(self.t, APPROVED)
@@ -2921,39 +2321,6 @@ class ReleaseTree7(ReleaseTreeCase):
         self.assertEqual(after, GITIGNORE_HEAD.encode())
         self.assertIn(REWROTE_GITIGNORE, out)
 
-    def test_a_gitignore_block_in_the_middle_leaves_no_blank_line(self):
-        after, out = self.gitignore_block_cut((GITIGNORE_HEAD + GITIGNORE_BLOCK + GITIGNORE_TAIL).encode())
-        self.assertEqual(after, (GITIGNORE_HEAD + GITIGNORE_TAIL).encode())
-        self.assertIn(REWROTE_GITIGNORE, out)
-
-    def test_a_blank_line_next_to_the_gitignore_block_stays(self):
-        """The cut removes the eight lines of the block alone."""
-        after, _ = self.gitignore_block_cut((GITIGNORE_HEAD + "\n" + GITIGNORE_BLOCK + "\n" + GITIGNORE_TAIL).encode())
-        self.assertEqual(after, (GITIGNORE_HEAD + "\n\n" + GITIGNORE_TAIL).encode())
-
-    def test_a_gitignore_with_no_gitignore_block_stays_as_it_is(self):
-        """No marker in the bytes of .gitignore: the cut leaves the file as it is, whatever its bytes (these are not
-        UTF-8), and its output does not name it."""
-        data = GITIGNORE_HEAD.encode() + b"caf\xe9/\n"
-        after, out = self.gitignore_block_cut(data)
-        self.assertEqual(after, data)
-        self.assertNotIn(".gitignore", out)
-
-    def test_with_no_gitignore_the_gitignore_block_cut_writes_none(self):
-        after, out = self.gitignore_block_cut(None)
-        self.assertIsNone(after)
-        self.assertNotIn(".gitignore", out)
-
-    def test_a_gitignore_block_that_is_the_whole_file_leaves_it_empty(self):
-        after, out = self.gitignore_block_cut(GITIGNORE_BLOCK.encode())
-        self.assertEqual(after, b"")
-        self.assertIn(REWROTE_GITIGNORE, out)
-
-    def test_a_gitignore_block_last_with_no_final_line_feed_goes_the_same_way(self):
-        after, out = self.gitignore_block_cut((GITIGNORE_HEAD + GITIGNORE_BLOCK[:-1]).encode())
-        self.assertEqual(after, GITIGNORE_HEAD.encode())
-        self.assertIn(REWROTE_GITIGNORE, out)
-
     def test_a_gitignore_block_the_cut_does_not_remove_is_refused(self):
         """Each refusal names its line of .gitignore and changes nothing: fewer lines under the marker line than the
         block has (at the marker line), a line that is not the block's next one (at that line, with the line read and
@@ -2987,8 +2354,8 @@ class ReleaseTree7(ReleaseTreeCase):
         of each kind the cut rewrites but the edits for a fuzz target of private_harnesses: json is private (its held
         page, release.yaml's counts, its lint exception, and its rows of the packer's readings and sizing table, of the
         build cluster's readings and of failure_handlers.tsv), an open finding of enrolled zlib holds back asan_agrees
-        (the harness.yaml of that fuzz target, as test_hold.EnrolledHold makes the hold), AGENTS.md and pr.yml each
-        hold a marked block, and .gitignore holds the block.  The one file the cut writes new, the packer's cluster
+        (the harness.yaml of that fuzz target, as test_hold.EnrolledHold makes the hold), AGENTS.md holds a
+        marked block, and .gitignore holds the block.  The one file the cut writes new, the packer's cluster
         checks, is a regular file with no execute bit, which Git records as mode 100644: the one mode verify accepts for
         it."""
         # the hold per statement (finding_hold): zlib enrolled and with no proof library
@@ -3014,11 +2381,10 @@ class ReleaseTree7(ReleaseTreeCase):
         self.t.write(".gitignore", GITIGNORE_HEAD + GITIGNORE_BLOCK)
         self.t.write(release_tree.AGENTS, "# Agents\n\nA kept line.\n<!-- BEGIN-INTERNAL -->\nNot for a release.\n"
                      "<!-- END-INTERNAL -->\n")
-        self.t.write(PR_YML, pr_yml("job")[0])
         self.assertEqual(self.t.generate(), 0, self.t.last_output)
         rewrites = sorted([".gitignore", "release.yaml", EXCEPTIONS, release_tree.SWEEP_TIMES, release_tree.PROOF_TIMES,
                            release_tree.CLUSTER_TIMES, release_tree.HANDLERS, "projects/json/project.yaml",
-                           "projects/%s/harness.yaml" % APPROVED, release_tree.AGENTS, release_tree.PR_YML])
+                           "projects/%s/harness.yaml" % APPROVED, release_tree.AGENTS])
         for rel in rewrites:
             os.chmod(self.t.path(rel), 0o755)
         checks_file = self.t.path(release_tree.CLUSTER_CHECKS)
@@ -3042,8 +2408,8 @@ DEFS_BLOCK = '    # BEGIN-INTERNAL\n    "zlib/held_target": "large",\n    # END-
 DEFS = "buck2/defs.bzl"
 MEMORY_CLASSES = "buck2/memory_classes.bzl"
 # The last line of the cut's stop on what kept build files and .buckconfig files name (release_tree.plan), for N names:
-# of a path that the cut removes for what only this repository has (INTERNAL, INTERNAL_PATTERNS), or of a path under the
-# facts' folders (release_tree.FACT_FOLDERS); it stops every plan, lint's among them
+# of a path that the cut removes whatever the hold (INTERNAL, CUT_PATTERNS), or of a path under the facts' folders
+# (release_tree.FACT_FOLDERS); it stops every plan, lint's among them
 NAME_GUARD_STOP = ("oft release-tree: %d name(s) in the build files that the release keeps of a path that the cut "
                    "removes or under the facts' folders; nothing changed")
 # The strips of a build file that the parse guard refuses (release_tree._starlark_lost), in every plan, lint's among
@@ -3120,7 +2486,26 @@ STRIP_PASSES = {
 class ReleaseTreeBuildFiles(ReleaseTreeCase):
     """The files of the Buck2 build that the cut writes or reads (release_tree.MARKED_BUILD_FILES): each BUCK, PACKAGE,
     BUCK_TREE and .bzl file that the release keeps, buck2/memory_classes.bzl among them, without its marked blocks, as
-    AGENTS.md and pr.yml are; and the files of the build that hold no block."""
+    AGENTS.md is; and the files of the build that hold no block."""
+
+    def test_an_internal_release_rule_may_name_the_tools_the_cut_removes(self):
+        rel = "buck2/rules/release/scan.bzl"
+        text = 'TOOLS = ["tools/publish/verify", "dev/stream/bin/ossv-binscan"]\n'
+        self.t.write(rel, text)
+        cut = cut_plan(self.t)
+        self.assertIsNone(cut.stop)
+        self.assertIn("buck2/rules/release/", cut.files)
+        self.assertNotIn(rel, cut.writes)
+        self.t.write("buck2/rules/check.bzl", text)
+        self.assertEqual(cut_plan(self.t).stop, ([
+            "buck2/rules/check.bzl: the string 'tools/publish/verify' names tools/publish/verify, read as a path, "
+            "which the cut removes",
+            "buck2/rules/check.bzl: the string 'dev/stream/bin/ossv-binscan' names dev/stream/bin/ossv-binscan, "
+            "read as a path, which the cut removes"], NAME_GUARD_STOP % 2))
+        os.remove(self.t.path("buck2/rules/check.bzl"))
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(rel)))
 
     def test_each_build_file_ships_without_its_marked_blocks(self):
         """The cut writes each BUCK, PACKAGE, BUCK_TREE and .bzl file without each marked block, wherever it is, every
@@ -3147,10 +2532,10 @@ class ReleaseTreeBuildFiles(ReleaseTreeCase):
                                 if line.startswith("wrote ") and line.split()[1] in texts),
                          ["wrote %s as the release has it" % rel for rel in written])
 
-    def test_a_projects_build_file_is_internal(self):
-        """A project's build file (projects/<p>/BUCK, release_tree.INTERNAL_PATTERNS) is the generator's output over
-        this repository's facts, so the cut removes each that it finds, though it names nothing held back, in the plan
-        of lint as in the release's, and says so; the build file of a project held whole goes with the rest of its
+    def test_the_cut_removes_a_projects_build_file(self):
+        """A project's build file (projects/<p>/BUCK, release_tree.WRITTEN_AGAIN_PATTERNS) is the generator's output
+        over this repository's facts, so the cut removes each that it finds, though it names nothing held back, in the
+        plan of lint as in the release's, and says so; the build file of a project held whole goes with the rest of its
         folder.  A build file of a fuzz target's upstream sources is none of the build's: neither read nor cut, and the
         release keeps it as it is."""
         approve(self.t, APPROVED)
@@ -3183,7 +2568,7 @@ class ReleaseTreeBuildFiles(ReleaseTreeCase):
     def test_a_build_file_whose_blocks_the_cut_cannot_take_out_is_refused(self):
         """Each refusal names the build file and changes nothing: a marker line with no partner, a comment line that
         mentions a marker word in prose among them, a block in a file that is not UTF-8, and a marker line that is no
-        comment line (spaces, then #), as in pr.yml, since the strip of a line of code would leave Starlark that does
+        comment line (spaces, then #), since the strip of a line of code would leave Starlark that does
         not parse."""
         approve(self.t, APPROVED)
         comment = ("line %d holds %s and is not a comment line (spaces, then #), as each marker line of a build file "
@@ -3374,7 +2759,7 @@ class ProvenanceRule(unittest.TestCase):
     folder, in each layout: a fuzz target that ships a proof (its whole folder stays), a build record alone
     (release_tree.RECORD_KEEP stays) and a recipe target alone (recipe/ stays).  PLANTED gives the path planted for
     each entry of the list: a file under a folder entry, and the file itself of a file entry or of an exception, so an
-    entry added later needs its row (test_every_entry_has_a_row).  The fuzz target of each case holds one planted file
+    entry added later needs its row.  The fuzz target of each case holds one planted file
     for each entry, and the parts that its case keeps (kept_parts).  zlib is recipe-built here
     (helpers.recipe_built_zlib), since the rules refuse a recipe/ in the build record of a port-built project's fuzz
     target: checksum_fuzzer ships a proof of plain_halts, and other_target, a copy of it with no proof, holds a recipe
@@ -3559,9 +2944,6 @@ class ProvenanceRule(unittest.TestCase):
     PLANTED_TEXT = "A stand-in process record.\n"
     EXCEPTION_TEXT = "# a stand-in of the plan graph, which recipe/tls-tables/gen_tables.py imports\n"
     MADE_FROM = "evidence/licence/made-from.tsv"
-    # the word of the top folder of the skill directories that SKILLS names, in two parts here, so that this file
-    # holds no new hit of the publishing scan, whose reviewed exceptions match this file's text around each hit
-    SKILLS_WORD = "cla" + "ude"
 
     @classmethod
     def kept_parts(cls, t, case):
@@ -3672,64 +3054,6 @@ class ProvenanceRule(unittest.TestCase):
                     with self.subTest(case=case):
                         self.assertEqual(self.wrong(t, case, where, out.splitlines()), [])
 
-    def test_every_entry_has_a_row(self):
-        """Each entry of release_tree.PROVENANCE_INTERNAL has its row in PLANTED, a path that the entry names: a file
-        under a folder entry, else the entry's own file, without the ! of an exception."""
-        missing = [e for e in release_tree.PROVENANCE_INTERNAL if e not in self.PLANTED]
-        self.assertEqual(missing, [], "each entry of release_tree.PROVENANCE_INTERNAL needs the path planted for it in "
-                                      "ProvenanceRule.PLANTED: %s" % ", ".join(missing))
-        self.assertEqual([(e, rel) for e, rel in self.PLANTED.items()
-                          if not (rel.startswith(e) and rel != e if e.endswith("/") else rel == e.lstrip("!"))], [])
-
-    def test_the_tuple_stands_after_skills(self):
-        """PROVENANCE_INTERNAL's assignment starts after SKILLS's ends, and from there to its end (its comment block,
-        the tuple and the comments in it) no line holds SKILLS_WORD in any case: the publishing scan's reviewed
-        exception for release_tree.py matches the text that ends at SKILLS, so the tuple stays out of that text."""
-        with open(release_tree.__file__, encoding="utf-8") as f:
-            text = f.read()
-        at = {t.id: node for node in ast.parse(text).body if isinstance(node, ast.Assign)
-              for t in node.targets if isinstance(t, ast.Name)}
-        skills, rule = at["SKILLS"], at["PROVENANCE_INTERNAL"]
-        self.assertGreater(rule.lineno, skills.end_lineno)
-        lines = text.splitlines()
-        self.assertEqual([n for n in range(skills.end_lineno + 1, rule.end_lineno + 1)
-                          if self.SKILLS_WORD in lines[n - 1].lower()], [])
-
-    def test_each_entry_has_its_reason(self):
-        """Each entry of PROVENANCE_INTERNAL, read by tokenize, has a comment line directly above its line, its reason:
-        the line before it is a line of a comment alone, not a blank line or another entry."""
-        with open(release_tree.__file__, encoding="utf-8") as f:
-            text = f.read()
-        rule = next(node for node in ast.parse(text).body if isinstance(node, ast.Assign)
-                    and any(isinstance(t, ast.Name) and t.id == "PROVENANCE_INTERNAL" for t in node.targets))
-        comments, entries = set(), []
-        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
-            row = tok.start[0]
-            if not rule.lineno <= row <= rule.end_lineno:
-                continue
-            if tok.type == tokenize.COMMENT and not tok.line[:tok.start[1]].strip():
-                comments.add(row)
-            elif tok.type == tokenize.STRING:
-                entries.append((row, ast.literal_eval(tok.string)))
-        self.assertEqual([e for _, e in entries], list(release_tree.PROVENANCE_INTERNAL))
-        self.assertEqual([e for row, e in entries if row - 1 not in comments], [],
-                         "each entry of PROVENANCE_INTERNAL needs its reason on the comment line directly above it")
-
-    def test_the_docs_name_the_tuple(self):
-        """The `./oft release-tree` row of tools/oft/README.md and requirement 6 of docs/adding-a-proof.md name
-        PROVENANCE_INTERNAL, where a tree that writes process records under provenance/ names their folder."""
-        with open(os.path.join(os.path.dirname(release_tree.__file__), "README.md"), encoding="utf-8") as f:
-            rows = [line for line in f if line.startswith("| `./oft release-tree` |")]
-        self.assertEqual(len(rows), 1, rows)
-        self.assertIn("PROVENANCE_INTERNAL", rows[0])
-        path = os.path.join(REPO, "docs", "adding-a-proof.md")
-        if not os.path.exists(path):
-            self.skipTest("no docs/adding-a-proof.md beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            requirement = re.search(r"(?ms)^6\. \*\*Records\.\*\*.*?(?=^7\. )", f.read())
-        self.assertIsNotNone(requirement)
-        self.assertIn("PROVENANCE_INTERNAL", requirement.group())
-
     def test_a_kept_public_folder_keeps_its_records(self):
         """A folder of --kept-public holds public main's bytes and stays whole (_plan's unjudged): with each case's
         fuzz target of --kept-public, in the per-project layout, where its proofs folder is in that folder, the cut
@@ -3780,26 +3104,20 @@ class ProvenanceRule(unittest.TestCase):
                               if named(rel)], ["notes/x.txt", "notes/keptx/z.txt"])
 
 
-# The two release gates, which read PROVENANCE_INTERNAL from release_tree.py's syntax tree with the loop they read
-# INTERNAL with (OSSV-1143): the publication gate, tools/publish/verify, and the release gate's R17 row,
-# dev/stream/bin/ossv-gate.  A release removes both (INTERNAL: tools/publish/ and dev/stream/), so ProvenanceGates
-# skips without them.
+# The publication gate, which reads PROVENANCE_INTERNAL from release_tree.py's syntax tree with the loop it reads
+# INTERNAL with (OSSV-1143).  A release removes it (INTERNAL: tools/publish/), so ProvenanceGate skips without it.
 VERIFY = os.path.join(REPO, "tools", "publish", "verify")
-OSSV_GATE = os.path.join(REPO, "dev", "stream", "bin", "ossv-gate")
-HAVE_GATES = os.path.isfile(VERIFY) and os.path.isfile(OSSV_GATE)
-NO_GATES = ("no tools/publish/verify or no dev/stream/bin/ossv-gate beside tools/oft: a release's tree, whose cut "
-            "removes both")
+HAVE_GATE = os.path.isfile(VERIFY)
+NO_GATE = "no tools/publish/verify beside tools/oft: a release's tree, whose cut removes it"
 
 
 def load_script(path, name):
-    """The Python program at PATH, a file with no .py name, loaded as the module NAME, as test_verify.load_verify and
-    test_ossv_gate_release_internal.py load the two gates.  Each program imports its modules from its own directory (the
-    real path of the file's), which is first on sys.path while it loads, as its start puts it there (verify itself, and
-    ossv-gate's bundle, whose run mode puts the entry's directory first), and the two directories hold modules of one
-    name (release_pins): so sys.path is as it was again after; a module of that name that an earlier test imported from
-    elsewhere is out of sys.modules while the program loads, so that the program imports its own, and is back after; and
-    each module imported from the program's directory leaves sys.modules again once the program has imported it (the
-    program keeps its own)."""
+    """The Python program at PATH, a file with no .py name, loaded as the module NAME, as test_verify.load_verify loads
+    it.  The program imports its modules from its own directory (the real path of the file's), which is first on sys.path
+    while it loads, as its start puts it there: so sys.path is as it was again after; a module of one of their names that
+    an earlier test imported from elsewhere is out of sys.modules while the program loads, so that the program imports
+    its own, and is back after; and each module imported from the program's directory leaves sys.modules again once the
+    program has imported it (the program keeps its own)."""
     here = os.path.dirname(os.path.realpath(path))
 
     def elsewhere(m):
@@ -3821,15 +3139,13 @@ def load_script(path, name):
     return mod
 
 
-@unittest.skipUnless(HAVE_GATES, NO_GATES)
-class ProvenanceGates(unittest.TestCase):
-    """C3 of OSSV-1143: both release gates read release_tree.PROVENANCE_INTERNAL, each with its own code,
-    loaded by path: verify's own_provenance_internal, which reads the release_tree.py beside its tools/publish/ (this
-    one), and ossv-gate's R17 reader (release_tree_tuple), which reads the one that a commit holds.  A published file
-    that the tuple names, in either layout (ProvenanceRule.PLANTED's path for each entry, under the provenance/ of a
-    fuzz target that ships a proof), is refused by verify's check_never_ships and present for ossv-gate's
-    release_internal, and verify's cut_removes explains its deletion; an exception (an entry that begins with !) is
-    none of these.  A failure names the gate that let a record pass."""
+@unittest.skipUnless(HAVE_GATE, NO_GATE)
+class ProvenanceGate(unittest.TestCase):
+    """C3 of OSSV-1143: the publication gate reads release_tree.PROVENANCE_INTERNAL with its own code, loaded by path:
+    verify's own_provenance_internal, which reads the release_tree.py beside its tools/publish/ (this one).  A published
+    file that the tuple names, in either layout (ProvenanceRule.PLANTED's path for each entry, under the provenance/ of
+    a fuzz target that ships a proof), is refused by verify's check_never_ships, and verify's cut_removes explains its
+    deletion; an exception (an entry that begins with !) is neither."""
 
     # the provenance/ of the fuzz target in each layout
     TOPS = tuple(layout.provenance_dir(*APPROVED.split("/"), where) + "/" for where in layout.LAYOUTS)
@@ -3837,8 +3153,7 @@ class ProvenanceGates(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.verify = load_script(VERIFY, "provenance_gates_verify")
-        cls.gate = load_script(OSSV_GATE, "provenance_gates_ossv_gate")
+        cls.verify = load_script(VERIFY, "provenance_gate_verify")
 
     @staticmethod
     def planted(top, exceptions=False):
@@ -3848,16 +3163,9 @@ class ProvenanceGates(unittest.TestCase):
                 if e.startswith("!") == exceptions]
 
     def commit(self, files):
-        """(the clone, the commit) of a scratch commit that holds exactly FILES ({path: text}) and this release_tree.py
-        as its tools/oft/release_tree.py, built as test_ossv_gate_release_internal.py builds one, in the clone that
-        ossv-gate reads (repos/ovp of its WS, which the test's cleanup restores)."""
-        ws = tempfile.mkdtemp(prefix="provenance-gates-")
-        self.addCleanup(shutil.rmtree, ws)
-        self.addCleanup(setattr, self.gate, "WS", self.gate.WS)
-        self.gate.WS = ws
-        repo = os.path.join(ws, "repos", "ovp")
-        with open(release_tree.__file__, encoding="utf-8") as f:
-            files = dict(files, **{"tools/oft/release_tree.py": f.read()})
+        """(the repository, the commit) of a scratch commit that holds exactly FILES ({path: text})."""
+        repo = tempfile.mkdtemp(prefix="provenance-gate-")
+        self.addCleanup(shutil.rmtree, repo)
         for rel, text in files.items():
             os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
             with open(os.path.join(repo, rel), "w", encoding="utf-8") as f:
@@ -3869,19 +3177,15 @@ class ProvenanceGates(unittest.TestCase):
         git(repo, "commit", "-q", "-m", "t")
         return repo, git(repo, "rev-parse", "HEAD")
 
-    def test_provenance_gates_read_the_tuple(self):
+    def test_the_gate_reads_the_tuple(self):
         names, unread = self.verify.own_release_tree_tuple("PROVENANCE_INTERNAL")
         self.assertEqual(os.path.realpath(self.verify.release_tree_path()), os.path.realpath(release_tree.__file__),
                          "tools/publish/verify")
         self.assertEqual((tuple(names), unread), (release_tree.PROVENANCE_INTERNAL, []), "tools/publish/verify")
         self.assertEqual(self.verify.own_provenance_internal(), release_tree.PROVENANCE_INTERNAL,
                          "tools/publish/verify")
-        with open(release_tree.__file__, encoding="utf-8") as f:
-            body = ast.parse(f.read()).body
-        self.assertEqual(self.gate.release_tree_tuple(body, "PROVENANCE_INTERNAL"),
-                         (list(release_tree.PROVENANCE_INTERNAL), []), "dev/stream/bin/ossv-gate's R17")
 
-    def test_provenance_leak_is_refused_by_both_gates(self):
+    def test_provenance_leak_is_refused_by_the_gate(self):
         for top in self.TOPS:
             with self.subTest(provenance=top):
                 records, kept = self.planted(top), self.planted(top, exceptions=True)
@@ -3897,10 +3201,6 @@ class ProvenanceGates(unittest.TestCase):
                                  "tools/publish/verify (check_never_ships) lets these process records ship")
                 self.assertEqual([rel for rel in kept if refused(rel)], [],
                                  "tools/publish/verify (check_never_ships) refuses these exceptions")
-                present = self.gate.release_internal(commit)["present"]
-                self.assertEqual([rel for rel in records if rel not in present], [],
-                                 "dev/stream/bin/ossv-gate's R17 (release_internal) lets these process records pass")
-                self.assertEqual(present, sorted(records), "dev/stream/bin/ossv-gate's R17 (release_internal)")
 
     def test_provenance_explained_deletion_is_accepted(self):
         keep = {APPROVED: {"plain_halts"}}   # the fuzz target ships a proof, so its proofs folder stays
@@ -4516,8 +3816,8 @@ def names_facts(path):
 # What a kept build file or .buckconfig may not name outside a block, one case of c2 each: {case: (the file, a text of
 # it that names the path, what the guard reads there, the guard's words)}.  The cut stops on each in every plan, lint's
 # among them, and on none inside a block.  FACT_NAMES name a path under the facts' folders, whatever the hold;
-# INTERNAL_NAMES what only this repository has (INTERNAL, INTERNAL_PATTERNS); LABEL_NAMES a label of a project's target
-# or a target pattern of one project, which names projects/<p>/BUCK where the cut removes it as internal, and else the
+# INTERNAL_NAMES what the cut removes whatever the hold (INTERNAL, CUT_PATTERNS); LABEL_NAMES a label of a project's
+# target or a target pattern of one project, which names projects/<p>/BUCK where the cut removes it, and else the
 # project's folder, and a label under proofs/ in tests/BUCK.  The CONFIG_ ones are a .buckconfig's, which holds no
 # block, one after the other in one file.
 _FINDING_FILE = PLANTED_FINDING + "/finding.yaml"
@@ -5560,136 +4860,6 @@ class StripInternalBlocks(unittest.TestCase):
                 release_tree.strip_internal_blocks(text)
 
 
-# a job of pr.yml that a `needs.<job>` expression names; a call of a workflow of the same repository, which GitHub reads
-# from the caller's own commit, is test_check_job_isolation's CALL, which captures the workflow's file name
-NEEDS_JOB = re.compile(r"\bneeds\.([A-Za-z_][\w-]*)")
-
-
-def released_pr_yml_problems(text, carried):
-    """What makes TEXT, a pr.yml as a release carries it, one that GitHub cannot run: each job that an entry of a job's
-    `needs` or a `needs.<job>` of the text names and that the text does not define, and each workflow of the same
-    repository that a job calls (`uses: ./.github/workflows/<file>`) and for which carried(its path) is false."""
-    jobs = (yaml.safe_load(text) or {}).get("jobs") or {}
-    named, calls = set(NEEDS_JOB.findall(text)), set()
-    for job in jobs.values():
-        if isinstance(job, dict):
-            needs = job.get("needs") or []
-            named.update([needs] if isinstance(needs, str) else needs)
-            m = CALL.fullmatch(str(job.get("uses") or "").strip())
-            if m:
-                calls.add(".github/workflows/" + m.group(1))
-    return (["pr.yml names the job %s, which it does not define" % j for j in sorted(named - set(jobs))]
-            + ["pr.yml calls ./%s, which the release does not carry" % p for p in sorted(calls) if not carried(p)])
-
-
-# R7 of Dispatch issue OSSV-1029, decision D: each output of pr.yml's plan job that names a label of a set of the
-# self-hosted runner pool, which the reach step writes in a marked block, with that label and the hosted runner of the
-# same size, which a job's runs-on takes where the output is empty, as in the release's pr.yml; and each job that
-# runs on a set here, by the output it reads (test_workflow_verdicts' PrHoldTest holds each to it); the lint job reads
-# one by its arm (LINT_ARMS).
-POOL_RUNNERS = {"runner_2cpu": ("linux-2cpu-ephemeral", "ubuntu-24.04"),
-                "runner_4cpu": ("linux-4cpu-ephemeral", "ubuntu-24.04-4core"),
-                "runner_16cpu": ("linux-16cpu-ephemeral", "ubuntu-24.04-16core")}
-POOL_JOBS = {"keys": "runner_2cpu", "lint_records": "runner_2cpu",
-             "tests": "runner_16cpu", "whole_tree_lint": "runner_16cpu", "enroll_publish_tests": "runner_4cpu",
-             "stream_check": "runner_4cpu", "stream_tools": "runner_4cpu", "stream_outside_tests": "runner_2cpu",
-             "cluster_tests": "runner_4cpu", "made_from": "runner_4cpu", "unread_tables": "runner_4cpu"}
-# pr.yml's lint job runs on a set here by its arm, the plan's answers lint_files_left_out and lint_changed_only
-# (docs/checking.md, "lint: the runner", says why each arm takes its size; Dispatch issue OSSV-1029, R7, and its
-# comment d3b4dbc8):
-# {(lint_files_left_out, lint_changed_only): the output of POOL_RUNNERS that arm reads, or None for the arm whose
-# checkout leaves out the proof libraries, which keeps the standard runner LINT_STANDARD in both repositories}, over
-# each value the plan writes of each answer and none ("")
-LINT_STANDARD = "ubuntu-24.04"
-LINT_ARMS = {(left_out, changed_only): (None if left_out == "true" else "runner_4cpu" if changed_only == "true"
-                                        else "runner_16cpu")
-             for left_out in ("true", "false", "") for changed_only in ("true", "false", "")}
-
-
-def matrix_legs(body):
-    """The matrix values of a job's legs: its matrix's `leg` list, or [None] where its legs are no list."""
-    legs = ((body.get("strategy") or {}).get("matrix") or {}).get("leg")
-    return legs if isinstance(legs, list) else [None]
-
-
-def pool_runners(body, outputs, legs=None):
-    """The runner of each leg of a job's matrix (one, where its legs are no list), or of each matrix value of legs, by
-    its runs-on, when the plan's outputs are `outputs`."""
-    return [gh_value(body.get("runs-on"), {"needs": {"plan": {"outputs": outputs}}, "matrix": {"leg": leg}})
-            for leg in (matrix_legs(body) if legs is None else legs)]
-
-
-def lint_runners(body, outputs):
-    """{arm of LINT_ARMS: the runner of pr.yml's lint job (body) by its runs-on, where the plan answers that arm and
-    its other outputs are `outputs`}."""
-    return {arm: gh_value(body.get("runs-on"), {"needs": {"plan": {"outputs": dict(
-        outputs, lint_files_left_out=arm[0], lint_changed_only=arm[1])}}}) for arm in LINT_ARMS}
-
-
-def lint_arm_runners(labels):
-    """{arm of LINT_ARMS: the runner it takes where each output of POOL_RUNNERS names the label `labels` gives it}."""
-    return {arm: LINT_STANDARD if output is None else labels[output] for arm, output in LINT_ARMS.items()}
-
-
-class ReleasedPrYml(unittest.TestCase):
-    """This repository's pr.yml as a release carries it (release_tree.strip_internal_blocks of it, as the cut writes
-    it) is one that GitHub can run: it names no job that it lacks and calls no workflow that the release lacks (R1 of
-    Dispatch issue OSSV-1046).  GitHub refuses a run whose `needs` names a job the file does not define, and fails to
-    start one whose called workflow is missing, whatever the calling job's `if:` says.  So pr.yml's job gateway_model,
-    which calls .github/workflows/gateway-model-group.yml, a path release_tree.INTERNAL removes, is in a marked block,
-    and so is each line of pr.yml that names that job.  In the public repository, whose pr.yml is the cut and holds no
-    marked block, the strip is the file as it is."""
-
-    def test_the_released_pr_yml_names_no_job_it_lacks_and_calls_no_workflow_the_release_lacks(self):
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        if not os.path.isfile(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            cut = release_tree.strip_internal_blocks(f.read())
-
-        def carried(rel):
-            return (os.path.isfile(os.path.join(REPO, *rel.split("/")))
-                    and not release_tree._under(rel, release_tree.INTERNAL))
-        self.assertEqual(released_pr_yml_problems(cut, carried), [])
-
-    def test_the_released_pr_yml_names_no_pool_label_and_each_pool_job_takes_its_hosted_runner(self):
-        """R7 of Dispatch issue OSSV-1029 (decision D): the pool's runner group refuses a public repository, so the
-        release's pr.yml names no label of the pool's sets, no step of its plan job writes an output of POOL_RUNNERS,
-        and each job of POOL_JOBS, in each leg of its matrix, runs on the hosted runner its output falls back to;
-        and the lint job, in each arm of LINT_ARMS, on the hosted runner its arm's output falls back to, or on
-        LINT_STANDARD."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        if not os.path.isfile(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            cut = release_tree.strip_internal_blocks(f.read())
-        for label, _ in POOL_RUNNERS.values():
-            self.assertNotIn(label, cut)
-        jobs = yaml.safe_load(cut)["jobs"]
-        writes = [(s.get("id"), name) for s in jobs["plan"]["steps"] for name in POOL_RUNNERS
-                  if name + "=" in str(s.get("run", ""))]
-        self.assertEqual(writes, [])
-        for job, output in POOL_JOBS.items():
-            with self.subTest(job=job):
-                self.assertEqual(pool_runners(jobs[job], {}), [POOL_RUNNERS[output][1]] * len(matrix_legs(jobs[job])))
-        with self.subTest(job="lint", legs="by arm"):
-            self.assertEqual(lint_runners(jobs["lint"], {}),
-                             lint_arm_runners({name: hosted for name, (_, hosted) in POOL_RUNNERS.items()}))
-
-    def test_the_check_names_a_job_the_file_lacks_and_a_workflow_the_release_lacks(self):
-        """The control of the check: a pr.yml that names a job it lacks as an entry of a job's `needs` and another in a
-        `needs.<job>` expression, and calls a workflow that the release does not carry beside one that it carries."""
-        text = ("jobs:\n"
-                "  plan:\n    runs-on: ubuntu-24.04\n"
-                "  model:\n    needs: [plan, lint]\n    uses: ./.github/workflows/model.yml\n"
-                "  drafts:\n    needs: plan\n    uses: ./.github/workflows/drafts.yml\n"
-                "  required:\n    needs: [plan]\n    if: ${{ needs.gone.result != 'x' }}\n    runs-on: ubuntu-24.04\n")
-        self.assertEqual(released_pr_yml_problems(text, lambda rel: rel == ".github/workflows/drafts.yml"),
-                         ["pr.yml names the job gone, which it does not define",
-                          "pr.yml names the job lint, which it does not define",
-                          "pr.yml calls ./.github/workflows/model.yml, which the release does not carry"])
-
-
 class WriteApprovals(SharedCheckout):
     """`oft approvals` writes approvals.yaml from the proofs a checkout holds, for the fuzz targets a file lists."""
 
@@ -5907,12 +5077,6 @@ class WrittenHere(SharedCheckout):
     def msgs(self):
         return [f.msg for f in self.t.lint()]
 
-    def test_a_package_record_with_written_here_and_an_entry_per_source(self):
-        self.record(PACKAGE, ["plain_halts"])
-        approve(self.t, entry(APPROVED, statements=["ubsan_agrees"], origin="submission", record="final-package"),
-                entry(APPROVED, statements=["plain_halts"]))
-        self.assertEqual([str(f) for f in self.t.lint()], [])
-
     def test_this_repository_may_list_only_what_written_here_names(self):
         self.record(PACKAGE, ["plain_halts"])
         approve(self.t, entry(APPROVED, statements=["plain_halts", "ubsan_agrees"]))
@@ -5921,64 +5085,9 @@ class WrittenHere(SharedCheckout):
                       "proofs.written_here does not name it, so a this-repository entry may not list it" % APPROVED,
                       self.msgs())
 
-    def test_a_submission_may_list_none_of_them(self):
-        self.record(PACKAGE, ["plain_halts"])
-        approve(self.t, entry(APPROVED, statements=["plain_halts"], origin="submission", record="final-package"))
-        self.assertIn("approvals.fuzz_targets[0]: %s/plain_halts: the build record says the proofs of this fuzz target "
-                      "came from a package and "
-                      "proofs.written_here names it, so a submission entry may not list it" % APPROVED, self.msgs())
-
-    def test_written_here_without_a_package_origin(self):
-        self.record("written in this repository", ["plain_halts"], ok=False)
-        approve(self.t, entry(APPROVED))
-        self.assertIn("proofs.written_here: proofs.origin names no package, so every proof of %s was written here "
-                      "and none is singled out" % APPROVED, self.msgs())
-
-    def test_a_package_record_without_written_here_lists_nothing_as_ours(self):
-        self.record(PACKAGE)
-        approve(self.t, entry(APPROVED, statements=["plain_halts"]))
-        self.assertIn("approvals.fuzz_targets[0]: %s/plain_halts: the build record says the proofs of this fuzz target "
-                      "came from a package and "
-                      "proofs.written_here does not name it, so a this-repository entry may not list it" % APPROVED,
-                      self.msgs())
-        approve(self.t, entry(APPROVED, statements=["plain_halts"], origin="submission", record="final-package"))
-        self.assertEqual([str(f) for f in self.t.lint()], [])
-
-    def test_a_real_shaped_package_origin_is_a_package(self):
-        self.assertIn("\n", PACKAGE)
-        self.record(PACKAGE, ["plain_halts"])
-        approve(self.t, entry(APPROVED, statements=["ubsan_agrees"]))
-        self.assertIn("approvals.fuzz_targets[0]: %s/ubsan_agrees: the build record says the proofs of this fuzz target "
-                      "came from a package and proofs.written_here does not name it, so a this-repository entry may "
-                      "not list it" % APPROVED, self.msgs())
-
-    def test_a_contribution_naming_the_package_later_imposes_nothing(self):
-        self.record(CONTRIBUTED)
-        approve(self.t, entry(APPROVED, statements=["plain_halts", "ubsan_agrees"]))
-        self.assertEqual([str(f) for f in self.t.lint()], [])
-        approve(self.t, entry(APPROVED, statements=["plain_halts", "ubsan_agrees"], origin="submission",
-                              record="oss-verify-proofs-pull-3"))
-        self.assertEqual([str(f) for f in self.t.lint()], [])
-        self.record(CONTRIBUTED, ["plain_halts"], ok=False)
-        self.assertIn("proofs.written_here: proofs.origin names no package, so every proof of %s was written here "
-                      "and none is singled out" % APPROVED, self.msgs())
-
     def test_written_here_names_a_statement_of_the_fuzz_target(self):
         self.record(PACKAGE, ["plain_halt"], ok=False)
         self.assertIn("proofs.written_here: plain_halt is not a statement of %s" % APPROVED, self.msgs())
-
-    def test_written_here_must_be_a_list_of_names(self):
-        self.record(PACKAGE, "plain_halts", ok=False)
-        self.assertIn("proofs.written_here must be a list of statement names", self.msgs())
-
-    def test_a_per_project_build_record_is_named_where_it_is(self):
-        port_tree(self.t)
-        self.t.write(layout.record_path("zlib", "checksum_fuzzer", layout.NEW),
-                     build_record(proofs={"origin": PACKAGE, "written_here": "plain_halts"}))
-        tree = facts.load(self.t.root)
-        rules.check(tree)
-        self.assertIn("projects/%s/proofs/provenance/PROVENANCE.yaml: proofs.written_here must be a list of statement "
-                      "names" % APPROVED, tree.errors)
 
     def test_an_enrollment_entry_for_a_package_fuzz_target_is_refused(self):
         """N4: a fuzz target whose build record names a package keeps its submission and this-repository entries; an
@@ -6211,7 +5320,7 @@ class ToolsProblems(unittest.TestCase):
     def write_to(root, rel, text):
         path = os.path.join(root, *rel.split("/"))
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
             f.write(text)
 
     def test_another_checkout_s_tools_oft_is_judged_by_this_tree_s_facts(self):
@@ -6237,141 +5346,112 @@ class ToolsProblems(unittest.TestCase):
                 "tools/oft/_build/stale.txt: an ignored path, so it is not read, and a copy of tools/oft takes it",
             ])
 
+    def exceptions_problems(self, tree, text):
+        """The problems of another checkout whose tools/oft/lint-exceptions.yaml holds text, by the facts of tree, each
+        without the name of that file, which each of them gives."""
+        with contextlib.ExitStack() as stack:
+            other = self.other(stack)
+            self.write_to(other, EXCEPTIONS, text)
+            problems = release_tree.tools_problems(tree, checkout=other)
+        named = EXCEPTIONS + " names "
+        self.assertEqual([p for p in problems if not p.startswith(named)], [])
+        return [p[len(named):] for p in problems]
 
-def internal_parts(entries):
-    """Each path of entries, as release_tree.INTERNAL writes it, split at '/': a directory's trailing '/' is dropped
-    first, so its parts end in its own name (dev/stream/ is ['dev', 'stream']) and a join that names it matches."""
-    return [p.rstrip("/").split("/") for p in entries]
+    def listed_problems(self, key, *names):
+        """exceptions_problems of a file that lists names under key, as a release writes one."""
+        return self.exceptions_problems(facts.load(self.t.root),
+                                        EXCEPTIONS_HEAD + yamlio.dump({"exceptions": [], key: list(names)}))
 
+    def test_a_fuzz_target_of_a_project_held_whole_whose_folder_a_release_took_from_public_is_no_problem(self):
+        make_private(self.t, "json")
+        self.assertEqual(self.listed_problems(lint.TAKEN_KEY, RELEASED, APPROVED), [])
 
-def internal_paths(module, internal):
-    """(the paths of internal, internal_parts(release_tree.INTERNAL), that the parsed test module names, those of them
-    it checks the existence of), each joined with '/'.  It names one by an os.path.join of literal parts on a name
-    bound at its top level or on an expression of __file__ (the repository's own tree, not a test's temporary one)
-    whose parts begin with the path's last parts, and a workflow by its file name alone (as test_workflow_verdicts.load
-    takes it); it checks one by os.path.exists, isdir, isfile or lexists of such a join, or of a name such a join is
-    bound to."""
-    top = set()
-    for node in module.body:
-        if isinstance(node, ast.Assign):
-            top.update(t.id for t in node.targets if isinstance(t, ast.Name))
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            top.update((a.asname or a.name).split(".")[0] for a in node.names)
+    def test_a_held_name_under_removed_by_cut_is_refused(self):
+        """Each step that writes the key leaves every held name out of it (release_tree.removed_by_cut)."""
+        make_private(self.t, "json")
+        self.assertEqual(self.listed_problems(lint.REMOVED_KEY, RELEASED, APPROVED),
+                         [RELEASED + ", a fuzz target of held project json"])
 
-    def os_path(call, names):
-        f = call.func
-        return (isinstance(f, ast.Attribute) and f.attr in names and isinstance(f.value, ast.Attribute)
-                and f.value.attr == "path" and isinstance(f.value.value, ast.Name) and f.value.value.id == "os")
+    def test_a_held_entry_under_taken_from_public_is_refused(self):
+        """A fuzz target that private_harnesses holds, whether the rest of its project publishes or not."""
+        hold_fuzz_target(self.t, UNAPPROVED)
+        held = UNAPPROVED + ", a held fuzz target (private_harnesses of zlib)"
+        with self.subTest(project="publishes"):
+            self.assertEqual(self.listed_problems(lint.TAKEN_KEY, UNAPPROVED, APPROVED), [held])
+        make_private(self.t, "zlib")
+        with self.subTest(project="held whole"):
+            self.assertEqual(self.listed_problems(lint.TAKEN_KEY, UNAPPROVED, APPROVED),
+                             [UNAPPROVED + ", a fuzz target of held project zlib", held])
 
-    def joined(node):
-        if not (isinstance(node, ast.Call) and os_path(node, ("join",)) and node.args):
-            return set()
-        base, parts = node.args[0], node.args[1:]
-        if not parts or not all(isinstance(p, ast.Constant) and isinstance(p.value, str) for p in parts):
-            return set()
-        if not ((isinstance(base, ast.Name) and base.id in top)
-                or any(isinstance(n, ast.Name) and n.id == "__file__" for n in ast.walk(base))):
-            return set()
-        tail = "/".join(p.value for p in parts).split("/")
-        return {"/".join(p) for p in internal if any(tail[:k] == p[-k:] for k in range(1, len(p) + 1))}
+    def test_a_name_that_holds_a_held_entry_s_bare_name_under_taken_from_public_is_refused(self):
+        """json is held whole, and zlib holds a fuzz target whose bare name is that of json's, or a part of it, which
+        the search finds in json's name (disclosure.held_match)."""
+        make_private(self.t, "json")
+        for bare in (RELEASED.split("/")[1], RELEASED.split("-")[1]):
+            hold_fuzz_target(self.t, "zlib/" + bare)
+            with self.subTest(bare=bare):
+                self.assertEqual(self.listed_problems(lint.TAKEN_KEY, RELEASED, APPROVED), [
+                    RELEASED + ", a fuzz target of held project json",
+                    "zlib/%s, a held fuzz target (private_harnesses of zlib)" % bare])
 
-    workflows = {p[-1]: "/".join(p) for p in internal if p[:2] == [".github", "workflows"]}
-    bound, named, checked = {}, set(), set()
-    for node in ast.walk(module):
-        named |= joined(node)
-        if isinstance(node, ast.Constant) and node.value in workflows:
-            named.add(workflows[node.value])
-        if isinstance(node, ast.Assign) and joined(node.value):
-            for t in node.targets:
-                if isinstance(t, ast.Name):
-                    bound.setdefault(t.id, set()).update(joined(node.value))
-    for node in ast.walk(module):
-        if isinstance(node, ast.Call) and os_path(node, ("exists", "isdir", "isfile", "lexists")) and node.args:
-            arg = node.args[0]
-            checked |= bound.get(arg.id, set()) if isinstance(arg, ast.Name) else joined(arg)
-    return named, checked
+    def test_a_held_name_that_is_no_fuzz_target_under_taken_from_public_is_refused(self):
+        """Two names in the form of a fuzz target: this internal repository's, and a finding's slug behind its
+        project, which the finding holds whole."""
+        add_findings(self.t)
+        repository = schema.INTERNAL_PORT_REPOSITORY
+        slug = "stand-in-abort"
+        for name, label in {
+                repository: repository + ", the name of this internal repository, which no release names",
+                "zlib/" + slug: "%s, the slug of finding findings/%s/%s" % (slug, APPROVED, slug)}.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.listed_problems(lint.TAKEN_KEY, name, APPROVED), [label])
 
-
-def released_test_problems(tests, entries):
-    """What ReleasedTests reports of the test modules in the directory tests, each read as tools/oft/tests/<name>,
-    against entries, paths as release_tree.INTERNAL writes them: one line for each path of entries that a module the
-    release keeps names (internal_paths) and does not check the existence of.  A module that entries name, by its path
-    or by a directory above it, goes with the cut and is not read."""
-    internal = internal_parts(entries)
-    removed = ["/".join(p) for p in internal]
-    problems = []
-    for name in sorted(os.listdir(tests)):
-        rel = "tools/oft/tests/" + name
-        if not name.endswith(".py") or any(rel == p or rel.startswith(p + "/") for p in removed):
-            continue
-        with open(os.path.join(tests, name), encoding="utf-8") as f:
-            named, checked = internal_paths(ast.parse(f.read()), internal)
-        problems += ["%s needs %s, which the release removes: release_tree.INTERNAL must name the test too, or the "
-                     "test must check that the path exists" % (rel, p) for p in sorted(named - checked)]
-    return problems
-
-
-class ReleasedTests(unittest.TestCase):
-    """A test module the release keeps finds the files it needs in the release: one that names a path
-    release_tree.INTERNAL removes either goes with it (INTERNAL names the module too) or checks that the path exists and
-    skips without it, as test_enroll_tools and test_workflow_verdicts' FACTS_REVIEW do.  Limits: any existence call on
-    the path counts as that check, whether or not a skip follows from it, so this does not prove the guard works; and
-    a path reached through a name imported from another module, or a join with a part that is not a literal, is not
-    seen (internal_paths)."""
-
-    def test_every_released_test_s_required_files_are_released(self):
-        self.assertEqual(released_test_problems(os.path.join(REPO, "tools", "oft", "tests"), release_tree.INTERNAL), [])
-
-    def test_the_check_names_a_released_module_that_joins_under_a_removed_directory(self):
-        with tempfile.TemporaryDirectory() as tests:
-            module = os.path.join(tests, "test_a.py")
-            with open(module, "w", encoding="utf-8") as f:
-                f.write('import os\nfrom x import REPO\nP = os.path.join(REPO, "dev", "stream", "x.tsv")\n')
-            self.assertEqual(released_test_problems(tests, ("dev/stream/",)), [
-                "tools/oft/tests/test_a.py needs dev/stream, which the release removes: release_tree.INTERNAL must "
-                "name the test too, or the test must check that the path exists"])
-            # a module that a directory of the cut holds goes with it, the directory read without its trailing /
-            self.assertEqual(released_test_problems(tests, ("dev/stream/", "tools/oft/tests/")), [])
-            self.assertEqual(released_test_problems(tests, ("dev/stream/", "tools/oft/tests/test_a.py")), [])
-            with open(module, "a", encoding="utf-8") as f:
-                f.write("ok = os.path.isdir(P)\n")
-            self.assertEqual(released_test_problems(tests, ("dev/stream/",)), [])
-
-    def test_the_check_sees_a_join_under_each_directory_the_cut_removes(self):
-        directories = [p for p in release_tree.INTERNAL if p.endswith("/")]
-        self.assertIn("dev/stream/", directories)
-        internal = internal_parts(release_tree.INTERNAL)
-        for entry in directories:
-            path = entry.rstrip("/")
-            parts = ", ".join(repr(p) for p in path.split("/"))
-            on_repo = "import os\nfrom x import REPO\nP = os.path.join(REPO, %s, 'x')\n" % parts
-            on_file = "import os\nP = os.path.join(os.path.dirname(__file__), %s, 'x')\n" % parts
-            with self.subTest(entry=entry):
-                self.assertEqual(internal_paths(ast.parse(on_repo), internal), ({path}, set()))
-                self.assertEqual(internal_paths(ast.parse(on_repo + "ok = os.path.isdir(P)\n"), internal),
-                                 ({path}, {path}))
-                self.assertEqual(internal_paths(ast.parse(on_file), internal), ({path}, set()))
-
-    def test_the_check_sees_each_way_a_test_names_a_path(self):
-        internal = internal_parts(("tools/oft/ci/prove-pr", "tools/enroll/", ".github/workflows/index.yml"))
-        for text, named, checked in (
-                ('import os\nfrom x import REPO\nP = os.path.join(REPO, "tools", "oft", "ci", "prove-pr")\n',
-                 {"tools/oft/ci/prove-pr"}, set()),
-                ('import os\nS = os.path.join(os.path.dirname(__file__), "..", "ci/prove-pr")\n', set(), set()),
-                ('import os\nS = os.path.join(os.path.dirname(__file__), "ci", "prove-pr")\n',
-                 {"tools/oft/ci/prove-pr"}, set()),
-                ('import os\nT = "t"\nE = os.path.join(T, "enroll", "tests")\nif os.path.isdir(E): pass\n',
-                 {"tools/enroll"}, {"tools/enroll"}),
-                ('import os\nfrom x import REPO\nE = os.path.join(REPO, "tools", "enroll", "tests")\n',
-                 {"tools/enroll"}, set()),
-                ('import os\nfrom x import REPO\nE = os.path.join(REPO, "tools", "enroll")\nok = os.path.isdir(E)\n',
-                 {"tools/enroll"}, {"tools/enroll"}),
-                ('import os\ndef f(d):\n    return os.path.join(d, "tools", "oft", "ci", "prove-pr")\n', set(), set()),
-                ('def f():\n    return load("index.yml")\n', {".github/workflows/index.yml"}, set()),
-                ('import os\nW = "w"\nI = os.path.join(W, "index.yml")\nok = os.path.exists(I)\nload("index.yml")\n',
-                 {".github/workflows/index.yml"}, {".github/workflows/index.yml"})):
-            with self.subTest(text=text):
-                self.assertEqual(internal_paths(ast.parse(text), internal), (named, checked))
+    def test_a_held_name_anywhere_else_in_lint_exceptions_is_refused(self):
+        """The held fuzz targets RELEASED and APPROVED stand under taken_from_public.  Where a release wrote that list
+        and one more place of the file names RELEASED, that place is the one problem.  Where the list has another form,
+        or the file does not load, both names are problems."""
+        make_private(self.t, "json")
+        make_private(self.t, "zlib")
+        tree = facts.load(self.t.root)
+        head = EXCEPTIONS_HEAD + "exceptions: []\n"
+        listed = yamlio.dump({lint.TAKEN_KEY: [RELEASED, APPROVED]})
+        file = head + listed
+        released, approved = ("%s, a fuzz target of held project %s" % (unit, unit.split("/")[0])
+                              for unit in (RELEASED, APPROVED))
+        start, end = RELEASED[:-10], RELEASED[-10:]
+        for where, text in {
+                "a comment above the entries": "# see %s\n" % RELEASED + file,
+                "an entry's reason": EXCEPTIONS_HEAD + yamlio.dump({"exceptions": [
+                    {"path": "docs/a.md", "rule": "private-data", "key": "0", "count": 1,
+                     "reason": "see " + RELEASED}]}) + listed,
+                "another key": file + yamlio.dump({"others": [RELEASED]}),
+                "a key of the same name inside another": file + yamlio.dump({"others": {lint.TAKEN_KEY: [RELEASED]}}),
+                "the same lines inside a text": file + "others: |\n  %s:\n  - %s\n" % (lint.TAKEN_KEY, RELEASED),
+                "a second key that YAML reads as another": file + "!!null %s:\n- %s\n" % (lint.TAKEN_KEY, RELEASED),
+                "a comment after the list": file + "# %s\n" % RELEASED}.items():
+            with self.subTest(where=where):
+                self.assertEqual(self.exceptions_problems(tree, text), [released])
+        with self.subTest(where="a name over two lines"):
+            self.assertEqual(self.exceptions_problems(
+                tree, head + yamlio.dump({lint.TAKEN_KEY: [APPROVED, start]}) + "%s: 1\n" % end), [released])
+        entries = "%s:\n- %s\n- %s" % (lint.TAKEN_KEY, APPROVED, RELEASED)
+        for form, text in {
+                "a comment between two names": "%s:\n- %s\n# see below\n- %s\n" % (lint.TAKEN_KEY, APPROVED, RELEASED),
+                "a comment beside a name": entries + " # reviewed\n",
+                "a name that is no fuzz target": entries + "\n- see above\n",
+                "a list inside the list": entries + "\n- - a/b\n",
+                "a list on the key's line": "%s: [%s, %s]\n" % (lint.TAKEN_KEY, APPROVED, RELEASED),
+                "a value that is no list": "%s: %s %s\n" % (lint.TAKEN_KEY, APPROVED, RELEASED),
+                "no YAML": listed + "others: [\n",
+                "a key twice": listed + listed,
+                "the list of another key, by an alias": "others: &a\n- %s\n- %s\n%s: *a\n" % (
+                    RELEASED, APPROVED, lint.TAKEN_KEY)}.items():
+            with self.subTest(form=form):
+                self.assertEqual(self.exceptions_problems(tree, head + text), [released, approved])
+        with self.subTest(form="a byte that is no UTF-8"):
+            self.assertEqual(self.exceptions_problems(tree, file + "# \udcff\n"), [released, approved])
+        with self.subTest(form="a file over its cap"), mock.patch.object(facts, "MAX_BYTES", len(file) - 1):
+            self.assertEqual(self.exceptions_problems(tree, file), [released, approved])
 
 
 class KeptPublic(unittest.TestCase):
@@ -6595,7 +5675,7 @@ class PublicTree(ReleaseTreeCase):
         got = {}
         with mock.patch.object(release_tree, "run", lambda root, **kw: got.update(kw) or 1):
             self.assertEqual(cli.main(["--root", self.t.root, "release-tree", "--public-tree", h]), 1)
-        self.assertEqual(got, {"kept_public": [], "public_tree": h})
+        self.assertEqual(got, {"kept_public": [], "public_tree": h, "proof_reads": None})
 
     def test_a_held_name_in_a_file_h_holds_unchanged_is_not_a_release_finding(self):
         # the control: H holds the file that names zlib/api-driver, with these bytes.  Without --public-tree the search

@@ -1,10 +1,10 @@
-(* reloc-zl14c 9b2fe494e98f7535f8da7d3baa349725 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -21,6 +21,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Zg_inffastA_defs Zg_inffastA_dkit Zg_inffastA_pro Zg_inffastA_exit Zg_inffastA_brk Zg_inffastA_lit Zg_inffastA_len Zg_inffastA_head Zg_inffastA_dodist Zg_inffastA_loop.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -116,4 +117,3 @@ Proof.
     (split; [reflexivity|]); (split; [exact Gob|]); (split; [lia|]); exact Gbytes.
 Qed.
 End TOP.
-

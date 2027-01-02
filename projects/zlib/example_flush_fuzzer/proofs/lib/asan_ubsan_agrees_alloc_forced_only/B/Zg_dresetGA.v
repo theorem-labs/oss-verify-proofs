@@ -1,8 +1,8 @@
-(* reloc-zl14c 1bf5e54ec33a2f193953b28b2072e184 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -21,6 +21,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import D_rlkit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_dresetA Z_dresetA2 Z_dresetA3 Z_dresetA4.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import DeflateReset14.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -204,8 +205,7 @@ Proof. intros m L Y v H. exact H. Qed.
 Lemma dlens_set_matches : forall Y v, dlens Y -> dlens (set_matches Y v).
 Proof. intros Y v H. destruct H. constructor; assumption. Qed.
 
-(** 1.4: deflateReset's lm_init part also clears matches (0x8650c), so the reset's state is [set_matches (LM X) 0];
-    Z_dresetA4's [DST_LM] with that state *)
+(** 1.4: deflateReset's lm_init part also clears matches (0x8650c), so the reset's state is [set_matches (LM X) 0] *)
 Lemma DST_LM14 : forall (m2 m5 : mem) L X k1 k2 k3 k4 k5 hd0 hd1 hd2 hd3 hd4,
   DST haI bsegs m2 L X -> (forall x, lm_keep L x -> m5 (wa x) = m2 (wa x)) ->
   rw_cells bsegs m5 (dl_As L) (dsA_cells L (set_matches (LM X) 0) k1 k2 k3 k4 k5) ->

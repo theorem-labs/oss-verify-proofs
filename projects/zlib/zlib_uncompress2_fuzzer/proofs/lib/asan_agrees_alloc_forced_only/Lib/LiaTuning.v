@@ -1,6 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: the body of its lia tactic is a named tactic that other files call; its Unset Nra
+   Cache is Local. *)
+(* Modified by Theorem Labs, 2026-12: its redefinitions of Z.euclidean_division_equations_cleanup,
+   zify_internal_to_euclidean_division_equations, lia and zify_pre_hook made Local. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/LiaTuning.v, SHA-256
+   7107b1bff44cb38519931a9f874871b5a10183b0279ba3dde03afd49fcfadf5f; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 
 From Stdlib Require Import ZArith Lia.
 From Stdlib Require Import Zify PreOmega.
@@ -12,7 +22,7 @@ From stdpp.bitvector Require Import tactics.
 
 #[global] Unset Lia Cache.
 #[global] Unset Nia Cache.
-#[global] Unset Nra Cache.
+Local Unset Nra Cache.
 
 
 Definition zify_done (x y : Z) : Prop := True.
@@ -95,14 +105,14 @@ Ltac2 zt_split_section_ranges () : unit :=
 Ltac zify_split_ranges := ltac2:(Control.enter zt_split_section_ranges).
 
 Ltac zify_cheap_cleanup := zify_split_ranges; zify_spec_trivial.
-Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 
 Ltac zify_fast_euclid :=
   Z.divide_to_equations';
   first [ progress (repeat zify_dm_step; repeat zify_qr_step); cbv beta | idtac ];
   Z.euclidean_division_equations_cleanup.
 
-Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
 
 
 Ltac2 rec zt_plain_arith (t : constr) : bool :=
@@ -165,96 +175,10 @@ Ltac zify_prune := ltac2:(Control.enter zt_prune).
 Ltac zify_noeuclid :=
   intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_saturate; Zify.zify_post_hook.
 
-Ltac2 rec rv_vars_f (fuel : int array) (t : constr) (acc : ident list) : ident list :=
-  if Int.le (Array.get fuel 0) 0 then acc else
-  (Array.set fuel 0 (Int.sub (Array.get fuel 0) 1);
-   match Constr.Unsafe.kind t with
-   | Constr.Unsafe.Var id => id :: acc
-   | Constr.Unsafe.App f args => Array.fold_left (fun a x => rv_vars_f fuel x a) (rv_vars_f fuel f acc) args
-   | Constr.Unsafe.Prod b c => rv_vars_f fuel c (rv_vars_f fuel (Constr.Binder.type b) acc)
-   | Constr.Unsafe.Lambda b c => rv_vars_f fuel c (rv_vars_f fuel (Constr.Binder.type b) acc)
-   | Constr.Unsafe.LetIn b v c => rv_vars_f fuel c (rv_vars_f fuel v (rv_vars_f fuel (Constr.Binder.type b) acc))
-   | Constr.Unsafe.Cast c _ _ => rv_vars_f fuel c acc
-   | _ => acc
-   end).
-Ltac2 rv_vars (t : constr) (acc : ident list) : ident list := rv_vars_f (Array.make 1 400) t acc.
-Ltac2 rv_goal_vars () : ident list := rv_vars_f (Array.make 1 3000) (Control.goal ()) [].
-Ltac2 rv_mem (x : ident) (l : ident list) : bool := List.exist (fun y => Ident.equal x y) l.
-Ltac2 rv_inter (a : ident list) (b : ident list) : bool := List.exist (fun x => rv_mem x b) a.
-Ltac2 rv_step (hs : (ident * constr option * constr) list) (r : ident list) : ident list :=
-  List.fold_left (fun r h => let (id, body, ty) := h in
-     match body with
-     | Some b => if rv_mem id r then List.append (rv_vars b (rv_vars ty [])) r else r
-     | None => if zt_plain_arith ty then (let vs := rv_vars ty [] in if rv_inter vs r then List.append vs r else r) else r
-     end) r hs.
-Ltac2 rv_newest (hs : (ident * constr option * constr) list) : ident list :=
-  List.fold_left (fun acc h => let (id, body, ty) := h in
-     match body with
-     | Some _ => acc
-     | None => if zt_is_local id then (if zt_plain_arith ty then rv_vars ty [] else acc) else acc
-     end) [] hs.
-Ltac2 rv_section_free (hs : (ident * constr option * constr) list) : bool :=
-  List.for_all (fun h => let (id, body, ty) := h in
-     if zt_is_local id then true
-     else match body with Some _ => false | None => Bool.neg (zt_is_prop ty) end) hs.
-Ltac2 rv_ref_ids (hs : (ident * constr option * constr) list) : ident list :=
-  let r0 := List.append (rv_goal_vars ()) (rv_newest hs) in
-  let r := rv_step hs (rv_step hs (rv_step hs r0)) in
-  List.map_filter (fun h => let (id, body, ty) := h in
-     match body with
-     | Some _ => None
-     | None => if zt_is_local id then
-                 (if zt_is_prop ty then (if zt_plain_arith ty then (if rv_inter (rv_vars ty []) r then None else Some id) else Some id) else None)
-               else None
-     end) hs.
-
 Ltac2 Type rv_iset := ident FSet.t.
 Ltac2 rvs_e () : rv_iset := FSet.empty FSet.Tags.ident_tag.
-Ltac2 rec rvs_vars_f (fuel : int array) (t : constr) (acc : rv_iset) : rv_iset :=
-  if Int.le (Array.get fuel 0) 0 then acc else
-  (Array.set fuel 0 (Int.sub (Array.get fuel 0) 1);
-   match Constr.Unsafe.kind t with
-   | Constr.Unsafe.Var id => FSet.add id acc
-   | Constr.Unsafe.App f args => Array.fold_left (fun a x => rvs_vars_f fuel x a) (rvs_vars_f fuel f acc) args
-   | Constr.Unsafe.Prod b c => rvs_vars_f fuel c (rvs_vars_f fuel (Constr.Binder.type b) acc)
-   | Constr.Unsafe.Lambda b c => rvs_vars_f fuel c (rvs_vars_f fuel (Constr.Binder.type b) acc)
-   | Constr.Unsafe.LetIn b v c => rvs_vars_f fuel c (rvs_vars_f fuel v (rvs_vars_f fuel (Constr.Binder.type b) acc))
-   | Constr.Unsafe.Cast c _ _ => rvs_vars_f fuel c acc
-   | _ => acc
-   end).
-Ltac2 rvs_vars (t : constr) (acc : rv_iset) : rv_iset := rvs_vars_f (Array.make 1 400) t acc.
 Ltac2 Type rv_hrec := { rvh_id : ident; rvh_kind : int; rvh_vs : rv_iset; rvh_body : constr option; rvh_ty : constr }.
-Ltac2 rvs_info (hs : (ident * constr option * constr) list) : rv_hrec list :=
-  List.map (fun h => let (id, body, ty) := h in
-    match body with
-    | Some _ => { rvh_id := id; rvh_kind := 0; rvh_vs := rvs_e (); rvh_body := body; rvh_ty := ty }
-    | None => if zt_plain_arith ty then { rvh_id := id; rvh_kind := 1; rvh_vs := rvs_vars ty (rvs_e ()); rvh_body := None; rvh_ty := ty }
-              else { rvh_id := id; rvh_kind := 2; rvh_vs := rvs_e (); rvh_body := None; rvh_ty := ty }
-    end) hs.
 Ltac2 rvs_meets (a : rv_iset) (b : rv_iset) : bool := Bool.neg (FSet.is_empty (FSet.inter a b)).
-Ltac2 rvs_step (hi : rv_hrec list) (r : rv_iset) : rv_iset :=
-  List.fold_left (fun r h =>
-     if Int.equal (h.(rvh_kind)) 1 then (if rvs_meets (h.(rvh_vs)) r then FSet.union (h.(rvh_vs)) r else r)
-     else if Int.equal (h.(rvh_kind)) 0 then
-       (if FSet.mem (h.(rvh_id)) r then
-          (match h.(rvh_body) with
-           | Some b => FSet.union (rvs_vars b (rvs_vars (h.(rvh_ty)) (rvs_e ()))) r
-           | None => r end)
-        else r)
-     else r) r hi.
-Ltac2 rvs_newest (hi : rv_hrec list) : rv_iset :=
-  List.fold_left (fun acc h => if Int.equal (h.(rvh_kind)) 1 then (if zt_is_local (h.(rvh_id)) then h.(rvh_vs) else acc) else acc) (rvs_e ()) hi.
-Ltac2 rvs_ids (hs : (ident * constr option * constr) list) : ident list :=
-  let hi := rvs_info hs in
-  let r0 := FSet.union (rvs_vars_f (Array.make 1 3000) (Control.goal ()) (rvs_e ())) (rvs_newest hi) in
-  let r := rvs_step hi (rvs_step hi (rvs_step hi r0)) in
-  List.map_filter (fun h =>
-     if Int.equal (h.(rvh_kind)) 0 then None
-     else if zt_is_local (h.(rvh_id)) then
-       (if zt_is_prop (h.(rvh_ty)) then
-          (if Int.equal (h.(rvh_kind)) 1 then (if rvs_meets (h.(rvh_vs)) r then None else Some (h.(rvh_id))) else Some (h.(rvh_id)))
-        else None)
-     else None) hi.
 
 Ltac2 rec rv4_nc_find (t : constr) (l : (constr * int) list) : int option :=
   match l with
@@ -495,11 +419,12 @@ Ltac zify_prune_relevant := ltac2:(Control.enter rv_prune0).
 Ltac zify_noeuclid_nosat :=
   intros; Zify.zify_pre_hook; zify_elim_let; zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 
-Ltac lia ::=
+Ltac lia_tuned :=
   first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia zchecker
         | zify_prune; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker
         | zify_prune; Zify.zify; xlia zchecker
         | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= lia_tuned.
 
 Ltac2 rec zt_prune_keep_ids (k : int) (hs : (ident * constr option * constr) list) : ident list :=
   if Int.equal (Int.compare k 1) -1 then [] else
@@ -525,27 +450,5 @@ Ltac lia_keep2 := first [ zify_prune_keep2; zify_noeuclid; Z.euclidean_division_
 Ltac lia_keep3 := first [ zify_prune_keep3; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | lia ].
 Ltac lia_keep4 := first [ zify_prune_keep4; zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | lia ].
 
-Ltac2 zt_clear_local_disj () : unit :=
-  let o := '@or in
-  let ids := List.map_filter (fun h => let (id, body, ty) := h in
-      match body with
-      | Some _ => None
-      | None => (match Constr.Unsafe.kind ty with
-                 | Constr.Unsafe.App hd _ => if Constr.equal hd o then (if zt_is_local id then Some id else None) else None
-                 | _ => None
-                 end)
-      end) (Control.hyps ()) in
-  match ids with [] => () | _ :: _ => Std.clear ids end.
-Ltac lia_clear_disj := ltac2:(Control.enter zt_clear_local_disj).
-Ltac dlia1 :=
-  first [ zify_prune_relevant; zify_noeuclid_nosat; Z.euclidean_division_equations_cleanup; xlia zchecker
-        | zify_prune; Zify.zify; xlia zchecker ].
-Ltac dlia :=
-  first [ match goal with H : ?T |- ?T => exact H end
-        | lia_clear_disj; dlia1
-        | match goal with D : _ \/ _ |- _ => generalize D; lia_clear_disj; dlia1 end
-        | match goal with D1 : _ \/ _ |- _ => match goal with D2 : _ \/ _ |- _ => generalize D1 D2; lia_clear_disj; dlia1 end end
-        | lia ].
-
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export ZifyLit.
-Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.

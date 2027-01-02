@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1h.v, with its module paths changed, its addresses moved to plugin-hostd/fuzz_command's ASan build, and the segment sizes measured from fuzz_command.asan's program headers. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AB1h.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AB1h.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of YB13.v, not a second scan of the same bytes. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,6 +14,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK1a
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK0c YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB12.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -76,7 +78,7 @@ Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 12288 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5627904 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact YB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 12288%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5627904%N.

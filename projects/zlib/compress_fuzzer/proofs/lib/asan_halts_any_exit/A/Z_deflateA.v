@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require 
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_slow_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_defl_path Z_dkit Z_deflate.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel BoundFw BoundCall BoundPat ZApiInst ZApiOk ZTaint ZPat.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel BoundFw BoundCall BoundPat ZApiInst ZApiOk ZTaint.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs RT_iface RT_freelift D_defs D_kit D_libiface D_clx L_libA Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_env Z_zrdA Z_defl_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

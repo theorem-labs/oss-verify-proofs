@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-31: the three start-up rows of the B driver walk
    (lib/AU/PresetD1pB.v section 4), PROVED in their exact statements at the asan-ubsan image of #102 (pin d663f82d)
    from the B start-up table (lib/Reusable/YB01.v, the 50 hand-off states HS_tfib) and the image's CfImg_B
@@ -12,7 +13,7 @@
      exhausted bytes RegionInfo + 128 c + cf_exh_off lie in [RegionInfo, + 4096), which every hand-off state knows
      zero (a KZero entry); the errbuf object's 56 bytes [cf_errbuf_obj, + 56) lie in .bss inside a KImg range, so
      every hand-off state knows them zero (kn_zcover TFIB_BSS; YB13.tfib_bss_rom). YGcfInstBase.exh_cell_cf_init /
-     errb_cells_cf_init put the zero cells in the layer's form (the draft's YG0ncf.v:129-145 definitions).
+     errb_cells_cf_init put the zero cells in the layer's form (the draft's YG0ncf.v:130-146 definitions).
    - start_pf_B (H_start_pf_B): YG0ncf.start_pf_cf at W1. Every hand-off state holds the two 8-byte words
      __asan::AsanInitInternal stores: cf_toolname_cell = 0xa4718 holds cf_toolname_val = 0x20449 and
      cf_pfcb_cell = 0x13d410 holds cf_pfcb_val = 0x55df8 (YB01.v's KWord entries at 673560 and 1299472, the facts
@@ -26,7 +27,7 @@
    BD2iExhErrb.v (sha256 74de721716dd; internal record): hs_cells_B :34-35, rd_ext_W :64-71, main_cells_zero_B
    :73-83, a file not in this tree, here taken onto this tree's YG0ncf.v field definitions instead of the CasanR2
    copy in an earlier YGcfCellsInit.v (sha256 cbee65370778; internal record) :32-54, whose bodies equal
-   YG0ncf.v:129-145 token for token once ly is a parameter; the same route reads the pf cells by xcell.
+   YG0ncf.v:130-146 token for token once ly is a parameter; the same route reads the pf cells by xcell.
    fuzz_reply's twin is start_cells_B in ReplyStartWitB.v (sha256 c3b8a02c5aa4; internal record) :21-32. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

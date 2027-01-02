@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: the contracts of the number entries that plugin-hostd/fuzz_command calls and cgif_file_fuzzer does not (atoi, strtol), in the form cgif_file_fuzzer's lib/YG0d.v states its interceptor contracts; the value each one returns and the cells it writes are the ones fuzz_command's own plain proof states for musl's strtol. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtNumber.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: the comment on flagb gives the stack-guard cells that the guard loads read as this image's, 0xa36d8 -> 0x5ff078 (the GOT slot and __stack_chk_guard, A_SSP_GOT and A_SSP_GUARD of lib/A/Rt/RtAPI.v), where it gave fuzz_command.asan's 0xa7098 -> 0x6045d8; the comments on the entries, on flagb and on the runtime's flags give this image's strtol chain (0x43ab8 -> 0x4b62c -> StrtolFixAndCheck 0x55418, musl's strtol 0x9a23c through the slot 0xa48c0, guard load 0x9a26c, exit check 0x9a2c4-0x9a2cc), flag objects (0xa97f8, 0x13db28) and flag byte 0xa9815, GetEnv 0x68cd4, ParseStringFromEnv 0x67a84, .got word 0xa2a90 and __asan_default_options 0x84888, and name the GetEnv word 0xa6430 and its loads, __wrap_getenv 0x8e8d8 and the string 0x1df81 as fuzz_command.asan's, where they gave fuzz_command.asan's addresses as this image's; they say that this image has no atoi entry, that the strtol contract gives [s10_val] (of this unit's plain proof), that the strtol entry runs musl's strtol here and fuzz_command's atoi entry runs it in fuzz_command's image, and that the atoi entry, atoi_val and lib/Prog/atoi_c.v are fuzz_command's, where they said that both entries return [s10_val] and run musl's strtol, called this unit's plain proof fuzz_command's, and gave the atoi entry as this image's and lib/Prog/atoi_c.v unqualified; the comment on flagb says that the atoi entry that reads the replace_str flag byte is fuzz_command's and reads that byte of its own image, where it gave that entry as this image's; the comment on the atoi contract's errno premise names fuzz_command's atoi walk, its lib/A/Bz/A/I_atoiw.v, where it gave I_atoiw.v, a file this unit does not have, as the walk's; the end-pointer comments say the aligned caller is fuzz_command's and this unit's one call passes NULL, and give this image's range [0xa2a40, 0x13dc1e) that the walk keeps the end pointer apart from, where they gave the aligned caller as this unit's and fuzz_command.asan's range [0xa63e0, 0x142cde); its line references point at the lines they name, and the one into fuzz_command's lib/Prog/atoi_c.v at atoi_val's lines, where it named lines that hold the end of atoi_acc and the start of atoi_val. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -95,14 +96,14 @@ WR (3 * ESTACK) ly S W regs mem e 8 ->
 amem_range e 16 ->
 (e + 8 <= x \/ x + astr_len str + 1 <= e) ->
 (e + 8 <= as_errno B \/ as_errno B + 4 <= e) ->
-(* the walk covers the aligned end pointer only (I_strtolw.v:91, I_strtolfix.v:424, :482-483); the code itself
+(* the walk covers the aligned end pointer only (I_strtolw.v:93, I_strtolfix.v:424, :482-483); the code itself
    does a plain sd, which LPS permits misaligned; fuzz_command's one caller's is aligned, this unit's one call passes NULL *)
 e mod 8 = 0 ->
 (* the end pointer cell lies outside the image's span: the walk writes it through the cleaned store (no read-only
-   byte), apart from the stack-protector guard (I_strtolw.v:103) and from [0xa2a40, 0x13dc1e) (:105,
+   byte), apart from the stack-protector guard (I_strtolw.v:105) and from [0xa2a40, 0x13dc1e) (:107,
    I_strtolfix.v:426) *)
 (forall a, e <= a < e + 8 -> ~ in_zr a (ly_img ly)) ->
-(* the string does not hold the errno cell (I_strtolw.v:112) *)
+(* the string does not hold the errno cell (I_strtolw.v:114) *)
 (as_errno B + 4 <= x \/ x + astr_len str + 1 <= as_errno B) ->
 rd32 (aview segs (w_H W) mem) (as_errno B) ev ->
 rt_rom_view segs B W mem ->

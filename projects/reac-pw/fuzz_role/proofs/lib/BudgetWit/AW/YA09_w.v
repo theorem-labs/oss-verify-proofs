@@ -5,6 +5,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YA09.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YA09.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap lemmas; the reserved tail past the image's segments (the vvar/vDSO pair) and the maps' freedom from it; the vvar/vDSO pair in the launch's reserved list; the channel-reader premise); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in part made from reac-pw/fuzz_qdisc lib/BudgetWit/AW/YA09_w.v,
+   SHA-256 71eeb153c537672848874b9b2787fe1b080b3189122c9fdd1b79124334cfbad8: [gap_ok] counts the kernel's own pair (vvar
+   and vDSO) now, so the proof of [gap_ok_sound] is the one of that file, [resx_len_bound] is taken out, and three other
+   proofs no longer rewrite the reserved ranges. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import RomBase.
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
@@ -2051,7 +2055,7 @@ pose proof (Hapart m Hm ltac:(unfold is_fog; rewrite Hk; reflexivity)) as D.
 replace ((bv_unsigned a <=? bv_unsigned x) && (bv_unsigned x <? bv_unsigned a + nZ))%bool with false; [reflexivity|].
 symmetry. apply andb_false_iff. destruct D; [right; apply Z.ltb_ge | left; apply Z.leb_gt]; lia.
 * destruct (kind_lazy kd); [|exact K2]. rewrite page_in_ranges_cons, K2. apply orb_true_r.
--   rewrite (gp_res _ _ _ _ _ GPo), (gp_maps _ _ _ _ _ GPo).
+-   rewrite (gp_maps _ _ _ _ _ GPo).
 rewrite sum_sizes_app in *. cbn [sum_sizes snd]. rewrite Un. cbn [sum_sizes] in Xtotsz. lia.
 -
 rewrite (gp_noacc _ _ _ _ _ GPo). destruct (kind_none kd); [constructor; [cbn [snd]; rewrite Un; lia | exact Xsplit] | exact Xsplit].
@@ -2549,12 +2553,6 @@ eapply know_ok_unhide'; [apply H_off_segments_cs' | exact Hkh | | | exact HK1].
 Qed.
 Lemma gap_weight_eq : forall nZ l, gap_weight nZ l = sum_sizes l + Z.of_nat (length l) * (nZ + 4095).
 Proof. induction l as [|[b sz] l IH]; cbn -[Z.of_nat Z.add Z.mul]; [lia|]. rewrite IH. rewrite Nat2Z.inj_succ. cbn [snd]. lia. Qed.
-Lemma resx_len_bound : forall kb top,
-  (length (vdso_reserved kb top) <= n_resx)%nat.
-Proof.
-intros kb top. unfold vdso_reserved. cbv zeta.
-destruct (top - vdso_len kb <? page_size); cbn [length]; unfold n_resx; lia.
-Qed.
 (* 08b1429: the gap no longer IS the grant.  The ledger's free range shows Linux's
    bottom-up window is not exhausted, and the rule then names its own address for
    the call's hint -- here the NULL this trace writes to a0.  The two size premises
@@ -2563,24 +2561,39 @@ Lemma gap_ok_sound : forall E cs R FULL model nhi nZ,
 CSOK E cs R FULL model -> gap_ok A cs nhi = true -> 0 < nZ <= nhi -> nZ mod page_size = 0 ->
 exists a : word, grant_ok_na_pin (Z_to_bv 64 0) model a nZ = true.
 Proof.
-intros E cs R FULL model nhi nZ HC Hg HnZ HnZal. unfold gap_ok in Hg. apply Z.leb_le in Hg.
+intros E cs R FULL model nhi nZ HC Hg HnZ HnZal. unfold gap_ok in Hg.
+apply andb_true_iff in Hg as [Hnhi Hg]. apply Z.leb_le in Hnhi, Hg.
+(* 727298f3: [co_res] appends the vvar/vDSO pair, at most two entries and twenty pages
+   ([State.vdso_reserved], [State.vdso_text_pages_le]); [gap_ok] counts them (YK09). *)
+pose proof (co_res _ _ _ _ _ _ _ _ _ _ _ _ HC) as Hres.
+set (rx := vdso_reserved (m_kernel model) (vdso_top (m_vmmaps model))) in Hres.
+assert (Hrxlen : (length rx <= 2)%nat)
+  by (subst rx; unfold vdso_reserved; destruct (_ <? _); cbn [length]; lia).
+assert (Hrxsum : sum_sizes rx <= 20 * 4096).
+{ subst rx. unfold vdso_reserved.
+  pose proof (vdso_text_pages_pos (m_kernel model)). pose proof (vdso_text_pages_le (m_kernel model)).
+  destruct (_ <? _); cbn [sum_sizes fst snd]; [lia|].
+  rewrite !bv_unsigned_Z_to_bv_u64; unfold vdso_vvar_pages, page_size, two_pow_64 in *; lia. }
 pose proof (co_totsz _ _ _ _ _ _ _ _ _ _ _ _ HC) as T.
-assert (L : (length (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= n_res A + n_resx + length (a_maps cs))%nat).
-{ rewrite length_app, (co_res _ _ _ _ _ _ _ _ _ _ _ _ HC), length_app, RES_len'.
-pose proof (resx_len_bound (m_kernel model) (vdso_top (m_vmmaps model))).
-pose proof (maps_match_length E _ _ (co_maps _ _ _ _ _ _ _ _ _ _ _ _ HC)). lia. }
-assert (GW : gw_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= a_totsz cs).
+assert (L : (length (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= n_res A + 2 + length
+(a_maps cs))%nat).
+{ rewrite length_app, Hres, length_app, RES_len'.
+  pose proof (maps_match_length E _ _ (co_maps _ _ _ _ _ _ _ _ _ _ _ _ HC)). lia. }
+assert (TS : sum_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= a_totsz cs + 20 * 4096).
+{ rewrite Hres, !sum_sizes_app. rewrite sum_sizes_app in T. lia. }
+assert (GW : gw_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) <= a_totsz cs + 20 * 4096).
 { pose proof (gap_weight_sizes nZ (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model))) as G1.
-rewrite gap_weight_eq in G1. lia. }
+  rewrite gap_weight_eq in G1. lia. }
 assert (HCT : alloc_ceiling <= alloc_top (m_vmmaps model))
   by (rewrite CEIL_eq, (co_top _ _ _ _ _ _ _ _ _ _ _ _ HC); exact (proj1 TOP_ok')).
-destruct (free_gap_of_totals_gap (m_vmmaps model) nZ (a_totsz cs) ltac:(lia) HnZal HCT GW) as (g & Hal & Hfl & Hc & Hfree).
+destruct (free_gap_of_totals_gap (m_vmmaps model) nZ (a_totsz cs + 20 * 4096) ltac:(lia) HnZal HCT GW) as
+(g & Hal & Hfl & Hc & Hfree).
 { rewrite FLOOR_eq, CEIL_eq.
-assert (0 <= a_totsz cs).
+assert (0 <= a_totsz cs + 20 * 4096).
 { assert (0 <= sum_sizes (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model))); [|lia].
 clear. induction (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model)) as [|[b sz] l IH]; cbn; [lia|]. pose proof (u64_range sz). lia. }
 set (len1 := length (vm_reserved (m_vmmaps model) ++ vm_maps (m_vmmaps model))) in *.
-set (len2 := (n_res A + n_resx + length (a_maps cs))%nat) in *.
+set (len2 := (n_res A + 2 + length (a_maps cs))%nat) in *.
 assert (Z.of_nat len1 * (nZ + 4095) <= Z.of_nat len2 * (nhi + 4095)) by nia. nia. }
 pose proof bottomup_floor_val as Hfv. pose proof alloc_ceiling_val as Hcv.
 apply (grant_ok_na_pin_of_gap (Z_to_bv 64 0) model g nZ ltac:(lia) HnZal Hal
@@ -3504,7 +3517,7 @@ apply NONE; [exact Hm0 | congruence | exact Hk'].
 2: { apply KINDS; assumption. }
 all: destruct (in_rekind _ _ _ Hm') as (m0 & Hm0 & [[-> ->]|[Hne ->]]); [cbn in Hk'; discriminate|];
 apply KINDS; assumption.
-- rewrite (sp_res _ _ _ _ _ SPo), (sp_maps _ _ _ _ _ SPo). exact Xtotsz.
+- rewrite (sp_maps _ _ _ _ _ SPo). exact Xtotsz.
 -
 rewrite (sp_noacc _ _ _ _ _ SPo). apply Forall_app. split; [| exact (maps_subtract_pos0 _ _ _ (proj1 (proj2 Xwf)) Xsplit)].
 destruct (sl_nn s); [constructor; [cbn [snd]; lia | constructor] | constructor].
@@ -3984,7 +3997,7 @@ rewrite d_noacc_out, d_lazy_out by lia. auto.
 destruct (PCS m' Hpc) as (P1 & P2 & P3 & _).
 destruct (proj1 (Forall_forall _ _) Xkinds m Hm Hk' x ltac:(lia)) as [K1 K2].
 rewrite d_noacc_out, d_lazy_out by lia. auto.
--   rewrite (dp_res _ _ _ _ DPo), (dp_maps _ _ _ _ DPo). rewrite sum_sizes_app in Xtotsz |- *.
+-   rewrite (dp_maps _ _ _ _ DPo). rewrite sum_sizes_app in Xtotsz |- *.
 pose proof (sum_sizes_maps_subtract_le (vm_maps (m_vmmaps model)) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n) W1 ltac:(rewrite Un; lia)). lia.
 -
 rewrite (dp_noacc _ _ _ _ DPo). exact (maps_subtract_pos0 _ _ _ (proj1 (proj2 Xwf)) Xsplit).

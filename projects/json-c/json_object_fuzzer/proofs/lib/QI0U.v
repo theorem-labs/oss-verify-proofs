@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: the tokparse proofs name jo_preA's conjunct and keep it in the clear before tokfree_segB; the calls of json_tokener_parse_ex_B_cps, tokfree_segB, hiA_stack_malloc and tokparse_verbose_B discharge it). *)
+(* Modified by Theorem Labs, 2026-12: a tauto in the parse proof keeps only the hypothesis that it uses; no statement changed. *)
 
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -935,7 +936,7 @@ lazymatch goal with ST' : stk asegs mR lo _ |- _ => release_frame FR ST' (bv_uns
 
 lazymatch type of HPc2 with HEAPA _ _ _ _ _ _ _ ?mc _ => lazymatch goal with MUc : munch _ mV mc, WMc : wmono asegs mV mc |- _ =>
 assert (MU23 : munch [(shw, shw + 8); (Fw, Fw + 8); (fp, fp + 1)] mV mR)
-by (eapply munch_trans; [eapply munch_weaken; [| exact MUc] | eapply munch_weaken; [| exact MUr]]; intros z Hz; cbn [outside] in Hz |- *; tauto);
+by (eapply munch_trans; [eapply munch_weaken; [| exact MUc] | eapply munch_weaken; [| exact MUr]]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto);
 assert (WM23 : wmono asegs mV mR) by (intros z Hz; apply WMr; apply WMc; exact Hz)
 end end.
 assert (DJ : forall a n, In (a, n) ((RBS ++ LK ++ LBc) ++ LM) -> disjoint_from [(shw, shw + 8); (Fw, Fw + 8); (fp, fp + 1)] a n).

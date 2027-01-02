@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFi5.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactic numconst and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFi5.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -240,7 +243,7 @@ pose proof (ts_depot B TS) as ED. pose proof (ts_store B TS) as ES.
 unfold depot_cells in *.
 destruct (st_depot S) as [|t0 ts] eqn:ESd;
 repeat (apply Forall_cons; [|]); try apply Forall_nil.
-(* depot_cells: 8 cells before the first Put, 5 after it (YG0n.v:119-120 / :121-122); each cell lies in the depot
+(* depot_cells: 8 cells before the first Put, 5 after it (YG0n.v:122-123 / :124-125); each cell lies in the depot
    object (Z_depot) or in the store object (Z_store). *)
 all: lazymatch goal with |- cell_holds _ _ _ ?cc =>
 first [

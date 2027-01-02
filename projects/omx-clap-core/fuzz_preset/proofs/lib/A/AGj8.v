@@ -4,6 +4,11 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj8.v (a working branch, file sha256 9d7620954bbb) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 6 image addresses moved by code-verified function pairs (6 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 6 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts that it
+   needs. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -149,7 +154,9 @@ Local Abbreviation off_C := (@AGj6.off_C _ ly regs0 mem0 n tr v Hv LY IMG Htrlen
 Local Abbreviation off_NB := (@AGj6.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGj6.off_SB _ ly LY IMG).
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | apply off_NB; unfold kNodesBlockSize; tac
@@ -279,6 +286,8 @@ Lemma frame_WINM1 : forall (E : env) rs (m m' : word -> option byte),
 forallb (fun t => existsb (win_sub t) WSKELM1 || (snd t <=? snd (fst t))) (windows rs) = true ->
 frame_of E rs m m' -> forall x : word, ~ WINM1 (bv_unsigned x) -> m' x = m x.
 Proof. intros E rs m m' HE Hb HF x Hx. apply HF. intros Hw. apply Hx. exact (windows_WINM1 E rs _ HE Hb Hw). Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition at_STM (ss : sstate) (W' : world tfibsegs) (c' : config) : Prop :=
 W' = W /\ exists ms mat (E' : env),
 c' = mkCfg ms (with_vm_backing (m_vm_lazy md0) mat md0) /\

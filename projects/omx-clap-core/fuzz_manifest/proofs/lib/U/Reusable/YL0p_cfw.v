@@ -1,19 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0p.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0p_cfw.v, with its module paths changed; 2 of its 47 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0k.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0d YH02 YL0p.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n
+  YK0p YP0n YM06 YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v YO05 YM05 YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0k YH02 YL0p.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

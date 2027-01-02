@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 327 of its 371 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a7_w3_c.v, with its module paths and module names changed; 316 of its 361 lines of code are new or changed and 326 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): ONE strcasecmp call of segment A12 of
    reac_segconf_parse_file's walk (0x88370 "yes", 0x88388 "true", 0x883d4 "no", 0x883e8 "false"), stepped from the
    state at the trampoline to the return address with the mid-walk invariant a12_I (lib/A/Prog/pf_a12_k.v) rebuilt
@@ -95,7 +96,7 @@ Context {PI : PAImg seg_listing}.
 Section e.
 Variable B : asyms.
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
-(* the runtime record facts of the image: api_env, which aj_art_at asks for (trim_s.v:124's TL) *)
+(* the runtime record facts of the image: api_env, which aj_art_at asks for (trim_s.v:131's TL) *)
 Hypothesis TL : PALib B.
 (* the interceptor owner's interface row 10, at the listing's strcasecmp trampoline (pf_pieces.v's segment list for A12) *)
 Hypothesis ASC : forall fx0 : YK11.FPState,

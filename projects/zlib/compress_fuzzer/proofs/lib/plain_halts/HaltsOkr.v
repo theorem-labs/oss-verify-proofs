@@ -4,7 +4,9 @@
 (* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/Spec/ProgDet.v of this fuzz target, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from lib/asan_ubsan_halts_any_exit/Spec/ProgDet.v of this fuzz target, with its module paths and module names changed; 60 of its 98 lines of code are new or changed and 97 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from lib/ubsan_halts_any_exit/HaltsFO.v of this fuzz target, with its module paths and module names changed; 16 of its 54 lines of code are new or changed and 60 lines of the source are left out. *)
-(** * OKR.HaltsOkr — compress_fuzzer halts with status 0 or 2 (twin of [HaltsFO] with an exit set)
+(* Modified by Theorem Labs, 2027-01: the files of the plain program are loaded from asan_ubsan_halts_any_exit;
+   comments are brought up to date. *)
+(** * HaltsOkr — compress_fuzzer halts with status 0 or 2 (twin of [HaltsFO] with an exit set)
 
     [HaltsFO] proves the forced-only halting core of a build with any exit status.  Here the same walk is
     taken under the node predicate [ExitsIn.nsafe_in okr_code]: the program tree is safe for it because it is
@@ -15,15 +17,15 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv Image.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import MustExitTree.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO MustExitTreeFO.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import TopLevel Obligations.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog ModelInv MSafeR TargetSafeR.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit.Spec Require ProgDetIface ProgNoEnomem.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts_any_exit Require Import HaltsFO.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv Image.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import MustExitTree.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO MustExitTreeFO.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import TopLevel Obligations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prog ModelInv MSafeR TargetSafeR.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require ProgDetIface ProgNoEnomem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import HaltsFO.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.plain_halts Require Import ExitsIn ProgExits.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

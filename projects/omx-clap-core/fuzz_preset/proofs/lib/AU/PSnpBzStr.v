@@ -4,11 +4,11 @@
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:31) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:32,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:309).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
-   out (YG0n.v:17), so that it does not depend on the part of the core that is still in
+   out (YG0n.v:19), so that it does not depend on the part of the core that is still in
    flight (YG0n -> YA0n -> YK18, which does not compile
    yet).  `aview_eq` closes that gap in one line as soon as it does.
 
@@ -18,6 +18,7 @@
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpBzStr.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 2 comments reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -39,7 +40,7 @@ Definition FM_SHADOW_OFF : Z := 0x7fff8000.
 Lemma shad_of_addr : forall a, shad a = shadow_of_addr FM_SHADOW_OFF a.
 Proof. intros a. unfold shad, SHB, shadow_of_addr, FM_SHADOW_OFF. lia. Qed.
 
-(* `aview tfibsegs H mem` (YG0n.v:17) written out *)
+(* `aview tfibsegs H mem` (YG0n.v:19) written out *)
 Definition aview_of (H : word -> bool) (mem : word -> option byte) : Z -> option Z :=
   fun a => option_map (fun b : byte => bv_unsigned b) (mbyte tfibsegs (mrestrict H mem) a).
 
@@ -103,7 +104,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.

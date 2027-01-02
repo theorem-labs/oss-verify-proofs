@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma base_asan_of_cert, which no proof uses, is taken out; files that
+   nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -15,7 +17,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.AS Require Im
   AsanPlanCore AsanPlan AsanPlanSound AsanPlanImages AsanInit AsanTablesA AsanStartup.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import HandoffKit HandoffStart HandoffImage HandoffArgv HandoffCLX HandoffA
   RT_state RT_rep RT_init RT_init_mem HandoffRT HandoffLIB TopA_iodefs TopA_io TopA_start.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import TopLevel Obligations ProofBase TopLevelA TopHaltsA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import TopLevel Obligations TopLevelA TopHaltsA.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import ProgDetIface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require TargetSafeR.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Image Stage.
@@ -97,15 +99,6 @@ Section Cert.
              (fun argv fs => canonT (argv_Z argv) fs) (fun argv fs => canonT_nil (argv_Z argv) fs) topA_holes en inp Hve (valid_input_either_of_valid_input _ Hvi)).
   Qed.
 
-  Theorem base_asan_of_cert : TargetSafeR.NoCkFail ->
-    impl_P_stmt ->
-    prog_no_enomem_stmt Image.psegs Stage.pstage Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs SanitizerBudgets.lim_source ->
-    strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-      (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-      (mkImage Tgt_compress_fuzzer_asan.M.loaded_segments Tgt_compress_fuzzer_asan.M.init_pc Tgt_compress_fuzzer_asan.M.phdrs).
-  Proof using IT0_ok startup_cert Hshape HS_ok RC IOC FUZZ CKX.
-    intros NoCk HP Hne. exact (error_free_of_S3s_budgets _ _ _ NoCk HP Hne s3s_A_of).
-  Qed.
   (** The startup at any budget from [AsanInit.LIMIT] up:
       [asan_startup_lim] at the canonical trace set, as [s3s_A_of] reads [asan_startup_gen]. *)
   Theorem s3r_A_lim : forall lim, AsanInit.LIMIT <= lim ->

@@ -2,12 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfInstDrainR.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b: the drain's CUT relation, its
    recycle invariant and its byte premise at the cf instance, and the model half of the re-quarantine fields.
    rule 24: no function proved (kind: instance definitions and model-level facts of DMiface's drain cuts).
 
    cgif's drain fields take ARXr := ARX_cgif and DRq := RIx (DGif1dI.v, DGif1dr.DRq_cgif: in the released files lib/AU/DGif1dI.v and lib/AU/DGif1dr.v, deleted in this series): cgif's Wf has no
-   completeness clause, so AR survives the cuts.  The cf invariant Wf_cf adds wfc_compl0 (YG01cf.v:154), which a cut
+   completeness clause, so AR survives the cuts.  The cf invariant Wf_cf adds wfc_compl0 (YG01cf.v:155), which a cut
    breaks: between Recycle's pop and the CacheDealloc that returns a batch object, that object is allocated in class
    kBatchClass but listed nowhere (DMiface.v:7-8).  So at the cf instance:
    - [ARmcfR] / [ARcfR]: YG0ncf.ARmcf / ARcf with YG03cf.WfR_cf (WfP_cf without wfc_compl0) for Wf_cf, every other field
@@ -52,7 +55,7 @@ Local Open Scope Z_scope.
 Section U. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 1. The cut record: YG0ncf.ARmcf (YG0ncf.v:123-154) with WfR_cf for Wf_cf.                                        *)
+(* 1. The cut record: YG0ncf.ARmcf (YG0ncf.v:124-155) with WfR_cf for Wf_cf.                                        *)
 Section Y.
 Variable B : asyms.
 Variable ly : alayout.
@@ -193,7 +196,7 @@ Section A0.
 Variable segs : list Segment.
 Variable B : asyms.
 Variable ly : alayout.
-(* YG0ncf.ARcf (YG0ncf.v:407-409) over ARmcfR. *)
+(* YG0ncf.ARcf (YG0ncf.v:611-613) over ARmcfR. *)
 Definition ARcfR (S : astate) (Hp : list Z) (W : world segs) (mem : word -> option byte) (md : Model) : Prop :=
 ARmcfR B ly S Hp (aview segs (w_H W) mem) /\ ALedger_cf segs ly S md /\ abudget_ok_cf segs ly S W /\ amwf md
 /\ ahs B ly S (w_H W) mem.
@@ -230,7 +233,7 @@ qc_bytes (st_qthread S) <= kQuarantineCacheMax /\ qc_bytes (st_qglobal S) <= kQu
    recycles only drop them; on the big arm the one item is the unit's malloc limit *)
 Forall (fun k => ck_n k <= NMAXD) its /\
 (* the pending items' bytes: they left a quarantine whose two queues held at most 2 ^ 31 bytes together (QB_cf's
-   first conjunct, :246), so the cut's quarantined count exceeds its queued count by at most that much - the
+   first conjunct, :247), so the cut's quarantined count exceeds its queued count by at most that much - the
    allowance of AbudgetRestate's qloose_cut (YGcfRoomCf.room_rec_cf_of_cut) *)
 items_n its <= 2 ^ 31 /\
 (* the caches are inited, where that is read: CacheDealloc runs only for a PRIMARY chunk, and a primary chunk is
@@ -279,7 +282,7 @@ End QBs.
 
 Lemma kQuarantineMax_entry : kQuarantineMax <= 2 ^ 28. Proof. unfold kQuarantineMax. lia. Qed.
 
-(* QB_cf at Enqueue's post (DGif0.v:325's QB), PROVED from free_cf's guard: the pushed block has
+(* QB_cf at Enqueue's post (DGif0.v:331's QB), PROVED from free_cf's guard: the pushed block has
    ck_n k <= kQuarantineMax (free_cf's enqueue arm, Put's inclusive test), the two caches were within their bounds at
    Enqueue's pre-state (lane F1's EP_cf), Enqueue pushed exactly that block onto the thread cache and left the global
    cache alone (DGif0.v:318 / :320), and Enqueue's post keeps quar_n <= queued_n (lane F1's YGcfInstEnq.QB_w). *)
@@ -499,7 +502,7 @@ Definition LMAXD_cf : Z := sec_map_size kQuarantineMax.
 Definition NMAXD_big_cf : Z := cf_malloc_max.
 Definition LMAXD_big_cf : Z := sec_map_size cf_malloc_max.
 (* The batch class's allocated bound (DMwalkIF.rmaxd_ok): the class's free array begins at kFreeArrayOffset, so no
-   user byte of the class lies above it (DMwalkIF.v:305-309). *)
+   user byte of the class lies above it (DMwalkIF.v:308-312). *)
 Definition RMAXD_cf : Z := kFreeArrayOffset.
 
 Lemma rmaxd_ok_cf : 2 ^ 31 <= RMAXD_cf <= kFreeArrayOffset.
@@ -512,7 +515,7 @@ Lemma lmaxd_ok_cf : NMAXD_cf <= LMAXD_cf <= 2 ^ 31 - 8192.
 Proof. unfold NMAXD_cf, LMAXD_cf. vm_compute. split; discriminate. Qed.
 
 (* The big arm's bounds: NMAXD_big_cf is the unit's malloc limit (cf_malloc_max_bound caps it at 2 ^ 30 - 15), and
-   its mapped extent is one secondary map of that request, inside WalkB1's raised cap (DMwalkIF.v:418). *)
+   its mapped extent is one secondary map of that request, inside WalkB1's raised cap (DMwalkIF.v:421). *)
 Lemma nmaxd_ok_big_cf : 2 ^ 28 <= NMAXD_big_cf -> NMAXD_big_cf <= 2 ^ 30.
 Proof. intros H. unfold NMAXD_big_cf in *. pose proof YG08cf.cf_malloc_max_bound as MB. assert (2 ^ 30 = 1073741824) by reflexivity. lia. Qed.
 
@@ -554,7 +557,7 @@ Section Ir.
 (* the unit's instance object, as YGcfInstBase.ARX_cf takes it *)
 Variable IOK : Z -> Prop.
 
-(* Indexed and shaped as YGcfInstBase.ARX_cf (:90-93): its third conjunct, the errbuf is mapped (YGcfXs.xs_mapped_cf),
+(* Indexed and shaped as YGcfInstBase.ARX_cf (:91-94): its third conjunct, the errbuf is mapped (YGcfXs.xs_mapped_cf),
    reads only the secondaries and the model's maps, so the drain's cuts keep it; its fourth and fifth, the per-class
    exhausted bytes and the error-message buffer's object (YGcfInstBase.exh_cell_cf / errb_cells_cf), read cells no
    drain step writes (each walk's post keeps them with YGcfInstBase.exh_cell_cf_frame / errb_cells_cf_frame). *)

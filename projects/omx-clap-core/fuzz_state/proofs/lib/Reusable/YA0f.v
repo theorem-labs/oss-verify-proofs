@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's CONFIG_RSEQ flag in the plan-node statements); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/Reusable/YA0f.v). *)
+(* Modified by Theorem Labs, 2026-12: the test of a call is decided in a small goal, not by a case split of the whole
+   goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -1774,7 +1776,8 @@ apply wbytes_fill_at; rewrite ?Hus; lia. }
 assert (MR'_out : forall a : word, bv_unsigned a < s0 \/ s0 + n <= bv_unsigned a -> MR' a = Mp a).
 { intros a Ha. unfold MR'. apply wbytes_out; rewrite repeat_length, Z2Nat.id, Hus by lia; lia. }
 unfold after_call in Hn.
-match type of Hn with context [if ?c then _ else _] => destruct c eqn:Hac; [|discriminate] end.
+match type of Hn with context [if ?c then _ else _] =>
+  assert (Hac : c = true) by (revert Hn; clear; case c; [reflexivity | discriminate]); rewrite Hac in Hn end.
 apply andb_prop in Hac as [Hac Hrvv]. apply andb_prop in Hac as [Hfresh Hkv]. injection Hn as <-.
 destruct (w_fresh_ok_parts cs Hfresh) as (Fsr & Fkn & Fmaps & Fallow & Fbrk & Ffd & Fle).
 set (E' := ext_call E (nxt cs) regs'). pose proof (ext_call_agree E (nxt cs) regs') as Hag. fold E' in Hag.
@@ -2061,7 +2064,8 @@ apply wbytes_fill_at; rewrite ?Hus; lia. }
 assert (MR'_out : forall a : word, bv_unsigned a < s0 \/ s0 + n <= bv_unsigned a -> MR' a = Mp a).
 { intros a Ha. unfold MR'. apply wbytes_out; rewrite repeat_length, Z2Nat.id, Hus by lia; lia. }
 unfold after_call in Hn.
-match type of Hn with context [if ?c then _ else _] => destruct c eqn:Hac; [|discriminate] end.
+match type of Hn with context [if ?c then _ else _] =>
+  assert (Hac : c = true) by (revert Hn; clear; case c; [reflexivity | discriminate]); rewrite Hac in Hn end.
 apply andb_prop in Hac as [Hac Hrvv]. apply andb_prop in Hac as [Hfresh Hkv]. injection Hn as <-.
 destruct (w_fresh_ok_parts cs Hfresh) as (Fsr & Fkn & Fmaps & Fallow & Fbrk & Ffd & Fle).
 set (E' := ext_call E (nxt cs) regs'). pose proof (ext_call_agree E (nxt cs) regs') as Hag. fold E' in Hag.

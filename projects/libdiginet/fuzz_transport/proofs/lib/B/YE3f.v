@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE3f.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the iovec access ledger of State.iovec_entry_accesses); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YE3f.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -16,6 +18,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN3v. From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YE3e.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -482,6 +485,8 @@ eapply (srz_writev2_wall tfibsegs (w_H W) (w_A W) regs pc mem rom model fd ch (Z
 + exact Hc.
 Qed.
 Let INVR := wl_invR.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_loop2_r : forall k regs mem model c b0 l0 b1 l1 bs0 bs1,
 (length (bs0 ++ bs1) <= k)%nat ->
 AIW model -> same_but_materialized model0 model ->

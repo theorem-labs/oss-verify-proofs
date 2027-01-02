@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas SL_step, SL_out and OK_step, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees TreeModel ScanModel SendModel RefSendTree3.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -15,37 +16,6 @@ Definition SL (s : deflate_state) (n pl c k mx mn : Z) : deflate_state :=
   send_tree_loop (Z.to_nat (mc + 1 - n)) s t mc n pl c k mx mn.
 Definition OK (s : deflate_state) (n pl c k mx mn : Z) : Prop :=
   send_tree_ok PBL (Z.to_nat (mc + 1 - n)) s t mc n pl c k mx mn.
-
-Lemma SL_step : forall s n pl c k mx mn, 0 <= n <= mc -> 1 <= mn ->
-  SL s n pl c k mx mn =
-    (let nl := Len s t (n + 1) in
-     if (k + 1 <? mx) && (c =? nl) then SL s (n + 1) pl nl (k + 1) mx mn
-     else let '(mx', mn') := tree_counts c nl in
-          SL (sbs_run s (st_calls s mn c pl (k + 1))) (n + 1) c nl 0 mx' mn').
-Proof.
-  intros s n pl c k mx mn Hn Hmn. unfold SL.
-  replace (Z.to_nat (mc + 1 - n)) with (Datatypes.S (Z.to_nat (mc + 1 - (n + 1)))) by lia.
-  rewrite send_loop_S by exact Hmn. replace (n <=? mc) with true by (symmetry; apply Z.leb_le; lia). cbv zeta.
-  destruct ((k + 1 <? mx) && (c =? Len s t (n + 1))); [reflexivity|].
-  destruct (tree_counts c (Len s t (n + 1))); reflexivity.
-Qed.
-
-Lemma SL_out : forall s n pl c k mx mn, mc < n -> SL s n pl c k mx mn = s.
-Proof. intros. unfold SL. apply send_loop_out. lia. Qed.
-
-Lemma OK_step : forall s n pl c k mx mn, 0 <= n <= mc ->
-  OK s n pl c k mx mn ->
-    (let nl := Len s t (n + 1) in
-     if (k + 1 <? mx) && (c =? nl) then OK s (n + 1) pl nl (k + 1) mx mn
-     else let '(mx', mn') := tree_counts c nl in
-          sbs_ok PBL s (st_calls s mn c pl (k + 1))
-          /\ OK (sbs_run s (st_calls s mn c pl (k + 1))) (n + 1) c nl 0 mx' mn').
-Proof.
-  intros s n pl c k mx mn Hn H. unfold OK in *.
-  replace (Z.to_nat (mc + 1 - n)) with (Datatypes.S (Z.to_nat (mc + 1 - (n + 1)))) in H by lia.
-  cbn [send_tree_ok] in H. replace (n <=? mc) with true in H by (symmetry; apply Z.leb_le; lia).
-  cbv zeta in H. exact H.
-Qed.
 
 Definition cnts (pl c : Z) : Z * Z := if c =? 0 then (138, 3) else if c =? pl then (6, 3) else (7, 4).
 

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the trb start-up section is over the run's ProcInput, with the mmap base's validity, valid_launch, the launch premise entry_launch_ok_va and valid_input's recorded-kernel conjunct in place of the separate input fields and entry_stack_fits; SINV0, argH0 and E0 over the run; the start-up certificate's check and init_acs_of_g take the run's CONFIG_RSEQ flag; valid_input's channel-reader conjunct Hrdr passed to asan_startup_init for cs_ok's new co_rdr field). *)
+(* Modified by Theorem Labs, 2026-12: trb_check_from follows projects/curl/fuzz_bufq/proofs/lib/R/A/AB1l.v to apply the shared check soundness from an intermediate state for this image, with its ProcInput and CONFIG_RSEQ flag. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -83,6 +84,20 @@ trb_hull_okP (top_ok0 sp Hsp) SINV argH
 - destruct i as [|i].
 + cbn [trb_XN1]. apply xn_range_align_sound.
 + intros bm cs cs' E R FULL model T _ _ H _. cbn [trb_XN1] in H. discriminate H.
+Qed.
+Lemma trb_check_from : forall cs p s E R FULL model,
+check TSEGS IT0 TRB NX0G LIM (APC.rseq_z (kb_rseq (in_kernel inp))) (XNG TSEGS trb_XN1) XE0 XB0 HS hole_le KC0 BFUEL FUEL None cs p = COk s ->
+lv p = true -> cs_ok TSEGS TRB LIM TOP SINV argH FSQ E cs R FULL model ->
+srealizes TSEGS (cfg_of TSEGS R (pc cs) FULL model) (sd HOLES t_nil E (m_fs model) s).
+Proof.
+clear startup_cert startup_live startup_plan startup_shape.
+intros cs p s E R FULL model Hc Hlv HC.
+eapply (asan_check_from TSEGS TRB TPH trb_img_facts trb_wx trb_in_hull trb_res_len trb_hull_ok trb_shadow_ok
+trb_res_cover trb_segs_wr
+_ _ _ _ _ _ _ _ trb_Xenv trb_Fe1 trb_Fe2 trb_Fe3 trb_Ee trb_De1 trb_De2 trb_De3
+trb_Xpn trb_Fp0 trb_Fp1 trb_Fp2 trb_Fp3 trb_Fp4 trb_Ep trb_Dp0 trb_Dp1 trb_Dp2 trb_Dp3 trb_Dp4
+sp rdraw brk0 mbase inp);
+first [eassumption | exact trb_XN1_sound | exact trb_SUM_imemset | exact trb_SUM_memset | exact trb_SUM_imemcpy | exact trb_SUM_memcpy | exact trb_SUM_miz | exact trb_SUM_istrncpy | exact trb_SUM_popfree | solve [eauto]].
 Qed.
 Theorem trb_startup :
 srealizes TSEGS (init_config TSEGS AsanUbsan.M.init_pc TPH sp brk0 mbase rdraw YA02.LIMIT

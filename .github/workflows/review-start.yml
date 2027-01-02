@@ -1,10 +1,10 @@
-# Lets review.lock.yml start for a pull request from a fork when its run of pr completes.
+# Lets review.lock.yml start for a pull request from a fork when the run that checks it, pr's or public-ci's, completes.
 #
-# review.lock.yml's own trigger on pr does not start for a fork. GitHub drops each run whose head is in a fork when a
-# workflow_run trigger has a `branches` filter, whatever the patterns match, and gh-aw's strict compile refuses a
+# review.lock.yml's own trigger on that run does not start for a fork. GitHub drops each run whose head is in a fork
+# when a workflow_run trigger has a `branches` filter, whatever the patterns match, and gh-aw's strict compile refuses a
 # workflow_run trigger with no filter. So this trigger has no filter, and must get none. A run of this workflow is a
 # run of main, which the filter of review.lock.yml passes: review.lock.yml starts when it completes, and acts when it
-# succeeded, on the run of pr whose id is its title.
+# succeeded, on the run whose id is its title.
 #
 # It must not dispatch review.lock.yml: gh-aw does not check its daily limit of AI Credits before a run on
 # workflow_dispatch, and that limit is what bounds these reviews, of which each push of a contributor starts one.
@@ -16,7 +16,7 @@ run-name: ${{ github.event.workflow_run.id }}
 
 on:
   workflow_run:
-    workflows: [pr]
+    workflows: [pr, public-ci]
     types: [completed]
 
 permissions: {}

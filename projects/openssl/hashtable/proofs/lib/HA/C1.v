@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: [c1_shift] added: the map that renumbers this plan, which C1HS.v and its two runs share. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.openssl.hashtable.lib Require Import AxSymExec3 AsanPlanCore CxPlan.
@@ -159,3 +160,6 @@ Definition c1_plan_ (_ : unit) : plan :=
 Abbreviation c1_plan := (c1_plan_ tt).
 Definition c1_ranges : list (Z * nat) := [(0x19a060, 1024%nat); (0x19c060, 2048%nat); (0x1a0060, 2048%nat); (0x1a6060, 3072%nat); (0x1ab060, 2048%nat); (0x1b4060, 1024%nat); (0x1b7060, 9216%nat); (0x1c1060, 5120%nat); (0x1c9060, 7168%nat); (0x1d1060, 8192%nat); (0x1da060, 9216%nat); (0x1ed060, 1024%nat); (0x1ef060, 1024%nat); (0x1f2060, 2048%nat); (0x51c060, 4093%nat); (0x521054, 1024%nat); (0x528054, 2048%nat); (0x52b054, 2048%nat)].
 Definition c1_est : nat := 514.
+(* The variables of [c1_plan] sit 5 higher from the old 13 on, and 2 more from the old 335 on, in a run
+   at the current LPS revision (C1HS.v says how the map is read). *)
+Definition c1_shift : list (nat * nat) := [(13%nat, 5%nat); (335%nat, 2%nat)].

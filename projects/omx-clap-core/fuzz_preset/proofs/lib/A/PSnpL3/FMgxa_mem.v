@@ -43,7 +43,7 @@
      memcpy interceptor reads (icells: the GOT words 0xa2010 / 0xa2b78 of the shadow cell and of the flag byte
      0xabb99, the flag byte = 1, the shadow offset 0x7fff8000, and REAL(memcpy) = musl memcpy 0x9b2b4 at 0xa3e88).
    - set_ready m sp d n: when 0 <= n, the same for the one destination range, with icells_ms (REAL(memset) = musl
-     memset 0x9b6b8 at 0xa3e90).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:157)
+     memset 0x9b6b8 at 0xa3e90).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:159)
      asks set_ready at every D + N + 8 <= q with N unbounded below, where sp < 2^63 cannot follow; the contracts
      apply set_ready only to bv_unsigned lengths, which are non-negative.
    copy_ready_intro / set_ready_intro prove them from GXA's own ASan vocabulary (AsanFacts.v pf_rng / shadow_rw),
@@ -87,12 +87,12 @@ Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
 Module BzCl := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Cells.
 Module BzSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
 Module BzRIP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.R_isPoisoned.
-Module CJS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Frame.
-Module CJCl := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Cells.
-Module CJSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.
-Module CJR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RStep.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJCl := OSSVerify.Common.CJ.Lib.Cells.
+Module CJSt := OSSVerify.Common.CJ.Lib.Step.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.CopyCall.
 Module GXM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.SetCall.
 Module GXF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.AsanFacts.

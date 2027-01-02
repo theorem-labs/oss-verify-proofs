@@ -87,13 +87,13 @@ _FORBIDDEN = '"()*.'
 # cut removes (release_tree.INTERNAL): some of its files already use the new name by design, and a compiled .glob there
 # keeps the old one.  And dev/licence/, the shared licence-record generator of OSSV-400, whose module-path mask names
 # both namespaces on purpose (`(?:OssFuzzTheorems|OSSVerify)\.`): it already holds the new name, so the rename would
-# refuse the tree, and in a renamed tree lint would refuse its old one.  And each fuzz target's source copy,
+# refuse the tree.  And each fuzz target's source copy,
 # projects/<p>/<h>/source/ (one place in both layouts): the bytes of the harness its build compiled, which its build
 # record's source block lists (with where they came from in source.from, where the record names it).  A name of the
 # old namespace there is that harness's data (one of ours may hold it as a string, `#define NS_DEFAULT
 # "OssFuzzTheorems"`), not a module path of this tree; renamed, the copy would no longer be those bytes.  rename_paths
-# (`oft port-branch`) keeps such a file's bytes, verify refuses a change to one, and lint's namespace rule
-# (scan_namespace) does not read one.  A path ending in `/` names a folder; a `*` stands for one path component.
+# (`oft port-branch`) keeps such a file's bytes, and verify refuses a change to one.  A path ending in `/` names a
+# folder; a `*` stands for one path component.
 EXEMPT = ("tools/", "CHANGELOG.md", "docs/versioning.md", "docs/statements.md", "tests/negative/old_namespace/",
           "projects/*/*/proofs/provenance/evidence/", "dev/stream/", "dev/licence/", "projects/*/*/source/")
 

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjy.v, with its module paths changed, names TfibSyms -> UciSyms and its addresses moved to libreac/fuzz_grant's ASan build; the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan), and the image end over 8 is fuzz_grant.asan's 0x5fa000 / 8 = 783360 (cgif_file_fuzzer.asan: 783872). *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/A/AFjy.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: one evaluation shows that no constant cell names a second region, not a proof step
+   for each cell. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -1370,8 +1372,16 @@ intros HX. unfold XC in HX. unfold WIN, WINM in N1. unfold DZONE in HX. clear - 
 Qed.
 Lemma CONSTlt : forall nn, Forall (AFib.cell_lt nn) (as_const B ly).
 Proof.
-intros nn. rewrite (ts_const B TS ly). clear. unfold Tfib_const, Tfib_const_sym, Tfib_const_abs, Tfib_const_shadow. cbn [app].
-repeat (apply Forall_cons; [exact (conj I I)|]). apply Forall_nil.
+intros nn. rewrite (ts_const B TS ly). clear.
+(* no cell of the list names a second region: one evaluation, not a proof step for each cell with the rest of the list
+   *)
+set (g := fix g (e : aexp) : bool := match e with ASec _ _ => false | ASh e' => g e' | _ => true end).
+assert (G : forall e, g e = true -> asec_lt nn e) by (induction e; cbn; intros H; try exact I;
+[discriminate H | exact (IHe H)]).
+assert (E : forallb (fun c => g (c_at c) && match c_val c with AV e => g e | AVmask _ _ => true end) (Tfib_const ly) =
+true) by (vm_compute; reflexivity).
+apply Forall_forall. intros c Hc. apply (proj1 (forallb_forall _ _) E), andb_prop in Hc. destruct Hc as [H1 H2].
+split; [exact (G _ H1)|]. destruct (c_val c); [exact (G _ H2) | exact I].
 Qed.
 Lemma JUNKlt : forall nn lyx, Forall (fun r => AFib.asec_lt nn (fst r)) (as_junk B lyx).
 Proof. intros nn lyx. apply Forall_forall. intros r Hr. destruct (ts_junk B TS lyx r Hr) as (zz & -> & _). exact I. Qed.

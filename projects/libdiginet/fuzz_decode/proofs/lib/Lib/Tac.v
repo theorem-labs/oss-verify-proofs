@@ -5,6 +5,8 @@
 (* [comment removed for export] *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Lib/Tac.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -344,7 +346,7 @@ Ltac finish :=
   | |- _ = _ /\ _ => split; [ reflexivity | ]
   | |- _ = _ => reflexivity
   end;
-  OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.AndN.and_splits;   (* [comment removed for export] *)
+  OSSVerify.Common.Lib.AndN.and_splits;   (* [comment removed for export] *)
   try assumption.
 
 (* [comment removed for export] *)

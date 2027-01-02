@@ -1,33 +1,38 @@
-r"""R53's count of the new workflow's files, apart from R53's total: while the head's git tree holds pr.yml, ci.yml
-(less its top-level env.STALL_GUARD value where that equals pr.yml's) and every blob under each .github/scripts/ci* and
-.github/actions/ci-* entry, names that only ci.yml's own folders may take (a blob at one fails), are at most CAP bytes,
-read from the git tree with lazy fetch off.  A line of them that names another path of this tree, or climbs from a
-folder, fails by the rows of tests/test_new_workflow_size.py, for an honest author whose files a person reviews; known
-misses: Python fed on stdin (| python3 -, <<<, - <<\PY), a long option before -c (--check-hash-based-pycs default -c), a
-quoted flag word (-'c', "-c"), in a -W/-X value any shell syntax outside its grammar (a deeper nesting, a part over
-lines, a ) or ` quoted inside a substitution, $'…', <(…), {a,b}), a job's defaults: run: shell: python, a {0} shell, a
-flow-style step, a quoted "shell": key; and a false failure: python3 -X <value> in a backtick or quoted span, whose
-closer the value reads as a new part when a later span on its line holds -c and a climb (a=`python3 -Xdev`;
-b=`jq -c .parents f`, or echo "python3 -X dev" and "jq -c .parents f").  The step new-set-count runs the base's copy;
-standard library only."""
+r"""R53's count of the new workflow's files: ci.yml, the workflows that it may call (CALLED) and every blob under each
+.github/scripts/ci* and .github/actions/ci-* entry, names that only ci.yml's own folders may take (a blob at one fails),
+are each at most CAP bytes, read from the head's git tree with lazy fetch off.  A line of them, but for FETCH,
+which other workflows call too, that names another path of this tree, or climbs from a folder, fails by the rows of
+tests/test_new_workflow_size.py, but for a top-level env.STALL_GUARD value that equals GUARDED's, for an honest author
+whose files a person reviews; known misses: Python fed on stdin (| python3 -, <<<, - <<\PY), a long option before -c
+(--check-hash-based-pycs default -c), a quoted flag word (-'c', "-c"), in a -W/-X value any shell syntax outside its
+grammar (a deeper nesting, a part over lines, a ) or ` quoted inside a substitution, $'…', <(…), {a,b}), a job's
+defaults: run: shell: python, a {0} shell, a flow-style step, a quoted "shell": key; and a false failure: python3 -X
+<value> in a backtick or quoted span, whose closer the value reads as a new part when a later span on its line holds -c
+and a climb (a=`python3 -Xdev`; b=`jq -c .parents f`, or echo "python3 -X dev" and "jq -c .parents f").  The step
+new-set-count runs the base's copy; standard library only."""
 
 import bisect
 import collections
-import json
 import os
 import re
 import subprocess
 import sys
 
-CAP = 12_300
-NEW, OLD, WORKFLOWS = ".github/workflows/ci.yml", ".github/workflows/pr.yml", ".github/workflows"
+CAP = 64_000
+NEW, WORKFLOWS = ".github/workflows/ci.yml", ".github/workflows"
+# the workflow whose job runs this count: its STALL_GUARD is the text that each workflow's must equal
+GUARDED = ".github/workflows/workflow-size.yml"
+# the merge group's client, which a uses: may call only at main: a ./ call, or one at another ref, runs a copy that the
+# change itself may have written
+NATIVE = ".github/workflows/native-merge-group.yml"
+FETCH = ".github/workflows/fetch-drafts.yml"
+# every workflow that a uses: of ci.yml may call (_judge, _native_call)
+CALLED = (NATIVE, FETCH)
 # where a link or a submodule would hide a file that the count reads, besides the folders and what lies below them
-HELD = (".github", ".github/scripts", ".github/actions", WORKFLOWS, NEW)
-# the judged texts that may name a path outside the folders, each whole: the call of fetch-drafts.yml, which pr.yml
-# calls too, so that R53's total counts it; the stall guard's file; the base's workflows, which a sparse checkout and
-# a hashFiles() name
-ALLOWED_OUTSIDE = (".github/workflows/fetch-drafts.yml", ".github/workflows/stall-guard.py", ".github/workflows",
-                   ".github/workflows/ci.yml")
+HELD = (".github", ".github/scripts", ".github/actions", WORKFLOWS, NEW, *CALLED)
+# the judged texts that may name a path outside the folders, each whole: the call of fetch-drafts.yml; the stall guard's
+# file; the base's workflows, which a sparse checkout and a hashFiles() name
+ALLOWED_OUTSIDE = (FETCH, ".github/workflows/stall-guard.py", ".github/workflows", ".github/workflows/ci.yml")
 # ci.yml's own folders: in the tree, every entry of scripts/ whose name starts ci and of actions/ whose name starts ci-,
 # whatever follows; in a judged text, ci itself or a literal ci-<name>, so that no token that the tree leaves out passes
 SCRIPTS, ACTIONS = ".github/scripts/ci", ".github/actions/ci-"
@@ -74,7 +79,8 @@ GUARD_KEY = re.compile(rb"( +)STALL_GUARD:[ \t]*[>|][-+]?[ \t]*")
 TREE_ENTRY = re.compile(rb"(\d{6}) \w+ ([0-9a-f]+) +(\S+)\t(.*)", re.S)
 BLOB = ("100644", "100755")
 TO_DO = (": keep each file that only ci.yml calls in .github/scripts/ci/ or a .github/actions/ci-<name>/ folder, and "
-         "name it by its literal path there or, in an action, as $GITHUB_ACTION_PATH/<file>")
+         "name it by its literal path there or, in an action, as $GITHUB_ACTION_PATH/<file>; call " + NATIVE
+         + " as uses: <this repository>/" + NATIVE + "@main alone")
 LINE = "%(file)s line %(line)d: %(token)s "
 # each rule, the token rules first in the order of a token's entries, and its message
 RULES = {
@@ -91,15 +97,14 @@ RULES = {
     "no-tree": "%(file)s (mode %(token)s) is the path of one of ci.yml's own folders, but no folder in the git tree",
     "missing": "%(file)s is a blob that the clone lacks (%(token)s), and the count fetches none: check out .github/ "
                "whole",
-    "cap": "%(subject)s: %(token)s bytes, over the cap of " + str(CAP) + " that R53 sets while the tree holds " + OLD
-           + ": move text out of them",
+    "cap": "%(file)s: %(token)s bytes, over the cap of " + str(CAP) + " that R53 sets for each file of the new "
+           "workflow: move text out of it",
     "no-repository": "GITHUB_REPOSITORY is not set, and the count needs it to find this repository's name in a uses: "
                      "or any other line",
     "git": "git could not read the head's tree: %(token)s",
     "no-workflows": "the head's git tree holds no %(token)s, so it is no checkout of this repository, and its empty "
                     "count fails",
 }
-SUBJECT = "ci.yml and the files of its own folders"
 Entry = collections.namedtuple("Entry", "file line token rule")
 
 
@@ -299,6 +304,18 @@ def _judge(token, repository):
     return failed, bool(starts)
 
 
+def _native_call(line, repository):
+    """The offset in LINE of a uses: value that is REPOSITORY's NATIVE at main, whole, or None.  A comma or a } after
+    main ends the value only in a flow mapping that LINE opens: elsewhere it is part of another ref's name."""
+    value = re.escape("%s/%s@main" % (repository, NATIVE))
+    call = re.search(r"(?:^|[\s{,])uses:[ \t]+(['\"]?)(%s)\1(.?)" % value, line)
+    if not call:
+        return None
+    before, after = line[:call.start(2)], call.group(3)
+    whole = not after or after.isspace() or (after in ",}" and before.count("{") > before.count("}"))
+    return call.start(2) if whole else None
+
+
 def _scan(path, data, cut, repository):
     """The entries of DATA, the bytes of the file PATH, less the lines of CUT (first, end)."""
     text = data.decode("utf-8", "replace")
@@ -312,8 +329,9 @@ def _scan(path, data, cut, repository):
         if cut and cut[0] <= n < cut[1]:
             continue
         named = False
+        native = _native_call(line, repository)
         for token in TOKEN.finditer(line):
-            failed, github = _judge(token.group(), repository)
+            failed, github = ([], True) if token.start() == native else _judge(token.group(), repository)
             named = named or github
             found += [(n, token.start(), order.index(rule), token.group(), rule) for rule in failed]
         if named or PLACE.search(line):
@@ -327,11 +345,10 @@ def _scan(path, data, cut, repository):
 
 
 def counted(repo, environ=os.environ):
-    """{path: counted bytes} of R53's set of new workflow files in the head commit of REPO, a git checkout: ci.yml, less
-    its STALL_GUARD value where that equals pr.yml's, and every blob of ci.yml's own folders; None in a tree whose
-    .github/workflows holds no pr.yml, where R53's total counts every file.  CountError lists every problem, the cap's
-    among them; a tree with no .github/workflows fails on its links, submodules and blobs at folders, or on
-    no-workflows where it has none."""
+    """{path: bytes} of R53's set of new workflow files in the head commit of REPO, a git checkout: ci.yml and CALLED's,
+    called or not, and every blob of ci.yml's own folders.  CountError lists every problem, the cap's among them; a tree
+    with no .github/workflows fails on its links, submodules and blobs at folders, or on no-workflows where it has
+    none."""
     repository = environ.get("GITHUB_REPOSITORY")
     if not repository:
         raise CountError([Entry(None, None, "GITHUB_REPOSITORY", "no-repository")])
@@ -349,25 +366,21 @@ def counted(repo, environ=os.environ):
     # which hides the folder, is named as one
     if WORKFLOWS not in tree:
         raise CountError(problems or [Entry(None, None, WORKFLOWS, "no-workflows")])
-    if OLD not in tree:
-        if problems:
-            raise CountError(problems)
-        return None
-    old_mode, old_oid, old_size = tree[OLD]
+    mode, oid, size = tree.get(GUARDED, (None, None, None))
     value = None
-    if old_mode in BLOB and old_size is None:
-        problems.append(Entry(OLD, None, old_oid, "missing"))
-    elif old_mode in BLOB:
-        guard = _guard(_blobs(repo, [old_oid])[old_oid])
+    if mode in BLOB and size is None:
+        problems.append(Entry(GUARDED, None, oid, "missing"))
+    elif mode in BLOB:
+        guard = _guard(_blobs(repo, [oid])[oid])
         value = guard[2] if guard else None
-    limit, read = CAP + len(value or b""), []
-    for path in [NEW] + sorted(below):
+    read = []
+    for path in [NEW, *CALLED] + sorted(below):
         if path not in tree or tree[path][0] not in BLOB:
             continue
         oid, size = tree[path][1:]
         if size is None:
             problems.append(Entry(path, None, oid, "missing"))
-        elif size > limit:
+        elif size > CAP:
             problems.append(Entry(path, None, str(size), "cap"))
         else:
             read.append(path)
@@ -375,46 +388,13 @@ def counted(repo, environ=os.environ):
     sizes = {}
     for path in read:
         data = texts[tree[path][1]]
-        own = _guard(data) if path == NEW and value is not None else None
-        cut = own[:2] if own and own[2] == value else None
-        sizes[path] = len(data) - (len(value) if cut else 0)
-        problems += _scan(path, data, cut, repository)
-    if sum(sizes.values()) > CAP:
-        problems.append(Entry(None, None, str(sum(sizes.values())), "cap"))
+        own = _guard(data) if path in (NEW, NATIVE) and value is not None else None
+        if path != FETCH:
+            problems += _scan(path, data, own[:2] if own and own[2] == value else None, repository)
+        sizes[path] = len(data)
     if problems:
         raise CountError(problems)
     return sizes
-
-
-def total(repo, environ=os.environ):
-    """The bytes that R53's count of the new workflow's files counts apart in REPO's head commit (counted)."""
-    return sum((counted(repo, environ) or {}).values())
-
-
-def parent_problem(repo, environ):
-    """Why the base that step b read is not this event's, or None: for a pull request into a base other than main, the
-    first parent of the head commit of REPO must be the event's pull_request.base.sha.  A merge group's base is its
-    event's base_sha, and a pull request into main takes that first parent itself, so neither is checked."""
-    if environ.get("GITHUB_EVENT_NAME") != "pull_request":
-        return None
-    try:
-        with open(environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
-            base = json.load(f)["pull_request"]["base"]
-        ref, sha = base["ref"], base["sha"]
-    except (KeyError, TypeError, OSError, ValueError) as e:
-        return "the pull request's event file gives no base (%s: %s)" % (type(e).__name__, e)
-    if ref == "main":
-        return None
-    try:
-        commit = _git(repo, "cat-file", "commit", "HEAD").decode(errors="replace")
-    except CountError as e:
-        return "git read no head commit at %s: %s" % (repo, e.entries[0].token)
-    parents = re.findall(r"^parent ([0-9a-f]+)$", commit.split("\n\n", 1)[0], re.M)
-    first = parents[0] if parents else "none"
-    if first != sha:
-        return ("this pull request is into %s, and the head's first parent is %s, not the event's base %s: step b "
-                "read the base from that parent, so it is not this event's base" % (ref, first, sha))
-    return None
 
 
 def _escape(text, value=False):
@@ -430,7 +410,7 @@ def _error(entry):
     """ENTRY as a GitHub error annotation on its file and line."""
     where = ",".join(p for p in ("file=" + _escape(entry.file, True) if entry.file else "",
                                  "line=%d" % entry.line if entry.line else "") if p)
-    message = RULES[entry.rule] % dict(entry._asdict(), subject=entry.file or SUBJECT)
+    message = RULES[entry.rule] % entry._asdict()
     return "::error%s::%s" % (" " + where if where else "", _escape(message))
 
 
@@ -443,20 +423,14 @@ def main(argv):
     version = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout.strip()
     print("the head's git tree and blobs, read by %s with lazy fetch off" % version)
     errors = []
-    problem = parent_problem(argv[1], os.environ)
-    if problem:
-        errors.append("::error::" + _escape(problem))
     try:
         found = counted(argv[1], os.environ)
     except CountError as e:
         errors += [_error(entry) for entry in e.entries]
     else:
-        if found is None:
-            print("no %s in the head's tree: nothing is counted apart, and R53's total counts every file" % OLD)
-        else:
-            for path, size in found.items():
-                print("%s: %d bytes counted" % (_escape(path), size))
-            print("%s are %d counted bytes, at most %d" % (SUBJECT, sum(found.values()), CAP))
+        for path, size in found.items():
+            print("%s: %d bytes counted" % (_escape(path), size))
+        print("each of these files is at most %d counted bytes" % CAP)
     for error in errors:
         print(error)
     return 1 if errors else 0

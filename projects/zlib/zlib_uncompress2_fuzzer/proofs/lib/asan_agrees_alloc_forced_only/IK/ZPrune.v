@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/ZPrune.v, SHA-256
+   e3ef40be14a6e5e99915f4dc6bc2b881ddbb7df36b5cc6dea353498fc93d362f; only the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith NArith Lia.
 From Ltac2 Require Import Ltac2 Bool Constr FSet FMap Printf.
@@ -379,7 +383,6 @@ Ltac2 zlia_t1_2 () : unit :=
     let c := classify k in
     clear_safe (List.append (c.(c_disj)) (List.append (c.(c_defer)) (c.(c_drop))));
     lia1 ()).
-Ltac2 zlia_rel2 () : unit := zlia_gen true.
 
 Ltac2 prune_nonarith () : unit :=
   Control.enter (fun () =>
@@ -390,7 +393,6 @@ Ltac2 prune_nonarith () : unit :=
 Ltac zprune := idtac; ltac2:(prune_nonarith ()).
 Ltac zlia_core := idtac; ltac2:(zlia_core2 ()).
 Ltac zlia_t1 := idtac; ltac2:(zlia_t1_2 ()).
-Ltac zlia_rel := idtac; ltac2:(zlia_rel2 ()).
 
 Ltac2 is_section_hyp (h : ident) : bool :=
   match Env.get [h] with
@@ -403,13 +405,3 @@ Ltac2 keep_section () : unit :=
     Std.keep (List.map (fun (p : ident * constr option * constr) => let (h, _, _) := p in h) sec)).
 Ltac zkeep_section := idtac; ltac2:(keep_section ()).
 
-Ltac zclear_disj := repeat match goal with H : _ \/ _ |- _ => clear H end.
-Ltac zkeep_disj K :=
-  repeat match goal with
-         | H : _ \/ _ |- _ => tryif constr_eq H K then fail else clear H
-         end.
-Ltac zclear_moddiv :=
-  repeat match goal with
-         | H : context [Z.modulo _ _] |- _ => clear H
-         | H : context [Z.div _ _] |- _ => clear H
-         end.

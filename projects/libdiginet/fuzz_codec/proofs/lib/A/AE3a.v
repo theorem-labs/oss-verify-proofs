@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AE3a.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AE3a.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,6 +18,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AWalkFw0 AB1v A
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Definition tfib_D_const_HIGHS_0x8080808080808080 : Z := 0x10350.
 Definition tfib_D_const_ONES_0x0101010101010100 : Z := 0x10368.
 Unset Lia Cache. Unset Nia Cache.
@@ -634,6 +640,8 @@ rewrite H1 in H2. injection H2 as H3. exact H3.
 Qed.
 Lemma v_xor_0 : forall v : word, v_xor v (Z_to_bv 64 0) = v.
 Proof. intros v. unfold v_xor. rewrite u_lit0, Z.lxor_0_r. apply Z_to_bv_bv_unsigned. Qed.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_words : forall k regs (w c : Z),
 w + 8 * Z.of_nat k = E - E mod 8 ->
 P <= w ->
@@ -731,6 +739,8 @@ rewrite !getr_other by assumption. reflexivity.
 Qed.
 Hypothesis Hrom : forall a : Z, tfib_D_const_HIGHS_0x8080808080808080 <= a < (tfib_D_const_ONES_0x0101010101010100 + 8) ->
 rdn tfibsegs mem (Z_to_bv 64 a) 1 = rdn tfibsegs (fun _ : word => @None byte) (Z_to_bv 64 a) 1.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma rd_C1 : exists bs, rdn tfibsegs mem (Z_to_bv 64 tfib_D_const_ONES_0x0101010101010100) 8 = Some bs /\ bytes_le_to_Z bs = C1.
 Proof.
 rodc.
@@ -745,6 +755,8 @@ rewrite (rdn_ext1 tfibsegs 8 mem (fun _ : word => @None byte) (Z_to_bv 64 tfib_D
 - eexists. split; [vm_compute; reflexivity|]. vm_compute. reflexivity.
 - intros k Hk. rewrite word_add_nat, u_Z2bv by lia. apply Hrom. lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_aligned : forall regs (q c : Z),
 P <= q <= E -> q mod 8 = 0 ->
 getr regs 10 = Z_to_bv 64 q ->

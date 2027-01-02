@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Z/RefInflateA_MATCH2.v,
+   SHA-256 17fd4376f5ad14e5ff2f2505d697792dad8a7724afdf51b21d65c4ab540d83c2, with the same code but for folder names. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith.

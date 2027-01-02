@@ -3,13 +3,22 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_infl_a_lenlens1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67 (through its copy projects/zlib/example_large_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/U/Z_infl_a_lenlens1.v, which carries no licence lines), with its numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; the lemma ll_arm_entry, which no proof uses, is taken out; the faster step tactics of
+   asan_agrees_alloc_forced_only/Lib/WalkStore.v are loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Z_infl_pure Z_infl_pure2 Zh_kit Z_ukit Z_infl_iface Z_infl_c_pure Z_infl_c_tab Z_infl_t_iface Z_itab_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_LENLENS1 RefInflateA_LENLENS2 RefInflateSafeOK RefInflateSafeOK2 RefInflateSafeOK3.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import InflateArms Inflate
+  Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_LENLENS1
+  RefInflateA_LENLENS2 RefInflateSafeOK RefInflateSafeOK2 RefInflateSafeOK3.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -23,18 +32,6 @@ Lemma order_rd : forall m i a, mem_inv usegs m -> 0 <= i < 19 -> a = wa (Z_ORDER
   ov_read_bytes usegs m a 2 = Some (le2 (wz (arr_get order_a i))).
 Proof.
   intros m i a MI Hi ->. eapply u16ro_read; [exact (rod_order m MI)| apply av16_nth; exact Hi| lia| reflexivity].
-Qed.
-Lemma ll_arm_entry : forall X s c r x26 x12 ms,
-  ILOOP X (mkW s c r) PC_LENLENS x26 x12 ms -> 0 <= is_have s <= 19 ->
-  evt usegs (fun ms' => exists q, ILOOPh X (mkW s c r) PC_LENLENS_E q ms' /\ h17 q = wz (is_have s) /\ h14 q = wz (il_NI (ix_L X) + ir_next r)
-                                  /\ h12 q = wz (ir_have r) /\ h9 q = wz (il_NO (ix_L X) + ir_put r) /\ h11 q = wz (ix_flush X) /\ h13 q = wz (il_S (ix_L X))
-                                  /\ h18 q = wz (ir_bits r) /\ h22 q = wz (ir_hold r)) ms.
-Proof.
-  intros X s c r x26 x12 ms HL RH.
-  destruct HL as (x5 & x6 & x7 & x14 & x15 & x16 & x17 & x19 & x20 & x21 & x23 & x28 & x29 & x30 & x31 & m & -> & HMEM).
-  pose proof HMEM as (_ & _ & [_ ST] & _). open_IST ST. open_isA GA. cbn [w_s w_c w_r] in *.
-  unfold PC_LENLENS. do 4 zs.
-  apply evt_done. eexists. split; [eapply ILOOPh_intro; try reflexivity; exact HMEM|]. hred. repeat split; reflexivity.
 Qed.
 Definition PC_LL1_H : Z := 0x1fd54.
 Definition PC_LL1_B : Z := 0x1fd8c.

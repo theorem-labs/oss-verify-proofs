@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma inflate_closedG, which no proof uses, is taken out. *)
 
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -39,6 +40,4 @@ Proof.
            (aG_DIST_ok RT AF 0) (aG_DISTEXT_ok RT AF 0) (aG_MATCH_ok RT AF 0)).
 Qed.
 
-Theorem inflate_closedG : forall R : zrepsA, Zlib_iface.zr_iA R = Z_zriA.zr_iA -> inflate_cpsG RT R.
-Proof. exact (inflate_proofG RT AF (rc_stack_malloc_0 RT RC) UPDW ADLER32 arms_okG_closed). Qed.
 End WithRT.

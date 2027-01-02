@@ -8,6 +8,9 @@
 (* Modified by Theorem Labs, 2026-10: the entry piece of reac-repacer/fuzz_uci's lib/A/Prog/check_clamp_cgW.v (cc_entry, cc_entry2 - cc_entry4, cc_reg, cc_kp_geom, the class-1 stack malloc, the leaf call and the saved words carried across them) ported to libdiginet/fuzz_frame's diginet_body_check in image A: this unit's listing, image, cells and kit (lib/A/Prog/CanKit.v, CanLeafb.v), the class-2 frame, the leaf diginet_cursor_init, and the loop's cut statement bc_loop_stmt (lib/A/Prog/DgnBcCut.v) in place of the comparisons and the release. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's image-A walk lib/A/Prog/DgnBcHead.v: module paths lib/B (the image-B core's YB1v / YE2k / YF0x / YCbq / YC5d / YImgTop, the listing names of lib/B/Prog/FrameBSyms.v / FrameBList.v / FrameBPa.v / FrameBImg.v / FrameBPaLib.v, the B kit lib/B/Prog/CanKit.v / CanLeafb.v / FrameFevt.v, the B statement texts), the listing instance PI_frameb, image B's two return addresses (+0x74 = 12764, +0x15c = 12996 from the listing's base), the stack budget FRAME_BC_STK = 4272 (image B's diginet_msg_next uses its own 64-byte frame), and the leaf diginet_cursor_init's image-B premise c mod 8 = 0 (c = F + 32, F mod 32 = 0). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* DgnBcHead (image B): Lemma bc_holds_of : bc_loop_stmt -> decode_diginet_body_check_cg_holds_stmt.
    The walk from the entry of diginet_body_check (fuzz_decode.asan-ubsan 0x82970, AF_diginet_body_check = 0x2db0 of
    lib/B/Prog/DgnDecodeBList.v) to the loop head +0x16c, in four runs of the position-abstract engine and two calls. Image
@@ -55,10 +58,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require diginet_curso
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require LeafCgKit AsanKA TransportFevt.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require diginet_cursor_init_c.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module LCI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_cursor_init_cg.
 Module BMN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_msg_next_cg.
@@ -67,7 +71,7 @@ Module AKA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module FFv := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.TransportFevt.
 Module PCur := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_cursor_init_c.
 Module ACI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_cursor_init_c.
-Module SYP0l := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.
+Module SYP0l := OSSVerify.Common.Reusable.YP0l.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -432,6 +436,8 @@ Qed.
 (* 2. The walk                                                         *)
 (* ------------------------------------------------------------------ *)
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma bc_holds_of : @bc_loop_stmt fx rc B MT -> @transport_diginet_body_check_cg_holds_stmt fx rc B MT.
 Proof.
 intros LOOP.

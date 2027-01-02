@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas rb_len_range and rbn_cells, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
@@ -100,10 +101,6 @@ Proof.
   replace (ds_wrap s =? 2) with false by (symmetry; apply Z.eqb_neq; exact W2). reflexivity.
 Qed.
 
-Lemma rb_len_range : forall s more, 0 <= cs_avail_in (ds_strm s) -> 0 <= more ->
-  0 <= rb_len s more <= more /\ rb_len s more <= cs_avail_in (ds_strm s) /\ (rb_len s more = 0 <-> (more = 0 \/ cs_avail_in (ds_strm s) = 0)).
-Proof. intros s more Ha Hm. unfold rb_len. destruct (Z.ltb_spec more (cs_avail_in (ds_strm s))); lia. Qed.
-
 Lemma fwB_pos : forall s1 more, cs_avail_in (ds_strm s1) <> 0 ->
   fwB s1 more = fw_insert (set_lookahead (fst (read_buf s1 (RB_window (ds_strstart s1 + ds_lookahead s1)) more))
                                         (ds_lookahead (fst (read_buf s1 (RB_window (ds_strstart s1 + ds_lookahead s1)) more))
@@ -129,18 +126,5 @@ Qed.
 Definition rbn_adler (s : deflate_state) (l : list Z) : Z :=
   if ds_wrap s =? 1 then adler32_upd (cs_adler (ds_strm s)) l else cs_adler (ds_strm s).
 
-Lemma rbn_cells : forall L s l n p1 p2 p3 resv,
-  zs_call_cells L (rbn_strm s l n) p1 p2 p3 resv =
-  [C8 (Z_to_bv 64 (dl_NI L + (cs_next_in (ds_strm s) + n))); C4 (Z_to_bv 64 (cs_avail_in (ds_strm s) - n)); CB 4 p1;
-   C8 (Z_to_bv 64 (wrap64 (cs_total_in (ds_strm s) + n)));
-   C8 (Z_to_bv 64 (dl_NO L + Z.of_nat (length (cs_out_rev (ds_strm s))))); C4 (Z_to_bv 64 (cs_avail_out (ds_strm s))); CB 4 p2;
-   C8 (Z_to_bv 64 (cs_total_out (ds_strm s)));
-   C8 (Z_to_bv 64 (msg_ptr (cs_msg (ds_strm s)))); C8 (Z_to_bv 64 (dl_As L)); C8 (Z_to_bv 64 Z_ZCALLOC); C8 (Z_to_bv 64 Z_ZCFREE); C8 (Z_to_bv 64 0);
-   C4 (Z_to_bv 64 (cs_data_type (ds_strm s))); CB 4 p3; C8 (Z_to_bv 64 (rbn_adler s l)); C8 resv].
-Proof.
-  intros. unfold zs_call_cells, zs_priv_cells, rbn_strm, rbn_adler. destruct (ds_wrap s =? 1); reflexivity.
-Qed.
-
 Lemma rbn_avail_in : forall s l n, cs_avail_in (rbn_strm s l n) = cs_avail_in (ds_strm s) - n.
 Proof. intros. unfold rbn_strm. destruct (ds_wrap s =? 1); reflexivity. Qed.
-

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_zone3.v (file sha256 bb641dce35dc) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 11 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, row img-zone3-B of a Theorem Labs lane's internal working note, not in this delivery, for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply; merger a Theorem Labs lane, lane W).
    rule 24: no function proved (kind: image rows; closed computations at reply's image B, fuzz_reply.asan-ubsan, pin
@@ -116,13 +117,13 @@ Qed.
 Section rows. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 (* ================================================================================================================ *)
-(* ZONE3 (YGcfInstSec.v:376-377): ims_zone3 is zone3 at AImgS_cgif, im_img_cover is img_cover.      *)
+(* ZONE3 (YGcfInstSec.v:393-394): ims_zone3 is zone3 at AImgS_cgif, im_img_cover is img_cover.      *)
 Lemma zone3_B : forall ly x sz, @im_img_cover AImg_cgif ly -> 0 <= sz -> in_app x sz -> zdisjoint (x, sz) (ly_img ly) ->
   ims_zone3 (AImgS := AImgS_cgif) x sz.
 Proof. intros ly x sz C Hsz A D. exact (zone3_intro ly x sz C Hsz A D). Qed.
 
 (* ================================================================================================================ *)
-(* AREAS_DISJ (YGcfInstSec.v:752).                                                                                  *)
+(* AREAS_DISJ (YGcfInstSec.v:778).                                                                                  *)
 (* A layout to instantiate asyms_ok's const law with: Tfib_const does not read its layout. *)
 Definition ly0 : alayout := ALayout 0 0 0 0 0 0 0 0 0 0 0 0 [] [] 0 [] (0, 0) (fun _ => 0).
 
@@ -163,7 +164,7 @@ end.
 Qed.
 
 (* ================================================================================================================ *)
-(* CONST_KEEP_S (YGcfInstSec.v:383-388).                                                                            *)
+(* CONST_KEEP_S (YGcfInstSec.v:399-404).                                                                            *)
 
 (* The mutex's pad bytes (inst + o_sec_mutex + 1 .. + 4) and AGif4.CZS's pieces at TFIB_INST that are numbers. *)
 Definition padb (c : acell) : bool :=
@@ -258,7 +259,7 @@ destruct (const_czs_B B ly TS TSD c Hc) as [P|Z].
 Qed.
 
 (* ================================================================================================================ *)
-(* CONST_NOT_JUNK (YGcfInstSec.v:748-750), snull_junk (:740-744) unfolded.                                          *)
+(* CONST_NOT_JUNK (YGcfInstSec.v:773-775), snull_junk (:765-769) unfolded.                                          *)
 
 (* The layer's msv_facts and bsl_bounds (YGcfInstSec.v), over reply's ImgBaseAGS (the same text). *)
 Lemma msv_facts : forall n, 64513 <= n < 2 ^ 30 ->

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFge.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFge.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFge.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFge.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -228,6 +230,8 @@ val_mem tfibsegs m (Bv + 8) 8 (BBv + nn) /\ val_mem tfibsegs m (Bv + 16) 8 (BCv 
 Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segC : forall msD E3 regs4 mem4 mat4, after_D1 msD E3 regs4 mem4 ->
 SRr tfibsegs W (mkCfg (mkst regs4 (w64 0x35540) mem4 (seg_rom tfibsegs)) (with_vm_backing (m_vm_lazy md0) mat4 md0)) (at_RET mem4).
 Proof.

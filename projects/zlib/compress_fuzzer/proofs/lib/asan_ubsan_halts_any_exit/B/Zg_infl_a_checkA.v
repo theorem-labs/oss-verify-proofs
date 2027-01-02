@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_infl_a_check.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names, addresses and numbers changed; 398 of its 465 lines of code are new or changed and 249 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +19,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit Z_adler32.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_bkit ZA_kit Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_adler32_ifaceA Zg_infl_pureA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -136,7 +139,7 @@ Qed.
 Definition PC_CHECK_L : Z := 0x9ed94.
 
 Definition CKL (X : ictx) (r0 r : iregs) (q : iscrh) : Prop :=
-  h1 q = wz (ix_Fr X) /\ h13 q = wz 5 /\ h22 q = wz (Z.shiftr (il_As (ix_L X) + 16) 3 + SHB)   (* the shadow base in s6 = h22 (b22 CKL) *)
+  h1 q = wz (ix_Fr X) /\ h13 q = wz 5 /\ h22 q = wz (Z.shiftr (il_As (ix_L X) + 16) 3 + SHB)   (* the shadow base in s6 = h22 *)
   /\ h6 q = wz (ir_bits r0) /\ h5 q = wz (ir_have r0)
   /\ h11 q = wz (il_NI (ix_L X) + ir_next r) /\ h14 q = wz (il_NI (ix_L X) + ir_next r)
   /\ h15 q = wz (ir_bits r) /\ h25 q = wz (ir_bits r) /\ h20 q = wz (ir_have r) /\ h23 q = wz (ir_hold r).

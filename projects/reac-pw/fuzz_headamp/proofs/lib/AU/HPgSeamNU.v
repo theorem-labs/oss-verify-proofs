@@ -10,7 +10,7 @@
    from (SRr, lib/Reusable/YA0n.v). Proves no function (kind: segment lemma).
 
    A lib/Lib walk asks `mem_inv rsegs m` of the store it runs on (and the CJ library's walks, through
-   lib/U/CJBridge.v, `task_mem` too). The harness's store at a call site is `mrestrict (w_H W) memc`, of which that
+   lib/CJBridge.v, `task_mem` too). The harness's store at a call site is `mrestrict (w_H W) memc`, of which that
    is not derivable, so the walk runs on the NORMALIZED store
      normalize_cj rsegs (mrestrict (w_H W) memc)                                   (lib/MemNorm.v)
    which drops every stored byte at a read-only address and every stored byte at or above TASK_SIZE outside the
@@ -53,14 +53,14 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* lib/Lib and lib/Reusable have modules of the same short names; every lib/Lib one is named by its full path. *)
-Module LPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.PropExec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
-Module LM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Mem.
-Module LEx := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
-Module LF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Frame.
-Module LFP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.FP.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module RBr := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
+Module LPE := OSSVerify.Common.Lib.PropExec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module LEx := OSSVerify.Common.Lib.Exec.
+Module LF := OSSVerify.Common.Lib.Frame.
+Module LFP := OSSVerify.Common.Lib.FP.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RBr := OSSVerify.Common.Lib.RegisterBridge.
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.MemNorm.
 
 (* ===================================================================================== *)

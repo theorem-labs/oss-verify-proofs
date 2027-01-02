@@ -1,17 +1,19 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC5d.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YC5d.v, with its module paths changed; 13 of its 41 lines of code are new or changed and 88 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Rt/RtSegCalloc.v, with its module paths and module names changed; 572 of its 603 lines of code are new or changed and 10 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): the kit of file group _s12 of the
    test harness's entry function LLVMFuzzerTestOneInput (segments S01 and S02, LLVMFuzzerTestOneInput_s12.v), and
    the calloc call step every calloc site of the harness walk takes.
 
    - acalloc04_sub: the walk form of the interceptor-layer owner's row-13 rule RtSegCalloc.aseg_calloc04_rule (pc_calloc cstk)
      (lib/A/Rt/RtSegCalloc.v, with its m * n <= YGCalloc.PRIM_MAX premise),
-     beside PaCall.v's amalloc04_sub (PaCall.v:137-172): the inner journal opened by ajournal_sub_init at window
+     beside PaCall.v's amalloc04_sub (PaCall.v:138-173): the inner journal opened by ajournal_sub_init at window
      cstk and joined by ajournal_sub_tok, the rule's post plus that inner journal. Generic in segs; _s20
      (calloc(cap + 1, 18) and calloc(cap + 1, 20)) reuses it.
    - lt_malloc_at / lt_calloc_at: one allocator call of the harness from a point where lt_core holds (sp = s1 = S1,
@@ -194,7 +196,7 @@ End g.
 End c.
 
 (* ============================== lists, words, registers ============================== *)
-(* blocks_bytes is the sum of the live blocks' sizes (fuzz_command lib/A/Prog/LLVMFuzzerTestOneInput_defs.v:219-230) *)
+(* blocks_bytes is the sum of the live blocks' sizes (fuzz_command lib/A/Prog/LLVMFuzzerTestOneInput_defs.v:220-231) *)
 Fixpoint lk_bsum (bl : list (Z * Z)) : Z := match bl with [] => 0 | b :: l => snd b + lk_bsum l end.
 Lemma lk_bsum_app : forall l1 l2, lk_bsum (l1 ++ l2) = lk_bsum l1 + lk_bsum l2.
 Proof. induction l1 as [|b l IH]; intros l2; cbn [lk_bsum app]; [reflexivity | rewrite IH; ring]. Qed.

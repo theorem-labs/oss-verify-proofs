@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Entry_r1.v, with its module paths and module names changed; 1673 of its 1709 lines of code are new or changed and 261 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image A' (the #102 pins): segment X1 of the walk of check_reject_clean_starved against K0's text
    tcheck_reject_clean_starved_specX. On the kit
    (lib/A/Prog/CrsKitAp.v: DW gone, the strtod model keyed to ReaderRes.jr_strtod, crs_core's
@@ -70,7 +74,7 @@
    fuzz_alloc_fail (-1) puts g_fail_at back to SIZE_MAX; check_reject_clean (rc, s8, s6) meets its text (rc <> 0, the
    zeroed struct, s6 = lsum Lam by crs_lsum_perm) and changes nothing. Every ledger is `.. (c_most C) 0` (no callee
    here touches g_most or g_own_ran_out).
-   THE EXACT POSITION AT W1 / R is pj_parse's own advance, its post-implication form (tpj_parse_specX :705-720): for the
+   THE EXACT POSITION AT W1 / R is pj_parse's own advance, its post-implication form (tpj_parse_specX :702-717): for the
    kit's run at c_rp_i C (crs_pos at the boundary) and the run premise over E = parse_evs ReaderRes.jr_strtod tb ok at
    the outcomes ok the post binds, S' is at c_rp_i C + length E. The run premise is the prefix of crs_pre's through
    PRH_FnPj.prhPj_parse_evs_supply at the model's grant list okk (PresetReqAt.pick tb took), and E at ok IS E at that
@@ -148,6 +152,8 @@ Ltac hpost := intros; hcanon; hsig; rewrite ?h_vaddi0; hgetr.
    a working branch, moved here by path under the x_ prefix; this file does not Require Cno102_FKit.v) *)
 Section pjl.
 Variable segs : list Segment.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma x_cstrR_lblk : forall m lblk lblk' a k s, pj_cstrR segs m lblk a k s -> (lblk a k -> lblk' a k) ->
   pj_cstrR segs m lblk' a k s.
 Proof. intros m lblk lblk' a k s (Hl & Hr) H. exact (conj (H Hl) Hr). Qed.
@@ -229,6 +235,8 @@ End pjl.
    induction carries the agreement through them. ---- *)
 Section agr.
 Import PjGrammar.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition xagree (k : nat) (ok1 ok2 : list bool) : Prop := forall i, (i < k)%nat -> nth i ok1 true = nth i ok2 true.
 
 Lemma xagree_le : forall k k' ok1 ok2, xagree k ok1 ok2 -> (k' <= k)%nat -> xagree k' ok1 ok2.
@@ -392,6 +400,8 @@ Context {SK : YI16.sink_head}.
 #[local] Notation RLO := (@pa_relro_lo _ A_prog_listing PA).
 #[local] Notation RHI := (@pa_relro_hi _ A_prog_listing PA).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the `jal` of a PCall slot: pc = SIGMA s, ra = the next offset (Cno102A_FA.v cfa_hs_call over HSLOT) *)
 Lemma x_hs_call : forall (W : world SEGS) fxk regs mem md Q k k' s,
   HSLOT k = Some (PCall s 1%bv) -> 0 <= k < 2 ^ 29 -> k' = k + 4 ->
@@ -401,6 +411,7 @@ Lemma x_hs_call : forall (W : world SEGS) fxk regs mem md Q k k' s,
 Proof.
 intros W fxk regs mem md Q k k' s Hpl Ho -> HK.
 pose proof h_base as (HB0 & HB1).
+revert Hpl; unfold HSLOT; rewrite <- A_prog_tpi_eq; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA A_prog_listing pa_cert k (PCall s 1%bv) Hpl) as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.
 destruct (clookup pa_tbl (VAL A_TEXT + k)) as [wz|] eqn:Hf; [|discriminate Hck].
@@ -524,6 +535,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 #[local] Notation JJR R C := (crs_JR (rc := rc) (SK := SK) B ARx R C).
 #[local] Notation WR := (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the facts of crs_pre the segment uses, by name *)
 Lemma x_pre_facts : forall CTX0 C, PREp CTX0 C ->
   afn_pre_x SEGS B ARx STK_check_reject_clean_starved (c_ly C) (c_S C) (c_Hp C) (c_W C) (c_regs C) (c_mem C) (c_md C) (c_ch C) /\
@@ -1986,7 +1999,6 @@ Qed.
 End f2.
 End d2.
 
-Print Assumptions crs_seg_X1.
 Set Printing Implicit.
 About crs_seg_X1.
 Unset Printing Notations.

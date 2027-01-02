@@ -1,10 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/CTree.v, SHA-256
+   a84bd9dc0001b5ab051da446404db57fad32e41632a97527286965947937476e; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Classical IndefiniteDescription FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineSteps_MStateAndPropExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineSteps_MStateAndPropExec.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineSteps_MStateAndPropExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More ITree.
+Import MemAnd3More.Mem MemAnd3More.Exec ITree.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* allowed-axiom cure: the informative excluded middle and functional
@@ -60,18 +67,8 @@ Inductive member {R} : ctree R -> itree R -> Prop :=
 | mem_l : forall a b t, member a t -> member (CChoice a b) t
 | mem_r : forall a b t, member b t -> member (CChoice a b) t.
 
-Lemma member_cinj : forall {R} (t : itree R), member (cinj t) t.
-Proof. induction t as [r|n k IH]; cbn; [apply mem_ret| apply mem_vis; exact IH]. Qed.
-
 Inductive hev : Type := HR (rsp : resp) | HD (b : bool).
 Definition hist : Type := list hev.
-
-Fixpoint resH {R} (D : hist -> bool) (h : hist) (c : ctree R) : itree (R * hist) :=
-  match c with
-  | CRet r => Ret (r, h)
-  | CVis n k => Vis n (fun rsp => resH D (h ++ [HR rsp]) (k rsp))
-  | CChoice a b => if D h then resH D (h ++ [HD true]) a else resH D (h ++ [HD false]) b
-  end.
 
 Fixpoint res {R} (D : hist -> bool) (h : hist) (c : ctree R) : itree R :=
   match c with
@@ -79,42 +76,6 @@ Fixpoint res {R} (D : hist -> bool) (h : hist) (c : ctree R) : itree R :=
   | CVis n k => Vis n (fun rsp => res D (h ++ [HR rsp]) (k rsp))
   | CChoice a b => if D h then res D (h ++ [HD true]) a else res D (h ++ [HD false]) b
   end.
-
-Fixpoint with_hist {R} (t : itree R) (h : hist) : itree (R * hist) :=
-  match t with
-  | Ret r => Ret (r, h)
-  | Vis n k => Vis n (fun rsp => with_hist (k rsp) (h ++ [HR rsp]))
-  end.
-
-Lemma res_cinj : forall {R} D (t : itree R) h, res D h (cinj t) = t.
-Proof.
-  intros R D t. induction t as [r|n k IH]; intros h; cbn; [reflexivity|].
-  f_equal. apply functional_extensionality. intros rsp. apply IH.
-Qed.
-
-Lemma resH_cinj : forall {R} D (t : itree R) h, resH D h (cinj t) = with_hist t h.
-Proof.
-  intros R D t. induction t as [r|n k IH]; intros h; cbn; [reflexivity|].
-  f_equal. apply functional_extensionality. intros rsp. apply IH.
-Qed.
-
-Lemma res_cbind : forall {A B} D (c : ctree A) (f : A -> ctree B) h,
-  res D h (cbind c f) = bind node (resH D h c) (fun p => res D (snd p) (f (fst p))).
-Proof.
-  intros A B D c f. induction c as [r|n k IH|a IHa b IHb]; intros h; cbn.
-  - reflexivity.
-  - f_equal. apply functional_extensionality. intros rsp. apply IH.
-  - destruct (D h); [apply IHa| apply IHb].
-Qed.
-
-Lemma resH_cbind : forall {A B} D (c : ctree A) (f : A -> ctree B) h,
-  resH D h (cbind c f) = bind node (resH D h c) (fun p => resH D (snd p) (f (fst p))).
-Proof.
-  intros A B D c f. induction c as [r|n k IH|a IHa b IHb]; intros h; cbn.
-  - reflexivity.
-  - f_equal. apply functional_extensionality. intros rsp. apply IH.
-  - destruct (D h); [apply IHa| apply IHb].
-Qed.
 
 Lemma res_local : forall {R} (c : ctree R) D1 D2 h,
   (forall h', D1 (h ++ h') = D2 (h ++ h')) -> res D1 h c = res D2 h c.
@@ -188,15 +149,6 @@ Lemma implC_evt : forall {R} (c : ctree R) Q P ms,
   evt segs P ms -> (forall ms', P ms' -> implC c Q ms') -> implC c Q ms.
 Proof. intros R c Q P ms H K. destruct c; cbn in *; eapply evt_cut; eauto; intros ms' HP; apply (K _ HP). Qed.
 
-Lemma implC_mono : forall {R} (c : ctree R) (Q Q' : R -> machine_state -> Prop) ms,
-  implC c Q ms -> (forall r ms', Q r ms' -> Q' r ms') -> implC c Q' ms.
-Proof.
-  induction c as [r|n k IH|a IHa b IHb]; intros Q Q' ms H HQ; cbn in *.
-  - eapply evt_mono; eauto.
-  - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. eapply IH; eauto.
-  - eapply evt_mono; [exact H|]. intros ms1 [Hl|Hr]; [left; eapply IHa; eauto| right; eapply IHb; eauto].
-Qed.
-
 Lemma implC_cinj : forall {R} (t : itree R) Q ms, impl t Q ms <-> implC (cinj t) Q ms.
 Proof.
   induction t as [r|n k IH]; intros Q ms; cbn; [reflexivity|].
@@ -246,7 +198,5 @@ Arguments CChoice {node R} a b.
 Arguments cbind {node A B} c f.
 Arguments cinj {node R} t.
 Arguments member {node R} c t.
-Arguments resH {node R} D h c.
 Arguments res {node R} D h c.
-Arguments with_hist {node R} t h.
 Arguments implC {node} segs at_node {R} c Q ms.

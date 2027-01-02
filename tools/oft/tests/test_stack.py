@@ -22,6 +22,22 @@ from oft.tests import test_fetch_check   # its Check's helpers; importing the cl
 from oft.tests.helpers import tree
 from oft.tests.test_fetch_check import HAVE_ZSTD, run
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/stackprobe.c",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("/toolchain/allowed-axioms.txt",)
+NO_ACTION_SKIP_REASONS = (
+    "no C compiler here; the hosted runners have one",
+    "zstd is not installed",
+)
+
 STACK, INF = resource.RLIMIT_STACK, resource.RLIM_INFINITY
 MIB, GIB = 1 << 20, 1 << 30
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

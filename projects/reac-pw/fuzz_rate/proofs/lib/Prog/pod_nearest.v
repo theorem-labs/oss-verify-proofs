@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (** pod_nearest of fuzz_rate's plain build (0x14884): proof of [pod_nearest_contract] (Prog/pod_nearest_c.v) from
     the contracts of its soft-float callees (__extendsftf2, __lttf2 = __cmptf2, __floatditf, __subtf3 with __addtf3,
     __getf2) and the binary128 value facts [near_sf_facts].
@@ -19,7 +22,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require Import Nearest.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Spec.SoftFloat.
+Module SF := OSSVerify.Common.CJ.Spec.SoftFloat.
 Abbreviation f128_of_f32 := C_extendsftf2.f128_of_f32.
 Abbreviation f128_of_i64 := C_floatditf.f128_of_i64.
 

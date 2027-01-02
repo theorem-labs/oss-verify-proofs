@@ -1,4 +1,6 @@
 (* Modified by Theorem Labs: copied from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/B/Prog/LeafCgGlue.v at recipes (a recipes commit newer than the unit's base) for reac-repacer/fuzz_uci; module path OSSVerify.Proofs.reac_repacer.fuzz_uci.lib. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-11: the line above describes reac-repacer/fuzz_uci's lib/B/Prog/LeafCgGlue.v; this file is that file for reac-repacer/fuzz_wire, with its module paths changed from fuzz_uci to fuzz_wire, with other line numbers in its comments: the header cites this unit's AR_frame_law in YG0d.v and AR_same_but_materialized in B/YD1y.v, and the comments of the Section variables give this unit's lines in YA0n.v, YG0f.v, YG00.v, YG0n.v, YK04.v and YK0s.v, and with the header calling the leaf kit image B's and the MS / mkR form and RegisterBridge.msteps_register_transport this unit's, and the heading of the return state calling the MS form and lf_eqv_mkst this unit's, where they called them decode's. Its references into this unit's files point at the lines they name; the header's reference to SRr_ret in cgif_file_fuzzer's YA0n.v, which named its proof line, now names the line that declares it, and the header no longer cites cgif for SRr_fevt, a name that no file of cgif_file_fuzzer has, and the header says that the file is made from fuzz_decode's port to the released cgif_file_fuzzer structure, where it called the file that port. *)
 (* LeafCgGlue: proof of the ONE generic leaf translation of image B's shared leaf kit (LeafCgKit.v):
    a footprint run of a leaf (ExecF.evtF at the call state, its post read off the return state) gives the cgif_file
@@ -172,13 +174,13 @@ Variable w_H : world -> word -> bool.                                 (* YA0n.v:
 Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:37 *)
 Variable alayout : Type.                                              (* YG0f.v:46 *)
 Variable astate : Type.                                               (* YG00.v:159 *)
-Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:817 *)
-Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:22 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:542 *)
+Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:821 *)
+Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:25 *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* common/Reusable/YK04.v *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v *)
-Variable ret_ok : word -> Prop.                                       (* common/Reusable/YK0s.v:196 *)
+Variable ret_ok : word -> Prop.                                       (* common/Reusable/YK0s.v *)
 Variable as_gp as_tp : Z.                                             (* asyms B *)
-Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:421 *)
+Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:425 *)
 (* The kit's definitions and facts at these names (LeafCgKit.v; argument order = the kit's Section order). *)
 Let ecall_pre := @LeafCgKit.ecall_pre world w_H alayout astate AR ly_stk_lo ly_stk_hi ret_ok as_gp as_tp.
 Let RNG_W := @LeafCgKit.RNG_W world w_H.

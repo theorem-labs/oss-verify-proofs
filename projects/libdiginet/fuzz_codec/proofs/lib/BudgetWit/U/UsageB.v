@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0y.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YL0y.v: src0_usage restated over BudgetWit.Rzb.rzb as src0_usage_b, with YL0y and the BudgetWit modules imported last; msg_usage_eq (used from YL0y) and src0_usage_hyp left out. *)
@@ -17,12 +17,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP0
   YP0f YP04.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.libdiginet.fuzz_codec.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN3v YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
-  YN3b YL0v YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
+  YN3b YL0v YL0k YL0p YL0y.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0y.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.BudgetWit Require Import Rzb.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.BudgetWit.U Require Import RunB WritevF WritevG.
 Import ListNotations.

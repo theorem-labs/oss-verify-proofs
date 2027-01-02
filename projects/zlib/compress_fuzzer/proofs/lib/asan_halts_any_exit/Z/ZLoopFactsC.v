@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ic_inflate_bufC, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Prelim ZApi ZApiL ZHarnessL ZApiC ZHarnessC.
@@ -39,22 +40,6 @@ Proof.
   split; [exact (inflate_INV' (iz_s x) zc Z_NO_FLUSH (wans ok) s' zr HI Hz EP)|].
   split; [exact P1|]. split; [exact P2|].
   intros E. destruct (Q1 E) as (C1 & C2 & _). split; [exact C1| exact C2].
-Qed.
-
-(* A Z_BUF_ERROR return consumed a count in [0, input length] *)
-Lemma ic_inflate_bufC : forall inp (x : istream) aout ok,
-  INV (iz_s x) -> bytes_ok inp -> zlength inp < 2 ^ 32 -> 0 <= aout < 2 ^ 32 ->
-  let '(x', consumed, bs, rc) := zic_inflate inp x aout ok in
-  rc = Z_BUF_ERROR -> 0 <= consumed <= zlength inp.
-Proof.
-  intros inp x aout ok HI Hb Hl Ha. unfold zic_inflate.
-  set (zc := mkZCall inp aout (iz_z x)).
-  assert (Hz : ZC zc) by (unfold ZC, zc; cbn [zc_avail_out zc_input]; repeat split; try lia; exact Hb).
-  pose proof (inflate_p_pure (wans ok) (iz_s x) zc Z_NO_FLUSH (INV_check _ HI)) as EP.
-  destruct (inflate_p (wans ok) (iz_s x) zc Z_NO_FLUSH) as [[s' zr] asked] eqn:EIP. cbn [fst] in EP.
-  pose proof (inflate_m_bufc Z_NO_FLUSH (iz_s x) zc (wans ok) (s', zr) HI Hz EP) as Q.
-  cbn [fst snd iz_s iz_z] in *.
-  exact Q.
 Qed.
 
 Lemma JC_INV : forall x, JC x -> INV (iz_s x).

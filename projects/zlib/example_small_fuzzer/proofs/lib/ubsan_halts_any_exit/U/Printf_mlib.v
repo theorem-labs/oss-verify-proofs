@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   ubsan_halts_any_exit; 5 lemmas that no proof uses are taken out; some files that nothing here uses are no longer
+   loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState Mem Exec ITree Nodes.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Mem OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Nodes.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState Mem Exec ITree Nodes.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Mem OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Nodes.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -52,12 +54,6 @@ Section ImplLaws.
   | teq_ret : forall r, teq (Ret r) (Ret r)
   | teq_vis : forall n k k', (forall x, teq (k x) (k' x)) -> teq (Vis n k) (Vis n k').
 
-  Lemma impl_teq : forall {A} (t t' : itree node A) Q ms, teq t t' -> impl t Q ms -> impl t' Q ms.
-  Proof.
-    intros A t t' Q ms H. revert ms. induction H as [r|n k k' Hk IH]; intros ms Hi; cbn in *.
-    - exact Hi.
-    - eapply evt_mono; [exact Hi|]. intros ms1 [Hat HK]. split; [exact Hat|]. intros rsp. apply IH. apply HK.
-  Qed.
 End ImplLaws.
 
 Section MonadLaws.
@@ -97,14 +93,6 @@ Section MonadLaws.
   Lemma implM_unr_l : forall {A B} (k : A -> M St B) s Q ms, implM (mbind munr k) s Q ms.
   Proof. intros. apply implM_unr. Qed.
 
-  Lemma implM_get_l : forall {B} (k : St -> M St B) s Q ms,
-    implM (k s) s Q ms -> implM (mbind mget k) s Q ms.
-  Proof. intros. exact H. Qed.
-
-  Lemma implM_put_l : forall {B} (s' : St) (k : unit -> M St B) s Q ms,
-    implM (k tt) s' Q ms -> implM (mbind (mput s') k) s Q ms.
-  Proof. intros. exact H. Qed.
-
   Lemma implM_bind_ext : forall {A B} (a : M St A) (f g : A -> M St B) s Q ms,
     (forall x s' ms', implM (f x) s' Q ms' -> implM (g x) s' Q ms') ->
     implM (mbind a f) s Q ms -> implM (mbind a g) s Q ms.
@@ -114,12 +102,6 @@ Section MonadLaws.
     apply Hfg. exact Hx.
   Qed.
 
-  Lemma implM_if_false : forall {A} (c : bool) (x y : M St A) s Q ms,
-    c = false -> implM y s Q ms -> implM (if c then x else y) s Q ms.
-  Proof. intros A c x y s Q ms -> H. exact H. Qed.
-  Lemma implM_if_true : forall {A} (c : bool) (x y : M St A) s Q ms,
-    c = true -> implM x s Q ms -> implM (if c then x else y) s Q ms.
-  Proof. intros A c x y s Q ms -> H. exact H. Qed.
 End MonadLaws.
 
 Ltac massoc :=

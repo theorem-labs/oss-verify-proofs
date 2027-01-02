@@ -164,3 +164,11 @@ assets:
     file: curl-src.MANIFEST.tsv
     bytes: 2349
     sha256: de09e57bbdc7e366fa855993c91886c16860a88aed7dbaa9346a8a7908b28123
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: c0dd863a0f8f307beca7f2ee5cb4d7686a875779
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f

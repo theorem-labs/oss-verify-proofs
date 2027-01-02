@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the closed start-up certificate stated for either CONFIG_RSEQ flag and checked at both, the flag passed to check and init_acs_of_g, over the hand-off states and band join state computed from the run in YB00r.v with the recorded plan renumbered; tra_startup_closed stated over the run's ProcInput and mmap base in place of its separate fields, with the launch premises valid_launch and entry_launch_ok_va in place of entry_stack_fits and the recorded-kernel premise on the run's kernel, SINV0, argH0 and E0 over the input, and the certificate taken at the run's own flag; valid_input's channel-reader conjunct Hrdr passed to tra_startup for cs_ok's new co_rdr field). *)
+(* Modified by Theorem Labs, 2026-12: the certificate startup_cert is checked in the six files YB0qr0.v, YB0qr1.v, YB0q0l.v, YB0q0g.v, YB0q1l.v and YB0q1g.v and joined here by tra_check_from, as in projects/curl/fuzz_bufq/proofs/lib/R/A/AB1m.v; tra_startup_closed keeps its statement. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,39 +20,24 @@ Local Set Warnings "-abstract-large-number".
 Import ListNotations.
 Import AX2. Import AX2S. Import APG. Import APSG. Import APSXG.
 Open Scope Z_scope.
-Definition BFUEL : nat := 400000%nat.
-Definition KC0 : nat := 0%nat.
-Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tra_ranges.
-Lemma IT0_ok : itab_sound TSEGS IT0.
-Proof. apply mk_itab_ranges_sound. Qed.
-Definition hole_le_tra (h1 h2 : nat) : bool := true.
-Definition startup_shape : shape :=
-SCase (EVar 6) 10 (SAlt2 (SAlt2 (SAlt2 (SHole 14) (SHole 15)) (SAlt2 (SAlt2 (SHole 12) (SHole 13)) (SAlt2 (SAlt2 (SHole 10) (SHole 11)) (SAlt2 (SHole 8) (SHole 9))))) (SAlt2 (SAlt2 (SAlt2 (SHole 6) (SHole 7)) (SAlt2 (SHole 4) (SHole 5))) (SAlt2 (SAlt2 (SAlt2 (SHole 2) (SHole 3)) (SAlt2 (SHole 0) (SHole 1))) (SAlt2 (SAlt2 (SHole 42) (SHole 43)) (SAlt2 (SHole 40) (SHole 41))))))
-(SCase (EVar 6) 1802 (SAlt2 (SAlt2 (SAlt2 (SHole 30) (SHole 31)) (SAlt2 (SAlt2 (SHole 28) (SHole 29)) (SAlt2 (SAlt2 (SHole 26) (SHole 27)) (SAlt2 (SHole 24) (SHole 25))))) (SAlt2 (SAlt2 (SAlt2 (SHole 22) (SHole 23)) (SAlt2 (SHole 20) (SHole 21))) (SAlt2 (SAlt2 (SAlt2 (SHole 18) (SHole 19)) (SAlt2 (SHole 16) (SHole 17))) (SAlt2 (SAlt2 (SHole 46) (SHole 47)) (SAlt2 (SHole 44) (SHole 45))))))
-(SAlt2 (SAlt2 (SHole 39) (SAlt2 (SHole 38) (SAlt2 (SHole 37) (SHole 36)))) (SAlt2 (SAlt2 (SHole 35) (SHole 34)) (SAlt2 (SAlt2 (SHole 33) (SHole 32)) (SAlt2 (SHole 49) (SHole 48)))))).
-(* #38: [init_acs_of_g] gained the run's CONFIG_RSEQ flag as its FIRST argument
-   (YA01.v:719, via [init_kn_g] YA01.v:713).  This certificate is closed - no
-   [inp] is in scope here - so it is stated for EITHER value of the flag and
-   discharged at both, the idiom UL0g.v:263 / YL0g.v:261 use for the rseq-indexed
-   closed facts.  The caller instantiates it at the run's own flag below, so
-   [kb_rseq] stays free.
-   #38 (rule 2g): [APG.check] gained the same flag as a section [Variable rz : Z]
-   declared after [LIMIT] (YA0c.v), so it is also the sixth argument of the
-   discharged [check].  The [forall rs] widening already supplies it - the SAME
-   [rs] feeds both positions, so no binder is added and nothing is pinned. *)
-(* At LPS 727298f3 the run's hand-off states and its band join state are spelled by the
-   longer auxv and the [V_G]/[V_GID] variables, so they are no longer the recorded
-   [YB00.HS_tra] / [YB02.JS_tra_band]: [YB00r.v] computes both per flag from the run, and the
-   recorded plan [YB04.startup_plan_tra] is checked renumbered, with that join state in its one
-   [PVia] ([YB00r.startup_plan_tra_r]). *)
-Lemma startup_cert : forall rs : bool,
+From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Export YB0qd.
+From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require YB0qr0 YB0qr1 YB0q0l YB0q0g YB0q1l YB0q1g.
+Lemma startup_cert_root : forall rs : bool,
+check TSEGS IT0 TRA NX0G YA02.LIMIT (APC.rseq_z rs) (XNG TSEGS tra_XN1) XE0 XB0 (HS_root (APC.rseq_z rs)) Nat.eqb KC0 BFUEL FUEL None
+(init_acs_of_g (APC.rseq_z rs) TRA) (root_plan (APC.rseq_z rs)) = COk root_shape.
+Proof. intros [|]; [exact YB0qr1.startup_cert_root | exact YB0qr0.startup_cert_root]. Qed.
+Lemma startup_cert_le : forall rs : bool,
 check TSEGS IT0 TRA NX0G YA02.LIMIT (APC.rseq_z rs) (XNG TSEGS tra_XN1) XE0 XB0 (HS_tra_r (APC.rseq_z rs)) hole_le_tra KC0 BFUEL FUEL None
-(init_acs_of_g (APC.rseq_z rs) TRA) (startup_plan_tra_r (APC.rseq_z rs))
-= COk startup_shape.
-Proof. intros [|]; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
-Lemma startup_live : forall rs : bool, lv (startup_plan_tra_r (APC.rseq_z rs)) = true.
+(band_le (JS_tra_r (APC.rseq_z rs))) YB00rd.cont = COk startup_shape_le.
+Proof. intros [|]; [exact YB0q1l.startup_cert_part | exact YB0q0l.startup_cert_part]. Qed.
+Lemma startup_cert_gt : forall rs : bool,
+check TSEGS IT0 TRA NX0G YA02.LIMIT (APC.rseq_z rs) (XNG TSEGS tra_XN1) XE0 XB0 (HS_tra_r (APC.rseq_z rs)) hole_le_tra KC0 BFUEL FUEL None
+(band_gt (JS_tra_r (APC.rseq_z rs))) YB00rd.cont = COk startup_shape_gt.
+Proof. intros [|]; [exact YB0q1g.startup_cert_part | exact YB0q0g.startup_cert_part]. Qed.
+Lemma startup_live_root : forall rs : bool, lv (root_plan (APC.rseq_z rs)) = true.
 Proof. intros [|]; vm_compute; reflexivity. Qed.
+Lemma startup_live_cont : lv YB00rd.cont = true.
+Proof. vm_compute; reflexivity. Qed.
 #[local] Instance tracert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word.
@@ -81,10 +67,34 @@ srealizes TSEGS (init_config TSEGS Asan.M.init_pc TPH sp brk0 mbase rdraw YA02.L
 inp)
 (sd HOLES t_nil (E0 sp rdraw brk0 inp) FSQ startup_shape).
 Proof.
-exact (tra_startup sp rdraw brk0 mbase inp Hsp Hbrk Hmb Hva Hve Huid Hhw Hlaunch Hlau Hrec Hrdr
-IT0 IT0_ok (HS_tra_r (APC.rseq_z (kb_rseq (in_kernel inp)))) hole_le_tra
-(startup_plan_tra_r (APC.rseq_z (kb_rseq (in_kernel inp)))) startup_shape KC0 BFUEL FUEL
-(startup_cert (kb_rseq (in_kernel inp))) (startup_live (kb_rseq (in_kernel inp)))
-HOLES HOLES_agree HOLES_nil HOLES_le HOLES_sound).
+pose (HOLES_root := fun (h : nat) (E : env) (fs' : Fs.Fs) =>
+sd HOLES t_nil E fs' (if Nat.eqb h 50 then startup_shape_le else startup_shape_gt)).
+assert (Hagree : forall h E E' fs', env_agree NX0G E E' -> HOLES_root h E fs' = HOLES_root h E' fs').
+{ intros h E1 E2 fs' Hag. unfold HOLES_root.
+assert (Hv : shape_vars_lt NX0G (if Nat.eqb h 50 then startup_shape_le else startup_shape_gt) = true)
+by (destruct (Nat.eqb h 50); vm_compute; reflexivity).
+eapply sd_agree; first [exact Hv | eassumption]. }
+assert (Hnil : forall h E fs', HOLES_root h E fs' []).
+{ intros h E1 fs'. unfold HOLES_root. eapply sd_has_nil; first [exact HOLES_nil | exact eq_refl]. }
+assert (Hholes : holes_stmt TSEGS TRA YA02.LIMIT (YA02.TOP sp)
+(HS_root (APC.rseq_z (kb_rseq (in_kernel inp))))
+(SINV0 TRA TPH sp rdraw brk0 mbase inp) (argH0 sp rdraw inp) HOLES_root FSQ).
+{ intros h ch Hh E1 R1 FULL1 model1 HC1. unfold HOLES_root. unfold HS_root in Hh.
+destruct (Nat.eqb h 50) eqn:H50; [injection Hh as <- | destruct (Nat.eqb h 51); [injection Hh as <- | discriminate Hh]].
+- eapply tra_check_from with (cs := band_le (JS_tra_r (APC.rseq_z (kb_rseq (in_kernel inp)))))
+(p := YB00rd.cont) (s := startup_shape_le);
+first [exact IT0_ok | exact (startup_cert_le (kb_rseq (in_kernel inp))) | exact startup_live_cont | exact HC1 | eassumption].
+- eapply tra_check_from with (cs := band_gt (JS_tra_r (APC.rseq_z (kb_rseq (in_kernel inp)))))
+(p := YB00rd.cont) (s := startup_shape_gt);
+first [exact IT0_ok | exact (startup_cert_gt (kb_rseq (in_kernel inp))) | exact startup_live_cont | exact HC1 | eassumption].
+}
+assert (Hsub : forall h' h E fs' tr, Nat.eqb h' h = true -> HOLES_root h' E fs' tr -> HOLES_root h E fs' tr).
+{ intros h' h E1 fs' tr Hh H. apply Nat.eqb_eq in Hh. subst h'. exact H. }
+pose proof (tra_startup sp rdraw brk0 mbase inp Hsp Hbrk Hmb Hva Hve Huid Hhw Hlaunch Hlau Hrec Hrdr
+IT0 IT0_ok (HS_root (APC.rseq_z (kb_rseq (in_kernel inp)))) Nat.eqb
+(root_plan (APC.rseq_z (kb_rseq (in_kernel inp)))) root_shape KC0 BFUEL FUEL
+(startup_cert_root (kb_rseq (in_kernel inp))) (startup_live_root (kb_rseq (in_kernel inp)))
+HOLES_root Hagree Hnil Hsub Hholes) as Hs.
+exact Hs.
 Qed.
 End a.

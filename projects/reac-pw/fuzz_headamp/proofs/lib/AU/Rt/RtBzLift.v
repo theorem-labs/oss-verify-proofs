@@ -14,6 +14,8 @@
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/RtBzLift.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/RtBzLift.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* omx-clap-core/fuzz_manifest's runtime contracts in the donor's form, the generic half.
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:214): the register map is moved with
@@ -47,11 +49,11 @@ Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module LE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module RB := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RB := OSSVerify.Common.Lib.RegisterBridge.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

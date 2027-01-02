@@ -5,6 +5,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/CanKit.v, with its module names changed; 492 of its 559 lines of code are new or changed and 457 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/SrxDeskKit.v, with its module names changed; 401 of its 453 lines of code are new or changed and 507 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/LLVMFuzzerTestOneInput_seg_op4s.v, with its module paths and module names changed; 522 of its 556 lines of code are new or changed and 419 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* LLVMFuzzerTestOneInput_seg_op4coal: proves no function (kind: segment lemma of LLVMFuzzerTestOneInput's walk).
    The segment OP4COAL of the image-A walk of fuzz_transport.asan's LLVMFuzzerTestOneInput
    (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v lc_op4coal_stmt): from the cut SYSJ (+0xe6c) to the cut FIND (+0xee0,
@@ -50,16 +55,17 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TCb TOps.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require QueueFacts SubmitTag.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -466,6 +472,8 @@ Ltac stp L F SIDE :=
         let H' := fresh "HT" in pose proof (tc_mat _ _ _ _ _ _ _ _ _ m _ LW HT0 Hs) as H'; clear HT0 Hs; rename H' into HT
     end ].
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* +0xe8c .. +0x1160: the arms that reach the join +0xe8c (lc_at = Some (-1)) end at WANT. *)
 Lemma oc_nc : forall cx op B1 ly S (W : world segs) R mem md e,
   AR_laws segs B -> lc_base B MT XL RLO RHI cx ->

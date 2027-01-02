@@ -7,6 +7,7 @@
 (* Read from: fuzz_state.asan (omx-clap-core/fuzz_state asan) sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0; unstripped twin sha256 7c4afaee248b8017a370860e6a03a41f552f7666067c565774544e0b8115b23b *)
 (* Modified by Theorem Labs, 2026-10: ml_free gets the trace's length (tr_admit_len) instead of its membership in the universe (C5 model laws). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/BudgetWit/AW/AD27_w.v); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
@@ -268,7 +269,7 @@ set (argv := in_argv inp) in *. set (envp := in_envp inp) in *. set (efn := in_e
 set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) argv envp efn xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* [z_strs] counts down from [ztop], so the old "[z_strs] unfolds to [usp + head]" step is
-   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:665-671). *)
+   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (common/Reusable/YP08.v). *)
 assert (SB : usp <= z_strs ztop argv envp efn
 /\ z_strs ztop argv envp efn + Z.of_nat (total_arg_bytes_nat argv) + Z.of_nat (total_arg_bytes_nat envp)
 + Z.of_nat (length efn) + 1 + 8 = ztop)

@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFl4.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFl4.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-12: made from projects/reac-pw/fuzz_qdisc/proofs/lib/A/AFl4.v at commit theorem-labs/oss-verify-proofs@eedd214b4ade: its walk over an image record (AX/Img.v) in place of tfibsegs and the image's constants, with each computation over the image replaced by a fact of the certificate of AX/UnwW.v. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in three places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -148,6 +151,8 @@ Lemma ra0_range : 0 <= ra0 < 2 ^ 64. Proof. exact (rdword_range _ _ _ _ Hra0). Q
 Lemma sp_range : 0 <= sp < 2 ^ 64. Proof. apply u64_range. Qed.
 Ltac evals := rewrite ?EaT, ?EaC, ?EaTOP, ?EaNFP, ?EaRA, ?E2, ?E10, ?E11, ?E12, ?E1.
 #[local] Abbreviation msU0 :=(mkst regs (Z_to_bv 64 (ai_sym I F_UnwindImpl)) mem (seg_rom segs)).
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0_ok : Forall (region_ok segs E0 m0) (UMEM0 I).
 Proof.
 zone. isyms. pose proof nfp0_range as NR. pose proof ra0_range as RR. pose proof Hpc0 as PR. pose proof sp_range as SR.
@@ -256,6 +261,8 @@ Definition WINX (a : Z) : Prop :=
 Definition WINQ (q a : Z) : Prop := WINX a \/ (q <= a < q + 8).
 Definition WIN (a : Z) : Prop := WINX a \/ (this + 24 <= a < this + 16 + 8 * 30).
 Definition envU (E : env) : Prop := forall k, (k < 35)%nat -> ew E k = ew E0 k.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma windows_WINQ : forall E rs a, envU E -> wsk_ok WSK rs = true -> in_wrange E rs a -> WINQ (bv_unsigned (ew E aQ)) a.
 Proof.
 intros E rs a HE Hb Hw. zone.
@@ -365,6 +372,7 @@ rewrite (ai_rom_off _ IOK (T + t_unwinding) unw_off) in A, B.
 destruct (m' (Z_to_bv 64 (T + t_unwinding))) as [b'|]; [|discriminate B].
 destruct (mem (Z_to_bv 64 (T + t_unwinding))) as [b|]; [|discriminate A]. congruence.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma exit_ok : forall E ms mat acc,
 st_ok segs E (S_X I) (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc -> bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> acc = TR ->
 SRr segs W (mkCfg ms (with_vm_backing (m_vm_lazy md) mat md)) UPOST.
@@ -422,6 +430,8 @@ unfold WINX. clear - Hi Hk IL2 Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z1
 memv_c HS 3%nat 0%nat; [rewrite THIS; reflexivity | cbn [sv_denot]; rewrite (HEk 12%nat ltac:(lia)), E12, unsigned_lit_small, Z.add_0_r by (clear - Z1 Z2 Z17 Z18 Z4; numconst; lia); reflexivity
 | clear - Z1 Z2 Z17 Z18 Z4; numconst; lia].
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma envU_havoc : forall E k ws, envU E -> (35 <= k)%nat -> envU (havoc E k ws).
 Proof. intros E k ws HE Hk n Hn. rewrite ew_havoc_old by lia. exact (HE n Hn). Qed.
 Lemma agree_pd_havoc : forall E k ws, (35 <= k)%nat -> env_agree_pd LT35 PT E (havoc E k ws).
@@ -554,6 +564,7 @@ unfold WIN, WINX. clear - Hi Ha1 Ha2 Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 
 Qed.
 Definition EL (E : env) (nfp ra b sz : Z) (rg : bvmap 5 word) : env :=
 havoc E 35 [Z_to_bv 64 nfp; Z_to_bv 64 ra; Z_to_bv 64 b; Z_to_bv 64 sz; Z_to_bv 64 (this + 16 + 8 * sz); getr rg 16%bv; getr rg 17%bv].
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma reabs_L : forall E ss ms (m : word -> option byte) nfp ra b sz idx e e12 e15,
 st_ok segs E ss (restrict Hd ms) -> envU E -> ls I ss LF0 idx e e12 e15 = true -> ms_mem ms = m ->
 getr (ms_regs ms) 12%bv = Z_to_bv 64 b -> getr (ms_regs ms) 15%bv = Z_to_bv 64 sz ->
@@ -763,6 +774,8 @@ destruct HI as [(IF & IP & IL2 & I0 & IT) | (IF & IP & IL2 & I0 & IT)].
 + intros i Hi. rewrite Hacc in IT. rewrite <- (app_nth1 acc [ra] 0) by (clear - Hi; lia). apply IT. rewrite length_app. cbn. clear - Hi. lia.
 Qed.
 Definition Fr (r : Z * Z * Z) : list Z := match r with (_, ra, _) => if ra =? pc0 then [] else [ra] end.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma firstn_full : forall (acc l : list Z), (length acc = 30)%nat -> firstn 30 (acc ++ l) = acc.
 Proof. intros acc l H. rewrite firstn_app, H, Nat.sub_diag. cbn. rewrite app_nil_r. apply firstn_all2. lia. Qed.
 Lemma firstn_short : forall (acc : list Z), (length acc <= 30)%nat -> firstn 30 (acc ++ []) = acc.
@@ -843,6 +856,7 @@ do_exit HS HE INVa THIS (f_bBs _ _ UF) acc IL2.
 { cbn [sv_denot]. rewrite EZ, Z.add_0_r. reflexivity. }
 symmetry. exact HTR.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma loop_ok : forall rem acc E ms mat,
 st_ok segs E (S_L I) (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc ->
 bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> bv_unsigned (ew E aQ) = this + 16 + 8 * Z.of_nat (length acc) ->

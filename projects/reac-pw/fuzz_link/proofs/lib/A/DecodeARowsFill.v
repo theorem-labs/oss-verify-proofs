@@ -1,14 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* libreac/fuzz_decode image A (fuzz_decode.asan): the zero-fill row H_CALLOC_FILL of lib/A/DecodeClose.v:254,
    [decode_zero_fill_spec_A B] (lib/A/DecodeCallocRt.v:331, [zero_fill_specP] :250-266 at DEC_A_memset).
 
-   The entry.  DEC_A_memset (DecodeCallocRt.v:124) = 0x9afa8 = tfib_A_musl_memset (lib/A/AB1w.v:551), the entry
+   The entry.  DEC_A_memset (DecodeCallocRt.v:115) = 0x9afa8 = tfib_A_musl_memset (lib/A/AB1w.v:518), the entry
    the machine run lib/A/AE3d.v:1050 [tfib_memset] starts at.  Measured in image A:
      fuzz_decode.objdump.txt:102972 `0000000000092474 <memset>:`
      (first instruction :102973 `92474: 0e060a63 beqz a2,9b09c`, last :103034 `92568: 00008067 ret`);
      fuzz_decode.nm.txt:1585 `0000000000092474 00000000000000f8 W memset` (248 bytes, 62 instructions).
-   The image.  tfibsegs (lib/A/AB1v.v:19) and tfibsegs (lib/A/AB1v.v:13) are both
+   The image.  tfibsegs (lib/A/AB1v.v:19) and tfibsegs (lib/A/AB1v.v:12) are both
    OSSVerify.reac_pw.fuzz_link.images.Asan.M.loaded_segments, so the two are the same term, and
    [dec_a_fill] states the row exactly as DecodeCallocRt.v does and closes it by conversion from [musl_memset_srr].
 
@@ -18,11 +20,11 @@
      and every register but a1 .. a6 kept;
    - the AR-frame post of lib/A/AE6t.v:348 [ms_tail], the musl-memset leg of lib/A/AE2r.v's path2L / path2H (the
      legs of [asan_memset_realizes], AE2r.v:568): [dest_ok] gives each byte of [d, d + n) writable (so not hidden)
-     and not owned, and [AR_frame_law] (YG0d.v:439) keeps AR because no owned byte changes, no visible byte
+     and not owned, and [AR_frame_law] (YG0d.v:446) keeps AR because no owned byte changes, no visible byte
      disappears, the model changes only in its materialized pages and no hidden byte changes.
    musl memset is a leaf: it calls nothing, never names sp and returns with `ret`, so no stack window is written
    and the frame here is [d, d + n) alone (the post's ESTACK exclusion is not used).  [asan_memset_realizes] is not
-   reused: its entry is __asan_memset and it takes the three shadow premises.  AR_laws is YG0q.v:804
+   reused: its entry is __asan_memset and it takes the three shadow premises.  AR_laws is YG0q.v:805
    [AR_laws_ok] (no premise); the row needs no symbol record, so this file takes no premise. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

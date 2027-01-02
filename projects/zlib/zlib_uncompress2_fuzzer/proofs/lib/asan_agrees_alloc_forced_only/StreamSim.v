@@ -1,7 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(** * Common.StreamSim — reusable star-semantics infrastructure for binaries
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentences load AS/CatSim.v, AS/ExitSim.v and
+   AS/SimInv.v in place of CatSim.v, ExitSim.v and SimInv.v, which are deleted; each AS/ file differs from the deleted
+   file of the same name only in a comment and, for CatSim and ExitSim, in loading the AS/ files of this group; lia's
+   entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires); Proof using lines
+   that clear unused section variables on 17 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name that could also mean another module has more of its path in front; lines that got too long are
+   broken; 6 comments are reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/StreamSim.v, SHA-256
+   143a8b00e60c37b8e8580d752aa551ecd9d914f6b7b9f025a0782417837eebf9; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+(** * StreamSim — reusable star-semantics infrastructure for binaries
       that loop { n = read(0, buf, cnt); if n <= 0 exit(0); write(1, buf, n) }
       with a single cnt-byte buffer (streamcat).
 
@@ -19,7 +33,7 @@
     - fd/channel 0 and 1 are spelled [Z_to_bv 64 0] / [Z_to_bv 64 1]
       (the [init_model] spelling);
     - the chunk size is [cnt : word] with the hypothesis
-      [(0 < bv_unsigned cnt)%Z]; block-length bounds are [Z] comparisons
+      [(0 < bv_unsigned cnt <= rw_bytes_max)%Z]; block-length bounds are [Z] comparisons
       over [Z.of_nat (length bs)] and [bv_unsigned cnt];
     - block clauses are typed away by [byte = bv 8] ([block_ok] is
       2 conjuncts).
@@ -63,7 +77,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Fs.ReadWrite.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import SimInv ExitSim CatSim WallSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+Import AsanTraceLemmas_Writes.SimInv AsanTraceLemmas_Writes.ExitSim AsanTraceLemmas_Writes.CatSim. From
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import WallSim.
 
 Import ListNotations.
 Open Scope bv_scope.
@@ -72,9 +88,8 @@ Open Scope bv_scope.
 (* Syscall-input decoding facts (in addition to ExitSim/CatSim's).            *)
 (* ========================================================================= *)
 
-Lemma in_arg1_sys_input : forall segs ms x8,
-  in_arg (sys_input segs ms x8) 1 = ms_gpr ms 1.
-Proof. reflexivity. Qed.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(asan_agrees_alloc_forced_only.PropExec.lia_noncert).
 
 (** Which arm answers this number, on the SPEC side.  [syscall_spec] is
     [dispatch spec_table], so fixing the number settles the table lookup by
@@ -92,10 +107,6 @@ Proof.
   change (in_sysno (sys_input segs ms x8)) with x8.
   rewrite Hno. reflexivity.
 Qed.
-
-Lemma in_arg2_sys_input : forall segs ms x8,
-  in_arg (sys_input segs ms x8) 2 = ms_gpr ms 2.
-Proof. reflexivity. Qed.
 
 Lemma in_wmem_sys_input : forall segs ms x8,
   in_wmem (sys_input segs ms x8) = ms_writable_byte segs ms.
@@ -116,13 +127,7 @@ Qed.
 (* Model helpers.                                                             *)
 (* ========================================================================= *)
 
-Lemma m_fs_with_stdin : forall s m, m_fs (with_stdin s m) = m_fs m.
-Proof. reflexivity. Qed.
-
 Lemma m_halted_with_stdin : forall s m, m_halted (with_stdin s m) = m_halted m.
-Proof. reflexivity. Qed.
-
-Lemma m_fds_with_stdin : forall s m, m_fds (with_stdin s m) = m_fds m.
 Proof. reflexivity. Qed.
 
 Lemma m_vm_lazy_with_stdin : forall s m,
@@ -163,9 +168,6 @@ Proof.
   split; [exact H0 | split; [exact H1 | split; assumption]].
 Qed.
 
-Lemma M_loop_fd1chan : forall model, M_loop model -> fd1chan model.
-Proof. intros model (H0 & H1 & Hh & Hlazy). exact H1. Qed.
-
 (* ========================================================================= *)
 (* The writable-view range check, reduced to a vm_compute-able boolean over   *)
 (* the static segment image.  [ms_writable_byte] consults the writable        *)
@@ -194,46 +196,15 @@ Fixpoint wseg_ok (segs : list Segment) (a : word) (n : nat) : bool :=
       end
   end.
 
-Lemma wseg_ok_read_aux : forall segs n a ms,
-  wseg_ok segs a n = true ->
-  exists w, read_bytes_aux (ms_writable_byte segs ms) a n = Some w.
-Proof.
-  intros segs n; induction n as [|n IH]; intros a ms H.
-  - exists []. reflexivity.
-  - cbn [wseg_ok] in H.
-    destruct (find_segment segs (bv_unsigned a) 1) as [seg|] eqn:Hseg; [|discriminate].
-    apply andb_true_iff in H as [H Hrec].
-    apply andb_true_iff in H as [Hwr Hbyte].
-    destruct (segment_byte_at (seg_bytes seg)
-                (Z.to_N (bv_unsigned a - Z.of_N (seg_base seg)))) as [b|] eqn:Hb;
-      [|discriminate].
-    destruct (IH (a + 1) ms Hrec) as [w Hw].
-    cbn [read_bytes_aux].
-    assert (Hdef : exists b0, ms_writable_byte segs ms a = Some b0).
-    { unfold ms_writable_byte, wview. destruct (ms_mem ms a) as [b'|].
-      - eexists; reflexivity.
-      - rewrite Hseg, Hwr, Hb. eexists; reflexivity. }
-    destruct Hdef as [b0 Hb0]. rewrite Hb0, Hw. eexists; reflexivity.
-Qed.
-
-Lemma wseg_ok_wdef : forall segs (a len : word) ms,
-  wseg_ok segs a (word_to_nat len) = true ->
-  exists w, read_bytes_map (ms_writable_byte segs ms) a len = Some w.
-Proof.
-  intros segs a len ms H. rewrite read_bytes_map_eq.
-  apply wseg_ok_read_aux. exact H.
-Qed.
-
 (* ========================================================================= *)
 (* Channel-read spec facts (fd 0, count [cnt]), through the verified checker. *)
-(* Parameterized over the chunk count [cnt] (audit 1.1/3.1): every consumer  *)
-(* (StreamSim's own loop shape below, DrainSim's 1024-byte shape, ...)       *)
-(* instantiates [cnt] directly instead of re-proving this family.            *)
-(* [Hcnt : (0 < bv_unsigned cnt)%Z] is needed only to discharge              *)
+(* Parameterized over the chunk count [cnt]: every consumer                  *)
+(* (StreamSim's own loop below and DrainSim's) applies this family at its    *)
+(* own [cnt].  [Hcnt : (0 < bv_unsigned cnt <= rw_bytes_max)%Z] gives        *)
+(* [rw_count_clamp cnt = bv_unsigned cnt] (rw_count_clamp_of_rw) and         *)
 (* [w_is0 cnt = false] (a literal fact when [cnt] is a numeral, but not      *)
 (* definitionally so for an abstract [cnt]).  The pending syscall number is  *)
 (* Z-characterized ([bv_unsigned x8 = 63%Z], the dispatcher's test).         *)
-(*                                                                          *)
 (* Which bytes a read delivers is fixed by the model's remaining input      *)
 (* stream [m_stdin]: the two shapes below are end-of-input                  *)
 (* ([m_stdin = IEof], return 0) and deliver-the-[length bs]-byte-prefix of  *)
@@ -621,18 +592,6 @@ Inductive chunks (cnt : word) : InputStream -> list (list byte) -> InputStream -
     chunks cnt (snd (stream_take s (length bs))) blocks s'' ->
     chunks cnt s (bs :: blocks) s''.
 
-(** Chunkings compose and decompose along list concatenation — used by
-    consumers (DrainSim) that need to talk about "the blocks before the
-    last one". *)
-Lemma chunks_app : forall cnt s l1 s1 l2 s2,
-  chunks cnt s l1 s1 -> chunks cnt s1 l2 s2 -> chunks cnt s (l1 ++ l2) s2.
-Proof.
-  intros cnt s l1 s1 l2 s2 H1; revert l2 s2.
-  induction H1 as [s | s bs blocks s'' Hlo Hhi Hpre HC IH];
-    intros l2 s2 H2; cbn [app]; [exact H2|].
-  eapply chunks_cons; eauto.
-Qed.
-
 Lemma chunks_split : forall cnt l1 l2 s s2,
   chunks cnt s (l1 ++ l2) s2 ->
   exists s1, chunks cnt s l1 s1 /\ chunks cnt s1 l2 s2.
@@ -778,24 +737,11 @@ Definition ReadPend (ms : machine_state) : Prop :=
      to_wr bs (advance_past_svc (apply_effect ms
         (mkEffect (len_word bs) [(buf, bs)] [])))).
 
-(** Straight line of instructions to a read-pending state. *)
-(** The [to_wr] analogue of [msteps_to_rd] below: prepend a straight-line
-    run to a write-pending derivation.  This is what lets a caller reach
-    the echo write through a PROVED [msteps] — e.g. the one a
-    [Common/Hoare.v] triple yields via [triple_msteps] — instead of
-    stepping the instructions in the [to_wr] derivation itself. *)
-Lemma msteps_to_wr : forall bs ms ms',
-  msteps segs ms ms' -> to_wr bs ms' -> to_wr bs ms.
-Proof.
-  intros bs ms ms' H; induction H; [auto|].
-  intro Hwr. eapply twr_step; eauto.
-Qed.
-
 (** A write phase IS a write-all tail derivation (the [to_wr] instruction
     prefix becomes [twt_step]s in front of the [to_wall] node). *)
 Lemma to_wr_wall_tail : forall bs ms,
   to_wr bs ms -> to_wall_tail segs (Z_to_bv 64 1) ms bs lh_next.
-Proof.
+Proof using segs LH. ltac2:(PinC.pin_clear [@segs; @LH]).
   intros bs ms H; induction H as [ms HWP | ms ms' Hsvc Hstep Hwr IH].
   - destruct HWP as [Hnb Hw]. apply twt_more; assumption.
   - eapply twt_step; eauto.
@@ -810,7 +756,7 @@ Inductive to_rd : machine_state -> Prop :=
 
 Lemma msteps_to_rd : forall ms ms',
   msteps segs ms ms' -> to_rd ms' -> to_rd ms.
-Proof.
+Proof using segs LH cnt. ltac2:(PinC.pin_clear [@segs; @LH; @cnt]).
   intros ms ms' H; induction H; [auto|].
   intro Hrd. eapply trd_step; eauto.
 Qed.
@@ -819,7 +765,7 @@ Qed.
 Hypothesis H_LH : forall ms, LH ms -> to_rd ms.
 
 Lemma lh_next_to_rd : forall ms, lh_next ms -> to_rd ms.
-Proof.
+Proof using segs LH cnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @H_LH]).
   intros ms (ms' & Hm & HL). eapply msteps_to_rd; [exact Hm | apply H_LH, HL].
 Qed.
 
@@ -831,28 +777,12 @@ Lemma to_rd_star : forall ms model,
   m_halted model = None -> m_vm_lazy model = [] -> to_rd ms ->
   exists msR, ReadPend msR /\
     star segs (mkCfg ms model) [] (mkCfg msR model).
-Proof.
+Proof using segs LH cnt. ltac2:(PinC.pin_clear [@segs; @LH; @cnt]).
   intros ms model Hh Hlazy Hrd.
   induction Hrd as [ms HRP | ms ms' Hsvc Hstep Hrd IH].
   - exists ms. split; [exact HRP | apply star_refl].
   - destruct IH as (msR & HRP & Hstar).
     exists msR. split; [exact HRP|].
-    change ([] : list event) with (([] : list event) ++ []).
-    eapply star_step; [apply (sstep_instr segs ms model ms' model) | exact Hstar];
-      try assumption.
-    rewrite (mi_account_step_no_lazy segs ms model Hlazy), Hstep. reflexivity.
-Qed.
-
-Lemma to_wr_star : forall bs ms model,
-  m_halted model = None -> m_vm_lazy model = [] -> to_wr bs ms ->
-  exists msW, WrPend bs msW /\
-    star segs (mkCfg ms model) [] (mkCfg msW model).
-Proof.
-  intros bs ms model Hh Hlazy Hwr.
-  induction Hwr as [ms HWP | ms ms' Hsvc Hstep Hwr IH].
-  - exists ms. split; [exact HWP | apply star_refl].
-  - destruct IH as (msW & HWP & Hstar).
-    exists msW. split; [exact HWP|].
     change ([] : list event) with (([] : list event) ++ []).
     eapply star_step; [apply (sstep_instr segs ms model ms' model) | exact Hstar];
       try assumption.
@@ -869,7 +799,7 @@ Lemma stream_star_admits : forall s blocks s',
   M_loop model -> m_stdin model = s -> to_rd ms ->
   exists c, star segs (mkCfg ms model)
               (flat_map iter_ev blocks ++ eof_tail s' (m_fs model)) c.
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros s blocks s' HC.
   induction HC as [s | s bs blocks s'' Hlo Hhi Hpre HC IH];
     intros ms model HM Hst Hrd; pose proof HM as (Hfd0 & Hfd1 & Hh & Hlazy).
@@ -970,7 +900,7 @@ Lemma star_loop_only : forall c0 tr c', star segs c0 tr c' ->
        is_prefix tr (map (WriteEv (Z_to_bv 64 1)) bs
                        ++ flat_map iter_ev blocks
                        ++ eof_tail s' (m_fs model))).
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros c0 tr c' Hstar.
   induction Hstar as [c | c1 evs c2 tr2 c3 Hss Hstar IH];
     intros ms model Heq HM; subst.
@@ -1070,7 +1000,7 @@ Definition sinv (c : config) : Prop :=
 
 Lemma sinv_step : forall c evs c',
   sinv c -> sstep segs c evs (SNext c') -> sinv c'.
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros [ms model] evs [ms' model'] Hinv Hss.
   destruct Hinv as [[HM Hphase] | Hop]; cbn [cfg_ms cfg_model] in *.
   - pose proof HM as (Hfd0 & Hfd1 & Hh & Hlazy).
@@ -1127,7 +1057,7 @@ Proof.
 Qed.
 
 Lemma sinv_no_error : forall c evs, sinv c -> ~ sstep segs c evs SError.
-Proof.
+Proof using segs LH cnt Hcnt. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt]).
   intros [ms model] evs Hinv Hss.
   destruct Hinv as [[HM Hphase] | Hop]; cbn [cfg_ms cfg_model] in *.
   - pose proof HM as (Hfd0 & Hfd1 & Hh & Hlazy).
@@ -1151,12 +1081,9 @@ Proof.
   - eapply on_path_no_error; eauto.
 Qed.
 
-Lemma star_sinv : forall c tr c', sinv c -> star segs c tr c' -> sinv c'.
-Proof. exact (star_inv segs sinv sinv_step). Qed.
-
 Lemma to_rd_no_error : forall ms model,
   M_loop model -> to_rd ms -> ~ reaches_error segs (mkCfg ms model).
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros ms model HM Hrd.
   apply (inv_no_reaches_error segs sinv sinv_step sinv_no_error).
   left; cbn; auto.
@@ -1173,7 +1100,7 @@ Lemma stream_obs_iff : forall pc ph sp brk0 mb rnd lim inp,
   in_channel_reader inp = true ->
   forall tr, obs_trace segs (init_config segs pc ph sp brk0 mb rnd lim inp) tr
              <-> stream_traces cnt (in_fs inp) (in_stdin inp) tr.
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros pc ph sp brk0 mb rnd lim inp Hrd Hrdr tr.
   set (fs0 := in_fs inp) in *; set (stdin0 := in_stdin inp) in *.
   unfold init_config.
@@ -1203,54 +1130,9 @@ Lemma stream_no_error : forall pc ph sp brk0 mb rnd lim inp,
   to_rd (init_machine_state segs pc ph sp mb rnd inp) ->
   in_channel_reader inp = true ->
   ~ reaches_error segs (init_config segs pc ph sp brk0 mb rnd lim inp).
-Proof.
+Proof using segs LH cnt Hcnt H_LH. ltac2:(PinC.pin_clear [@segs; @LH; @cnt; @Hcnt; @H_LH]).
   intros pc ph sp brk0 mb rnd lim inp Hrd Hrdr.
   apply to_rd_no_error; [apply init_M_loop; exact Hrdr | exact Hrd].
-Qed.
-
-(* ------------------------------------------------------------------------- *)
-(* The omni reading.  A stream loop need not terminate (the input stream is  *)
-(* coinductive), so its judgments are the coinductive pair: the loop         *)
-(* invariant IS a proof of [OmniRun.coexec … never_errors], by coinduction   *)
-(* along [sinv_step] and with no [Run.star] in sight, and the trace          *)
-(* characterisation is the prefix judgment [OmniRun.cosafe].                 *)
-(* ------------------------------------------------------------------------- *)
-
-Lemma to_rd_coexec : forall ms model,
-  M_loop model -> to_rd ms -> OmniRun.coexec segs (mkCfg ms model) never_errors.
-Proof.
-  intros ms model HM Hrd.
-  apply (inv_coexec segs sinv sinv_step sinv_no_error). left; cbn; auto.
-Qed.
-
-(** Stated at the CONFIGURATION rather than at [omni_corun], because
-    [omni_corun] reads [Run.run_segments] of the image's segments while
-    this section is parameterised by one segment list.  The callers
-    below instantiate [segs] at [run_segments …], which is what
-    [omni_corun] unfolds to. *)
-Lemma stream_omni_corun : forall pc ph sp brk0 mb rnd lim inp,
-  to_rd (init_machine_state segs pc ph sp mb rnd inp) ->
-  in_channel_reader inp = true ->
-  OmniRun.coexec segs (init_config segs pc ph sp brk0 mb rnd lim inp) never_errors.
-Proof.
-  intros pc ph sp brk0 mb rnd lim inp Hrd Hrdr. unfold init_config.
-  set (model0 := with_vdso (Vdso.vdso_run_init (ed_vdso rnd))
-                   (init_model (segments_reserved segs) brk0 mb sp lim inp)) in *.
-  assert (HM0 : M_loop model0)
-    by exact (init_M_loop (segments_reserved segs) brk0 mb sp lim inp Hrdr).
-  apply to_rd_coexec; [exact HM0 | exact Hrd].
-Qed.
-
-Lemma stream_omni_cosafe : forall pc ph sp brk0 mb rnd lim inp,
-  to_rd (init_machine_state segs pc ph sp mb rnd inp) ->
-  in_channel_reader inp = true ->
-  OmniRun.cosafe segs (init_config segs pc ph sp brk0 mb rnd lim inp)
-    (stream_traces cnt (in_fs inp) (in_stdin inp)).
-Proof.
-  intros pc ph sp brk0 mb rnd lim inp Hrd Hrdr.
-  apply cosafe_obs_iff.
-  - intros t t' Ht Hp. eapply stream_traces_prefix_closed; eauto.
-  - intros tr Hobs. apply (stream_obs_iff pc ph sp brk0 mb rnd lim inp Hrd Hrdr). exact Hobs.
 Qed.
 
 End Loop.
@@ -1261,37 +1143,6 @@ End Loop.
 (* equivalent — ON THE SAME INPUT STREAM, which is what the theorem shape     *)
 (* quantifies over.                                                          *)
 (* ========================================================================= *)
-
-(** The omni equivalence of two stream loops on the same input stream,
-    at the two role budgets, on a launch with a reader on stdout. *)
-Lemma stream_omni_strong_equiv :
-  forall cnt : word, (0 < bv_unsigned cnt <= rw_bytes_max)%Z ->
-  forall source_segs rLH rpc rph rsp rbrk rmb rrnd target_segs aLH apc aph asp abrk amb arnd inp,
-  (forall ms, rLH ms -> to_rd (run_segments source_segs inp rsp rmb) rLH cnt ms) ->
-  (forall ms, aLH ms -> to_rd (run_segments target_segs inp asp amb) aLH cnt ms) ->
-  to_rd (run_segments source_segs inp rsp rmb) rLH cnt
-    (init_machine_state (run_segments source_segs inp rsp rmb) rpc rph rsp rmb rrnd inp) ->
-  to_rd (run_segments target_segs inp asp amb) aLH cnt
-    (init_machine_state (run_segments target_segs inp asp amb) apc aph asp amb arnd inp) ->
-  in_channel_reader inp = true ->
-  omni_strong_equiv (mkImage source_segs rpc rph) (mkImage target_segs apc aph)
-                    (mkEntry rsp rbrk rmb rrnd) (mkEntry asp abrk amb arnd) inp.
-Proof.
-  intros cnt Hcnt source_segs rLH rpc rph rsp rbrk rmb rrnd target_segs aLH apc aph asp abrk amb arnd
-         inp HrLH HaLH Hr Ha Hrdr.
-  split.
-  { cbn [img_segments].
-    eapply coexec_conseq;
-      [exact (stream_omni_corun (run_segments source_segs inp rsp rmb) rLH cnt Hcnt HrLH
-                rpc rph rsp rbrk rmb rrnd
-                source_alloc_limit inp Hr Hrdr) | apply never_errors_covered]. }
-  right. split.
-  - apply trace_equiv_iff_omni. intro tr. cbn.
-    rewrite (stream_obs_iff (run_segments source_segs inp rsp rmb) rLH cnt Hcnt HrLH rpc rph rsp rbrk rmb rrnd source_alloc_limit inp Hr Hrdr tr).
-    rewrite (stream_obs_iff (run_segments target_segs inp asp amb) aLH cnt Hcnt HaLH apc aph asp abrk amb arnd target_alloc_limit inp Ha Hrdr tr).
-    reflexivity.
-  - exact (stream_omni_corun (run_segments target_segs inp asp amb) aLH cnt Hcnt HaLH apc aph asp abrk amb arnd target_alloc_limit inp Ha Hrdr).
-Qed.
 
 Lemma stream_strong_equiv :
   forall cnt : word, (0 < bv_unsigned cnt <= rw_bytes_max)%Z ->

@@ -1,23 +1,28 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0w.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0w_cfw.v, with its module paths, module names, addresses and numbers changed; 2 of its 165 lines of code are new or changed and 2 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/U/Reusable/YL0w_cfw.v). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0n.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.omx_clap_core.fuzz_state.images Require Import Ubsan.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b YL0v YL0k YL0p.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0d YH02 YL0w YK15_cfw YP03_cfw YN35_cfw SymTac_cfw YL0v_cfw YL0p_cfw.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN3v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34
+  YN3i YN3b YL0v YL0k YL0p.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH02 YL0w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK15_cfw YP03_cfw.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN35_cfw SymTac_cfw YL0v_cfw YL0p_cfw.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

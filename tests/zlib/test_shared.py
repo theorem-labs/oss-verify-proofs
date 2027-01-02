@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import contextlib
 import io
 import tempfile
 import unittest
@@ -99,14 +100,14 @@ class SharedContracts(unittest.TestCase):
 
     def test_client_and_codec_contracts(self):
         self.library("compress_fuzzer")
-        self.library("zlib_uncompress2_fuzzer")
         self.library("zlib_uncompress_fuzzer")
+        self.library("zlib_uncompress2_fuzzer")
         for owner, name in (
             ("api-driver", "Framework/Client.v"),
             ("compress_fuzzer", "Framework/Permission.v"),
             ("compress_fuzzer", "Stream/Codec.v"),
-            ("zlib_uncompress2_fuzzer", "Framework/Regions.v"),
-            ("zlib_uncompress2_fuzzer", "Stream/Decode.v"),
+            ("zlib_uncompress_fuzzer", "Framework/Regions.v"),
+            ("zlib_uncompress_fuzzer", "Stream/Decode.v"),
         ):
             src = self.root / owner / "proofs/lib/Contracts" / name
             dst = self.contracts / name
@@ -186,7 +187,7 @@ class SharedContracts(unittest.TestCase):
         for module, unit, owner, before, after in [
             ("Crc/Spec.v", "minigzip_fuzzer", "gzio_fuzzer",
              b"asan_agrees_alloc_forced_only.Z", b"ubsan_halts_any_exit.Z"),
-            ("Memory/Spec.v", "zlib_uncompress3_fuzzer", "zlib_uncompress2_fuzzer",
+            ("Memory/Spec.v", "zlib_uncompress3_fuzzer", "zlib_uncompress_fuzzer",
              b"plain_halts_any_exit", b"ubsan_agrees_alloc_forced_only"),
         ]:
             with self.subTest(module=module):
@@ -199,9 +200,29 @@ class SharedContracts(unittest.TestCase):
                 )
 
     def test_missing_core_fails(self):
+        for name in ("Checksum/Spec.v", "Framework/Spatial.v"):
+            with self.subTest(name=name):
+                original = (self.contracts / name).read_bytes()
+                (self.contracts / name).unlink()
+                with self.assertRaises(FileNotFoundError):
+                    check(self.root, self.out)
+                (self.contracts / name).write_bytes(original)
+
+    def test_a_library_in_the_form_of_checksum_fuzzer_is_left_out(self):
+        self.library("zlib_uncompress2_fuzzer")
+        (self.contracts / "Checksum/Spec.v").write_text("Require Old.\n")
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            self.assertEqual(check(self.root, self.out), (6, 1))
+        self.assertEqual(said.getvalue(), "")
         (self.contracts / "Framework/Spatial.v").unlink()
-        with self.assertRaises(FileNotFoundError):
-            check(self.root, self.out)
+        (self.contracts / "Checksum/Spec.v").unlink()
+        (self.root / "checksum_fuzzer/proofs/lib").mkdir(parents=True)
+        self.out.truncate(0)
+        with contextlib.redirect_stderr(said):
+            self.assertEqual(check(self.root, self.out), (4, 0))
+        self.assertEqual(said.getvalue(), "left out, with no Contracts/ file of Framework/Spatial.v, "
+                                          "Checksum/Spec.v: checksum_fuzzer, zlib_uncompress2_fuzzer\n")
 
     def test_replay_on_either_side_is_untouched(self):
         for unit in ("api-driver", "sysfail_fuzzer"):

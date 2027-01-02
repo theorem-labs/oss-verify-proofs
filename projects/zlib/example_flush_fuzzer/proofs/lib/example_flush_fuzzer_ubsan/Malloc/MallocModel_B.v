@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma activate_group_eq, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
@@ -21,11 +22,6 @@ Definition act_of (st : mstate) (a : aptr) : Z :=
   match m_mem (get_meta_rec st a) with
   | Some _ => mask_upto (group_active_idx st (default (0%N, -1) (m_mem (get_meta_rec st a))))
   | None => 0 end.
-
-Lemma activate_group_eq {R} a st (k : mstate -> Z -> M R) bail :
-  m_avail (get_meta_rec st a) = 0 ->
-  activate_group a st k bail = k (act_st st a (act_of st a)) (Z.land (m_freed (get_meta_rec st a)) (act_of st a)).
-Proof. intros H. unfold activate_group, guard, act_of, act_st. rewrite H. reflexivity. Qed.
 
 Definition deq_mid (h : lhead) (g : aptr) (st : mstate) : mstate :=
   let mr := get_meta_rec st g in

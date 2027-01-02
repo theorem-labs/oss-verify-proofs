@@ -1,23 +1,27 @@
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Z_deflate.v,
+   SHA-256 605dd4b09b06f2c0c0010af7d1d2b2dd25133b4f45a9f93effcd5faa16c5a410, with the same code but for load lines; some
+   files that nothing here uses are no longer loaded; comments that say nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr Frame Mem MState.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.MallocP Require Import RMallocRep.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prelim ZApi ZHarness ZInst Stdio.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Zlib_iface Z_kit Z_dview Z_drep Z_dkit Z_zrd Z_trees_iface Z_defl_iface Z_defl_path Z_defl Z_slow Z_dinit_kit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall BoundPat ZApiInst ZApiOk ZTaint ZPat.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Zlib_iface Z_kit
+  Z_dview Z_drep Z_dkit Z_zrd Z_trees_iface Z_defl_iface Z_defl_path Z_slow Z_dinit_kit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState
+  Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall BoundPat ZApiInst ZApiOk
+  ZTaint.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation wq := (Z_to_bv 64).
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Lemma upd_nat_app : forall (pre post : list Z) x b, upd_nat (pre ++ x :: post) (length pre) b = pre ++ b :: post.
 Proof. induction pre as [|a pre IH]; intros post x b; cbn; [reflexivity| rewrite IH; reflexivity]. Qed.
@@ -59,9 +63,6 @@ Proof.
   rewrite nth_error_app2 by lia. rewrite L1, nth_error_skipn. f_equal. lia.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
 Section PURE.
   Variables (sa : deflate_state) (d : list Z) (x : dstream) (ai ao flush : Z).
   Hypothesis DR : DREL sa x.
@@ -77,14 +78,8 @@ Section PURE.
   Definition czc : ZCall := zd_zcall d x ai ao.
   Definition cd0 : deflate_state := set_strm sa (cstrm_of_call czc).
 
-  (* [comment removed for export] *)
-
-  (* [comment removed for export] *)
-
 End PURE.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Definition dl_io (L : dlay) (ni no : Z) : dlay := Z_drep.mkDL (dl_S L) (dl_As L) (dl_Aw L) (dl_Ap L) (dl_Ah L) (dl_Ab L) ni no.
 
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
@@ -104,7 +99,6 @@ Proof.
   destruct Hlay. constructor; cbn [dl_S dl_As dl_Aw dl_Ap dl_Ah dl_Ab] in *; assumption.
 Qed.
 
-(* [comment removed for export] *)
 Lemma munch_shrink : forall W W' (m m' : mem), munch W m m' -> (forall x : word, outside W' (bv_unsigned x) -> outside W (bv_unsigned x) \/ m' x = m x) -> munch W' m m'.
 Proof. intros W W' m m' MU H x Hx. destruct (H x Hx) as [O|E]; [exact (MU x O)| exact E]. Qed.
 

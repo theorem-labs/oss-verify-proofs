@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma u2_trip_buf, which no proof uses, is taken out; files that nothing
+   here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim ZApi ZHarness ZApiL ZHarnessL ZApiC ZHarnessC ZInstC.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require ZIface ZApiInst ZApiInstC ZApiOk ZApiOkC ZLoopFactsC InflateCallsC RefZApi RefInflateSafeD.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Zc_kit Zc_drc Zc_itout.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Zc_drc Zc_itout.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -97,29 +99,4 @@ Proof.
     split; [exact R'| split; [exact UI'| split; [exact UT'| cbn [u2_is]; exact TR]]].
   - intros x' err E. destruct (u_step_ok (zlength src - tin) (dlen - tout) consumed bs rc) eqn:OK; [| discriminate E].
     destruct (Z.eqb_spec rc Z_OK) as [RC|RC]; [discriminate E|]. injection E as <- <-. split; [reflexivity| split; [reflexivity| exact RC]].
-Qed.
-
-(* On a Z_BUF_ERROR return the consumed count is in range (u2_end's B4) *)
-Lemma u2_trip_buf : forall dlen src x ok, 0 < dlen <= ZBC_MAX -> zlength src <= ZBC_MAX -> U2I dlen src x ->
-  let '(is', consumed, bs, rc) := ic_inflate zc (zdrop (u2_tin x) src) (u2_is zc x) (dlen - u2_tout x) ok in
-  rc = Z_BUF_ERROR -> 0 <= consumed <= zlength src - u2_tin x.
-Proof.
-  intros dlen src x ok HD HS UX.
-  pose proof (U2I_shape dlen src x UX) as SH. cbv zeta in SH. destruct SH as (TIN0 & TINS & EREST & TOUT & SUM & LA & LO & AIN0 & LEN0 & SUMI & AOUT0 & LEFT0 & RESTF & TO64).
-  unfold U2I, u2_tout, u2_tin in *. cbv delta [the_zapiC] in *.
-  pose proof UX as (R & UI0 & UT0 & _).
-  change (@ZIface.zlength) with (@Prelim.zlength) in *. change (@ZIface.zfirstn Z) with (@Prelim.ztake) in *. change (@ZIface.zskipn Z) with (@Prelim.zdrop) in *.
-  set (tin := ZIface.zs_total_in (ZApiInst.iz_z (u2_is ZApiInstC.zinstC x))) in *.
-  set (tout := ZIface.zs_total_out (ZApiInst.iz_z (u2_is ZApiInstC.zinstC x))) in *.
-  cbn [ic_inflate ZApiInstC.zinstC] in *.
-  pose proof UI0 as (HJ & HB & _).
-  assert (HI : RefInflateSafeD.INV (ZApiInst.iz_s (u2_is _ x))) by (apply ZLoopFactsC.JC_INV; exact HJ).
-  assert (HBi : RefZApi.bytes_ok (zdrop tin src)).
-  { unfold RefZApi.bytes_ok. change (@Prelim.zdrop) with (@ZIface.zskipn Z) in *. rewrite EREST in RESTF. exact RESTF. }
-  assert (LIN : zlength (zdrop tin src) = zlength src - tin) by (unfold zdrop, zlength in *; rewrite length_skipn; lia).
-  assert (LIN' : ZIface.zlength (zdrop tin src) = zlength src - tin) by exact LIN.
-  unfold ZBC_MAX, ZC_MAX in HD, HS.
-  pose proof (ZLoopFactsC.ic_inflate_bufC (zdrop tin src) (u2_is _ x) (dlen - tout) ok HI HBi ltac:(change (@ZIface.zlength) with (@Prelim.zlength); lia) ltac:(lia)) as CB.
-  destruct (ZApiInstC.zic_inflate (zdrop tin src) (u2_is _ x) (dlen - tout) ok) as [[[is' consumed] bs] rc].
-  intros EB. pose proof (CB EB) as CB2. try change (@ZIface.zlength) with (@Prelim.zlength) in CB2. lia.
 Qed.

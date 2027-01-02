@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD23.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; G_havoc and G_ewset name the section variables xw and xd, so that they keep the arguments their callers pass; statements and proof steps unchanged. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the goals with a remainder are solved by their equations before lia is tried. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -71,6 +74,12 @@ Qed.
 Lemma denot_of_U : forall E v z, U E v = z -> sv_denot E v = Z_to_bv 64 z.
 Proof. intros E v z <-. unfold U. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YE2k YD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Lemma runs_at_of_aview : forall (H H' : word -> bool) (m m' : word -> option byte) usp R,
 (forall a, usp <= a < 2 ^ 64 -> aview tfibsegs H' m' a = aview tfibsegs H m a) -> sp_window_lo <= usp ->
@@ -130,7 +139,7 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -169,10 +178,11 @@ rewrite (zcanon_id (bv_unsigned (ew E A_LEN))), (zcanon_id (bv_unsigned (ew E A_
 rewrite (zcanon_id (bv_unsigned (ew E A_LEN) * 2)), (zcanon_id (bv_unsigned (ew E A_N) * 2)) by (unfold M64; lia).
 rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
+(* The two proofs below do not use xw and xd; [Proof using] keeps them as arguments, since other files pass them. *)
 Lemma G_havoc : forall E buf cap k ws, (A_N < k)%nat -> gvals E buf cap -> gvals (havoc E k ws) buf cap.
-Proof. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
 Lemma G_ewset : forall E buf cap k v, (A_N < k)%nat -> gvals E buf cap -> gvals (ewset E k v) buf cap.
-Proof. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
 Lemma refused_run : forall E (W : world tfibsegs) ms md buf cap,
 st_ok tfibsegs E S_G (restrict (w_H W) ms) -> gvals E buf cap -> cap = 2 ^ 26 ->
 SRr tfibsegs W (mkCfg ms md) (at_st S_G S_RF E W (ms_mem ms) md).
@@ -677,8 +687,9 @@ assert (A46 : ew (E_RD EL regs6) A_BUF = w64 nb) by (unfold A_BUF; change 46%nat
 assert (A58 : ew (E_RD EL regs6) A_LEN = w64 cap) by (unfold A_LEN; change 58%nat with (K_M1 + 16)%nat; rewrite (E_RD_new EL regs6 16) by (cbn; lia); exact X19).
 assert (A59 : ew (E_RD EL regs6) A_CAP = w64 (2 * cap)) by (unfold A_CAP; change 59%nat with (K_M1 + 17)%nat; rewrite (E_RD_new EL regs6 17) by (cbn; lia); exact X21).
 specialize (HSR ltac:(unfold afact_ok, fact_len, fact_cap; cbn [af_lo af_hi af_al2]; rewrite A58, A59; unfold w64; rewrite !u64_lit by lia;
-repeat split; first [lia | rewrite Z.mod_1_r; reflexivity |
-change (2 ^ 16) with 65536; replace (2 * cap) with (cap + cap) by lia; rewrite <- Zplus_mod_idemp_l, Hcapm, Z.add_0_l; exact Hcapm])).
+repeat split; first [rewrite Z.mod_1_r; reflexivity |
+change (2 ^ 16) with 65536; replace (2 * cap) with (cap + cap) by lia; rewrite <- Zplus_mod_idemp_l, Hcapm, Z.add_0_l;
+exact Hcapm | lia])).
 rewrite <- restrict_mkst_fx in HSR |- * || idtac.
 apply (CONT W4 (mkst regs6 (Z_to_bv 64 RA_FR) mem6 (seg_rom tfibsegs)) md6 ly6 S6 p'); cbn [ms_regs ms_mem mkst].
 + exact HSR.

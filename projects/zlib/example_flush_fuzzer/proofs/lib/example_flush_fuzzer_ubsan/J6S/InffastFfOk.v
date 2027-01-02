@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: both sides of dodist_ok_S' are unfolded before they are compared; the faster lia
+   of WalkLia.v is loaded. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require InffastCtx.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require Import InffastSafe.
@@ -9,6 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InflateGarbFast InflateGarb.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import InflateInv InflateInvRun InflateInvTab InflateInvDec InflateInvKit
   InflateInvFastA InflateInvFastB InflateInvFastC.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -92,7 +95,7 @@ Section TripOK.
        ((code_val here + Z.land (f_hold (fdrop f (code_bits here))) (zmask (code_op here)) <? InffastCtx.ctab_len (is_distcode s)) &&
         dodist_ok x s NI NO WN k (code_at s (is_distcode s) (code_val here + Z.land (f_hold (fdrop f (code_bits here))) (zmask (code_op here)))) (fdrop f (code_bits here)))
      else true).
-  Proof. intros k here f. reflexivity. Qed.
+  Proof. intros k here f. cbn [dodist_ok]. cbv beta zeta delta [dchk1 dchk2 dtail dist_pre]. reflexivity. Qed.
 
   Lemma dchk_spec : forall here i o h b l d op fr ob m,
     term_ok DISTS m here = true -> Z.land (code_op here) 16 <> 0 -> code_bits here <= b ->

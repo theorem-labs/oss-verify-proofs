@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 
 (* Modified by Theorem Labs, 2026-12. Use spatial locality for word ranges. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas outside_app and frame_mod_trans, which no proof uses, are taken out.
+   *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require WordFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
@@ -21,11 +23,6 @@ Fixpoint outside (a : word) (rs : list (word * Z)) : Prop :=
   | (b, n) :: rs' => ~ in_rng a b n /\ outside a rs'
   end.
 
-Lemma outside_app : forall a rs1 rs2, outside a (rs1 ++ rs2) <-> outside a rs1 /\ outside a rs2.
-Proof.
-  intros a rs1 rs2. induction rs1 as [|[b n] rs1 IH]; cbn; tauto.
-Qed.
-
 Definition frame_mod (mem mem' : word -> option byte) (rs : list (word * Z)) : Prop :=
   (forall a, outside a rs -> mem' a = mem a) /\ mem_grows mem mem'.
 
@@ -35,12 +32,6 @@ Proof. intros m rs. exact (WordFrame.same (fun x => outside x rs) m). Qed.
 Lemma frame_mod_weaken : forall mem mem' rs rs',
   (forall a, outside a rs' -> outside a rs) -> frame_mod mem mem' rs -> frame_mod mem mem' rs'.
 Proof. intros m n rs ss. exact (WordFrame.restrict (fun x => outside x rs) (fun x => outside x ss) m n). Qed.
-
-Lemma frame_mod_trans : forall m1 m2 m3 rs1 rs2,
-  frame_mod m1 m2 rs1 -> frame_mod m2 m3 rs2 -> frame_mod m1 m3 (rs1 ++ rs2).
-Proof. intros m n p rs ss.
-  exact (WordFrame.compose (fun x => outside x rs) (fun x => outside x ss)
-    (fun x => outside x (rs ++ ss)) m n p (fun x => proj1 (outside_app x rs ss))). Qed.
 
 Lemma frame_mod_trans_same : forall m1 m2 m3 rs,
   frame_mod m1 m2 rs -> frame_mod m2 m3 rs -> frame_mod m1 m3 rs.
@@ -67,6 +58,3 @@ Proof.
   - intros a [Ha _]. apply wbytes_outside; assumption.
   - apply wbytes_grows.
 Qed.
-
-
-

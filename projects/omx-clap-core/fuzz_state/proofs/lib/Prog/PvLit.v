@@ -16,10 +16,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PvDefs Pv
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require ReaderKB PvNum PvDisp PvItems literal_c strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
 
 Lemma stk_norm : forall m lo hi, MemNorm.ro_agree rsegs m ->
   (forall a, lo <= a < hi -> Mem.ro_addr rsegs (Z_to_bv 64 a) = false) ->

@@ -1,8 +1,8 @@
-(* reloc-zl14c 206dac9d5c3bf6a23c8ebc569e2ecc1f *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; the faster step tactics of Lib/WalkMem.v are
+   loaded; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -19,6 +19,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_env Z_defl_iface Z_adler32 Z_fwA_defs Z_bkit Z_fwA_w0.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -269,7 +270,7 @@ Proof using AF LO LOS SPH LAY BEL IO LOW LV FW INS C72.
     eapply evt_cut.
     { apply (adler32_len1_specA (sp + -368) lo (cs_adler (ds_strm X)) (dl_Aw L + ds_strstart X + ds_lookahead X) c z8);
         [exact STK| lia| exact LOS| lia| apply Wad1; exact K4| lia| lia| exact Rc| exact BY
-        | split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact SHC]| left; reflexivity| exact CC| exact MI]. }
+        | split; [cbn; clear; tauto| cbn [cells_bytes cbytes app]; exact SHC]| left; reflexivity| exact CC| exact MI]. }
     cbv beta. intros ms1 (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m1 & -> & MUa & WMa & MI1 & STK1).
     unfold RB_ADLER_RA. first [rewrite (ret_pc_even 0x8e5ac) by lia| idtac].
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ _ _) => transport_after_call_fast bsegs m m1 MUa WMa end. clear MUa WMa.

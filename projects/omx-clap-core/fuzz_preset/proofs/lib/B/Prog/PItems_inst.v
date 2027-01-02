@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 106 of its 134 lines of code are new or changed and 486 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: INSTANCE WITNESSES for the image facts at parse_items' image-B' top (lane PItemsB, owner;
    a Theorem Labs lane's UNIT RULING 16:45Z: every premise stating a fact about the image needs a lemma closed by computation at
    the real instance). Instance: B := YD2l.TfibB (image B', asan-ubsan pin d663f82d7f48, twin c90d4fa54d43), the
@@ -153,7 +155,7 @@ unfold SHADOW_OFF in *.
 split; [rewrite Z.mul_comm, Z.div_mul by lia; lia | lia].
 Qed.
 
-(* the laws at ARX (YGcallcf.v:243) *)
+(* the laws at ARX (YGcallcf.v:245) *)
 #[local] Notation LAWSX := (AR_laws_x_xs SEGS TfibB (AR_laws_ok_cf SEGS TfibB)).
 
 (* HZS: every zero-shadow range of TfibB is addressable with a visible hull, in every ARX state; NO edge premise *)

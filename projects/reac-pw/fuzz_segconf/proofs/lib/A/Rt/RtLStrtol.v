@@ -316,7 +316,7 @@ Proof.
   - apply (RtBzClean.ro_cells_clean _ _ _ RE); [cbn; unfold BM.UTOP; lia | c1 M].
 Qed.
 
-(* the asan-inited byte 0xaccd8, written in place (I_strtolw.v:106) *)
+(* the asan-inited byte 0xaccd8, written in place (I_strtolw.v:108) *)
 Lemma inited_clean : forall ly S H mem, RtBzClean.rom_eq (mrestrict H mem) ->
   ARm B ly S (aview tfibsegs H mem) ->
   BS.rw_cells BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xaccd8 [BC.C1 (Z_to_bv 8 1)].
@@ -327,7 +327,7 @@ Proof.
   apply (RtBzClean.rw_cells_clean _ _ _ RE); [lia | cbn; unfold BM.UTOP; lia | vm_compute; reflexivity | exact C].
 Qed.
 
-(* REAL(strtol)'s slot 0xa48c0, the flag pointer 0xa2a48 and the replace_str flag byte (I_strtolw.v:107-108) *)
+(* REAL(strtol)'s slot 0xa48c0, the flag pointer 0xa2a48 and the replace_str flag byte (I_strtolw.v:109-110) *)
 Lemma slots_clean : forall ly S H mem, RtBzClean.rom_eq (mrestrict H mem) -> ARm B ly S (aview tfibsegs H mem) ->
   BM.bytes_at BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xa48c0 (BM.le8 (Z_to_bv 64 0x9a23c)) /\
   BM.bytes_at BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xa2a48 (BM.le8 (Z_to_bv 64 0xa97f8)) /\

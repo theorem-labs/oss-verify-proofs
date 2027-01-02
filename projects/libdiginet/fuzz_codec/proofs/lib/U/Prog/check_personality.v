@@ -131,10 +131,10 @@ Ltac cp_strcmp SC s :=
 
 (* diginet_personality_from_name of the .rodata string held by tb. *)
 Ltac cp_side :=
-  first [ assumption | lia | (unfold disj, RELRO_BASE, RELRO_LEN; lia)
+  first [ assumption | lazymatch goal with |- ro_bytes_b _ _ _ = true => vm_compute; reflexivity end
+        | lia | (unfold disj, RELRO_BASE, RELRO_LEN; lia)
         | (apply in_or_app; right; left; reflexivity)
-        | (apply Z.leb_le; vm_compute; reflexivity)
-        | lazymatch goal with |- ro_bytes_b _ _ _ = true => vm_compute; reflexivity end ].
+        | (apply Z.leb_le; vm_compute; reflexivity) ].
 Ltac cp_fn FN lov tbv U32 :=
   lazymatch goal with
   | |- evt ?segs _ (MS _ _ _ _ _ ?m _) =>

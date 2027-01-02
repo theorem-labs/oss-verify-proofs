@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE3n.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AE3n.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AE3n.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -139,6 +141,8 @@ Hypothesis ASTRNLEN : astrnlen_realizesM B (pc_wrap_strnlen (as_code B)).
 Let HBcode := ts_code B TL.
 Lemma lit_usage1_range : Forall (fun z => 0 <= z < 256) lit_usage1. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
 Lemma lit_usage2_range : Forall (fun z => 0 <= z < 256) lit_usage2. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem tfib_vfprintf_usage_A1 : forall ly S (W : world tfibsegs) regs mem md ch ap s (str : list byte) L cval T,
 ecall_pre tfibsegs B ly S W regs mem md ->
 2 ^ 44 <= spZ regs -> ly_stk_lo ly + VF_STK <= spZ regs ->

@@ -9,6 +9,7 @@
    after the 2^47 slot bound, threaded as Hd8); amem8_of_stack (FMsnprintfSx.v) is here beside va_slots_below_47,
    with stk_bounds_x for stk_kHighMemBeg. Each '+ 8' is an address-range fact (amem_range), not a presence form. *)
 (* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b)), threaded at the frame kit, not by re-running any phase: sw_frame ends in `(YAkMemnorm.memnorm segs mem0 -> YAkMemnorm.memnorm segs mem)`; sw_init gives it by identity, sw_run from the symbolic run's raw frame_of (PSnpKeep.memnorm_of_frame_of: the written ranges lie in the window, which sw_frame keeps present), sw_step takes the callee's keep as one new last premise; sn_post / vf_post end in the keep, as the contracts do. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,7 +33,7 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(tr
 Import ListNotations.
 Open Scope Z_scope.
 
-(* ---- presence at an address mod 2^64, and kept by a memory equal at it (image-free; cf. YGcfHp.v:279-291) ---- *)
+(* ---- presence at an address mod 2^64, and kept by a memory equal at it (image-free; cf. YGcfHp.v:281-293) ---- *)
 Lemma apresent_mod_x : forall (Hd : word -> bool) (m : word -> option byte) a, apresent Hd m a = apresent Hd m (a mod 2 ^ 64).
 Proof.
 intros Hd m a. assert (E : Z_to_bv 64 a = Z_to_bv 64 (a mod 2 ^ 64)).
@@ -85,7 +86,7 @@ Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte
 Hypothesis alx_frame : ARx_frame_law segs B ARx.
 Hypothesis alx_stack : ARx_stack_law segs B ARx.
 (* the stack bounds: exactly the statement of a Theorem Labs lane's engine lemma YCbqG.stk_bounds_x (
-   YCbqG.v:309, from AR_laws_x field 18 alx_layout_ok), never proved here: preset's instance passes
+   YCbqG.v:807, from AR_laws_x field 18 alx_layout_ok), never proved here: preset's instance passes
    `YCbqG.stk_bounds_x segs B ARx LAWS`, fm's adapter stk_kHighMemBeg. Field 18 and stk_aligned_x are not taken:
    no proof in this file uses them. *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md,

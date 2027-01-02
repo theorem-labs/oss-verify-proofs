@@ -1,11 +1,12 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamNormG.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamNormG.table). *)
 (* Modified by Theorem Labs, 2026-10: drop set parametrised. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamNormG.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* lib/MemNorm.v's normalization simulation (its section WithSegsCJ, :524-967) with the drop set a
    PARAMETER `drop` instead of MemNorm.cj_drop (:527).  The statements and proofs are MemNorm's with
    cj_drop replaced by `drop`; names carry a g: gdrop_normalize (normalize_cj :534), gmem_rel
    (mem_rel_cj :537), gcj_same (cj_same :541), gms_rel (ms_rel_cj :544), gmsteps_rel, gevt_rel
-   (evt_rel_cj :842), ...
+   (evt_rel_cj :851), ...
 
    THE ONE HYPOTHESIS on the drop set (gdrop_ok): a dropped address is read-only in the image or lies
    outside every segment.  Equivalently, the drop set keeps every byte of every writable segment, so

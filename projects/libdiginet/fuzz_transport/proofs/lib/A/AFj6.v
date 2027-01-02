@@ -3,7 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFj6.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFj6.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -21,6 +26,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1w AE3d AFhy AFi1.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -302,6 +308,8 @@ first [ apply off_img_high; tac
 | apply off_SB; unfold kStoreBlockSize; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold TFIB_IMG_END; tac ].
 Hypothesis Nrange : 0 <= n <= 48.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma K0_facts : RZ = 16 /\ 0 <= n <= 48 /\ 1 <= NPv <= 48 /\ (n = 0 -> NPv = 1) /\ (1 <= n -> NPv = n) /\
 8 <= R8v <= 48 /\ R8v mod 8 = 0 /\ NPv <= R8v /\ n <= R8v /\ 0 <= N8D <= NPv /\ N8D mod 8 = 0 /\ NPv < N8D + 8 /\
 FILv = NPv /\ NDv = R8v + 16 /\ 24 <= NDv <= 64 /\ N8D = NPv / 8 * 8 /\ R8v = (Z.max n 8 + 7) / 8 * 8.
@@ -352,6 +360,8 @@ repeat split; try lia.
 Qed.
 Hypothesis Hcl_def : cl = class_id (R8v + RZ).
 Definition CLk : sv := SAlu ALU_SRL (SOff aR8 47) (SLit 5).
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma CLk_E : forall E : env, (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> zev (rho_of E) CLk = cl.
 Proof.
 intros E HE. pose proof K0_facts as (_ & _ & _ & _ & _ & R6 & _).
@@ -388,6 +398,8 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 - apply Nat.eqb_eq in H1. subst. lia.
 - lia.
 Qed.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma WSKEL_WIN : forall odd (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t (WSKEL odd) ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WIN odd a.
@@ -462,6 +474,8 @@ Hypothesis SEED : st_ok tfibsegs E0 SS0K (restrict (w_H W) (mkst regs0 (w64 0x53
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
 (forall x : word, ~ X (bv_unsigned x) -> m1 x = m x) ->
 (forall a, apresent (w_H W) m a -> apresent (w_H W) m1 a) ->
@@ -494,6 +508,8 @@ pose proof (pairwise_ij _ _ 4 3 _ _ HD eq_refl eq_refl) as NS. pose proof (pairw
 destruct Hsp as (S1 & S2 & S3 & S4). unfold zdisjoint, ASTACK, kNodesBlockSize, kStoreBlockSize in *. cbn [fst snd] in *.
 split; [clear BS; lia | clear NS; lia].
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma DZONE_disj : forall odd a, DZONE a ->
 ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + NPv) /\ ~ (SUv <= a < SUv + N8D / 8) /\ ~ (sp0 - ASTACK <= a < sp0).
 Proof.

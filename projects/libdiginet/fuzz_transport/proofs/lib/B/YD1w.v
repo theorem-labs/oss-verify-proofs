@@ -5,7 +5,9 @@
 (* Modified by Theorem Labs, 2026-10: lib_site_x takes the float-state invariant P that the call of LLVMFuzzerTestOneInput keeps (the call returns at some float state fx' with P fx' and the driver goes on at fx'); the return facts are named lib_post. *)
 (* Modified by Theorem Labs, 2026-10: lib_post's journal is lib/A/W_journalG.v's ajournal_gx at the harness's globals G_HARNESS_B (lib/B/TransportGB.v), XO = 0, no out cells: the program contract's journal (lib/B/YCfn.v tfib_lib_post_x), libreac/fuzz_pcap's G form (Reusable/YD1w.v:104). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YD1w.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -22,7 +24,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor YD1v.v:31-32 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -65,7 +67,7 @@ bv_unsigned (ew E A_BUF) = sptr_addr B ly pb /\ bv_unsigned (ew E A_LEN) = dlen 
    EXISTENTIALLY here instead of becoming a fourteenth parameter: the arity is unchanged and
    every one of those call sites still typechecks.  Providers have the draw in hand, so the
    witness is free; consumers that merely re-frame the fact ([YD2g]) [destruct] and re-[exists].
-   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:791-796)
+   MEASURED that no consumer needs the concrete draw: in YD27's [fw_leaf] (YD27.v:809-812)
    this conjunct is bound as [HR] and never used again in the proof body.  Firing control for
    that zero: the same scan over the same body finds [HAR], [HTOP] and [HFI] used repeatedly. *)
 (exists rnd : EntryDraw, runs_at (bv_unsigned sp) (mrestrict (w_H W) (ms_mem ms))

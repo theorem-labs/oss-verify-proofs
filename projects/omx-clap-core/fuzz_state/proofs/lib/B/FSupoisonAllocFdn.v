@@ -6,6 +6,7 @@
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* Modified by Theorem Labs, 2026-10: the image-B port (fuzz_state.asan-ubsan) of lib/A/FSupoisonAllocFdn.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), every statement is over B's tfibsegs (lib/B/YB1v.v), the kit is lib/B/FSupoisonAllocR / Rf / Rt; the pcs are by name: A_Drain, PC_RC_DR_RA, PC_RC_LOOP. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -34,9 +35,9 @@ Open Scope Z_scope.
 Local Open Scope am_scope.
 Set Printing Depth 100. Set Printing Width 200.
 (* The pcs inside a function, by name: the entry is lib/B/YFeu.v / lib/B/YFew.v A_xxx or the lib/B/YB1w.v row, the offset is the B donor's pc minus that entry. *)
-(* the return address of Recycle's DoRecycle call (lib/B/YFer.v:135, ATDR's ra). *)
+(* the return address of Recycle's DoRecycle call (lib/B/YFer.v:139, ATDR's ra). *)
 Definition PC_RC_DR_RA : Z := A_Recycle + 0x170.
-(* the Recycle loop head (lib/B/YFer.v:113, LST's pc). *)
+(* the Recycle loop head (lib/B/YFer.v:117, LST's pc). *)
 Definition PC_RC_LOOP : Z := A_Recycle + 0xfc.
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
 Module FSU := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoisonU.

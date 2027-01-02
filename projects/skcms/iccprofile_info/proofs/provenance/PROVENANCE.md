@@ -45,7 +45,7 @@ The proof files of this entry point were made from final-anthropic-opensource-fo
 
 Where the library comes from:
 
-- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `fast_float/from_chars` (`projects/fast_float/from_chars/proofs/`), `leptonica/bilateral_fuzzer` (`projects/leptonica/bilateral_fuzzer/proofs/`) and `openssl/bndiv` (`projects/openssl/bndiv/proofs/`). Files of `lib/` whose licence lines name a file of each of these fuzz targets in some other way than that: `coturn/FuzzStunClient` (`projects/coturn/FuzzStunClient/proofs/`), `jsoncons/fuzz_bigint` (`projects/jsoncons/fuzz_bigint/proofs/`) and `libpcap/fuzz_pcap` (`projects/libpcap/fuzz_pcap/proofs/`).
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `fast_float/from_chars` (`projects/fast_float/from_chars/proofs/`), `leptonica/bilateral_fuzzer` (`projects/leptonica/bilateral_fuzzer/proofs/`), `openssl/bndiv` (`projects/openssl/bndiv/proofs/`), `simdjson/fuzz_parser` (`projects/simdjson/fuzz_parser/proofs/`) and `simdjson/fuzz_utf8` (`projects/simdjson/fuzz_utf8/proofs/`). Files of `lib/` whose licence lines name a file of each of these fuzz targets in some other way than that: `coturn/FuzzStunClient` (`projects/coturn/FuzzStunClient/proofs/`), `jsoncons/fuzz_bigint` (`projects/jsoncons/fuzz_bigint/proofs/`) and `libpcap/fuzz_pcap` (`projects/libpcap/fuzz_pcap/proofs/`).
 
 ## Compiler and linker flags
 

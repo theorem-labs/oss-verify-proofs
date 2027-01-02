@@ -11,7 +11,7 @@
      false (0x3de3c against 0x3df38).
    THE FOUR PREMISES (Cno102B_Top.v :122-129) and what this file does with each:
      HTOP  Cno102B_E1.cnb1_img_top at PI_prog_B: cnbw_htop. The witness is AsanUbsan_segment_003, as B_prog_cover
-           (PAImg_prog.v :171-176) uses it; the segment's end is decided by cnbw_seg3_top, a closed computation.
+           (PAImg_prog.v :173-178) uses it; the segment's end is decided by cnbw_seg3_top, a closed computation.
      ISV   Cno102B_E0.cnb0_img_shadow_vis at PI_prog_B / TfibB, in the Batch-2 form (E0 / blob
            81dfef282077 :505-507: the band [pa_lo, pa_hi) of PA, = YImgShadowCoverCf.img_shadow_vis_cf_at SEGS B pa_lo
            pa_hi): cnbw_isv. YImgShadowCoverCf.v's img_shadow_vis_cf_at_of_cover over B''s generated lists (YF0m.v
@@ -46,7 +46,7 @@
        Tfib_const_shadow, from c90d4fa54d43160b), YImgCellsB.v f1cc7493a79d. YCej.v 8a099324acb0 (by path from
        a working branch, regenerated for d663f82d) is PROVISIONAL (unsettled against
        201786a6721b, which needs a YG00 with Univ): it feeds only TfibB's as_universe, which no witness here reads.
-   OTHER INPUTS: Cno102B_E0.v 81dfef282077 (cnb0_img_shadow_vis :505-507), Cno102B_E1.v 2f8dc795347b
+   OTHER INPUTS: Cno102B_E0.v 81dfef282077 (cnb0_img_shadow_vis :506-508), Cno102B_E1.v 2f8dc795347b
      (cnb1_img_top :254-255), Cno102B_Base.v 7f47fcae34ea (the Batch-2 contract; CNB_CID), all from
      a working branch (merged); YImgShadowCover.v c773dcbec9bc (img_shadow_cover),
      YImgShadowCoverCf.v 72381e0541ea (img_shadow_vis_cf_at_of_cover), YC1fP.v 5a3e259a9c67 (PALib),

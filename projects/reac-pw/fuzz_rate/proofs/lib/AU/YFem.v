@@ -5,6 +5,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFem.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFem.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFem.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one sentence of the form `pose proof .. as _` keeps the arguments of a lemma as
+   they were; two members of the list of constant cells are found by steps along the list, not by tauto over all of
+   it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -146,6 +150,8 @@ Lemma hashes_u64 : forall id, 0 <= hashes id < 2 ^ 64.
 Proof. intros id. unfold hashes. rewrite HDH. apply tfib_dhash_u64. Qed.
 Lemma hashes_mod : forall id, hashes id mod 2 ^ 64 = hashes id.
 Proof. intros id. apply Z.mod_small. apply hashes_u64. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma blocks_facts :
 4096 <= NB /\ NB + kNodesBlockSize <= 140737479966720 /\ 4096 <= SB /\ SB + kStoreBlockSize <= 140737479966720 /\
 NB mod 4096 = 0 /\ SB mod 4096 = 0 /\
@@ -1053,8 +1059,12 @@ Proof. intros v k. unfold YG0f.le_byte. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 
 Lemma tsd_val : ly_tsd ly mod 2 ^ 64 = TFIB_TSD.
 Proof.
 pose proof HCONST as HC. rewrite (ts_const B HB) in HC.
-pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0)) ltac:(unfold Tfib_const, Tfib_const_sym; cbn; tauto)) as A.
-pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5d7e78) 0x5f9278) ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; cbn; tauto)) as Bc.
+pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0))
+ltac:(apply in_or_app; left; unfold Tfib_const_sym; repeat first [left; reflexivity | right])) as A.
+pose proof Hbuf_sp as _. (* so that the lemma keeps the arguments that it had *)
+pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5d7e78) 0x5f9278)
+ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; repeat first [left; reflexivity | right]))
+as Bc.
 cbn [cell_holds c_at c_w c_val c8 z8 aeval] in A, Bc. rewrite (ts_tp B HB) in A. change (TFIB_TP + -88) with 6127224 in A. rewrite Z.add_0_r in A.
 assert (E8 : forall k, (k < 8)%nat -> YG0f.le_byte (ly_tsd ly mod 2 ^ 64) 8 k = YG0f.le_byte 6263416 8 k).
 { intros k Hk. rewrite <- le_byte_mod64. specialize (A k Hk). specialize (Bc k Hk). rewrite A in Bc. injection Bc as E. exact E. }

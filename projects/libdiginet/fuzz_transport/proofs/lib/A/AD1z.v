@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1z.v, with its module paths changed, names TfibSyms -> GrantSyms. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which
+   tries without the equations of quotients and remainders first; other line numbers in 1 comment. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD1z.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -41,6 +43,7 @@ Lemma S_T_regs : sr_get (ss_regs S_T) 19%bv = sv_len1 /\ sr_get (ss_regs S_T) 21
 /\ ss_atoms_lt 78 S_HDR = true /\ facts_atoms_lt 60 RD_facts = true.
 Proof. vm_compute. repeat split; reflexivity. Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AE2k AD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section g.
 Variable B : asyms.
@@ -54,7 +57,7 @@ Hypothesis FREE : free_site_tfa B.
 Hypothesis REFUSED : refused_leaf_tfa B.
 Hypothesis HDR : hdr_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
-(* Shape copied from the in-tree ported donor AD1v.v:121-127 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor AD1v.v:122-128 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input], then this file's
@@ -68,7 +71,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -134,6 +137,8 @@ Proof.
 intros H m m' buf len data lo hi Hfr Hni Hb0 Hbh Hoff HBk i Hi. rewrite <- (HBk i Hi).
 apply (restrict_of_aview H m m' (buf + i)); [lia | apply Hni; lia |]. apply Hfr; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma loop_seg : forall (m : nat) (K : TSet) E (W : world tfibsegs) ms md ly S data (pb : sptr) (buf len cap : Z),
 (Z.to_nat (cap - len) <= m)%nat ->
 eagree E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset (asan image A), the driver's per-call loop over preset's SECOND
    allocator instance (a Theorem Labs lane's ARcf). STATEMENTS ONLY: the proof is lib/A/PresetD1rAPf.v. Nothing here proves a
    function (rule 24: composition / driver layer of a port).
@@ -129,7 +131,7 @@ Variable iface_room_np : astate -> Prop.
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 
 (* ---------------------------------------------------------------------- *)
-(* 1. The loop body: lib/A/AD1w.v:208 loop_L_x with changes (1)-(3), (5)-(7) of the header. *)
+(* 1. The loop body: lib/A/AD1w.v:253 loop_L_x with changes (1)-(3), (5)-(7) of the header. *)
 Definition loop_L_cf_A : Prop :=
 forall (fx : YK11.FPState), YK0o.frm_zero (@YK11.fp_csr fx) ->
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (E : YP0m.env)

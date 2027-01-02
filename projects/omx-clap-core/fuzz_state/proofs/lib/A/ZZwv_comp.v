@@ -1,9 +1,9 @@
 (* fs WRITER, write_value's CONTAINER arms (fs.asan 0x83d84, preset_file.c:525-575), the COMPOSITION half:
    what chaining several writer calls (put, indent, put_string, write_value) inside one function body gives,
-   over the live definitions of lib/A/FSH_Fn_writer.v (wcalls :96, wev0 :105, wevk :118, wbudget_pre :121,
-   wbudget_kept :138, uswap :163, wbuf_fp :171, bswap :177, WMAX / bsz :65,85), lib/A/FSH_Gen.v (HEAD :56,
-   wkeep :236), lib/A/FSupoisonU.v (fs_heads :119), lib/A/FSupoison.v (upoison_ok / ARU :27,34), lib/A/FSW_K3.v
-   (fsw_fp_sub :259) and lib/Prog/WriterApp.v (wst / put1 / putN).
+   over the live definitions of lib/A/FSH_Fn_writer.v (wcalls :100, wev0 :109, wevk :122, wbudget_pre :125,
+   wbudget_kept :142, uswap :167, wbuf_fp :175, bswap :181, WMAX / bsz :69,89), lib/A/FSH_Gen.v (HEAD :61,
+   wkeep :251), lib/A/FSupoisonU.v (fs_heads :119), lib/A/FSupoison.v (upoison_ok / ARU :27,34), lib/A/FSW_K3.v
+   (fsw_fp_sub :265) and lib/Prog/WriterApp.v (wst / put1 / putN).
    No walk, no engine run, no function contract: a caller `apply`s these at each call site of an arm.
 
    Reused, not copied (LOOKUP RULE, donors by import): lib/Prog/WriterRet.v:73 putN_cap (wv_cap_mono), :88
@@ -19,7 +19,7 @@
    Where a statement differs from the form first asked for, it is because that form is false or because it
    needs a fact the caller already holds at the MIDDLE state (never a new assumption):
    - wv_cap_mono needs `0 <= w_cap st`: newcap doubles, so from a negative cap the cap FALLS (the donor
-     WriterRet.putN_cap carries the same premise). wout_ok (FSH_Fn_writer.v:144) gives it.
+     WriterRet.putN_cap carries the same premise). wout_ok (FSH_Fn_writer.v:148) gives it.
    - wv_cnt_calls needs `w_calls st = []`: with calls already recorded the equation counts them twice
      (P = [] and w_calls st = [c] make the two sides differ by one). The composition idiom starts each call's
      model state at `wv_rst s1`, whose calls are [], so the premise is closed by reflexivity.

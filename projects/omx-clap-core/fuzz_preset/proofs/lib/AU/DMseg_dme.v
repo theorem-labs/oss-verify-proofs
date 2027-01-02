@@ -4,10 +4,14 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMseg_dme.v (Quarantine::Drain walk set; file sha256 5a22724f8a13) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 6 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMseg_dme.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (10 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactics tA, tV and tR try the case that mostly succeeds first and
+   give it only the facts that it needs; the tactic off_by tries off_T, the lemma that mostly fits, first and with only
+   the facts that it needs; slow calls of lia get only the facts that they need; other line numbers in 1 comment. *)
 (* The Drain walk from its entry 0x342b8, global cache empty, with Recycle's real merge test: from cgif's YFgg.v
    (projects/cgif/cgif_file_fuzzer/proofs/lib/YFgg.v, segDE), the same script up to Recycle's test, then the three outcomes of
    DMsegD.postDm: Drain's return (bytes <= max), the dequeue loop head 0x34558 (no merge), MergeBatches' entry 0x34640 (merge).
-   The CHECK_GE die path (0x344c8 -> 0x34624, DMsegD.v:9) is excluded by segDEm's premise kBatchBytes * L <= bytes (:353). *)
+   The CHECK_GE die path (0x344c8 -> 0x34624, DMsegD.v:9) is excluded by segDEm's premise kBatchBytes * L <= bytes (:369). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -29,6 +33,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, A_QUAR, A_ALLOCATOR, o_quar, kQuarantineMax, kQuarantineMin, kQuarantineCacheMax in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition dT : nat := 32.
 Definition dSB : nat := 33.
 Definition dGSZ : nat := 34.
@@ -127,7 +133,9 @@ Local Notation SKEL_TAIL := YFgj.SKEL_TAIL.
 Ltac open_FH := pose proof FH as FH_; destruct FH_ as [LY IMG Htp Hra Hra4096 Hsp Hsp_al Hpres Hg Ht Hglast SEED].
 Local Notation off_T := (YFgj.off_T ly).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img;
+unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
@@ -202,7 +210,8 @@ lazymatch r with Some ?rg =>
 let cs := eval cbv in (YP09.r_chunks rg) in
 let j := chunk_index cs off 0%nat in memv HS i j end end.
 Ltac tA := cbn [base_val YP09.r_base]; rewrite ?Z.add_0_l;
-first [ reflexivity | zlia | numconst; zlia
+first [ reflexivity | match goal with B : bv_unsigned (ew _ ?k) = _ |- context [ew _ ?k] => rewrite B end; clear;
+numconst; lia | zlia | numconst; zlia
 | match goal with B : bv_unsigned (ew _ 32) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 2) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 36) = _ |- _ => rewrite B end; numconst; zlia ].
@@ -210,16 +219,23 @@ Ltac tV HG := first
 [ reflexivity
 | cbn [sv_denot]; rewrite ?YFgj.EqT, ?YFgj.EqSB, ?YFgj.EqGSZ, ?YFgj.EqGF, ?YFgj.EqGL, ?YFgj.EqGB,
 ?YFgj.EqTSZ, ?YFgj.EqTF, ?YFgj.EqTL, ?YFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
-first [ reflexivity | f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia
-| first [ rewrite (YFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 8 8%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 9 9%bv eq_refl)
+first [ reflexivity | first [ rewrite (YFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 8 8%bv eq_refl) |
+rewrite (YFgj.Er _ _ _ _ 9 9%bv eq_refl)
 | rewrite (YFgj.Er _ _ _ _ 18 18%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 19 19%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 20 20%bv eq_refl)
 | rewrite (YFgj.Er _ _ _ _ 12 12%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 13 13%bv eq_refl) ];
-rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ] ]
+rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ]
+| f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; match goal with DR :
+0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; zlia ]
 | apply denot_by_zev; [ reflexivity | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ] ].
-Ltac tR HG := first [ zlia | apply u64_range | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
+unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ]
+| cbn [sv_denot]; rewrite ?YFgj.EqT, ?YFgj.EqSB, ?YFgj.EqGSZ, ?YFgj.EqGF, ?YFgj.EqGL, ?YFgj.EqGB,
+?YFgj.EqTSZ, ?YFgj.EqTF, ?YFgj.EqTL, ?YFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
+f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia ].
+Ltac tR HG := first [ clear; lia | apply u64_range | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota;
+cbn [length Z.of_nat]; match goal with DR : 0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; numconst; zlia
+| zlia | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
 Ltac reg_zev HS r HG :=
 let Q := fresh "Q" in
 pose proof (st_ok_reg_denot (w_H W) E0 _ _ r HS) as Q; cbn [ms_regs restrict] in Q;

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YC1fP.v, with its module paths and module names changed; 167 of its 196 lines of code are new or changed and 484 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43): the walk of
    fuzz_preset.c's check_bounded_alloc (#102 source :561-567, body unchanged; entry pa_sigma AS_check_bounded_alloc of
    the whole-program listing lib/B/Listing_prog.v) against the text tcheck_bounded_alloc_specX (lib/A/PRH_FnCheck.v:523-532,
@@ -59,7 +60,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import PRH_Base PR
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import S1Ledger.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Ledger.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34 does the same; repeated so this file is safe
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35 does the same; repeated so this file is safe
    on its own): every SK below is passed explicitly *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.

@@ -1,9 +1,10 @@
-(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* Part of the walks through zlib 1.4's inflate and inflate_table in the build with ASan. *)
                                                   
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: one long conjunction is proved part by part and not by tauto; the faster step
+   tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +18,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_i
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface ZChecksum AdlerModel DeflateLz InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateSafeH RefInflateA_LENGTH RefInflateA_CHECK.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit Z_adler32.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_adler32_ifaceA Zg_infl_pureA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -113,7 +115,8 @@ Ltac ck_close_imemk112 RT AF m c j0 j512 j520 :=
           [ired; repeat split; reflexivity
           | unfold iframe_cells, islots; cbv zeta; ired;
             apply (rw_cells_recast m1 (ix_spb X) _ _ FRM);
-            [ let WF := fresh in pose proof FRM as [[WF _] _]; revert WF; cbn [cells_wf cell_wf]; rewrite ?length_le8; tauto
+            [ let WF := fresh in pose proof FRM as [[WF _] _]; revert WF; cbn [cells_wf cell_wf]; rewrite ?length_le8; let W := fresh in intros W;
+              repeat (let W1 := fresh in destruct W as [W1 W]; split; [first [exact W1| reflexivity]|]); exact W
             | reflexivity ] ] end end end)
   end end.
 (*  step to a literal pc, then fail unless there (1.4 renumbers the straight-line steps) *) Local Ltac ck_at_pc p := lazymatch goal with |- evt _ _ (MS _ _ (Z_to_bv 64 ?q0) _ _ _ _) => constr_eq q0 p end. Local Ltac zs_to p := repeat (tryif ck_at_pc p then fail else zs); ck_at_pc p.
@@ -244,7 +247,7 @@ Proof.
      TAKEN when bits > 31 (straight to PC_CHECK_J), else mv a1,s10 / mv a5,s3 / mv a4,s10 into PC_CHECK_L.
      1.3.1's bgeu had the opposite sense, so the two cases swap order. *)
   zs_to 0x9d184. zs. if_true.
-  zs_to 0x9d190. zs. br_true.   (* [N6a] wrap 5..7 *)
+  zs_to 0x9d190. zs. br_true.   (* wrap 5..7 *)
   zs_to 0x9d19c. zs. br_cases K.
   -
     rewrite (Zg_infl_defs.NB_top), (Zg_infl_defs.NB_done 8 32 s c r) by lia.
@@ -278,7 +281,7 @@ Lemma checkA_mid : forall X s c r Σ q ms,
   evt asegs (fun ms' => exists q', ILOOPk RT X (mkW (chk_s3 s r (chk_ovA s c r)) (chk_c3 c r (chk_ovA s c r)) r) Σ PC_CHECK_T q' ms' /\ CKT X r q') ms.
 Proof.
   intros X s c r Σ [x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x22 x23 x26 x27 x28 x29 x30 x31 F fc] ms HL HQ XO HS HREGS HP Pf0 HCK HOUT. assert (WR : 5 <= is_wrap s <= 7) by (pose proof HP as (Pw0 & _); cbn [w_s] in Pw0; lia).
-  assert (WL4 : Z.land (is_wrap s) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).   (* [N6a] *)
+  assert (WL4 : Z.land (is_wrap s) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).
   assert (WL4m : Z.land (Z.land (is_wrap s) 18446744073709551615) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).
   destruct HL as (m & -> & HMEM & HA).
   unfold CKQ in HQ. hred_in HQ. destruct HQ as (E17 & E13 & E26 & E19 & E27 & E20 & E1 & E10 & E30 & E31 & E28 & E7 & E29). subst. hred.
@@ -397,7 +400,7 @@ Lemma checkA_tail : forall X s c r Σ q ms,
   evt asegs (fun ms' => IPOST RT X Σ (chk_tail s c r 5 (ZSWAP32 (ir_hold r))) ms' /\ PATG X (wof (chk_tail s c r 5 (ZSWAP32 (ir_hold r))))) ms.
 Proof.
   intros X s c r Σ [x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x22 x23 x26 x27 x28 x29 x30 x31 F fc] ms HL HQ XO HS HREGS HP Pf0 HCK. assert (WR : 5 <= is_wrap s <= 7) by (pose proof HP as (Pw0 & _); cbn [w_s] in Pw0; lia).
-  assert (WL4 : Z.land (is_wrap s) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).   (* [N6a] *)
+  assert (WL4 : Z.land (is_wrap s) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).
   assert (WZ8 : Z.land (bv_unsigned (zx8 (wz (is_wrap s)))) 4 = 4) by (assert (Hw : is_wrap s = 5 \/ is_wrap s = 6 \/ is_wrap s = 7) by lia; destruct Hw as [E|[E|E]]; rewrite E; reflexivity).
   destruct HL as (m & -> & HMEM & HA).
   unfold CKT, hhome in HQ. hred_in HQ. destruct HQ as (E26 & ENX & E1 & E10 & E30 & E31 & E28 & E7 & E19 & E27 & E20 & E29). subst. hred.
@@ -429,7 +432,7 @@ Proof.
   unfold PC_CHECK_T.
 
   zs. zs. if_true. zs.
-  rd_subA GA 16%nat 0%nat 1%nat. zs. clear RD. zs. rewrite ?WZ8. zs. first [if_false | br_false].   (* [N6a] wrap & 4 = 4 *)
+  rd_subA GA 16%nat 0%nat 1%nat. zs. clear RD. zs. rewrite ?WZ8. zs. first [if_false | br_false].   (* wrap & 4 = 4 *)
   zs. zs. zs. zs. if_true. zs. zs. zs.
   first [ if_false | br_false ].
   do 13 zs. rewrite zswap_clang by lia.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_dkit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 146 of its 168 lines of code are new or changed and 338 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas E_INs, E_INb and stoA_emitA1, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -98,8 +99,6 @@ Hypothesis LV : forall c, In c (dchunks L) -> In c (rt_live RT Σ).
 Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
 Hypothesis HFL : 0 <= flush <= 5.
 Local Notation WI := (WINVS L flush used0 rest0 lo sp ra0 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11).
-Lemma E_INs : In (dl_As L, 5968) (rt_live RT Σ). Proof. apply LV. do 4 right. left. reflexivity. Qed.
-Lemma E_INb : In (dl_Ab L, 65536) (rt_live RT Σ). Proof. apply LV. left. reflexivity. Qed.
 Local Ltac winv_intro W := pose proof W as (MU & WM & MI & STK & ZSH & FRL & ST & ZS & OUT & ROOM); unfold FRMS, stoA_slots, stoA_saved in FRL; cbn [app] in FRL.
 
 Variables (mb : mem) (X1 : deflate_state) (len left bs ss last : Z).
@@ -113,77 +112,4 @@ Hypothesis RP3 : 0 <= ds_pending X3 /\ ds_pending X3 + 1 < 2^31.
 Hypothesis RPO3 : 0 <= ds_pending_out X3 /\ ds_pending_out X3 + fp_len X3 <= 65536.
 Hypothesis RAO : 0 <= cs_avail_out (ds_strm X1) < 2^31.
 
-(* the 1.4 re-walk (TSB1_RA 0x8b798 .. FB1_RA 0x8b8ac). The pre-state
-   is head's KEMT register file after _tr_stored_block returns (s0 = last, s2 = len, s3 = left, s4 = flush,
-   s5 = strstart, s6 = block_start, frame sp - 320). The four pending-byte stores go through slots 72 (s + 16) and
-   64 (s + 40); the fourth one also saves len to slot 192. Before the flush_pending call (0x95608, TRFB) the code
-   saves left to 168 and last to 200, moves s7 := s6 (block_start) and s2 := s5 (strstart), and loads s6 :=
-   strm->state. *)
-Lemma stoA_emitA1 : forall (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) (F : bvmap 5 word) (fc : bv 32) (m : mem)
-    (j168 j192 j200 : word) (zp1 zp2 zp3 : list byte) (zresv : word),
-  (forall m', munch (slow_W L rest0 lo sp) mb m' -> wmono asegs mb m' -> ART RT Σ m') ->
-  WI mb X1 m j168 j192 j200 zp1 zp2 zp3 zresv ->
-  evt asegs (fun ms => exists (m' : mem) (F' : bvmap 5 word) (fc' : bv 32) (y1 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word),
-      ms = MS (mkR y1 (wz (sp + -320)) gp tp y5 y6 y7 (wz last) (wz (dl_As L + 96)) y10 y11 y12 y13 y14 y15 y16 y17 (wz ss) (wz left) (wz flush) (wz ss)
-                   (wz (dl_As L)) (wz bs) (wz 65535) (wz SHB) (wz (dl_As L + 5928)) (wz (dl_S L)) y28 y29 y30 y31)
-              F' (wz STA_FB1_RA) fc' None m' (seg_rom asegs)
-      /\ WI mb X3 m' (wz left) (wz len) (wz last) zp1 zp2 zp3 zresv)
-    (MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 (wz last) (wz (dl_As L + 96)) x10 x11 x12 x13 x14 x15 x16 x17 (wz len) (wz left) (wz flush) (wz ss) (wz bs)
-             (wz (gsh (dl_As L))) (wz 65535) (wz SHB) (wz (dl_As L + 5928)) (wz (dl_As L)) x28 x29 x30 x31)
-        F (wz STA_TSB1_RA) fc None m (seg_rom asegs)).
-Proof.
-  intros until zresv. intros AM W. winv_intro W. unfold STA_TSB1_RA, STA_FB1_RA in *.
-  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
-  pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
-  pose proof E_INs as INs. pose proof E_INb as INb.
-  assert (EU : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; lia).
-  pose proof (sb_patch_keep X1 len) as KK2. cbv zeta in KK2. fold X2 in KK2. destruct KK2 as (K2s & _ & _ & _ & _ & _ & _ & K2p & _ & _).
-  pose proof (bits_keep X2) as KK3. cbv zeta in KK3. fold X3 in KK3. destruct KK3 as (K3s & _ & _ & _ & _ & _ & _ & _ & K3po).
-  assert (ES : ds_strm X3 = ds_strm X1) by (rewrite K3s; exact K2s).
-  unfold slow_W in MU, AM |- *.
-  pose proof (P.Z_slow_kit.box _ OUT) as BOUT. clear OUT.
-  unfold zs_call_cells, zs_priv_cells in ZS. cbn [app msg_ptr di_zcalloc di_zcfree haI] in ZS. unfold ZA_ZCALLOC, ZA_ZCFREE in ZS.
-  pose proof (la_zs _ _ LAY) as Qzs. pose proof (la_Ss _ _ LAY) as QSs. pose proof (la_zS _ _ LAY) as QzS. pose proof (la_Sb _ _ LAY) as QSb. pose proof (la_zb _ _ LAY) as Qzb.
-  pose proof (la_sb _ _ LAY) as Qsb. unfold apart, sh_apart in Qzs, QSs, QzS, QSb, Qzb, Qsb.
-  pose proof (munch_refl [(lo, sp); (dl_As L, dl_As L + 5968); (dl_Ab L, dl_Ab L + 65536)] m) as MUf.
-  pose proof (munch_refl [(lo, sp); (dl_Ab L, dl_Ab L + 65536)] m) as MUfP.
-  open_DST ST. open_A GA. open_pend Gpend. pose proof (ln_pend _ LENS) as LNP.
-
-  (* 0x8b798: ld a3,72(sp) (s + 16) + its shadow check; ld a4,64(sp) (s + 40) + its shadow check *)
-  zstep. ck3. slT. zstep. ck3. slT.
-  zstep. zstep. zstep. zstep. ck3. sl.
-  pb_store Gpend (ds_pending_buf X1) 65536 (dl_Ab L) (ds_pending X1 - 4) (wrap8 len) ltac:(apply P.Zg_sto_emit.patb0).
-  zstep. zstep. zstep. zstep. ck3. sl. zstep.
-  pb_store Gpend (arr_set (ds_pending_buf X1) (ds_pending X1 - 4) (wrap8 len)) 65536 (dl_Ab L) (ds_pending X1 - 3) (wrap8 (Z.shiftr len 8)) ltac:(apply patbA1; lia).
-  zstep. zstep. zstep. zstep. ck3. sl. zstep.
-  pb_store Gpend (arr_set (arr_set (ds_pending_buf X1) (ds_pending X1 - 4) (wrap8 len)) (ds_pending X1 - 3) (wrap8 (Z.shiftr len 8))) 65536 (dl_Ab L) (ds_pending X1 - 2)
-    (wrap8 (Z.lnot len)) ltac:(apply P.Zg_sto_emit.patb2; lia).
-  (* 1.4: sd s2,192(sp) (len to slot 192) sits between the check and srlw *)
-  zstep. zstep. zstep. zstep. ck3. sl. zstep. zstep.
-  pb_store Gpend (arr_set (arr_set (arr_set (ds_pending_buf X1) (ds_pending X1 - 4) (wrap8 len)) (ds_pending X1 - 3) (wrap8 (Z.shiftr len 8))) (ds_pending X1 - 2) (wrap8 (Z.lnot len)))
-    65536 (dl_Ab L) (ds_pending X1 - 1) (wrap8 (Z.shiftr (wrap32 (Z.lnot len)) 8)) ltac:(apply patbA3; lia).
-
-  zstep. slT. zstep.
-  (* 1.4: add a0,s11,56 + its shadow check; mv s7,s6; mv s2,s5; sd s3,168(sp); sd s0,200(sp); ld s6,0(a0); mv a0,s6;
-     jal. The two slot stores come after the pending stores, so the groups are carried to the call's memory. *)
-  zstep. ck3. slT. zstep. zstep. zstep. zstep. zstep. zstep. zstep.
-  tr_groupsA MUfP. clear MUfP.
-  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => assert (ST2 : DST haI asegs mm L X2) end.
-  { subst X2. unfold sb_patch. cbv zeta.
-    constructor; [exists hA1, hA2, hA3, hA4, hA5; exact GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
-                 | exact Gwin| exact Gprev| exact Ghead| unfold dpend; dsred; exact Gpend| P.Z_slow_kit.close_lens_set LENS | exact LAY0]. }
-  clear GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend. clear GA.
-  call (TRFB Σ L X2 lo).
-  1:{ exact ST2. } 1:{ assumption. } 1:{ apply (af_client_consts RT AF Σ). apply AM; assumption. } 1:{ apply AM; assumption. } 1:{ exact LOW. } 1:{ exact LV. }
-  1:{ rewrite EU. assumption. } 1:{ rewrite EU. unfold ZA_TRFBITS_STACK. lia. } 1:{ rewrite EU. unfold USTACK_TOP. lia. }
-  1:{ exact BI2. } 1:{ exact RPB3. } 1:{ reflexivity. }
-  fold X3 in POST. rewrite EU in PC. name_mem mC.
-  pose proof IO as IO'. destruct IO' as [_ NO0 _ _ _ _ _ _ _ _ SEPos _ _ _ SEPob SEPoS _]. unfold apart in SEPos, SEPob, SEPoS.
-  assert (OUT2 : dout asegs mC L rest0 (ds_strm X1))
-    by (eapply dout_agree; [exact (unbox _ BOUT)| exact (unbox _ ROOM)|]; eapply agree_iv_munch; [exact MUf| lia| lia| cbn [disjoint_from]; lia]).
-  apply evt_done. do 19 eexists. split; [reflexivity|].
-  split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [exact PC|]. split; [assumption|]. split; [exact FRL|].
-  split; [exact POST|]. split; [rewrite ES; unfold zs_call_cells, zs_priv_cells; cbn [app msg_ptr di_zcalloc di_zcfree haI]; unfold ZA_ZCALLOC, ZA_ZCFREE; exact ZS|].
-  split; [rewrite ES; exact OUT2| rewrite ES; exact ROOM].
-Qed.
 End EM.

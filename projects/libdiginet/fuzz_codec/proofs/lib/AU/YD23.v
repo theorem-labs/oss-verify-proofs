@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD23.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD23.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD23.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -70,6 +72,7 @@ Qed.
 Lemma denot_of_U : forall E v z, U E v = z -> sv_denot E v = Z_to_bv 64 z.
 Proof. intros E v z <-. unfold U. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YE2k YD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Lemma runs_at_of_aview : forall (H H' : word -> bool) (m m' : word -> option byte) usp R,
 (forall a, usp <= a < 2 ^ 64 -> aview tfibsegs H' m' a = aview tfibsegs H m a) -> sp_window_lo <= usp ->
@@ -201,6 +204,8 @@ apply SRr_ret. split; [reflexivity|].
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => exists msx end. eexists. split; [reflexivity|].
 split; [exact HS|]. split; [exact HF | exact HFr]. }
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_reseat : forall E2 (W' : world tfibsegs) regs3 mem3 regs4 mem4 (nb ncp mblk : Z) ly S md,
 st_ok tfibsegs E2 S_MC (mkst regs3 (w64 A_icpt_memcpy) (mrestrict (w_H W') mem3) (seg_rom tfibsegs)) ->
 bv_unsigned (ew E2 0) = usp -> usp <= bv_unsigned (ew E2 6) ->

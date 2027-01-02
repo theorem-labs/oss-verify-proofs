@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFkm.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to omx-clap-core/fuzz_manifest's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's changes to lib/A/AFkm.v (..) carried onto the image-B file by merge3.py. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: seven lemmas name the hypotheses of their section that they take, so that their
+   arguments stay the same; lia with only the facts that it needs runs before a slow assumption, and in two bounds; slow
+   calls of lia and tauto get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -596,7 +599,7 @@ G21 & G22 & G23 & G24 & G25 & G26 & G27 & G28 & G29 & G30 & G31 & G32 & G33 & _)
 pose proof derived_rangesR as DR. pose proof Hmu as ([U0 U1] & U2 & U3 & U4). pose proof Hmf as [[M0 M1] M2]. pose proof Hnf as [F0 F1].
 pose proof class_facts as (K1 & K2 & K3 & K4 & K5). pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & Q3 & Q4 & Q5). rewrite <- RBv_is in Q5.
 unfold AU, NF', NT in *. unfold kHighShadowBeg, kHighShadowEnd.
-repeat split; try assumption; try (clear - DR; tauto);
+repeat split; try (clear - G14 G30; lia); try assumption; try (clear - DR; tauto);
 try (clear - HMU HUQ U0 U1 U2 G15 HNC K4; unfold kUserMapSize in *; destruct HMU as [[EM X]|(EM & EQ & X)]; [|specialize (HUQ EQ)]; nia);
 try (clear - HMF HFQ M0 M1 G33; unfold kFreeArrayMapSize in *; destruct HMF as [EM|[EM EQ]]; [|specialize (HFQ EQ)]; zlia);
 try (clear - G14; zlia); try (clear - G30; zlia);
@@ -656,7 +659,8 @@ unfold XC, DSTv in Hx.
 destruct Hx as [Hx|[Hx|[Hx|[Hx|[Hx|[Hx|[[EQu Hx]|[[EQu Hx]|[[EQf Hx]|[EQf Hx]]]]]]]]]]; unfold W_FEn, W_UW, W_USH, W_FW, W_FSH in Hx;
 first [pose proof (HUQ EQu) as [HU1 HU2] | pose proof I as HU2]; first [pose proof (HFQ EQf) as HF1 | pose proof I as HF1];
 clear - Ha H1 H2 H3 Hx DR F1 F2 F3 F4 F5 F6 PT Q1 Q2 GE K3 HNF HU2 HF1 G33; unfold Pr, NF' in *; numconst;
-unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax, kHighShadowBeg, kHighShadowEnd in *; change (262144 / 8) with 32768 in *; try unfold T in *; zlia.
+unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax, kHighShadowBeg, kHighShadowEnd in *; change
+(262144 / 8) with 32768 in *; try unfold T in *; (clear - H1 Hx Ha DR F5 PT H2 H3 HNF GE Q1 F1 G33 HF1; zlia).
 Qed.
 Lemma Z_prim : forall a, ly_prim ly <= a < ly_prim ly + kPrimResvSize -> ~ (RGv <= a < RGv + 128) -> ~ W_FEn a -> ~ (uq = true /\ W_UW a) -> ~ (fq = true /\ W_FW a) -> ~ XC a.
 Proof.
@@ -692,12 +696,13 @@ unfold zdisjoint in D0, D2. cbn [fst snd] in D0, D2.
 apply Z_out; unfold T in *; clear - IH Ha D0 D2; numconst; zlia.
 Qed.
 Lemma Z_sec : forall e a, In e (sec_extents ly S) -> fst e <= a < fst e + snd e -> ~ XC a.
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNF HNT HUQ Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm Hmax
+  Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA USHV UWP.
 intros e a He Ha. pose proof (am_placed _ _ _ _ MA) as [PL PD]. pose proof (proj1 (Forall_forall _ _) PL e He) as (_ & HIA & _).
 assert (D : forall e', In e' (owned_extents ly) -> zdisjoint e e').
 { intros e' He'. exact (pairwise_In zdisjoint _ e e' (sec_extents ly S) (static_extents ly) eq_refl PD He ltac:(unfold static_extents; apply in_app_iff; left; exact He')). }
-pose proof (D (ly_prim ly, kPrimResvSize) ltac:(unfold owned_extents; cbn; tauto)) as D0.
-pose proof (D (ly_T ly, kThreadObjSize) ltac:(unfold owned_extents; cbn; tauto)) as D2.
+pose proof (D (ly_prim ly, kPrimResvSize) ltac:(unfold owned_extents; cbn; (clear; tauto))) as D0.
+pose proof (D (ly_T ly, kThreadObjSize) ltac:(unfold owned_extents; cbn; (clear; tauto))) as D2.
 unfold zdisjoint in D0, D2. cbn [fst snd] in D0, D2.
 apply Z_out; unfold T in *; clear - HIA Ha D0 D2; numconst; zlia.
 Qed.
@@ -900,7 +905,8 @@ apply in_combine_l in Hiv. apply in_seq in Hiv. cbn. clear - Hiv PL K4'. lia4.
 * unfold t_cache. repeat fcons'. apply Forall_nil.
 Qed.
 Lemma cells_chunks : Forall (cell_holds B ly rd') (flat_map chunk_cells (st_chunks SG)).
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNF HNT HUQ HVIS Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm
+  Hmax Hmf Hmf2 Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA MEQ USHV UWP WF.
 pose proof SG_parts as (_ & _ & _ & _ & _ & Rch & _). rewrite Rch.
 apply Forall_flat_map'. intros k Hk.
 pose proof (chunk_facts B ly S rd0 k MA Hk) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & GG).
@@ -909,7 +915,8 @@ apply (keep_cells _ (ck_base B ly k) (ck_rz k)).
 + intros a Ha. destruct (ck_beg k) as [|o|r o|c'' p] eqn:Eb; try solve [destruct GG].
 * cbv zeta in GG. destruct GG as (C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9).
 pose proof (wr_alloc _ _ _ _ _ _ (wf_classes _ _ _ _ _ WF (prim_class o) ltac:(lia4))) as AL.
-apply (Z_user (prim_class o) (rg_alloc_user (reg S (prim_class o)))); [lia4 | lia4 | lia4 | lia4].
+apply (Z_user (prim_class o) (rg_alloc_user (reg S (prim_class o))));
+[(clear - C1; lia4) | (clear - AL; lia4) | (clear - C9; lia4) | (clear - G8 C4 C5 C6 C8 Q1 Ha; lia4)].
 * destruct GG as (X0 & X1 & X2 & X3 & Hin & _). apply (Z_sec (ly_sec ly r, sec_map_size (ck_req k))); [exact Hin | cbn [fst snd]; clear - Ha X2 X3 G8 Q2 G5; unfold kPage in *; zlia].
 + intros x Hx. unfold acells. do 2 (apply in_app_iff; right). apply in_app_iff; left. apply in_flat_map. exists k. split; [exact Hk | exact Hx].
 + assert (EA : forall d, aeval B ly (aoff (sptr_exp (ck_beg k)) d) = ck_base B ly k + d).
@@ -952,7 +959,8 @@ apply (keep_cells _ (ly_sec ly r) (sec_map_size (ck_req k))).
 + unfold kPage in *. repeat fcons'. apply Forall_nil.
 Qed.
 Lemma keep_batches : forall bl, incl bl (all_batches S) -> incl (batch_cells bl) (acells B ly S) -> Forall (cell_holds B ly rd') (batch_cells bl).
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNF HNT HUQ HVIS Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm
+  Hmax Hmf Hmf2 Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA MEQ USHV UWP WF.
 induction bl as [|b t IH]; intros Hincl INC; [apply Forall_nil|]. cbn [batch_cells].
 pose proof (wq_batches _ (wf_quarantine _ _ _ _ _ WF)) as BL.
 pose proof (proj1 (Forall_forall _ _) BL b (Hincl b (or_introl eq_refl))) as [L1 L2]. unfold kBatchSlots in L2.
@@ -960,7 +968,8 @@ assert (LOC : loc_ok (ly_space ly + b_self b) kBatchBytes).
 { pose proof (wf_classes _ _ _ _ _ WF kBatchClass ltac:(unfold kBatchClass; lia4)) as CL.
 set (x := b_self b - region_off kBatchClass).
 assert (INB : In x (batch_offs S kBatchClass)) by (rewrite batch_offs_24; apply in_map_iff; exists b; split; [reflexivity | apply Hincl; left; reflexivity]).
-pose proof (proj1 (Forall_forall _ _) (wr_elems _ _ _ _ _ _ CL) x ltac:(rewrite !in_app_iff; tauto)) as [X1 X2].
+pose proof (proj1 (Forall_forall _ _) (wr_elems _ _ _ _ _ _ CL) x ltac:(rewrite !in_app_iff; (clear - INB; tauto))) as
+[X1 X2].
 pose proof (wr_alloc _ _ _ _ _ _ CL) as AL.
 assert (CS : class_size kBatchClass = 8192) by reflexivity. rewrite CS in X2.
 assert (XB : x + 8192 <= rg_alloc_user (reg S kBatchClass)). { apply Z.mod_divide in X2 as [q Hq]; [|lia4]. pose proof (wr_alloc_al _ _ _ _ _ _ CL) as AA. rewrite CS in AA. apply Z.mod_divide in AA as [q' Hq']; [|lia4]. nia4. }
@@ -977,7 +986,9 @@ cbn. unfold kBatchBytes. lia4.
 - apply IH; [intros y Hy; apply Hincl; right; exact Hy | intros y Hy; apply INC; do 3 right; apply in_app_iff; right; exact Hy].
 Qed.
 Lemma cells_quar : Forall (cell_holds B ly rd') (quar_cells SG).
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNF HNT HUQ HVIS Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm
+  Hmax Hmf Hmf2 Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA MEQ TS USHV UWP
+  WF.
 pose proof SG_parts as (_ & _ & _ & _ & _ & _ & _ & _ & Rqt & Rqg & _).
 replace (quar_cells SG) with (quar_cells S) by (unfold quar_cells; rewrite Rqt, Rqg; reflexivity).
 assert (INC : forall x, In x (quar_cells S) -> In x (acells B ly S)) by (intros x Hx; unfold acells; do 4 (apply in_app_iff; right); apply in_app_iff; left; exact Hx).
@@ -988,10 +999,13 @@ unfold quar_cells, qc_cells in *. unfold o_q_cmutex, o_q_rmutex, o_q_size, t_qc 
 apply Forall_cons; [apply (keep_cell _ 0x10000 0x5e7000 LOCI); [apply INC; left; reflexivity | cbn; rewrite EI; unfold TFIB_INST; lia4 | cbn; rewrite EI; unfold TFIB_INST, kHighShadowBeg; lia4]|].
 apply Forall_cons; [apply (keep_cell _ 0x10000 0x5e7000 LOCI); [apply INC; right; left; reflexivity | cbn; rewrite EI; unfold TFIB_INST; lia4 | cbn; rewrite EI; unfold TFIB_INST, kHighShadowBeg; lia4]|].
 apply Forall_app. split.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; tauto | cbn; unfold T; lia4 | cbn; unfold T; lia4]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn;
+(clear; tauto) | cbn; unfold T; (clear; lia4) | cbn; unfold T; (clear; lia4)]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; left; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. left. do 4 right. exact Hy.
-- do 4 (apply Forall_cons; [apply (keep_cell _ 0x10000 0x5e7000 LOCI); [apply INC; right; right; apply in_app_iff; right; cbn; tauto | cbn; rewrite EI; unfold TFIB_INST; lia4 | cbn; rewrite EI; unfold TFIB_INST, kHighShadowBeg; lia4]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ 0x10000 0x5e7000 LOCI);
+[apply INC; right; right; apply in_app_iff; right; cbn; (clear; tauto) | cbn; rewrite EI; unfold TFIB_INST;
+(clear; lia4) | cbn; rewrite EI; unfold TFIB_INST, kHighShadowBeg; (clear; lia4)]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; right; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. right. do 4 right. exact Hy.
 Qed.
@@ -1088,8 +1102,10 @@ assert (EZ : forall a, (TFIB_DEPOT <= a < TFIB_DEPOT + 4 * d_tab_words) \/ (ly_N
 { intros a Ha. apply AGX.
 - destruct Ha as [Ha|Ha].
 + apply (own_static B ly S rd0 a MA). rewrite (ts_owned B TS). unfold Tfib_owned_static. apply Exists_exists.
-exists (0xa18d0, 0x5c46d0 - 0xa18d0). split; [cbn; tauto|]. unfold in_zr; cbn. unfold TFIB_DEPOT, d_tab_words in Ha. lia4.
-+ apply (own_core B ly S rd0 (ly_NB ly, kNodesBlockSize) a MA); [unfold core_extents; cbn; tauto | cbn [fst snd]; lia4].
+exists (0xa18d0, 0x5c46d0 - 0xa18d0). split; [cbn; (clear; tauto)|]. unfold in_zr; cbn.
+unfold TFIB_DEPOT, d_tab_words in Ha. lia4.
++ apply (own_core B ly S rd0 (ly_NB ly, kNodesBlockSize) a MA);
+[unfold core_extents; cbn; (clear; tauto) | cbn [fst snd]; (clear - Ha; lia4)].
 - destruct Ha as [Ha|Ha]; [apply Z_img; unfold TFIB_DEPOT, d_tab_words, kHighShadowBeg in *; lia4|].
 apply (Z_ext 4 (ly_NB ly, kNodesBlockSize)); [reflexivity | lia4 | cbn [fst snd]; lia4]. }
 unfold depot_ok, depot_ids, depot_traces in *. rewrite Rdep.
@@ -1126,7 +1142,8 @@ destruct HMF as [EM|[EM EQ]]; [exfalso; clear - E EM G33; unfold kFreeArrayMapSi
 Qed.
 Lemma committed_shadow_old : forall g, g mod 8 = 0 -> in_rangesb g (fa_poison_ranges ly S) = true ->
 ~ (MU = mu2 /\ W_USH (shadow_addr g)) /\ ~ (MF = mf2 /\ W_FSH (shadow_addr g)).
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNT HUQ Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm Hmax Hmf
+  Hmf2 Hmf_def Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA USHV UWP WF.
 intros g Hg8 IR. pose proof geo as GE. apply in_rangesb_true in IR as (lo & len & Hin & Hlo).
 pose proof facts3 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & G33 & _).
 assert (NU : (MU = mu2 -> ~ (adr <= g < adr + kUserMapSize)) /\ (MF = mf2 -> ~ (fadr <= g < fadr + kFreeArrayMapSize))).
@@ -1147,14 +1164,17 @@ split; intros EQ; [|pose proof (FQ2 EQ) as [_ HF1]]; [clear - Hlo GE Hc' HcR NE 
 destruct (ck_beg k0) as [|o|r o|c'' p]; try solve [destruct Hin]. destruct Hin as [E|[]]. injection E as <- <-.
 destruct GG as (_ & _ & Gbase & Gext & Gin & _).
 pose proof (am_placed _ _ _ _ MA) as [PL PD]. pose proof (proj1 (Forall_forall _ _) PL _ Gin) as (_ & [H1 H2] & _).
-pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Gin ltac:(unfold static_extents, owned_extents; cbn; tauto)) as D.
+pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Gin
+ltac:(unfold static_extents, owned_extents; cbn; (clear; tauto))) as D.
 pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & _). rewrite <- RBv_is in Q1, Q2.
 unfold zdisjoint in D. cbn [fst snd] in D. unfold FAv in *.
 split; intros EQ; [|pose proof (FQ2 EQ) as [_ HF1]]; [clear - Hlo D Q1 Q2 GE | clear - Hlo D Q1 Q2 GE HF1 G33]; unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax in *; zlia. }
 destruct NU as [NU1 NU2]. split; intros [EQ Hs]; [exact (NU1 EQ (shadow_in_USH g Hg8 Hs)) | exact (NU2 EQ (shadow_in_FSH g Hg8 Hs))].
 Qed.
 Lemma shadow_final : shadow_ok B ly rd' SG.
-Proof.
+Proof using FAP FSHV HFQ HMF HMU HNC HNF HNT HUQ HVIS Hadr Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmf_def Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA MEQ
+  NOREM PC USHV UWP WF.
 pose proof SG_parts as (Rreg & Rc & _ & _ & _ & Rch & _). pose proof geo as GE.
 intros g vv Hg8 HV. unfold ashadow in HV. rewrite Rch in HV.
 assert (SHLOW : forall g0, 0 <= g0 < kHighMemEnd -> 0x7fff7000 <= shadow_addr g0 < kHighMemBeg).
@@ -1175,7 +1195,8 @@ destruct (Z.eq_dec (prim_class o) c) as [EC|NE].
 -- unfold region_base in *. rewrite region_off_eq in * by lia4. unfold RBv, SB in *. clear - Hs Hg0 D1 D2 D3 D4 D5 D6 D7 D8 AL MB GE NE HcR C7; numconst; unfold kUserMapSize, EV_MAX, kFreeArrayOffset in *. nia4.
 * destruct GG as (X0 & X1 & X2 & X3 & Hin & _).
 pose proof (am_placed _ _ _ _ MA) as [PL PD].
-pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin ltac:(unfold static_extents, owned_extents; cbn; tauto)) as D.
+pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin
+ltac:(unfold static_extents, owned_extents; cbn; (clear; tauto))) as D.
 pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & _). rewrite <- RBv_is in Q1, Q2.
 unfold zdisjoint in D. cbn [fst snd] in D. clear - Hs Hg0 D Q1 Q2 GE X2 X3; unfold kUserMapSize, kFreeArrayOffset, kPage in *. lia4.
 + apply shadow_in_FSH in Hs; [|exact Hg8]. pose proof (FQ2 EQw) as [_ HF1].
@@ -1187,7 +1208,8 @@ pose proof (mapped_user_bound (as_universe B) 0 0 0 S (prim_class o) WF ltac:(li
 unfold region_base in *. rewrite region_off_eq in * by lia4. unfold FAv, RBv, SB in *. clear - Hs Hg0 D1 D2 D3 D4 D5 D6 D7 D8 AL MB GE HcR C7 HF1 G33; numconst; unfold kUserMapSize, EV_MAX, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax in *. nia4.
 * destruct GG as (X0 & X1 & X2 & X3 & Hin & _).
 pose proof (am_placed _ _ _ _ MA) as [PL PD].
-pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin ltac:(unfold static_extents, owned_extents; cbn; tauto)) as D.
+pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin
+ltac:(unfold static_extents, owned_extents; cbn; (clear; tauto))) as D.
 pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & _). rewrite <- RBv_is in Q1, Q2.
 unfold zdisjoint in D. cbn [fst snd] in D. unfold FAv in *. clear - Hs Hg0 D Q1 Q2 GE X2 X3 HF1 G33; unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax, kPage in *. zlia.
 -
@@ -1225,7 +1247,9 @@ unfold fa_poison_ranges. apply in_app_iff. left. apply in_flat_map. exists c. sp
 pose proof facts3 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & G33 & _).
 destruct (OLD OLDF) as [O1 O2]. unfold region_base, fa_base in *. rewrite <- (proj1 (proj2 (proj2 (proj2 GE)))) in *. unfold RBv, FAv, SB in *. rewrite region_off_eq in * by lia4.
 destruct Hin as [E|[E|[]]]; injection E as <- <-; [left | right]; (destruct HMU as [[EM _]|(EM & _)]; destruct HMF as [EM'|[EM' _]]; rewrite ?EM, ?EM' in *;
-first [ split; [reflexivity | clear - Hlo O1 O2 GE G33; unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize in *; zlia] | exfalso; clear - Hlo O1 O2 GE G33; unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize in *; zlia ]).
+first [ split; [reflexivity | clear - Hlo O1 O2 GE G33; unfold kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize in *;
+(clear - GE Hlo O1 G33 O2; zlia)] | exfalso; clear - Hlo O1 O2 GE G33; unfold kUserMapSize, kFreeArrayOffset,
+kFreeArrayMapSize in *; (clear - Hlo O1 O2; zlia) ]).
 + exfalso. assert (IN : in_rangesb g (fa_poison_ranges ly S) = true); [|rewrite IN in IR0; discriminate IR0].
 rewrite (Rreg c') in Hin by lia4. apply (in_rangesb_In g _ lo len); [|exact Hlo].
 unfold fa_poison_ranges. apply in_app_iff. left. apply in_flat_map. exists c'. split; [apply In_zseq; lia4 | exact Hin].
@@ -1344,7 +1368,8 @@ repeat match type of Hin with
 first [ apply Z_img; clear - Hk; unfold TFIB_TP, TFIB_INST, TFIB_TSD, o_space, o_rinfo, o_sec_chunks; numconst; unfold kHighShadowBeg; zlia
 | apply Z_T; unfold Pr, T in *; clear - Hk DR F1 F2 HcR; unfold kStackSpan in *; numconst; zlia
 | apply Z_prim; unfold W_FEn, W_UW, W_FW, RGv, FAv, RBv, Pr, T, SB in *; clear - Hk DR F1 F2 F3 F4 F5 F6 F7 F8 CT PC0 Q1 Q2 GE HcR; numconst; unfold o_space, o_rinfo, kUserMapSize, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax in *; zlia
-| apply Z_out; unfold T in *; clear - Hk DR F1 F2 F3 F4 F5 F6 F7 F8 CT PC0 DT DP DH; numconst; zlia ] |]
+| apply Z_out; unfold T in *; clear - Hk DR F1 F2 F3 F4 F5 F6 F7 F8 CT PC0 DT DP DH; numconst;
+(clear - Hk F7 CT PC0 DH DT DP; zlia) ] |]
 | False => destruct Hin
 end.
 - pose proof (proj1 (forallb_forall _ _) abs_cells_okG cc Hin) as Hc. unfold abs_cell_okG in Hc.
@@ -1376,7 +1401,7 @@ constructor.
 + exact (proj2 (proj2 vis_final)).
 + apply Forall_forall. intros r Hr i Hi. rewrite <- (proj1 (Forall_forall _ _) Mze r Hr i Hi). apply AGX.
 * pose proof (aso_ialloc _ Msy) as [I1 I2].
-eapply (own_area B ly S rd0 (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [exact MA | cbn; tauto |].
+eapply (own_area B ly S rd0 (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [exact MA | cbn; (clear; tauto) |].
 unfold ialloc_zero in Hr. cbn [fst snd]. destruct Hr as [<-|[<-|[]]]; cbn [fst snd aeval] in *; lia4.
 * apply Z_img. unfold ialloc_zero in Hr. pose proof (ts_ial_lo B TS) as E1. pose proof (ts_ial_hi B TS) as E2. pose proof (ts_ial_w B TS) as E3.
 destruct Hr as [<-|[<-|[]]]; cbn [fst snd aeval] in *; rewrite ?E1, ?E2, ?E3 in *; unfold TFIB_IAL_LO, TFIB_IAL_HI, TFIB_IAL_W, kHighShadowBeg in *; lia4.
@@ -1418,8 +1443,10 @@ unfold w64. apply MEQ; rewrite unsigned_lit_small by (clear - SBg; unfold kLowSh
 * pose proof Hmu as (U0 & U1 & U2 & _). pose proof Hmf as [M0f M1f].
 destruct X as [[EM HWs]|[EM HWs]].
 --
-assert (UQ : mu2 <= kFreeArrayOffset) by (destruct HMU as [[E1 _]|(E1 & E2 & _)]; [rewrite EM in E1; rewrite Hmu2 in E1; unfold kUserMapSize in E1; zlia | exact (proj2 (HUQ E2))]).
-destruct (AP adr (adr + kUserMapSize) ltac:(rewrite Hadr; zlia) ltac:(rewrite Hadr; rewrite Hmu2 in UQ; clear - UQ U0 U1; unfold kUserMapSize, kFreeArrayOffset in *; zlia)) as [Y|Y];
+assert (UQ : mu2 <= kFreeArrayOffset) by (destruct HMU as [[E1 _]|(E1 & E2 & _)];
+[rewrite EM in E1; rewrite Hmu2 in E1; unfold kUserMapSize in E1; clear - E1; lia | exact (proj2 (HUQ E2))]).
+destruct (AP adr (adr + kUserMapSize) ltac:(rewrite Hadr; clear - U0; lia)
+ltac:(rewrite Hadr; rewrite Hmu2 in UQ; clear - UQ U0 U1; unfold kUserMapSize, kFreeArrayOffset in *; zlia)) as [Y|Y];
 unfold W_USH in HWs; rewrite Hsha in HWs; unfold SHBv in HWs; unfold shadow_addr, SHADOW_OFF in *; [clear - HWs Y; zlia|].
 assert (A8 : (adr + kUserMapSize) / 8 = adr / 8 + kUserMapSize / 8).
 { apply Z.mod_divide in U2 as [q Hq]; [|unfold kUserMapSize; zlia]. pose proof DR as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & RB16 & _).
@@ -1441,12 +1468,14 @@ rewrite !Z.div_mul by zlia. reflexivity. }
 rewrite A8 in Y. clear - HWs Y. zlia.
 Qed.
 Lemma XC_owned : forall a, 0 <= a < 2 ^ 64 -> XC a -> aowned B ly S a.
-Proof.
+Proof using FSHV HFQ HMF HMU HNC HNF HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hmu_def Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY MA USHV UWP WF.
 intros a Ra Hx. pose proof derived_rangesR as DR. pose proof high_factsR as (F1 & F2 & _). pose proof class_facts as (_ & _ & K3 & _). pose proof geo as GE.
 pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & _). rewrite <- RBv_is in Q1, Q2.
 pose proof facts3 as (_ & _ & _ & _ & _ & _ & _ & G8 & _ & _ & G11 & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & G25 & _ & G27 & _).
 assert (OT : forall b, T <= b < T + kThreadObjSize -> aowned B ly S b).
-{ intros b Hb. apply (own_core B ly S rd0 (ly_T ly, kThreadObjSize) b MA); [unfold core_extents; cbn; tauto | cbn [fst snd]; unfold T in Hb; exact Hb]. }
+{ intros b Hb. apply (own_core B ly S rd0 (ly_T ly, kThreadObjSize) b MA);
+[unfold core_extents; cbn; (clear; tauto) | cbn [fst snd]; unfold T in Hb; exact Hb]. }
 apply XC_where in Hx. destruct Hx as [[Hx _] | [Hx | [[Hp Hx] | [Hb Hx]]]].
 - apply OT. exact Hx.
 - apply (own_rinfo B ly S rd0 a MA). unfold RGv, SB in Hx. clear - Hx HcR. numconst. lia4.
@@ -1465,7 +1494,8 @@ unfold FAv, RBv, SB in *. destruct Hx as [Hx|[[_ Hx]|[EQ Hx]]]; [| | pose proof 
 clear - Hp Hx Hu C5 C8 D1 D4 D5 D6 D8 D9 MB NE GE HcR HNF HF1 G33; numconst; unfold kUserMapSize, EV_MAX, kFreeArrayOffset, kFreeArrayMapSize, kFreeArrayMax in *; nia.
 + destruct GG as (X0 & X1 & X2 & X3 & Hin & _).
 pose proof (am_placed _ _ _ _ MA) as [PL PD].
-pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin ltac:(unfold static_extents, owned_extents; cbn; tauto)) as D.
+pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD Hin
+ltac:(unfold static_extents, owned_extents; cbn; (clear; tauto))) as D.
 unfold zdisjoint in D. cbn [fst snd] in D. clear - Hp Hu D C5 C8 X2 X3 Q1 Q2; unfold kPage in *. zlia.
 -
 set (g := (a - SHADOW_OFF) * 8).

@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 635 of its 689 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): the SHARED BASE of the segment
    lemmas (lane CawA102, a Theorem Labs lane). States only: the entry record, the text's premises, the cut predicates and the
    segment statements; the segment files Caw102A_WA*.v prove them.
@@ -118,7 +120,7 @@
   23rd / 24th conjuncts of caw_pre in the text's order; caw_cnt D is literally their conjunction, so caw_pre_cnt
   (Qed, a projection) gives it and the named argument CAW_CNT is gone. caw_carry still carries caw_cnt D (the
   malloc's and the free's RL steps read it). NO malloc / free keep argument: YGcallMxmnKeep's aj_malloc_x_ct_m_keep /
-  aj_free_x_ct_m_rh_keep carry the memnorm keep (YGcallMxmn's plain rules state none since part 3c, YGcallMxmn.v:137-141).
+  aj_free_x_ct_m_rh_keep carry the memnorm keep (YGcallMxmn's plain rules state none since part 3c, YGcallMxmn.v:138-142).
   caw_pre is read BY NAME (caw_pre_* below, one projection per conjunct), never positionally.
    Numerals: offsets 0..336 are DERIVED (4 x slot inside the function); 80 / 72 / 64 / 56 / 48 / 40 / 32 / 24 / 16 / 8
    are LENGTHs (the frame and its slots, read off `addi sp, sp, -80` and the sd / ld immediates); register numbers
@@ -231,13 +233,13 @@ Record caw_img : Prop := {
   (* a program static is a byte its segment holds, so with cwi_pst_rw it is writable_at for every memory (a Theorem Labs lane's
      WA1 wa1i_pst_seg, the cno base's cni_pst_seg, S1ImgA.v pst_wv_A's fact); at the instance by computation *)
   cwi_pst_seg : forall a, Exists (in_zr a) prh_pst -> YK11.seg_rom segs (Z_to_bv 64 a) <> None;
-  (* the mixed-write runner's PST_ok (YCbqG.v :755): a store to a program static is a store to an image byte the
+  (* the mixed-write runner's PST_ok (YCbqG.v :757): a store to a program static is a store to an image byte the
      runtime does not own (a Theorem Labs lane's WA1 wa1i_pst_ok, the cno base's cni_pst_ok, FuzzFree.v :386-403's pal_pst_ok
      form); it reads B, so it is proved where B is bound, by computation [a Theorem Labs lane] *)
   cwi_pst_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B);
   (* the program statics are apart from errno: the runtime __wrap_free rows keep g_own_ran_out / g_most only given it
      (YCbq.v acall_kept's image clause exempts errno, which api_env puts inside the image); the A' twin of the cno
-     base's cni_pst_errno (Cno102A_Base.v 2aede65f76e5 :158). Closed by
+     base's cni_pst_errno (Cno102A_Base.v 2aede65f76e5 :159). Closed by
      vm_compute at the instance [a Theorem Labs lane, where B is bound] *)
   cwi_pst_errno : forall a, Exists (in_zr a) prh_pst -> ~ (as_errno B <= a < as_errno B + 4);
   (* ---- THE cf LAYER'S RELRO ROWS (lib/Reusable/YG0ncf.v relro_seg_t / errno_relro_t, YGcfAroBridge.v

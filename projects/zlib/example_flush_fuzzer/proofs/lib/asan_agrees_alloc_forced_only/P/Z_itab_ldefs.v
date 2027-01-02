@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; comments that say nothing about the
+   proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -15,8 +15,8 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 
-Definition PC_IT_INCR0 : Z := 0x1f680.    (* [comment removed for export] *)
-Definition PC_IT_HUFF : Z := 0x1f69c.     (* [comment removed for export] *)
+Definition PC_IT_INCR0 : Z := 0x1f680.
+Definition PC_IT_HUFF : Z := 0x1f69c.
 
 Definition tx_match (X : itx) : Z := it_match (tx_ty X).
 (* 1.4 passes base = extra = NULL for CODES (1.3.1 passed work); the walk shows CODES never reads them. *)
@@ -42,23 +42,10 @@ Definition ITLg (X : itx) (root max : Z) (pc : Z) (q : lscr) (a0v : word) (cnt w
 Definition ITL (X : itx) (root max : Z) (pc : Z) (q : lscr) (cnt wk tb : arr) : machine_state -> Prop :=
   ITLg X root max pc q (wz (tx_match X)) cnt wk tb.
 
-Lemma ITL_intro : forall X root max pc cnt wk tb j1 j2 ofs
-    x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
-  x2 = wz (bv_unsigned (tx_sp X) + -192) -> x3 = tx_gp X -> x4 = tx_tp X -> x5 = wz max ->
-  x11 = wz (tx_lensA X) -> x10 = wz (tx_match X) -> x13 = wz (il_As (tx_L X) + 160) -> x14 = wz (tx_bitsA X) ->
-  x15 = wz (il_As (tx_L X) + 808) -> x17 = wz root -> x18 = wz 1 -> x19 = wz (-1) -> x20 = wz (2 ^ root - 1) ->
-  x21 = wz (bv_unsigned (tx_sp X) + -136) -> x28 = wz (tx_extraA X) -> x7 = wz (tx_baseA X) -> F = tx_F X -> fc = tx_fc X ->
-  ITM X (it_flags X j1 j2) cnt ofs wk tb m ->
-  ITL X root max pc (mkLS x1 x6 x12 x8 x9 x29 x16 x22 x23 x24 x25 x26 x27 x30 x31) cnt wk tb
-      (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-          F (wz pc) fc None m (seg_rom psegs)).
-Proof. intros. subst. unfold ITL, ITLg. do 4 eexists. split; [reflexivity| eassumption]. Qed.
-
 Lemma it_saved_bound : forall X m, rw_cells psegs m (bv_unsigned (tx_sp X) + -104) (it_saved X) ->
   104 <= bv_unsigned (tx_sp X) /\ bv_unsigned (tx_sp X) <= 2 ^ 64.
 Proof. intros X m H. pose proof (rw_cells_bound psegs m _ _ H) as B. unfold it_saved in B. cbn [cells_size csize Nat.add Z.of_nat] in B. lia. Qed.
 
-(* [comment removed for export] *)
 Ltac itl_open HL :=
   let m := fresh "m" in let j1 := fresh "jf" in let j2 := fresh "jg" in
   let LOW := fresh "LOW" in let CNT := fresh "CNT" in let SAV := fresh "SAV" in let ST := fresh "ST" in
@@ -72,17 +59,13 @@ Ltac itl_open HL :=
   pose proof (av16s_zlength ofs 1 15 ltac:(lia)) as L16o;
   cbn [l1 l6 l7 l8 l9 l10 l16 l22 l23 l24 l25 l26 l27 l30 l31] in *.
 
-(* [comment removed for export] *)
 Ltac treg :=
   first [ reflexivity | f_equal; lia
         | f_equal; rewrite ?bv_swrap32_id, ?wrap32_id, ?wrap64_id by lia; lia
         | apply Z_to_bv_eqm; rewrite ?wrap64_mod, ?wrap32_mod, ?Z.mod_mod by lia; first [ reflexivity | Z.div_mod_to_equations; lia ] ].
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-(* [comment removed for export] *)
 Definition lowx (l : Z) : Z := if l =? 4294967295 then -1 else l.
 
 Lemma zext32_x2 : forall x, 0 <= x < 4294967296 -> Z.land (x ≪ 32) 18446744073709551615 ≫ 31 = 2 * x.
@@ -101,7 +84,6 @@ Proof.
   intros v. apply Z8_eqm'. rewrite unsigned_lit_wrap. apply Z.mod_mod_divide. exists 72057594037927936. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma extra_read : forall X m wk i, mem_inv psegs m -> u16arr psegs m (il_As (tx_L X) + 808) (av16 wk 288) ->
   0 <= i < it_ext_len (tx_ty X) 288 -> (tx_ty X = LENS -> i < 29) -> tx_ty X <> CODES ->
   ov_read_bytes psegs m (wa (tx_extraA X + 2 * i)) 1 = Some [Z_to_bv 8 (it_extra (tx_ty X) wk i)].
@@ -132,7 +114,6 @@ Proof.
   intros x k Hx Hk. rewrite (bv_wrap_small 32 x) by (unfold bv_modulus; cbn; lia). rewrite (Z.mod_small k 32) by lia.
   pose proof (shiftr_le' x k ltac:(lia) ltac:(lia)). apply bv_swrap32_id. change (2^31) with 2147483648. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma sllw_m1 : forall b, 0 <= b <= 31 -> bv_swrap 32 (18446744073709551615 ≪ (b mod 32)) = - 2 ^ b.
 Proof.
   intros b Hb. rewrite (Z.mod_small b 32) by lia. rewrite Z.shiftl_mul_pow2 by lia.
@@ -143,26 +124,13 @@ Proof.
   replace (18446744073709551615 * 2 ^ b + 2147483648) with ((2147483648 - 2 ^ b) + (4294967296 * 2 ^ b) * 4294967296) by lia.
   rewrite Z.mod_add by lia. rewrite Z.mod_small by lia. lia.
 Qed.
-(* [comment removed for export] *)
-Lemma addw_small : forall a c, - 2147483648 <= a + c < 2147483648 -> bv_swrap 32 (a + c) = a + c.
-Proof. intros. apply bv_swrap32_id. change (2^31) with 2147483648. lia. Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Lemma addw_neg : forall a c, 0 < c <= 2 ^ 62 -> - 2 ^ 31 <= a - c < 2 ^ 31 ->
   bv_swrap 32 (a + Z.land (- c) 18446744073709551615) = a - c.
 Proof.
   intros a c Hc Ha. rewrite land_ones64_neg by lia. apply (swrap32_sub a c); lia.
 Qed.
-(* [comment removed for export] *)
-Lemma add_neg_wz : forall a c, 0 < c <= 2 ^ 62 -> wz (a + Z.land (- c) 18446744073709551615) = wz (a - c).
-Proof.
-  intros a c Hc. rewrite land_ones64_neg by lia. apply Z_to_bv_eqm.
-  replace (a + (- c + 2 ^ 64)) with ((a - c) + 1 * 2 ^ 64) by lia. rewrite Z.mod_add by lia. reflexivity.
-Qed.
 
-(* [comment removed for export] *)
 Lemma u32arr_store_ok_part : forall m A ws (i k : Z) (j : nat) a,
   u32arr psegs m A ws -> 0 <= i < Z.of_nat (length ws) -> 0 <= k -> k + Z.of_nat j <= 4 -> a = wa (A + 4 * i + k) ->
   store_ok psegs m a j = true.
@@ -184,7 +152,6 @@ Lemma ITL_intro' : forall X root max pc (q : lscr) cnt wk tb j1 j2 ofs
           F (wz pc) fc None m (seg_rom psegs)).
 Proof. intros. subst. unfold ITL, ITLg. do 4 eexists. split; [reflexivity| eassumption]. Qed.
 
-(* [comment removed for export] *)
 Ltac itm_close :=
   lazymatch goal with |- ITM _ _ _ _ _ _ ?m =>
     split;
@@ -216,21 +183,12 @@ Proof. intros. subst. unfold ITLg. do 4 eexists. split; [reflexivity| eassumptio
 Ltac itlg_close :=
   eapply ITLg_intro'; [cbn [l1 l6 l7 l8 l9 l10 l16 l22 l23 l24 l25 l26 l27 l30 l31]; treg ..| itm_close].
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-Lemma le2_sx16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_unsigned (sx16 (wz v)) + d)) = le2 (wz (wrap16 (v + d))).
-Proof.
-  intros v d Hv. apply le2_wz_mod. unfold sx16. rewrite !Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
-  unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
-  change (65536 / 2) with 32768. change (2^16) with 65536. change (2^64) with 18446744073709551616. Z.div_mod_to_equations. lia.
-Qed.
 Lemma le2_swrap16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_swrap 16 v + d)) = le2 (wz (wrap16 (v + d))).
 Proof.
   intros v d Hv. apply le2_wz_mod. rewrite Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
   unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
   change (65536 / 2) with 32768. change (2^16) with 65536. change (2^64) with 18446744073709551616. Z.div_mod_to_equations. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma dec48_mod : forall v, 0 <= v < 65536 ->
   (bv_unsigned (sx16 (wz v)) ≪ 48 + 18446462598732840960) mod 2 ^ 64 = wrap16 (v - 1) * 2 ^ 48.
 Proof.
@@ -246,7 +204,6 @@ Proof.
   intros v Hv. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. apply dec48_mod. exact Hv.
 Qed.
 
-(* [comment removed for export] *)
 Ltac st16 ARR a n A idx v EQ :=
   let SOK := fresh "SOK" in
   pose proof (u16arr_store_ok psegs _ A (av16 a n) idx (wa (A + 2 * idx)) ARR ltac:(rewrite av16_length; lia) eq_refl) as SOK;
@@ -263,10 +220,7 @@ Ltac st16 ARR a n A idx v EQ :=
       clear ARR; store_done; rename ARR' into ARR
   end.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
-(* [comment removed for export] *)
 Lemma sgtz_small : forall v, - 2 ^ 62 <= v < 2 ^ 62 -> negb (bv_lts (wz 0) (wz v)) = (v <=? 0).
 Proof.
   intros v Hv. rewrite bv_lts_zero_l. rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
@@ -275,14 +229,12 @@ Proof.
 Qed.
 Ltac br_sgtz K := if_cases K; rewrite sgtz_small in K by lia; [apply Z.leb_le in K| apply Z.leb_gt in K].
 
-(* [comment removed for export] *)
 Lemma sllw_1 : forall r, 0 <= r <= 30 -> bv_swrap 32 (1 ≪ (r mod 32)) = 2 ^ r.
 Proof.
   intros r Hr. rewrite (Z.mod_small r 32) by lia. rewrite Z.shiftl_1_l. apply bv_swrap32_id.
   split; [pose proof (Z.pow_nonneg 2 r); lia| apply Z.pow_lt_mono_r; lia].
 Qed.
 
-(* [comment removed for export] *)
 Lemma not_enough_mach : forall X u, 0 <= u ->
   it_not_enough (tx_ty X) u
   = negb ((Z.land (tx_fL X) (Z.lxor (Z.b2z (u <? 853)) 1) =? 0) && (Z.land (tx_fD X) (Z.lxor (Z.b2z (u <? 593)) 1) =? 0)).
@@ -300,4 +252,3 @@ Proof.
   - rewrite Z.eqb_refl, Z.land_m1_l. lia.
   - replace (low =? 4294967295) with false by (symmetry; apply Z.eqb_neq; lia). rewrite land_ones64 by lia. tauto.
 Qed.
-

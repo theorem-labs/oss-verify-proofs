@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD23.v, with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. The Require of AE2k is dropped: AE2k is not ported to fuzz_pcap (porter a Theorem Labs lane ruling 6) and this file uses none of its names. S_MG_regs2 keeps the donor's gp 0x10800 (67584): pcap's _start sets gp to the same address (`addi gp,gp,-1904 # 10800 <__global_pointer$>`, lib/A/AF0m.v TFIB_GP). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the CONFIG_RSEQ auxv layout; the launch's kernel record, exec file name and SIGPIPE disposition; the launch's channel-reader flag fdchan reads, carried as cs_ok's co_rdr (reac-repacer/fuzz_uci's form); the launch-indexed loop and tail consumers taken from reac-pw/fuzz_rate). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -190,6 +192,8 @@ apply SRr_ret. split; [reflexivity|].
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => exists msx end. eexists. split; [reflexivity|].
 split; [exact HS|]. split; [exact HF | exact HFr]. }
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_reseat : forall E2 (W' : world tfibsegs) regs3 mem3 regs4 mem4 (nb ncp mblk : Z) ly S md,
 st_ok tfibsegs E2 S_MC (mkst regs3 (w64 A_icpt_memcpy) (mrestrict (w_H W') mem3) (seg_rom tfibsegs)) ->
 bv_unsigned (ew E2 0) = usp -> usp <= bv_unsigned (ew E2 6) ->

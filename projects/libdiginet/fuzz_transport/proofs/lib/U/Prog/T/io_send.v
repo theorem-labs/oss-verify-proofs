@@ -774,6 +774,8 @@ Ltac is_dmv H nv E :=
 
 (* ================ 10. the walk ================ *)
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem io_send_holds :
   spec_read_frame_contract -> tagged_of_contract -> memcpy_contract ->
   check_sent_frame_contract -> check_ack_frame_contract -> check_latest_control_contract ->

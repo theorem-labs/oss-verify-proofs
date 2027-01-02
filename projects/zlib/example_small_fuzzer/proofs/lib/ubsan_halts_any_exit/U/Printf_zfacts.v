@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: a file of asan_halts_any_exit is loaded in place of its namesake in
+   ubsan_halts_any_exit; 5 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import PrintfModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import PrintfModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -206,32 +208,9 @@ Definition STATES6 : list Z :=
   [0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 20; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 23; 0; 0; 0; 0; 23; 0; 0; 0; 0; 9; 20; 0; 0; 0; 0; 0; 20; 0; 0; 20; 0; 0].
 Lemma conv_type_z_inv : forall t ty, conv_type_z t = Some ty -> t = 117 /\ ty = T_SIZET.
 Proof. intros t ty H. unfold conv_type_z in H. destruct (Z.eqb_spec t 117); [injection H as <-; auto | discriminate]. Qed.
-Lemma states6_conv : forall t ty, conv_type_z t = Some ty -> znth STATES6 (t - 65) = ty.
-Proof. intros t ty H. destruct (conv_type_z_inv t ty H) as [-> ->]. reflexivity. Qed.
-Lemma states0_z : znth STATES0 (122 - 65) = ZTPRE.
-Proof. reflexivity. Qed.
 
 Lemma land_M64_neg : forall x, - 2^64 <= x < 0 -> Z.land x 18446744073709551615 = x + 2^64.
 Proof.
   intros x Hx. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia.
   rewrite <- (Z.mod_add x 1 (2^64)) by lia. rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma nzmask_bits : forall n, 0 <= n < 0 + Z.of_nat 64 -> Bool.eqb (Z.testbit 18446744073709486079 n) (negb (Z.testbit 65536 n)) = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
-Lemma nzmask_eq : forall fl, 0 <= fl < 131072 -> Z.land fl 18446744073709486079 = Z.land fl (Z.lnot 65536).
-Proof.
-  intros fl Hfl. apply Z.bits_inj'. intros n Hn. rewrite !Z.land_spec, Z.lnot_spec by lia.
-  destruct (Z.lt_ge_cases n 64).
-  - pose proof (nzmask_bits n ltac:(cbn; lia)) as E. destruct (Z.testbit 18446744073709486079 n), (Z.testbit 65536 n); cbn in E; try discriminate; reflexivity.
-  - replace (Z.testbit fl n) with false; [reflexivity|]. symmetry.
-    destruct (Z.eq_dec fl 0) as [->|]; [apply Z.bits_0|]. apply Z.bits_above_log2; [lia|].
-    apply Z.lt_le_trans with 17%Z; [apply Z.log2_lt_pow2; cbn in *; lia|lia].
-Qed.
-Lemma land_bound : forall a m, 0 <= a -> 0 <= m -> 0 <= Z.land a m <= a.
-Proof.
-  intros a m Ha Hm. split; [apply Z.land_nonneg; left; exact Ha|].
-  pose proof (Z.sub_land_same_l a m) as E.
-  assert (0 <= Z.land a (Z.lnot m))%Z by (apply Z.land_nonneg; left; exact Ha).
-  lia.
 Qed.

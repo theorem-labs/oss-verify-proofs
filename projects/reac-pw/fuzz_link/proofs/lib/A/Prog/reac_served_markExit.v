@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/B/Prog/NextEntry.v, with its module paths and module names changed; 542 of its 591 lines of code are new or changed and 711 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readExit.v, with its module paths and module names changed; 882 of its 941 lines of code are new or changed and 532 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_served_mark (fuzz_link.asan 0x895a8) on image A: THE RESTORE AND EXIT PIECES of its walk,
    `srm_exit_obl` and `srm_restore_obl` of lib/A/Prog/reac_served_markDefs.v.
 
@@ -476,6 +478,8 @@ Qed.
 (* ==========================================================================
    4. The EXIT piece
    ========================================================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem srm_exit_ok : srm_exit_obl fx SK B.
 Proof.
 intros cx fpos ly3 S3 W3 ms3 md3 HPRE HGS HGI.

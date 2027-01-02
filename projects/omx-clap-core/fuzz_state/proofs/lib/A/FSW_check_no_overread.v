@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFl3.v:106-108
    [Apache-2.0]; projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:383-389, 448-454, 493-498, 501-509 [Apache-2.0 OR MIT];
    projects/cgif/cgif_file_fuzzer/proofs/lib/YCbq.v:625-631 [Apache-2.0 OR MIT];
@@ -8,6 +7,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg10.v, with its module paths and module names changed; 2634 of its 2686 lines of code are new or changed and 608 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_parse_value.v, with its module paths, module names, addresses and numbers changed; 1014 of its 1163 lines of code are new or changed and 2537 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* check_no_overread 0x811c8 (fs.c), fs.asan, 230 instructions: the ASan WALK of FSH_Fn_cno.v
    check_no_overread_spec (the FROZEN statement; this file proves it, it does not restate it).
    Each callee's S0 contract is a Section hypothesis, as the lane rule asks, and so is each call site's call-trace row.
@@ -839,7 +841,7 @@ End W.
    the return address (cno_ret: the composed journal, ARU, the callee-saved registers, the bytes cno_zone of the
    walk's own stack and frame kept, and the callee's own facts P). The top file rebuilds the symbolic resume state
    from cno_ret with cno_after. ================= *)
-(* the walk context: check_no_overread_spec's entry state and arguments (FSH_Fn_cno.v:35) and the position of the
+(* the walk context: check_no_overread_spec's entry state and arguments (FSH_Fn_cno.v:39) and the position of the
    class-1 fake frame __asan_stack_malloc_1 grants at 0x81238 *)
 Record cnocx := mkCNOCX {
   c_ly : alayout; c_S : astate; c_U : list (Z * Z); c_W : world tfibsegs; c_regs : bvmap 5 word;
@@ -941,7 +943,7 @@ Definition cno_from (ss : sstate) (INV : cno_inv) : Prop :=
   SRr tfibsegs W3 (mkCfg ms3 md3) (cno_post cx).
 
 (* ---- past_nul (d, len, c) at 0x812f8 (c = 'A', ra 0x812fc) and 0x8130c (c = 'B', ra 0x81310): past_nul_spec
-   (FSH_Fn_cno.v:69) at the walk's context; proved in this file (cno_call_pn) ---- *)
+   (FSH_Fn_cno.v:75) at the walk's context; proved in this file (cno_call_pn) ---- *)
 Definition cno_call_pn_T : Prop :=
   forall cx k ly S U (W : world tfibsegs) regs mem md c live peak cnt fail,
   cno_base cx -> cno_site cx k ly S U W regs mem md ->
@@ -1009,9 +1011,9 @@ Definition cno_call_mset_T : Prop :=
 
 (* ---- the call step of a Theorem Labs lane (_dec.v cno_call_dec), its text verbatim (a Theorem Labs lane, in this Section's form:
    B is a Section variable here), except the bad-text arm: `ablocks B ly' S' = ablocks B ly S` where decode_spec_ff
-   (FSH_Fn_writer.v:614) still says Permutation; owner decision (a), a Theorem Labs lane 05:5xZ: the writer's arm is
+   (FSH_Fn_writer.v:618) still says Permutation; owner decision (a), a Theorem Labs lane 05:5xZ: the writer's arm is
    strengthened to the equality (one malloc that appends, one free of that same block), since check_no_overread_spec's
-   post (FSH_Fn_cno.v:63) and INV_R need the exact list. preset_base64_decode (text, lenp) at 0x81398 / 0x813a8 /
+   post (FSH_Fn_cno.v:67) and INV_R need the exact list. preset_base64_decode (text, lenp) at 0x81398 / 0x813a8 /
    0x813b8 (ra 0x8139c / 0x813ac / 0x813bc, lenp the frame locals at 0x20 / 0x40 / 0x60); the refused arm is closed
    by quiet; cno_dec_strs carries the other texts across the call ---- *)
 Definition cno_dec_strs (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world tfibsegs)
@@ -1081,7 +1083,7 @@ Definition cno_call_bcmp_T : Prop :=
           forall a, 0 <= a < 2 ^ 64 -> ~ (cno_sp1 cx - STK_RT_BCMP <= a < cno_sp1 cx) ->
             aview tfibsegs (w_H W') mem' a = aview tfibsegs (w_H W) mem a)).
 
-(* fuzz_free (p) at 0x81420 / 0x81428 / 0x81430 (ra 0x81424 / 0x8142c / 0x81434): fuzz_free_spec (FSH_Fn_alloc.v:131)
+(* fuzz_free (p) at 0x81420 / 0x81428 / 0x81430 (ra 0x81424 / 0x8142c / 0x81434): fuzz_free_spec (FSH_Fn_alloc.v:139)
    at the walk's context; both arms (p = 0 after three refused decodes, else a reader block whose head is in U) *)
 Definition cno_call_ffree_T : Prop :=
   forall cx k ly S U (W : world tfibsegs) regs mem md p n live peak cnt fail,

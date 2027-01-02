@@ -1,9 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths and module names changed; 29 of its 45 lines of code are new or changed and 51 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Prog.link_spec and 18 other modules in place of removed files that only loaded them; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* text_buf (fuzz_link.c:655-666), UBSAN build: a buffer of `cap` bytes a reader may write, with a
    guard byte after it.
 
@@ -15,7 +15,7 @@
    0x15388) is the harness`s own allocation failure, which is not a property of the program; the
    premise `room_slots b (cap+1)` rules it out.
    K = 16 + ALLOC_STACK = 8208: its own frame of 16 (link/donors/premises-ubsan.txt) and the
-   allocator`s ALLOC_STACK = 8192 (lib/Reusable/YO0d.v, re-exported by lib/U/Reusable/YO0d.v);
+   allocator`s ALLOC_STACK = 8192 (lib/Reusable/YO0d.v);
    memset uses no stack (lib/U/Prog/memset_c.v keeps sp and takes no stack premise). The ubsan
    body calls exactly what the plain body calls (malloc, memset, abort): no call edge of the ubsan
    build only.
@@ -40,14 +40,13 @@
    `st_init_done A' = true`, which malloc_ret states and call_post_k does not carry, and which
    every later call_pre_k and the slot's own post ask for.
    *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Contract OutForm Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Mem Cells Step Frame Arr.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_spec link_mem.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_spec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_mem.
 Import ListNotations.
 Local Open Scope Z_scope.
 

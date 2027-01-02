@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma munch_shrink, which no proof uses, is taken out, and so is what is
+   left of the section CLOSE; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,8 +10,8 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require I
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.MallocP Require Import RMallocRep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim ZApi ZHarness ZInst Stdio.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Zlib_iface Z_kit Z_dview Z_drep Z_dkit Z_zrd Z_trees_iface Z_defl_iface Z_defl_path Z_defl Z_slow Z_dinit_kit.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall BoundPat ZApiInst ZApiOk ZTaint ZPat.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Zlib_iface Z_kit Z_dview Z_drep Z_dkit Z_zrd Z_trees_iface Z_defl_iface Z_defl_path Z_slow Z_dinit_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 BoundFw BoundCall BoundPat ZApiInst ZApiOk ZTaint.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -93,17 +95,8 @@ Proof.
   destruct Hlay. constructor; cbn [dl_S dl_As dl_Aw dl_Ap dl_Ah dl_Ab] in *; assumption.
 Qed.
 
-Lemma munch_shrink : forall W W' (m m' : mem), munch W m m' -> (forall x : word, outside W' (bv_unsigned x) -> outside W (bv_unsigned x) \/ m' x = m x) -> munch W' m m'.
-Proof. intros W W' m m' MU H x Hx. destruct (H x Hx) as [O|E]; [exact (MU x O)| exact E]. Qed.
-
 Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof alloc_ceiling_range as CEIL_RANGE__); std_lia__].
 Local Transparent the_zapi.
 
-Section CLOSE.
-  Hypothesis HFW : fill_window_stmt.
-  Hypothesis HTFBLK : tr_flush_block_stmt.
-  Hypothesis HTFB : tr_flush_bits_stmt.
-
-End CLOSE.
 End WithCeiling0.

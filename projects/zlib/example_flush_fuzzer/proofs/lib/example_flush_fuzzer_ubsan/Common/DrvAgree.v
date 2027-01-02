@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-12. Apply the client frame to byte arrays and write permissions. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas ceil8_le, magree_refl and magree_trans, which no proof uses, are
+   taken out. *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Framework Require Client Protected.
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
@@ -36,20 +38,12 @@ Proof.
   - apply IH. intros X. apply H. right. exact X.
 Qed.
 
-Lemma ceil8_le : forall e E, E mod 8 = 0 -> e <= E -> e + (- e) mod 8 <= E.
-Proof. intros e E H1 H2. Z.div_mod_to_equations. lia. Qed.
-
 Section WithSegs.
 Variable segs : list Segment.
 
 Definition magree (P : Z -> Prop) (m m' : word -> option byte) : Prop :=
   forall a, 0 <= a < 2^64 -> P a ->
     m' (wa a) = m (wa a) /\ (wview segs m (wa a) <> None -> wview segs m' (wa a) <> None).
-
-Lemma magree_refl : forall P m, magree P m m.
-Proof. intros P m a _ _. auto. Qed.
-Lemma magree_trans : forall P m1 m2 m3, magree P m1 m2 -> magree P m2 m3 -> magree P m1 m3.
-Proof. intros P m1 m2 m3 H1 H2 a Ha HP. destruct (H1 a Ha HP) as [E1 W1]. destruct (H2 a Ha HP) as [E2 W2]. split; [congruence|auto]. Qed.
 
 Lemma bytes_at_magree : forall P m m' A bs,
   magree P m m' -> bytes_at segs m A bs -> (forall a, A <= a < A + Z.of_nat (length bs) -> P a) ->

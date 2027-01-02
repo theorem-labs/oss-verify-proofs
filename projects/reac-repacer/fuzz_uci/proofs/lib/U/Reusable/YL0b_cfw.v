@@ -4,12 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0b_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YP08 and 1 other module in place of removed files with the same code; Reusable.YK0h and 14 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0s YK15 YM06
-  YM02 YP0m YP0e YP09 YP0l YP08 YM05 YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP04 YP05 YL07 YL0a YL0b
+  YM02 YP0m YP0e YP09 YP0l YP08 YM05 YO0d YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP05 YL07 YL0a YL0b
   YP0n2_cfw.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import SlotAgree.
 Import ListNotations.

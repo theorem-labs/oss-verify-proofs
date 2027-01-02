@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/ItCovBits.v, SHA-256
+   0927f298e076388af35582ae3e42c5db44850d68f7fde3e76cb87c72f01d1145; only the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState Inftrees.
@@ -31,38 +35,6 @@ Proof.
   { rewrite IH, <- seq_shift, map_map. apply map_ext; intro i.
     rewrite Nat2Z.inj_succ. apply Z.div2_bits. lia. }
   cbn [write_bits seq map]. rewrite Htail. reflexivity.
-Qed.
-
-Fixpoint code_bits (v : Z) (w : nat) : list bool :=
-  match w with
-  | O => []
-  | S k => Z.testbit v (Z.of_nat k) :: code_bits v k
-  end.
-
-Lemma code_bits_length : forall v w, length (code_bits v w) = w.
-Proof.
-  intros v w; induction w as [|k IH]; cbn [code_bits length]; [reflexivity|].
-  now rewrite IH.
-Qed.
-
-Lemma code_bits_snoc : forall k v,
-  code_bits v (S k) = code_bits (v / 2)%Z k ++ [Z.odd v].
-Proof.
-  induction k as [|k IH]; intro v.
-  - reflexivity.
-  - change (code_bits v (S (S k)))
-      with (Z.testbit v (Z.of_nat (S k)) :: code_bits v (S k)).
-    change (code_bits (v / 2)%Z (S k))
-      with (Z.testbit (v / 2)%Z (Z.of_nat k) :: code_bits (v / 2)%Z k).
-    rewrite (IH v). cbn [app]. f_equal.
-    rewrite Nat2Z.inj_succ. symmetry. apply Z.div2_bits. lia.
-Qed.
-
-Lemma code_bits_rev_write_bits : forall w v, code_bits v w = rev (write_bits w v).
-Proof.
-  intro w; induction w as [|k IH]; intro v; [reflexivity|].
-  rewrite code_bits_snoc, (IH (v / 2)%Z).
-  cbn [write_bits rev]. reflexivity.
 Qed.
 
 Fixpoint it_shift_down (n : nat) (huff incr : Z) : Z :=
@@ -211,13 +183,6 @@ Proof.
   apply Z.mod_pow2_bits_high. lia.
 Qed.
 
-Lemma brv_mod : forall w v, brv w (v mod 2 ^ Z.of_nat w) = brv w v.
-Proof.
-  intros w v. unfold brv. f_equal. f_equal.
-  rewrite !write_bits_testbit. apply map_ext_in. intros i Hi. apply in_seq in Hi.
-  apply Z.mod_pow2_bits_low. lia.
-Qed.
-
 Lemma write_bits_mul_pow2 : forall k w v,
   write_bits (k + w) (2 ^ Z.of_nat k * v) = repeat false k ++ write_bits w v.
 Proof.
@@ -238,28 +203,6 @@ Proof.
   intros k w v. unfold brv.
   rewrite write_bits_mul_pow2, rev_app_distr, bits_val_app.
   rewrite rev_repeat_false, bits_val_repeat_false. lia.
-Qed.
-
-Lemma write_bits_eq_code_bits_iff : forall w (i C : Z),
-  write_bits w i = code_bits C w <-> i mod 2 ^ Z.of_nat w = brv w C.
-Proof.
-  intros w i C.
-  rewrite code_bits_rev_write_bits, <- write_bits_brv.
-  split; intro H.
-  - assert (Hv : bits_val (write_bits w i) = bits_val (write_bits w (brv w C)))
-      by now rewrite H.
-    rewrite (bits_val_write_bits w (brv w C)) in Hv by apply brv_range.
-    rewrite <- Hv.
-    assert (Hmod : write_bits w i = write_bits w (i mod 2 ^ Z.of_nat w)).
-    { rewrite !write_bits_testbit. apply map_ext_in. intros j Hj. apply in_seq in Hj.
-      symmetry. apply Z.mod_pow2_bits_low. lia. }
-    rewrite Hmod at 1.
-    rewrite bits_val_write_bits; [reflexivity|].
-    split; [apply Z.mod_pos_bound | apply Z.mod_pos_bound]; apply Z.pow_pos_nonneg; lia.
-  - assert (Hmod : write_bits w i = write_bits w (i mod 2 ^ Z.of_nat w)).
-    { rewrite !write_bits_testbit. apply map_ext_in. intros j Hj. apply in_seq in Hj.
-      symmetry. apply Z.mod_pow2_bits_low. lia. }
-    rewrite Hmod, H. reflexivity.
 Qed.
 
 
@@ -551,18 +494,6 @@ Proof.
   now rewrite Hw'.
 Qed.
 
-Lemma brv_eq_0 : forall (u : nat) (X : Z),
-  0 <= X < 2 ^ Z.of_nat u -> brv u X = 0 -> X = 0.
-Proof.
-  intros u X HX H. apply (brv_inj u X 0); [exact HX | | ].
-  - split; [lia | apply Z.pow_pos_nonneg; lia].
-  - rewrite H. unfold brv.
-    assert (Hz : write_bits u 0 = repeat false u).
-    { clear. induction u as [|u IH]; [reflexivity|].
-      cbn [write_bits repeat]. rewrite Zdiv_0_l. now rewrite IH. }
-    rewrite Hz, rev_repeat_false. symmetry. apply bits_val_repeat_false.
-Qed.
-
 Lemma it_rev_incr_succZ : forall (w C : Z),
   1 <= w <= 16 -> 0 <= C < 2 ^ w - 1 ->
   it_rev_incr (brv (Z.to_nat w) C) w = brv (Z.to_nat w) (C + 1).
@@ -589,14 +520,6 @@ Proof.
   { induction w as [|w IH]; [reflexivity|].
     cbn [write_bits repeat]. rewrite Zdiv_0_l. now rewrite IH. }
   rewrite Hz, rev_repeat_false. apply bits_val_repeat_false.
-Qed.
-
-Lemma brv_mod_shiftr : forall (w u : nat) (C : Z),
-  (u <= w)%nat -> 0 <= C ->
-  brv w C mod 2 ^ Z.of_nat u = brv u (Z.shiftr C (Z.of_nat (w - u))).
-Proof.
-  intros w u C Huw HC. rewrite Z.shiftr_div_pow2 by lia.
-  apply brv_mod_pow2; assumption.
 Qed.
 
 

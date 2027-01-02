@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 16 of its 40 lines of code are new or changed and 429 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_longp.v, with its module paths and module names changed; 38 of its 58 lines of code are new or changed and 20 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): SEGMENT A11b of reac_segconf_parse_file's walk, assembled.
    Segment A11b's proof, by the G3 walk owner, 2026-10-30.
 
@@ -48,7 +49,7 @@
 
    A11b is MISS 0x885a8 and LOWOUT 0x88774 -> TAIL 0x88068, 119 instructions, inline check 28 (the catalogue
    row's shadow byte), and the calls reac_box_catalogue (0x88634), snprintf (0x88698, eleven passes) and refuse
-   (0x886e8). Its statement is pf_pieces.v's S_A11b (:772-774), never edited here:
+   (0x886e8). Its statement is pf_pieces.v's S_A11b (:775-777), never edited here:
 
      S_A11b := forall f0 n, (HA_TAIL n -> H_MISS (fx := f0) B n) /\ (HA_TAIL n -> H_LOWOUT (fx := f0) B n).
 

@@ -29,9 +29,14 @@
    Touched stack bytes: [sp - 104, sp) (MmapOrDie's 48: sw 0(sp), sw 4(sp), the five saves; GetNamedMappingFd's 56:
    its seven saves); the rest of GetNamedMappingFd's 272-byte frame is never read or written on this path.
    ReportMmapFailureAndDie 0x5f37c (the refused arm) spins after main (the self-loop j 0 at 0x5f3ac, in AB12.v:20's stops_more); the premises make every
-   refusal spurious at the ecall (anon_node, YF05.v:151; srz_mmap_rw_ok, YA09.v:726; line 89 below), so the contract has no refused arm. *)
+   refusal spurious at the ecall (anon_node, YF05.v:153; srz_mmap_rw_ok, YA09.v:746; line 90 below), so the contract has no refused arm. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD3h.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
 (* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 8 comments reworded, 2 line numbers in comments corrected, 2 comments stand at
+   another place. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -57,13 +62,15 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The touched stack bytes below the entry sp (see the header). *)
 Definition MOD_STK : Z := 104.
 
 (* The cells MmapOrDie and its callees read: the cached page size through the GOT slot 0x987c8 (0x65224), and
    common_flags through the GOT slot 0x987d8 (GetNamedMappingFd 0x65f10, IncreaseTotalMmap 0x5fa18):
    decorate_proc_maps (common_flags + 0x104) has its low bit clear, mmap_limit_mb (common_flags + 0x90) is 0.
-   The same text as a Theorem Labs lane's mnr_cells (lib/A/AD3d.v:127-135), with MNR_ / mnr_ renamed MOD_ / mod_. *)
+   The same text as a Theorem Labs lane's mnr_cells (lib/A/AD3d.v:131-139), with MNR_ / mnr_ renamed MOD_ / mod_. *)
 Definition MOD_PSC_GOT : Z := 0x987c8.
 Definition MOD_PSC : Z := 0x130220.
 Definition MOD_CF_GOT : Z := 0x987d8.
@@ -75,8 +82,8 @@ Definition mod_cells (m : word -> option byte) : Prop :=
   val_mem tfibsegs m (MOD_CF + 0x90) 8 0.
 
 (* Room and budget for MmapOrDie's grant, in the walk-stable form (eager_used, A_bytes and vm_limit do not change
-   along the instruction steps before the ecall: they only materialize, eager_used_wvb YK04.v:788-790, and W is fixed
-   along the walk). The budget pays n twice: the grant of flags 0x22 is charged at the ecall
+   along the instruction steps before the ecall: they only materialize, eager_used_wvb common/Reusable/YK04.v, and W is
+   fixed along the walk). The budget pays n twice: the grant of flags 0x22 is charged at the ecall
    (mmap_noreserve_backed_ok, LPS Sys/Mm/Mmap.v:1233-1236; eager_used grows by at most n), and the range is then
    exposed in the world by allow_expose (YG0b.v:422-428), which adds [x, x + n) to w_A. commit_expose (YG0b.v:92-103)
    would not grow w_A, but it needs that no page of [x, x + n) is lazy in the model, which no invariant of the core
@@ -86,7 +93,7 @@ Definition mod_room (W : world tfibsegs) (md : Model) (n : Z) : Prop :=
 
 (* S8, MmapOrDie (0x65200): mod_contract, consumed by name in lib/A/AD3g.v (AD3g.v:12-13); against a plain callee contract it differs as follows, each forced by
    the model or the code:
-   - plain SRr: with mod_room every mmap refusal is spurious (srz_mmap_rw_ok, YA09.v:726; anon_node, YF05.v:151), so there
+   - plain SRr: with mod_room every mmap refusal is spurious (srz_mmap_rw_ok, YA09.v:746; anon_node, YF05.v:153), so there
      is no refused arm; raw_report (a2) is free (its copy in s0 is used only on the refused arm, 0x65304);
    - premises added: the touched stack window [sp - MOD_STK, sp) and the image [TFIB_IMG_LO, TFIB_IMG_END) (the
      cells read after the ecall) are taken in the model, so the grant does not overwrite them; the stack window lies
@@ -129,14 +136,16 @@ End g.
       facts and the literal cells, and reaches the ecall with a0 = 0, a1 = size, a2 = 3, a3 = 0x22, a4 = -1, a5 = 0.
    2. The ecall: anon_node (YF05.v:151-167) lists only granting children, because md_room gives a grant and the
       budget gives mmap_noreserve_backed_ok (vm_backing_used_le, YA09.v:90-94); SRr_node (YA0n.v:107) consumes the
-      node; each child's AI is AI_transport (YA0i.v:81) with mod_eager_used_mmap_le. The child's world is then
-      wallow W x (x + size) (allow_expose, YG0b.v:422-428, which the second n of the budget pays), and the walk
+      node; each child's AI is AI_transport (common/Reusable/YA0i.v) with mod_eager_used_mmap_le. The child's world is
+      then wallow W x (x + size) (allow_expose, YG0b.v:422-428, which the second n of the budget pays), and the walk
       resumes with a fresh atom for x (st_ok_resume_atom, YP03.v:397); the stack window and the image cells keep
       their values because md_takes puts them apart from the grant (mod_takes_apart).
    3. 0x63b38 to the ret 0x652dc: one symbolic run (internal_iserror twice: x < 2^64 - 4095 from MOD_XF, so no
       store; IncreaseTotalMmap: mmap_limit_mb = 0, so no amoadd), then SRr_ret_at (YA0o.v:337).
    TAKEN FROM: the entry / run / return pattern of the core's tfib_ialloc_ok (A/AFfg.v:33-96); the ecall node and the
    world growth of the core's nodeS (A/AFjs.v:515-642); everything else is new (no donor). *)
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- The decode table and the symbolic states (closed: every vm_compute below has no Section variable). ---- *)
 Definition tfibtbl_mod_build : ctable := build_table tfibsegs 0x65200 67%nat (build_table tfibsegs 0x65edc 131%nat
   (build_table tfibsegs 0x63b10 11%nat (build_table tfibsegs 0x5fa14 17%nat TEmpty))).

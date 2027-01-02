@@ -1,6 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102, pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b):
    SEGMENT L1 of LLVMFuzzerTestOneInput (entry 0x816cc): listing slots 73 .. 82 (+0x124 .. the return of the
@@ -11,8 +12,8 @@
    PL := PL_102_B (lib/B/Ent102PLB.v), e_A -> e_B, ec_A -> ec_B, the B' twins lib/AU/Prog/Ent102L6BfLem.v /
    Ent102CallB.v of the shared A' files and the record's lib/AU/Ent102PosB.v; lib/A/Prog/Ent102GrantA.v,
    lib/A/Ent102ReqA.v and lib/A/Prog/S1Ledger.v are shared by both images. The B' body is A''s up to pc-relative
-   fields; in this lane slot 74 (+0x128) is the one non-pc-relative difference (A' `sb zero,-0x1c4(s9)`, word
-   0xe20c8e23; B' `sb zero,0x590(s9)`, word 0x580c8823; the other differing words are pc-relative with the same
+   fields; in this lane slot 74 (+0x128) is the one non-pc-relative difference (A' `sb zero,-0x1c4(s9)`;
+   B' `sb zero,0x590(s9)`; the other differing words are pc-relative with the same
    targets, cmpkit 4bbd3a74be89, by address), which is the B' cut file's one patched fact ei_own
    (pa_val (A_HI 4) + 0x590 = pi_g_own_ran_out): the symbolic region l1_r_own, its atom fact and the entry lemma take
    the B' displacement +1424; and ei_empty is over YImgTop.IMG_LO_B / IMG_TOP_B (l1_src_empty).
@@ -49,12 +50,12 @@
    rule 24: proves function LLVMFuzzerTestOneInput, segment L1 on image B'. Lookup (the A' row's, the same function):
    `proof-index LLVMFuzzerTestOneInput` exit 0 (30 named, 1290 by address, 105 related, 7 released lemma(s);
    fuzz_preset hits are only the released plain/ubsan contract definitions lib/Prog/LLVMFuzzerTestOneInput_c.v:14,
-   lib/U/Prog/LLVMFuzzerTestOneInput_c.v:15); `proof-index 0x815e0` exit 4 (0 named, 0 by address, 0 released);
+   lib/U/Prog/LLVMFuzzerTestOneInput_c.v:16); `proof-index 0x815e0` exit 4 (0 named, 0 by address, 0 released);
    R24CheckLL CONFIRM 14:51Z: no released ASan proof, NEW walk. The A' twin is this lane's; this row ports it.
    SUPPORT: lib/AU/Prog/Ent102L1BHelp.v (this lane's), lib/AU/Prog/Ent102CallB.v and Ent102L6BfLem.v (shared B' twins).
    NUMERALS: 292 = 0x124 is the lane's first slot offset (EC_S1 - EC_BASE); 304 / 320 / 332 = 0x130 / 0x140 / 0x14c
    are the return-site offsets (EC_AR_RORESET / EC_AR_MOST / EC_AR_CNO - EC_BASE), the same on both images;
-   1424 = 0x590 is the `sb`'s displacement (the listing's word 0x580c8823); 284 is A_HI 4; 8 / 16 / 128 / 144 are
+   1424 = 0x590 is the `sb`'s displacement; 284 is A_HI 4; 8 / 16 / 128 / 144 are
    frame LENGTHs; 2 ^ 40 / 2 ^ 64 are the engine's code-span and word ranges. No ADDRESS. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

@@ -43,7 +43,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require FSupoisonARXmDR.
 Import ListNotations.
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module DR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSupoisonARXmDR.
@@ -97,4 +97,3 @@ exact (DR.fs_difR_U B TB L24 HL24 (enqueue_RU B TB) (drain_RU B TB) (rchunk_RU B
 Qed.
 
 About fs_difR_U_closed.
-Print Assumptions fs_difR_U_closed.

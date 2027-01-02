@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 8 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -85,22 +86,6 @@ Section WithSegs.
     evt segs (fun ms' => implM segs c s Q ms') ms -> implM segs c s Q ms.
   Proof. intros A c s Q ms H. unfold implM in *. apply impl_from_evt. exact H. Qed.
 
-  Lemma impl_post_evt' : forall {R} (t : itree node R) (Q Q' : R -> machine_state -> Prop) ms,
-    impl segs (at_node segs) t Q ms -> (forall r ms', Q r ms' -> evt segs (Q' r) ms') ->
-    impl segs (at_node segs) t Q' ms.
-  Proof.
-    induction t as [r|n k IH]; intros Q Q' ms H HQ; cbn in *.
-    - eapply evt_cut; [exact H|]. intros ms' H'. apply HQ. exact H'.
-    - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. eapply IH; eauto.
-  Qed.
-  Lemma implM_post_evt' : forall {A} (c : M St A) s Q Q' ms,
-    implM segs c s Q ms -> (forall a s' ms', Q a s' ms' -> evt segs (Q' a s') ms') ->
-    implM segs c s Q' ms.
-  Proof.
-    intros A c s Q Q' ms H HQ. unfold implM in *. eapply impl_post_evt'; [exact H|].
-    intros [|[a s']] ms' H'; cbn in *; [apply evt_done; exact I| apply HQ; exact H'].
-  Qed.
-
   Section So.
     Context (get_so : St -> stdout_st) (set_so : stdout_st -> St -> St).
     Lemma implM_rdso : forall {A} (f : stdout_st -> @M St A) (s : St) Q ms,
@@ -116,46 +101,6 @@ Lemma rw_cells_recast : forall segs m A cs cs',
   rw_cells segs m A cs -> cells_wf cs' -> cells_bytes cs' = cells_bytes cs -> cells_size cs' = cells_size cs ->
   rw_cells segs m A cs'.
 Proof. intros segs m A cs cs' [[Hwf Hb] Hw] Hwf' Eb Es. split; [split; [exact Hwf'| rewrite Eb; exact Hb] | rewrite Es; exact Hw]. Qed.
-Lemma C4_low32 : forall (a b : word) , bv_unsigned a mod 2^32 = bv_unsigned b mod 2^32 -> cbytes (C4 a) = cbytes (C4 b).
-Proof.
-  intros a b E. cbn [cbytes]. unfold le4.
-  rewrite <- (Z_to_le_bytes_mod 4 (bv_unsigned a) 32), <- (Z_to_le_bytes_mod 4 (bv_unsigned b) 32) by (cbn; lia).
-  rewrite E. reflexivity.
-Qed.
-Lemma rw_cells_C4_eq : forall segs m A pre (a b : word) post,
-  bv_unsigned a mod 2^32 = bv_unsigned b mod 2^32 ->
-  rw_cells segs m A (pre ++ C4 a :: post) -> rw_cells segs m A (pre ++ C4 b :: post).
-Proof.
-  intros segs m A pre a b post E H. eapply rw_cells_recast; [exact H| | |].
-  - destruct H as [[Hwf _] _]. apply cells_wf_app in Hwf. apply cells_wf_app. destruct Hwf as [H1 H2]. split; [exact H1|]. exact H2.
-  - rewrite !cells_bytes_app. cbn [cells_bytes]. rewrite (C4_low32 a b E). reflexivity.
-  - rewrite !cells_size_app. reflexivity.
-Qed.
-Lemma rw_cells_C4_CB4 : forall segs m A (v : word) cs,
-  rw_cells segs m A (C4 v :: cs) -> rw_cells segs m A (CB 4 (le4 v) :: cs).
-Proof.
-  intros segs m A v cs [[W B] R]. split; [split|].
-  - cbn [cells_wf cell_wf] in *. split; [apply length_le4| exact (proj2 W)].
-  - exact B.
-  - exact R.
-Qed.
-Lemma rw_cells_CB4_C4 : forall segs m A (v : word) cs,
-  rw_cells segs m A (CB 4 (le4 v) :: cs) -> rw_cells segs m A (C4 v :: cs).
-Proof.
-  intros segs m A v cs [[W B] R]. split; [split|].
-  - cbn [cells_wf cell_wf] in *. split; [exact I| exact (proj2 W)].
-  - exact B.
-  - exact R.
-Qed.
-Lemma firstn1_le4 : forall v : word, firstn 1 (skipn 0 (le4 v)) = le1 v.
-Proof. intros v. reflexivity. Qed.
-Lemma flags_byte_and64 : forall flags : word,
-  Z.land (bv_unsigned flags) 64 = 0 -> Z.land (bv_unsigned flags mod 256) 64 = 0.
-Proof.
-  intros flags H. change 256 with (2 ^ 8). rewrite <- Z.land_ones by lia.
-  rewrite (Z.land_comm _ (Z.ones 8)), <- Z.land_assoc, (Z.land_comm (Z.ones 8)), Z.land_ones by lia.
-  rewrite H. reflexivity.
-Qed.
 
 Lemma bv_eqb_refl : forall {n} (x : bv n), bv_eqb x x = true.
 Proof. intros n x. unfold bv_eqb. apply Z.eqb_refl. Qed.

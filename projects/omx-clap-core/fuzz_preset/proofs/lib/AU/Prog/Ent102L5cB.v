@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102, PIN sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa5):
    SEGMENT L5c of LLVMFuzzerTestOneInput (entry 0x816cc), check_round_trip's result tested and the starved check on
@@ -132,6 +134,8 @@ Variables ec_ccut ec_lcut : @ecx rc B_prog_listing PA -> nat -> Z.
 (* one conjunct of ec_pre by its TYPE (Ent102CallB.v ec_conj_pick), so this row does not depend on ec_pre's order *)
 Local Ltac l5c_pre H := clear - H; unfold ec_pre in H; ec_conj_pick H.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The cut's journal is budgeted (YCbqGwild.ajournal_xw at the spent wild budget WS). A step's
    materialized model keeps it at the same WS: rebased to the empty budget (YCbqGwild.ajournal_xw_rebase),
    materialized there (YCbqG.ajournal_x_materialize), put back on WS by its own wild inclusion
@@ -666,5 +670,4 @@ Qed.
 
 End L5C.
 
-Print Assumptions seg_L5c_B.
 About seg_L5c_B.

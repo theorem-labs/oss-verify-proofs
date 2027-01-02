@@ -19,6 +19,8 @@
 (* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (route (a) P2, ASan's printf_common over ARx; parent a Theorem Labs lane 13:0xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_clean.v: module paths fuzz_manifest -> fuzz_preset, lib/A/Bz -> lib/A/PSnpBz (the Bz files relocated to image A by a Theorem Labs lane's alreloc), FM glue modules -> their PSnp twins; rom_eq_of_views and the four items over FMH_Base's rom_viewN / rom_viewO (mrd_clean_views, srr_of_clean_bz, bz_run_clean, lib_run_clean) are replaced by rom_eq_of_consts over PSnpShared.consts_view; Section w (rt_post_ro_win_clean over AR_laws) is left out, unreached by the printf_common contract. No numeral changes. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpBzClean.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -47,7 +49,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module R6 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Regs6ss.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
 Module BPE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Common.PropExec.
 Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
@@ -57,7 +59,7 @@ Module BS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
 Module BF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
 Module BSh := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.Shadow.
 Module BQ := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_qck.
-Module LEX := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
+Module LEX := OSSVerify.Common.Lib.Exec.
 
 (* lib/Lib's walk relation is lib/A/Bz's: one step body, one image (the converse of PSnpRtLift.bz_evt_lib) *)
 Lemma lib_evt_bz : forall (Q : machine_state -> Prop) ms, LEX.evt Img0.rsegs Q ms -> BzE.evt BzI.asegs Q ms.
@@ -553,7 +555,7 @@ Proof.
     + exact (MIN a Ha).
 Qed.
 
-Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
+Module LMS := OSSVerify.Common.Lib.MState.
 
 (* the donor-form post of a cleaned walk: PSnpRtLift.rt_post_ro_win read on the walk's own end state, whose
    window facts are over the cleaned store *)

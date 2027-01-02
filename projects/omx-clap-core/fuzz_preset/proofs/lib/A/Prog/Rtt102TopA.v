@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PutStringB.v, with its module paths and module names changed; 139 of its 173 lines of code are new or changed and 224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): THE COMPOSITION of
    round_trip_text's walk ON THE #102 PINS (WalkRtt102 for the text owner), ON THE BATCH KIT'S CUT. The kit's text tround_trip_text_specX
    (lib/A/PRH_FnCheck.v:1172, blob c40cf3fdcd2a, of the batch kit head, merged into this lane)
@@ -18,9 +20,9 @@
      re_K0_REFUTE_PJW    DISCHARGED BY ONE CITATION: the cut's PRH_FnWriter.tpj_write_specX (blob d89d3c67b78c) IS
                          DeadK1's text with rp_sm := ReaderRes.jr_strtod and DW dropped (token diff, Rtt102EA.v
                          header); it is now the callee-text Section hypothesis TPJW, like TPJF / TFF / TPN.
-     rtt_src_ceil        DISCHARGED, and its statement NO LONGER MATCHES the cut: the cut's src_rd (PRH_Base.v:1652)
+     rtt_src_ceil        DISCHARGED, and its statement NO LONGER MATCHES the cut: the cut's src_rd (PRH_Base.v:1921)
                          asks `p + Z.of_nat (length l) <= alloc_ceiling`, with no `+ 8`; CMP proves that form at the
-                         parse_noting call (HSRC_CEIL, Rtt102CmpPNA.v:848) from AR_laws_x's alx_blocks at the live text
+                         parse_noting call (HSRC_CEIL, Rtt102CmpPNA.v:850) from AR_laws_x's alx_blocks at the live text
                          block (q - cf_head, capw + cf_head) and len < capw. (Even the old `+ 8` form now follows from
                          LAWS: AR_laws_x gained field alx_blocks_ceil8, ARx_blocks_ceil8_law.)
      RTT_T_AMR8          DISCHARGED by LAWS: AR_laws_x's new field alx_blocks_hi (ARx_blocks_hi_law,

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma dec_digits_0, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import PropExec MState Mem Exec ITree Nodes.
@@ -288,8 +289,6 @@ Proof.
   replace (x =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
   pose proof (digits_aux_length_ge 19 10 (fun v => 48 + v) (x / 10) [48 + x mod 10]) as H. cbn [length] in H. lia.
 Qed.
-Lemma dec_digits_0 : dec_digits 0 = [].
-Proof. reflexivity. Qed.
 Lemma dec_digits_fmt_u : forall x, dec_digits x = fmt_u x.
 Proof.
   intros x. unfold dec_digits, fmt_u.
@@ -378,5 +377,3 @@ Proof.
   rewrite <- ?dec_digits_fmt_u.
   destruct (v =? 0); [cbn; reflexivity|]. destruct (v <? 0); cbn -[zlength Z.add dec_digits]; do 2 f_equal; lia.
 Qed.
-
-

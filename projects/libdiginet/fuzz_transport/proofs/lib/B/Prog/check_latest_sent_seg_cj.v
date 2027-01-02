@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_latest_sent_seg_cj: the caller-journal helpers of the ASan image-B walk of check_latest_sent
    (lib/B/Prog/check_latest_sent_cg.v). Each is about the G journal of lib/A/W_journalG.v (over
    lib/B/TransportGB.v G_HARNESS_B) and the world relation of lib/A/Prog/TWorldG.v at lib/B/Prog/TWorldB.v TMAP_B;
@@ -43,18 +48,18 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TGJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TWJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TCJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TWLJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSJ := OSSVerify.Common.Spec.DgnSpec.
 Module FCJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module LCJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AKJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module TOC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.tagged_of_c.
 Module LTJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.tagged_of_cg.
-Module LMJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMJ := OSSVerify.Common.Lib.Mem.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

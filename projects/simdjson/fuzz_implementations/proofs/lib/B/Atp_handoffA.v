@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the library hand-off check is evaluated on the hand-off states the start-up certificate computes for each CONFIG_RSEQ value instead of the recorded ones; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/B/Atp_handoffA.v, lines 50-54. *)
+(* Modified by Theorem Labs, 2026-12: a comment names BothStartupStates.v, which now holds the hand-off states. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs.
@@ -45,7 +46,7 @@ Qed.
 
 End Lib.
 
-(* The hand-off states [AS/BothStartupCert.v] computes, one table per CONFIG_RSEQ value:
+(* The hand-off states [AS/BothStartupStates.v] holds, one table per CONFIG_RSEQ value:
    [hs_lib_ok] is evaluated on each, per closed flag ([destruct b] leaves each branch
    closed for [vm_compute]; both branches are discharged). *)
 Lemma HS_lib_ok : forall (b : bool) h ch, HS_both (rseq_z b) h = Some ch -> hs_lib_ok ch = true.

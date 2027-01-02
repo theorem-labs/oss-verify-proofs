@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2027-01: some files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Zp_drep Zp_dkit Zp_trees_iface Zp_defl_iface Zp_slow_kit Z_defl_model Zp_defl_kit Zp_defl_arms
-  Z_adler32 Zg_adler32_iface Zgp_defl_iface Zgp_defl_iface2 Zgp_defl_path2 Zgp_defl_entry Zgp_defl_pend Zgp_defl_hdr Zgp_defl_blocks Zgp_defl_blocks2 Zgp_defl_fin
+  Z_adler32 Zg_adler32_iface Zgp_defl_iface Zgp_defl_iface2 Zgp_defl_path2 Zgp_defl_entry Zgp_defl_pend Zgp_defl_blocks Zgp_defl_blocks2 Zgp_defl_fin
   Zgp_defl_path3 Zgp_defl_iface3 Zgp_huff_model Zgp_rle_model Zgp_defl_hdr3 Zgp_defl_blocks3.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel RefFlushBlk13 RefDeflFast1 RefDeflFast6 RefDeflSlow6 RefDeflSafeS DeflateSafe.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

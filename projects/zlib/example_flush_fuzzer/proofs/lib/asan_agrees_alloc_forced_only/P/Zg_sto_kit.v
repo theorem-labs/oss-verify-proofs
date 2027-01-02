@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemma sto_c32, which no proof uses, is taken out; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -31,14 +31,6 @@ Definition sto_frame (j0 : list byte) (flush ai0 lz : Z) (r : sregs) : list cell
    C8 (wz (if flush =? 4 then 1 else 0));
    C8 (r_s11 r); C8 (r_s10 r); C8 (r_s9 r); C8 (r_s8 r); C8 (r_s7 r); C8 (r_s6 r); C8 (r_s5 r); C8 (r_s4 r);
    C8 (r_s3 r); C8 (r_s2 r); C8 (r_s1 r); C8 (r_s0 r); C8 (r_ra r)].
-
-Lemma sto_c32 : forall flush, 0 <= flush <= 5 ->
-  Z.b2z (0 <? flush mod 18446744073709551616) = (if flush =? 0 then 0 else 1).
-Proof.
-  intros flush H.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
 
 Lemma sto_c48 : forall flush, 0 <= flush <= 5 ->
   Z.b2z ((flush + -4) mod 18446744073709551616 <? 1) = (if flush =? 4 then 1 else 0).

@@ -2,22 +2,94 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-12. Use the common fast path and table result. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_lenF.v, SHA-256
+   886a8e4163f5553aec2aff03b062118d4b4059e594c18b4dd6434c2730ff7446; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: one item that nothing uses left out; loads and names of other files brought up to
+   date. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Stream Require Decode.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem StoreFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac InitMem
+  StoreFast.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanCtrl.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg RtCells ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require AImg
+  Stdio_kitAndRtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C7_Iface.
+Import C7_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ABase.
+
+Import C7_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ABytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require
+  AsanStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require C8_Iface_general KitCore_general.
+Import C8_Iface_general.ABase KitCore_general.ABase AsanStatementsAndWalkKit.AMalloc_iface.
+Import AsanStatementsAndWalkKit.AUri_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AArr U2AStore InfAGlue InfPure InfPure_w7 InfPure_w7d InfPure_w7e InfPure_w7f InfAGlue_w7 InfAGlue_w7b.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AObj U2AClient U2AIface InfABase InfAKit InfATables InfA_w7base InfA_w7tab InfA_w7pull.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2ACall U2AIface_fit2_draft IfA_tabs InfA_len6 InfA_garmc.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow U2AKit
+  U2AArrAnd3More U2ABlobAndU2AStore InfAGlue InfPure_entryAnd3More InfPure_w7 InfPure_w7e InfPure_w7f InfAGlue_w7b.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr U2ABlobAndU2AStore.U2AStore
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure InfPure_w7 InfPure_entryAnd3More.InfPure_w7d InfPure_w7e InfPure_w7f
+  U2AArrAnd3More.InfAGlue_w7 InfAGlue_w7b.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AObj
+  U2GlueAndU2Client U2IfaceAnd2More InfABase InfAKit InfATables Inf_uwAnd6More InfA_w7tab InfA_w7pull.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.U2AObj
+  U2GlueAndU2Client.U2AClient U2IfaceAnd2More.U2AIface InfABase InfAKit
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfATables
+  Inf_uwAnd6More.InfA_w7base InfA_w7tab InfA_w7pull.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2ACall
+  U2Iface_fit2AndIt_glue IfA_tabs Inf_dist5And4More InfA_garmcAndInfA_garmv.
+Import U2ACall U2Iface_fit2AndIt_glue.U2AIface_fit2 IfA_tabs Inf_dist5And4More.InfA_len6
+  InfA_garmcAndInfA_garmv.InfA_garmc.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -53,7 +125,6 @@ Section S.
   Notation VIS cx ly st lf cf wf fo v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m :=
     (inf_vis cx ly st lf cf wf fo payload v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m).
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
-  Notation GARM cx ly Lb X := (garm_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
 
   Hypothesis IFAST : inflate_fast_stmtA.
@@ -69,9 +140,9 @@ Section S.
     inf_ctx cx ly AI RNG LB -> Forall (fun c => 0 <= c < 256) payload -> Z.of_nat (length payload) = c_n cx ->
     t_mode st = LEN -> sinv cx st lf cf -> inf_arr_ok cx wf fo ->
     VIS cx ly st lf cf wf fo v0 v8 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) (Z_to_bv 64 (Z.shiftr (c_p cx + 56) 3)) v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m -> HIDm cx ly m -> KALLB cx ly (meas cx st) ->
-    (* 1.4's inline fast path starts at 0x90be0, reached only with bits <= 7 *)
+    (* 1.4's inline fast path starts, reached only with bits <= 7 *)
     6 <= c_n cx - t_cin st -> 258 <= c_osz cx - t_cout st -> t_bits st <= 7 ->
-    (* garmC's state (t2 free); the fast path reloads t2 from slot 480 at 0x90cac *)
+    (* garmC's state (t2 free); the fast path reloads t2 from slot 480 *)
     evtF asegs RNG POST (GARMC_MS cx ly gp tp FR fc 0x90c10 st x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x22 x23 m).
   Proof.
     intros until m. intros CTX PAYR PLEN MODE SI ARR VIS HID KA H6 H258 H7.
@@ -99,7 +170,7 @@ Section S.
     assert (DLAY : (n = 0 /\ D = 6336288) \/ 6807552 <= D).
     { destruct DCASE as [(pd & HPD & NPOS & _)|(N0 & DE)]; [right| left; split; [exact N0| exact DE]].
       pose proof (AI_block_bounds AI _ _ _ _ _ (HB pd D n) AH0 HPD) as (DB1 & _). cbn [ab_addr] in DB1. unfold AIMG_HI in DB1. exact DB1. }
-    Time zrunb [0x90ca8].
+    zrunb [0x90ca8].
     lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (HID1 : HIDm (ICX u S D n 6336320 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) mm) by inf_hid_close end.
     pose proof HID1 as (AH1 & SHZ1 & SHS1 & SHO1 & WIN1 & UNP1 & _ & _ & _ & _ & _ & _ & _ & _ & SHLF1 & SHDF1 & _).
     cbn [c_w c_p c_q c_n c_ob c_osz l_Zs] in SHZ1, SHS1, SHO1, WIN1, UNP1.
@@ -178,7 +249,7 @@ Section S.
     intros ms' PO.
     destruct PO as (cin' & cout' & hold' & bits' & mode' & fo' & zmsg' & t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m'
                     & EQ & MUc & WMc & MIc & STKc & Returned).
-    apply Decode.receive in Returned.
+    apply Stream.Decode.receive in Returned.
     destruct Returned as ((CI' & CO' & BI' & HO' & BL' & W1' & W2' & MD' & _) &
                            STRM' & SSC' & OUT' & FOR').
     subst ms'. rewrite ?(unsigned_lit SPA) in MUc, STKc by (clear - LAYF; pose proof atop_range; lia).
@@ -206,28 +277,28 @@ Section S.
       pose proof (sinv_after_fast _ _ lf cf md cin' cout' hold' bits' SI eq_refl ltac:(clear - CI'; lia) ltac:(gcbn; clear - CI'; lia) ltac:(gcbn; clear - CO'; lia) ltac:(gcbn; clear - CO'; lia)
                     ltac:(clear - BI'; lia) ltac:(clear - BI'; lia) ltac:(clear - HO'; lia) ltac:(clear - HO'; lia) BL' ltac:(gcbn; exact W1') ltac:(gcbn; exact W2') HMD) as SAF0.
       unfold st_fast in SAF0. exact SAF0. }
-    Time zrunb [0x90d50].
+    zrunb [0x90d50].
     destruct MD' as [EM|[EM|EM]]; subst mode'.
     -
       destruct (SAF LEN ltac:(left; reflexivity)) as (SI2 & ME2).
       change LEN with 16200 in SSC.
-      Time zrunb [0x8e210].
+      zrunb [0x8e210].
       eapply (KD (IST LEN last flags cin' cout' hold' bits' out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo');
         [exact SI2| exact ME2| exact ARR'| change LEN with 16200; inf_vis_close| inf_hid_close].
     -
       destruct (SAF TYPE ltac:(right; left; reflexivity)) as (SI2 & ME2).
       change TYPE with 16191 in SSC.
-      Time zrunb [0x8e210].
+      zrunb [0x8e210].
       eapply (KD (IST TYPE last flags cin' cout' hold' bits' out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo');
         [exact SI2| exact ME2| exact ARR'| change TYPE with 16191; inf_vis_close| inf_hid_close].
     -
       destruct (SAF BAD ltac:(right; right; reflexivity)) as (SI2 & ME2).
       change BAD with 16209 in SSC.
-      Time zrunb [0x8e210].
+      zrunb [0x8e210].
       eapply (KD (IST BAD last flags cin' cout' hold' bits' out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo');
         [exact SI2| exact ME2| exact ARR'| change BAD with 16209; inf_vis_close| inf_hid_close].
     Unshelve. all: try exact (Z_to_bv 64 0).   (* the v240 vestige binder *)
-  Time Qed.
+  Qed.
 
   Theorem lfast : forall cx ly, LFAST_STMT AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh cx ly.
   Proof. intros cx ly. unfold LFAST_STMT. intros. eapply lfast_walk; eassumption. Qed.

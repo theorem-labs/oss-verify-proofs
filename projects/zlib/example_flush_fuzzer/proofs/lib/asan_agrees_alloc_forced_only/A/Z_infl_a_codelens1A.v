@@ -1,8 +1,8 @@
-(* reloc-zl14c f2dd84ffc048d191ed56800d39bffb78 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas IMEMJ_of_IMEMc and ILOOPc_regs, which no proof uses, are taken out;
+   comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -86,13 +86,6 @@ Proof.
   pose proof (islotsC_recast _ _ _ _ _ _ _ _ _ _ _ _ _ H) as H'. unfold islots in H' |- *. cbv zeta in H' |- *.
   rewrite E1, E2, E3, E4, E5 in H'. exact H'.
 Qed.
-Lemma IMEMJ_of_IMEMc : forall nl X s c r r' m, IMEMc nl (Some (ir_next r')) X (mkW s c r) m ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> ir_ret r' = ir_ret r -> IMEMJ X (mkW s c r') m.
-Proof.
-  intros nl X s c r r' m (HF & HR) G1 G2 G3 G4. unfold IMEMg in *. cbn [w_s w_c w_r] in *. split; [| rewrite G3; exact HR].
-  destruct HF as (r0 & j0 & j512 & j520 & ((F1 & F2 & F3 & F4) & F5) & HF). cbn [next_pin] in F5.
-  eapply (iframeJ_of_C X r' r0 _ _ j0 j512 j520 m); [congruence| congruence| congruence| congruence| exact F5| exact HF].
-Qed.
 Lemma IMEML_of_IMEMc : forall nl o X s c r r' m, IMEMc nl o X (mkW s c r) m ->
   ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> IMEML X (mkW s c r') m.
 Proof.
@@ -123,13 +116,6 @@ Lemma ILOOPc_intro : forall nl o240 X w Σ pc x22 x2 x3 x4 x5 x6 x1 x8 x9 x10 x1
              F (wz pc) fc None m (seg_rom asegs)).
 Proof. intros. subst. unfold ILOOPc. eexists. split; [reflexivity| split; assumption]. Qed.
 
-Lemma ILOOPc_regs : forall nl X s c r r' Σ pc q ms, ILOOPc nl None X (mkW s c r) Σ pc q ms ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> ir_left r' = ir_left r ->
-  ILOOPc nl None X (mkW s c r') Σ pc q ms.
-Proof.
-  intros nl X s c r r' Σ pc q ms (m & E & HM & HA) E22 E2 E3 E4 E5. exists m. split; [exact E|]. split; [| exact HA].
-  eapply IMEMc_regs; [exact HM| assumption..].
-Qed.
 End KC.
 
 Ltac iarm_openc HL :=

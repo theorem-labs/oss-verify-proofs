@@ -988,7 +988,7 @@ cbn in P. destruct P as [F P]. destruct Hin as [<- | Hin].
 - exact (IH y tl P Hin).
 Qed.
 
-(* the conclusion of the kit's lemma prh_alloc_fresh_append (lib/A/PRH_FnAlloc.v:255 at the cut), which
+(* the conclusion of the kit's lemma prh_alloc_fresh_append (lib/A/PRH_FnAlloc.v:273 at the cut), which
    takes NoDup of the post blocks' addresses; here from the allocator relation's laws instead. The APPEND equality of prh_alloc_post's SUCCESS arm (PRH_FnAlloc.v:234)
    would put the new block twice in the post state's block list if it were live before; the post state's blocks are
    pairwise disjoint (alx_sep) and the new one is at least one byte long (n is the request, 0 <= n). *)
@@ -1363,7 +1363,7 @@ Qed.
 
 (* THE WORLD-FREE REFUSAL EVIDENCE (the move's shape note sec. 5.1: grow's two refused arms state only what a refusal
    changes, with no world) from the MALLOC refusal leaf, which is not primed and gives it: blocks and chunks kept
-   (YG0dcf.v malloc_cf_null_post's :301), the request from the primary, its class exhausted (:304). grow's cap = 0
+   (YG0dcf.v malloc_cf_null_post's :303), the request from the primary, its class exhausted (:306). grow's cap = 0
    calls are realloc (NULL, n), i.e. prh_alloc_post's refused arm 2, which carries this leaf. *)
 Lemma grow_null_wf : forall ly S Hp (W : world segs) regsc memc mdc n S' Wc cc,
   YG0dcf.malloc_cf_null_post segs B ly S Hp W regsc memc mdc n (PNull, S') Wc cc ->

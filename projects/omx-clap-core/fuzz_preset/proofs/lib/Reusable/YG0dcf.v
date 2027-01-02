@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0dcf.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/YG0dcf.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: 10 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the CALL FORMS and the
    STATEMENTS of the AR laws, over ARcf. cgif's YG0d.v is NOT edited.
-   Restated from YG0d.v: acall_pre (:226-234) without `aregime S` and with qmeter_cf, acall_post (:235-243),
+   Restated from YG0d.v: acall_pre (:238-246) without `aregime S` and with qmeter_cf, acall_post (:235-243),
    ecall_pre (:278-284), and the fourteen AR laws (:423-511). Reused AS THEY STAND, because they name neither
-   AR nor Wf: ascratch (:215-216), chain_pre (:218-223), call_trace (:224-225), cfg_at (:213-214), ablocks
-   (:421-422), shadow_hull_vis (:310-311), dest_ok / src_ok's ingredients.
+   AR nor Wf: ascratch (:220-221), chain_pre (:218-223), call_trace (:224-225), cfg_at (:218-219), ablocks
+   (:433-434), shadow_hull_vis (:322-323), dest_ok / src_ok's ingredients.
    Every form takes the ghost set Hp right after the state; every allocator call leaves it unchanged.
    The proofs of the laws are in YG0qcf.v / YG0scf.v / YG0tcf.v, by source file, as in cgif. No address. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -32,7 +34,7 @@ Local Open Scope Z_scope.
 
 Section G. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* The two names AR_head_frame_law_cf needs, VERBATIM from a Theorem Labs lane's YGcfHp.v:47-52.
+(* The two names AR_head_frame_law_cf needs, VERBATIM from a Theorem Labs lane's YGcfHp.v:49-54.
    They live here, not in YGcfHp.v, because the law is
    a field of AR_laws_cf below and YGcfHp.v imports this file (a cycle otherwise).
    amc_hp_live's body (YG0ncf.v), named: p is the user base of a live block of at least
@@ -45,13 +47,13 @@ Definition hd_shadow (L : list Z) (a : Z) : Prop :=
 exists g, g mod 8 = 0 /\ in_head L g = true /\ a = shadow_addr g.
 
 (* ---------------------------------------------------------------------------- *)
-(* Read-only image bytes (field round 3, Main 2026-10-30). mbyte (YP09.v:18) falls *)
+(* Read-only image bytes (field round 3, Main 2026-10-30). mbyte (common/Reusable/YP09.v) falls *)
 (* back to seg_rom when the overlay has no byte.                                   *)
 Section RO.
 Variable segs : list Segment.
 
-(* memnorm (YAkMemnorm.v:42) keeps the overlay off every read-only address, so a read-only byte reads as the image's
-   (a Theorem Labs lane's rif_vsn; the shape of the kit's mem_inv_ro_read, kit A/Bk/Lib/Mem.v:363).  Field round
+(* memnorm (YAkMemnorm.v:43) keeps the overlay off every read-only address, so a read-only byte reads as the image's
+   (a Theorem Labs lane's rif_vsn; the shape of the kit's mem_inv_ro_read, kit A/PSnpBz/Lib/Mem.v).  Field round
    3 part 3c: no call carries memnorm any more; the report's read-only reads go through aro_read_cf below.  This lemma
    stays as a standalone fact. *)
 Lemma ro_byte_read_cf : forall (H : word -> bool) mem a, YAkMemnorm.memnorm segs mem ->
@@ -308,7 +310,7 @@ xs_placed_cf ly' (snd r) /\
 
 (* The REFUSED arm of malloc, for preset's allocator walks (S1, a Theorem Labs lane) and a Theorem Labs lane's realloc.
    Same argument list as malloc_leaf_cf. On a realized path every kernel ask is granted
-   (amreal, YG0d.v:68-87, forces bit = 1 off the spin branch), so a PNull result is the
+   (amreal, YG0d.v:73-92, forces bit = 1 off the spin branch), so a PNull result is the
    class-full arm and nothing else: map_more_user_cf refused class (chunk_class n), set its
    exhausted byte, and added no chunk. The wrapper then stores errno = ENOMEM (12) and the
    allocator's out-of-memory byte := 1; both cells are per image (as_errno B,
@@ -549,7 +551,7 @@ amreal segs (malloc_cf (k + 1) (adup_trace_cf ly (pc_malloc_ra0 code) mid regs c
 
 (* ---------------------------------------------------------------------------- *)
 (* The frame-area (fake stack) forms, ADOPTED verbatim from a Theorem Labs lane's ArT   *)
-(* (YG0tcf.v:34-84), so there is ONE   *)
+(* (YG0tcf.v:36-86), so there is ONE   *)
 (* definition; checked there by eq_refl against PresetFrameClasses' frozen        *)
 (* FCiface.v at ARx := ARcf segs B. They live here, not in YGcfNames.v, because    *)
 (* they mention ARcf and ecall_pre_cf, which import YGcfNames (a cycle otherwise). *)
@@ -679,7 +681,7 @@ forall ly S Hp W mem md a, ARcf segs B ly S Hp W mem md ->
 (exists cid pos, In (cid, pos) (frames S) /\ a = flag_addr ly cid pos)) ->
 ~ in_zr a (ly_img ly) /\ ~ in_img segs a.
 
-(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:64-77:
+(* The law AR_laws_cf lacked, VERBATIM from a Theorem Labs lane's YGcfHp.v:66-79:
    cgif's AR_frame_law (YG0d.v:445) with two changes: the owned bytes that may change are
    the hidden-head shadow bytes of Hp and Hp', and each such byte that shadow_ok_cf governs
    takes the value shadow_ok_cf at Hp' demands; the result is ARcf at Hp', given that every
@@ -712,7 +714,7 @@ alc_owned_low : AR_owned_low_law_cf;
 alc_owned_image : AR_owned_image_law_cf;
 alc_sep : AR_sep_law_cf;
 alc_client_img : AR_client_img_law_cf;
-(* the 15th law: the frame law with Hp moving, a Theorem Labs lane's statement (YGcfHp.v:63),
+(* the 15th law: the frame law with Hp moving, a Theorem Labs lane's statement (YGcfHp.v:65),
    defined above in this file; proved in a Theorem Labs lane's YG0tcf.v. *)
 alc_head_frame : AR_head_frame_law_cf
 }.

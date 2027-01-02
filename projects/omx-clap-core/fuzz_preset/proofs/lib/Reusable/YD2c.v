@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD2c.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -71,7 +73,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
@@ -154,7 +156,7 @@ destruct c0; destruct (Z.lt_ge_cases a (usp - 128)).
 - eapply (win_present sp Hsp E3 (w_H W) (ms_mem ms2) (ss_mem sQ1)); [exact HM4 | right; left; reflexivity | exact E3_0 | lia | lia | cbn; lia]. }
 apply (RUNQ sp brk mbase inp xw xd ws W ms2 _ ly S a0 p data pb cap rnd Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs Hlk ltac:(unfold dlen; lia)); [| exact E60].
 split; [exact HS4|]. split; [exact E3_41|]. split; [exact E3_42|]. split.
-(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:67-68): the entry draw
+(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (YD1w.v:69-70): the entry draw
    is quantified there instead of becoming a fourteenth parameter.  This is a CONSTRUCTION
    site, so the witness comes out of the consumed [HR] and goes straight back in. *)
 { destruct HR as (rnd0 & HR0). exists rnd0.

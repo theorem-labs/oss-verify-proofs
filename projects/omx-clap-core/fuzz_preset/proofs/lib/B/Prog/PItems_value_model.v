@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: the PURE (machine-free) model layer of segment VALUE of parse_items' image-B walk (lane
    PItemsB.PItemsValue of a Theorem Labs lane's image-B walk list). Rule 24: no function is proved here; these are grammar and
    ledger lemmas over PjGrammar (lib/Spec) at the strtod model PRH_Reader.prh_jr_strtod.
@@ -14,7 +15,7 @@
       PRH_Charge.prh_held), the continuation PItems_value_pres.pv_kont of PItems_pres.pi_val_k and its granted
       remainder pvm_gafter, the granted-run normalisation of a successful callee and of its ok list, two PjGrammar
       fuel facts, and pvm_value_suffix / pvm_items_suffix: the rest a successful run leaves is a suffix of its input
-      (ported from preset's plain lib/Prog/ReaderKB.v:27-145 rk_suf_*, at prh_jr_strtod; no plain lemma is cited).
+      (ported from preset's plain lib/Prog/ReaderKB.v:29-147 rk_suf_*, at prh_jr_strtod; no plain lemma is cited).
       THE GRANTED EVENTS AT A BLOCK (form (b), PItems_posb.v): pvm_gt_pref, the whole call's all-granted heap
       events (PRH_Charge.prhPi_gtrace) begin with the prefix trace's, then the block continuation's (by
       PjGrammar.agrees_jr_items: an ok list that refuses a call stops the run there, at an event-free EFail), and

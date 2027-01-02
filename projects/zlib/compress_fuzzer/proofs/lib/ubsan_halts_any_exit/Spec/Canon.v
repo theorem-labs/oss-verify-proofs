@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas canonT_nil and evws_one, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Run.
@@ -104,9 +105,6 @@ Proof.
   - intros ([|] & Hp); eexists; split; [|exact Hp| |exact Hp]; cbn; auto.
 Qed.
 
-Lemma canonT_nil : forall argv fs, canonT argv fs [].
-Proof. intros. exists (ctrace_of argv fs false). split; [left; reflexivity| apply is_prefix_nil]. Qed.
-
 Lemma evw_app : forall fd l1 l2, evw fd (l1 ++ l2) = evw fd l1 ++ evw fd l2.
 Proof. intros. unfold evw. apply map_app. Qed.
 
@@ -119,9 +117,6 @@ Proof.
   rewrite <- app_comm_cons, !evws_cons, IH, app_assoc. reflexivity.
 Qed.
 
-Lemma evws_one : forall fd bs, evws [(fd, bs)] = evw fd bs.
-Proof. reflexivity. Qed.
-
 Lemma evws_call_chunks_nil : forall calls, evws (call_chunks [] calls) = evw 1 (zeros_out calls).
 Proof.
   intros [|k]; [reflexivity|]. unfold call_chunks. rewrite !evws_app.
@@ -132,4 +127,3 @@ Qed.
 
 Lemma zeros_out_S : forall n, zeros_out (S n) = [48; 10] ++ zeros_out n.
 Proof. reflexivity. Qed.
-

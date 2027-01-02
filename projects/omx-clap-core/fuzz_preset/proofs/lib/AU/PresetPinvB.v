@@ -26,6 +26,9 @@
        file name / mode / rwa / trailer (YD2k.v:31, 166-169), the FF_meta_ptr exception of the owned-static check
        (YD1u.v:103-115), and finv_lyle (YD1u.v:146-151: no layout in PINV, and no user in the driver).
    Class arguments are universally quantified in each statement, never left to a #[global] instance. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -95,8 +98,8 @@ frame_of E rs (mrestrict H m) (mrestrict H m') -> forallb YD1y.drv_win_ok rs = t
 sp_window_lo <= usp ->
 PINV (aview segs H m) cnt ran -> PINV (aview segs H m') cnt ran.
 
-(* YD1u.v:176-220, over ARcf: a call's frame clause (acall_post_cf, YG0dcf.v:70) and the owned-static / client-block
-   laws (AR_laws_cf, YG0dcf.v:358). The ghost set Hp is any. The call's exception set E may also hold bytes off the
+(* YD1u.v:176-220, over ARcf: a call's frame clause (acall_post_cf, YG0dcf.v:255) and the owned-static / client-block
+   laws (AR_laws_cf, YG0dcf.v:702). The ghost set Hp is any. The call's exception set E may also hold bytes off the
    image (the third disjunct: malloc_leaf_cf's E holds the errbuf extent). *)
 Definition finv_acall_post_pinv_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) B,
@@ -142,7 +145,7 @@ forall (H : word -> bool) (m m' : word -> option byte) lo hi cnt ran,
 pinv_ivs_avoid lo hi = true ->
 PINV (aview segs H m) cnt ran -> PINV (aview segs H m') cnt ran.
 
-(* YD1v.v:31-40 (AR, the layout and top_ok dropped: the driver's windows and its stack avoid the cells). *)
+(* YD1v.v:32-41 (AR, the layout and top_ok dropped: the driver's windows and its stack avoid the cells). *)
 Definition finv_run_pinv_B : Prop :=
 forall (H : word -> bool) E rs (m m' : word -> option byte) usp cnt ran,
 frame_of E rs (mrestrict H m) (mrestrict H m') -> forallb YD1y.drv_win_ok rs = true ->
@@ -184,7 +187,7 @@ usp - 65536 <= lo -> hi <= usp ->
 (forall a, P a -> exists p n, In (p, n) (ablocks B ly S) /\ p <= a < p + req_size n) ->
 PINV (aview segs (w_H W) mem) cnt ran -> PINV (aview segs (w_H W) mem') cnt ran.
 
-(* YD1w.v:181-197 (AR, the layout and top_ok dropped). *)
+(* YD1w.v:183-199 (AR, the layout and top_ok dropped). *)
 Definition finv_printf_pinv_B : Prop :=
 forall (H : word -> bool) (mem mem' : word -> option byte) usp splo cnt ran,
 sp_window_lo <= usp -> usp - 4096 <= splo <= usp ->
@@ -195,10 +198,10 @@ PINV (aview segs H mem) cnt ran -> PINV (aview segs H mem') cnt ran.
 (* 2. The start-up certificate gives PINV at the image values (donor YD2k.v:113-174, tfib_finv_handoff): the four .bss
       ledger cells g_ran_out = g_live = g_peak = g_count = 0, g_fail_at = SIZE_MAX (its 8 .data image bytes are ff), the
       stdio cells threaded = need_locks = ofl_lock = 0 and ofl_head = NULL; so cnt = ran = 0. Quantifiers: YD2k.v's
-      Section e; the world is the driver's start-up world W1 (lib/Reusable/YD2i.v:768). #102 / W8 core (int102
-      preset-tree-at-2026-10-29T21-08-23Z.tsv (sha256 7ae478810979; internal record)): W1 takes the proof of its section hypothesis H1_8 (YD2i.v:507, the world field w_H8); the
+      Section e; the world is the driver's start-up world W1 (lib/Reusable/YD2i.v:1045). #102 / W8 core (int102
+      preset-tree-at-2026-10-29T21-08-23Z.tsv (sha256 7ae478810979; internal record)): W1 takes the proof of its section hypothesis H1_8 (YD2i.v:734, the world field w_H8); the
       statement holds at every such proof (PINV reads w_H W1 = YD2i.H1 only), so the proof is a binder H8 here and
-      the driver passes PWorldH8.H1_H8 (lib/AU/PWorldH8.v:370), as YD1d.v:232 / YD1f.v:99 do. *)
+      the driver passes PWorldH8.H1_H8 (lib/AU/PWorldH8.v:372), as YD1d.v:232 / YD1f.v:103 do. *)
 Definition tfib_finv_handoff_pinv_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil)
 (sp : word) (rdraw : EntryDraw) (brk : word) (inp : ProcInput)

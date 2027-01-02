@@ -4,6 +4,8 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 1214 of its 1315 lines of code are new or changed and 1889 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the SHARED
    CONTRACT of the re-walk of check_no_overread (cno, entry A_prog_slot AS_check_no_overread = slot 201, 388
    instructions) against K0's text tcheck_no_overread_specX. Lane CnoA102r (a Theorem Labs lane, #102 plan
@@ -38,7 +40,7 @@
    The frame: s1 = (entry sp - 192) land -32 (the realigned sp; sp = s1 from CA1 on), s11 = F = the class-3 fake frame
    (`__asan_stack_malloc_3 (0x140)` at 0x81974; the real-stack fallback 0x81988-0x819a0 is REFUTED in CA0: the UAR cell
    holds 1 by AR_laws_x field alx_const, ARx_const_law (lib/Reusable/YCbqG.v), and the capacity rule gives a
-   frame, brief :44-45), s2 = F's shadow
+   frame, brief :45-46), s2 = F's shadow
    address, s8 = the auipc hi of g_own_ran_out (atom A_HI 9; A_alias_hints: A_HI 9 - 1368 = A_OBJ 13). The structs:
    d1 = F + 32, d2 = F + 128, d3 = F + 224 (56 bytes each; their shadow s2 + 4 .. + 10, + 16 .. + 22, + 28 .. + 34).
    The real-stack slots of the body (s1 + off): 24 r1, 32 the fake-frame pointer (F), 40 r2, 48 d2, 56 d1, 80 F.
@@ -204,7 +206,7 @@ Record cn_img : Prop := {
   (* a program static is a SEGMENT byte (.bss / .data of a LOAD segment), so a load of it reads a value whatever the
      memory holds there (CnoA9's finding: the lbu of g_own_ran_out after a call; S1ImgA.v pst_img_b_A's form) *)
   cni_pst_seg : forall a, Exists (in_zr a) prh_pst -> seg_rom SEGS (Z_to_bv 64 a) <> None;
-  (* the journal's PST_ok (YCbqG.v :259, YC80x.v ajournal_x_exec_mixed, YC1fPx.v paj_run_x_m): a store to a program
+  (* the journal's PST_ok (YCbqG.v :261, YC80x.v ajournal_x_exec_mixed, YC1fPx.v paj_run_x_m): a store to a program
      static is a store to an image byte the runtime does not own (CnoA5's finding, the 3rd-NULL arm's `sb 1` to
      g_own_ran_out; S1ImgA.v pst_in_img_A / FuzzFree.v :389 pal_pst_ok's form) *)
   cni_pst_ok : forall a, Exists (in_zr a) prh_pst -> in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B);

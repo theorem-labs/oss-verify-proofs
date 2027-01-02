@@ -7,6 +7,7 @@
    TfibB -> CtrlB, TfibSyms -> CtrlTSyms, lib shape ff_lib_shape -> ag_shape checksum_shape (A/CtrlTFIB.v:24), the walk
    top tfib_lib_x_all -> ctl_lib_x (a Theorem Labs lane's lib/A/ACtl.v). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed ctrl_drv_main, ctrl_srealizesX_rc, ctrl_TFIB_T_closed). *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions command at the end of the file is gone; it only printed a list. *)
 (* The closing side of fuzz_ctrl's ASan statement TFIB_T (rule 24: no function proved; composition only).
 
    The donor closes TFIB_T in two steps: A/AD2o.v:29-85 applies A/AD1q.v:64-98 tfib_srealizesX, which joins the start-up
@@ -213,7 +214,4 @@ Proof.
   exact (@ctrl_srealizesX_rc (lib.Reusable.YM05.RunCeilOf (bv_unsigned sp) (ctrl_valid_sp_window sp Hsp) lib.Reusable.YA02.LIMIT)
     sp rnd brk mbase inp Hsp Hbrk Hmb Hfit Hinp Hlau (lib.Reusable.YM05.ceil_of_top_run _)).
 Qed.
-
-(* Inside the Section, Print Assumptions lists the named parts TFIB_T rests on. *)
-Print Assumptions ctrl_TFIB_T_closed.
 End ctrl_close_a.

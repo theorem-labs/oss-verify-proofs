@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module names changed; 85 of its 151 lines of code are new or changed and 3787 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_catalogue_match_lib.v, with its module paths changed; 255 of its 299 lines of code are new or changed and 107 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/Prog/fuzz_catalogue_row.v, with its module paths, module names, addresses and numbers changed; 265 of its 363 lines of code are new or changed and 201 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (** m_find (UBSan build, 0x14ccc, 208 bytes): proof of [m_find_contract] (U/Prog/m_find_c.v) from the contracts of
     its two callees, strlen (U/Prog/strlen_c.v, 0x1f5cc) and bcmp (U/Prog/bcmp_c.v, 0x1edc8). Written new; the
     plain walk is lib/Prog/m_find.v.
@@ -28,7 +29,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require Import StrFun SegBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require Import SegBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import strlen_c bcmp_c m_find_c.
 Import ListNotations.

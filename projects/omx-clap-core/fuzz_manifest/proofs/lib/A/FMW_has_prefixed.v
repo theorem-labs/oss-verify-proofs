@@ -6,10 +6,11 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 848 of its 931 lines of code are new or changed and 1841 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMW_hp_kit.v; 369 of its 428 lines of code are new or changed and 872 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* has_prefixed 0x82130..0x822c4 (lv2_locate.c:55-76) in fm.asan: FMH_Fn.has_prefixed_spec under the runtime
    contracts of strlen, strstr, strncmp and isalnum (FMH_Rt), with name_char_holds (FMW_name_char.v). The loop
    (hp_loop) is an induction over the five loop segments of FMW_hp_kit.v (proved in FMW_hp_seg{H,N,P,Q,T}.v); its
-   invariant is fm's plain proof's (lib/Prog/has_prefixed.v hp_loop :146), INV in FMW_hp_model.v.
+   invariant is fm's plain proof's (lib/Prog/has_prefixed.v hp_loop :152), INV in FMW_hp_model.v.
    The three `jal __asan_report_load1` sites (0x82278, 0x822bc, 0x822c0; 0x822c0 is the function's last insn and
    falls through into name_char only if the report returned) are all REFUTED on this agreement side: each checked
    byte is a byte of the text or its NUL, addressable by cstr_ok, so the token engine takes the check's fall-through

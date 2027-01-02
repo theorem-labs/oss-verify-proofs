@@ -1,15 +1,22 @@
-(* reloc-zl14c 0fa560c21aca726df2f914cd69e5162a *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; a comment that says nothing about the proof is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import SFModel Arr SysStep Image FP ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.SFModel
+  asan_agrees_alloc_forced_only.Lib.Arr asan_agrees_alloc_forced_only.Lib.SysStep
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.FP asan_agrees_alloc_forced_only.Lib.ITree
+  asan_agrees_alloc_forced_only.Lib.Nodes asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad PrintfModel PrintfFormats Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Monad
+  asan_agrees_alloc_forced_only.Spec.PrintfModel asan_agrees_alloc_forced_only.Spec.PrintfFormats
+  asan_agrees_alloc_forced_only.Spec.Stdio.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness ZHarnessD.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Printf_lib F_printf_iface F_vfprintf F_vsnprintf Printf_pieces Printf_stdio_iface Printf_bridge F_fprintf Zh_pieces.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -140,4 +147,3 @@ Lemma unexp_dict_bytes : ro_bytes_b usegs A_MSG_UNEXPECTED_DICT (zb MSG_UNEXPECT
 Proof. vm_compute. reflexivity. Qed.
 Lemma bad_dict_bytes : ro_bytes_b usegs A_MSG_BAD_INFLATE_DICT (zb MSG_BAD_INFLATE_DICT) = true.
 Proof. vm_compute. reflexivity. Qed.
-

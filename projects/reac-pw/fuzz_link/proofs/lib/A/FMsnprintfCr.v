@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfCr.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 7 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMsnprintfCr.table). *)
 (* The read-only constants of fm's snprintf chain: cr = fm's non-writable segments (the same expression as Pcommon's
    RT_pf_shU.PCM_CR), with its bounds (fm_cr_bounds, fm_cr_in_image), the static side condition GXA's seam asks of a
@@ -19,7 +22,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib Require Mem.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
 
 (* every read-only byte of fm's image: the non-writable segments *)
 Definition fm_cr : list (Z * Z) :=

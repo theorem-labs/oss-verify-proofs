@@ -45,6 +45,8 @@
    2 ^ 64, 4096, 256 (address and byte bounds), 0, 1, 2 (byte counts). WORD: 45 '-', 48 '0', 58, 10,
    18446744073709551606 (-10), -48, -58, 18446744073709551615 (-1) (the listing's immediates as the engine prints
    them), 288230376218820621 (PN_MASK), 255 (a byte); register and atom numbers (2 .. 33). *)
+(* Modified by Theorem Labs, 2026-12: a contradiction is looked for last, not first, in a choice of cases; slow calls of
+   nia get only the facts that they need; lia on closed terms gets no hypothesis. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -327,7 +329,7 @@ assert (HSTK : 176 <= pe_STK en).
   match goal with |- 176 <= Z.of_nat (S ?n) * ?F + ?L =>
     assert (HFL : (176 <=? F + L) && (0 <=? F) = true) by (vm_compute; reflexivity);
     apply andb_true_iff in HFL; destruct HFL as [HF1 HF2]; apply Z.leb_le in HF1, HF2;
-    assert (1 <= Z.of_nat (S n)) by lia; nia end. }
+    assert (1 <= Z.of_nat (S n)) by (clear; lia); (clear - HF1 HF2; nia) end. }
 change (spZ (pe_regs en)) with (pe_sp en) in *.
 unfold PNA_CEIL. unfold pe_sp in *.
 repeat match goal with |- _ /\ _ => split end; try assumption; try lia.
@@ -836,12 +838,11 @@ Ltac pna_regcbn H :=
   rewrite ?U9, ?U27, ?U10 in H.
 Ltac pna_awr1 :=
   unfold awr_byte;
-  first [ exfalso; lia
-        | left; lia
+  first [ left; lia
         | right; right; right; unfold in_frames; exists 0, pos; split; [left; reflexivity|];
           right; unfold in_zr; cbn [fst snd];
           lazymatch goal with Hfa : fa = frame_addr lyc 0 pos |- _ => rewrite <- Hfa end;
-          unfold shadow_addr; change (fs_frame_bytes 0 / 8) with 8; lia ].
+          unfold shadow_addr; change (fs_frame_bytes 0 / 8) with 8; lia | exfalso; lia ].
 Ltac pna_awr :=
   lazymatch goal with |- awr_ok ?E ?rs ?stk ?sp0 ?fp ?b0 ?bc ?lyc ?own =>
     let rs' := eval vm_compute in rs in change (awr_ok E rs' stk sp0 fp b0 bc lyc own) end;

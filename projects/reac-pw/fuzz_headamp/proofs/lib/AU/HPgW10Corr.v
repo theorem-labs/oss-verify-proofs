@@ -30,6 +30,8 @@
    from the atoms' ranges, the shift test from a condition fact), the input byte's shadow entry is the kit's
    hw10_shent_in, the first block is one shadow entry, and the cut R carries a6 = 1 and the cell R+0xf0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; addresses measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff): one turn of the corruption loop of
@@ -327,6 +329,8 @@ split; [exact Hin|]. split; [exact Hsuf'|]. split; [exact Hwf|]. split; [exact H
 split; [exact Hoff|]. split; [exact Hob | exact Hb7].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem hw10_corr : hsu_piece_W10_corr_stmt rsegs B MT headamp_himg_B headamp_bld_B.
 Proof.
 unfold hsu_piece_W10_corr_stmt. intros cx POST rest kk Hst HR1 HRT.

@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 787 of its 842 lines of code are new or changed and 723 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* base: (post-landing line). kb round (brief
    the internal file wild-budget-kb-reshape.md): the continuation at M takes crt_live at kb = 0
    (the entry -> M stretch makes no wild call: the frame call and __asan_memset have old posts, so the journal's budget is
@@ -114,6 +118,8 @@ Open Scope Z_scope.
    pairs, crt_regs_A the prologue's loads and moves). This file's own duplicates of them (CRT102E_* and crt102e_cap)
    were removed when Crt102Img.v landed on the lane base. ---- *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the segments' symbolic states (atoms: S10Env's TE, 0-31 the entry registers, 32-63 the current ones, 64- a
    segment's extras) ---- *)
 (* E1: the entry. Regions: the own frame below the entry sp (writable), the shadow base's GOT word (A_OBJ 0, holding
@@ -214,13 +220,13 @@ Hypothesis pal_pst_static : forall a, Exists (in_zr a) PST ->
   ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 (* ---- frame class 3: the frozen FCiface.v contract with the memnorm keep (YGcallMxmn.v's astack_malloc_realizes_xm;
    owner the frame-class lane, which pays the _xm contracts at the instance from its image walks, FCm3s.v), and the one
-   further hypothesis of YGcallSx.v's / YGcallMxmn.v's frame-call rule (OWNLOW, YGcallSx.v:65; S10TxString.v:174).
+   further hypothesis of YGcallSx.v's / YGcallMxmn.v's frame-call rule (OWNLOW, YGcallSx.v:73; S10TxString.v:174).
    The rule's SMX is NOT a hypothesis: YGcallScf.stack_malloc_x_any proves it at any ARx. ---- *)
 Hypothesis ASM3 : YGcallMxmn.astack_malloc_realizes_xm (fx := fx) SEGS B ARx 3.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
 (* ---- __asan_memset (OSet), the runtime row with the memnorm keep (YGcallMxmn.v's aintrin_realizes_xm at the
    listing's own pc, as FuzzStrdup.v:241 takes __asan_memcpy's; owner: the libc stdio row / the image row, whose
-   po_asan_memset_cf (CfApiPreset.v:116) is the instance's row) ---- *)
+   po_asan_memset_cf (CfApiPreset.v:118) is the instance's row) ---- *)
 Hypothesis AMS : YGcallMxmn.aintrin_realizes_xm (fx := fx) SEGS B ARx OSet (SIGMA AS___asan_memset).
 
 Section g.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD29.v (donor image sha256 43654a025fd0), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD29.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_qdisc's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD29.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the CONFIG_RSEQ-symbolic auxiliary vector; the stack strings at the top of the stack VMA (with the exec file name)). *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -74,14 +75,14 @@ Hypothesis Hargv : in_argv inp = [a0; p].
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
    [entry_stack_fits] is not added: [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722), and this section never had it.
-   [Hva] matches YP08's input-indexed validity hypothesis (YP08.v:493). *)
+   [Hva] matches YP08's input-indexed validity hypothesis (YP08.v:494). *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -89,7 +90,7 @@ Hypothesis Hvi : valid_input inp.
 #[local] Notation efn := (in_execfn inp).
 Let HWXi : wx_segs_nowrap tfibsegs := Hwx_tfa.
 (* [z_rand] remains SP-anchored and uses the run's rseq flag. This unit's [YP08]
-   retains the full section prefix, including unused image arguments (YP08.v:481-496). *)
+   retains the full section prefix, including unused image arguments (YP08.v:482-497). *)
 Lemma EL6 : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).

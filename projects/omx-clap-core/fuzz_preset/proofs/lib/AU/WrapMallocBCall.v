@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image B (asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43; relocated from pin f8f98a95bc52 by alreloc c4338d099cfb8025), the
    CALL SEGMENT of the malloc interceptor over ARcf: __wrap_malloc's entry (B 0x53824 `j ___interceptor_malloc`) to
    Allocate's entry (CfImg's cf_pc_allocate, B 0x326a4), through ___interceptor_malloc (0x539fc; TryAsanInitFromRtl,
@@ -8,7 +9,7 @@
    base); the listing lib/B/Listing_prog.v covers the program range [0x816cc, 0x88fb0) only and no instruction of this
    segment lies there.
    Ported BY STATEMENT from the ARm donors over cgif's ARm on image B:
-   - the prefix to UnwindImpl and its return: lib/Reusable/YFjh.v:459-614 seg0 (srr_run_to_sh to B_UNWINDIMPL_PC,
+   - the prefix to UnwindImpl and its return: lib/Reusable/YFjh.v:463-618 seg0 (srr_run_to_sh to B_UNWINDIMPL_PC,
      the unwinder's spec, the stack object's regions); its U1 premises at the free donor's region list as
      lib/Reusable/YFh1.v:217-274 states them (the seed here is YFgn.REG0, WrapMallocBSeed.v);
    - asan_malloc to Allocate's entry: the first run of lib/Reusable/YFji.v:445 seg1 (s_runP from S_1 through
@@ -131,7 +132,7 @@ pose proof Hsp as (Hlo & Hbot & Hhi). pose proof LYB as LB. pose proof LY as LY.
 pose proof Hal as Hsp_al. pose proof Hch as Hch. pose proof Hra4096 as Hra4096.
 fold sp0 in Hlo, Hbot, Hhi, Hsp_al, Hch. fold T SB in LB.
 assert (Usp : 0 <= sp0 < 2 ^ 64) by (unfold sp0; apply u64_range).
-(* YFjh.v:464, the run to the unwinder. *)
+(* YFjh.v:468, the run to the unwinder. *)
 srr_run_to_sh tfibtbl_rtA_ok HS B_UNWINDIMPL_PC.
 rename HF into HF1. clear HFr.
 assert (FR1 : forall y : word, ~ (sp0 - ASTACK <= bv_unsigned y < sp0) -> ~ (T + t_unwinding <= bv_unsigned y < T + t_unwinding + 1) -> ms_mem ms y = mem0 y).
@@ -199,7 +200,7 @@ eapply fpchain_ext2; [exact Hfp | zlia |].
 intros a va Ha1 Ha2 Hva. eapply rdword_ext; [|exact Hva]. intros i Hi. apply aview_same.
 apply (HF1 (Z_to_bv 64 (a + i))). intros Hw. rewrite unsigned_lit_small in Hw by (clear - Ha1 Ha2 H16 Hi Usp LB; numconst; zlia).
 exact (WIN_not_high (a + i) ltac:(clear - Ha1 Ha2 H16 Hi Usp; zlia) (windows_WIN E0 (ss_mem SS0m) (a + i) (fun k _ => eq_refl) ltac:(vm_compute; reflexivity) Hw)). }
-(* YFjh.v:528-604: the unwinder's return; the stack object's regions. *)
+(* YFjh.v:532-608: the unwinder's return; the stack object's regions. *)
 intros W' c' Hle (-> & regs1 & mem1 & mat1 & -> & HP & Hfr & Hpr & Ht1 & Ht2 & Ht3). srr_norm_model.
 rreg HS (1%bv : bv 5) R1.
 assert (Hfr' : forall x : word, ~ (sp0 - ASTACK <= bv_unsigned x < sp0) -> mem1 x = ms_mem ms x).
@@ -246,7 +247,7 @@ assert (OBJ0 : val_mem tfibsegs (mrestrict (w_H W) mem1) (sp0 - 2128) 8 (sp0 - 2
 memv HS 0%nat 2%nat; [cbn [base_val YP09.r_base]; rewrite E2; unfold sp0; zlia | cbn [sv_denot]; rewrite E2; unfold w64, sp0; first [f_equal; zlia | rewrite Zbv_add_unsigned; f_equal; zlia] | clear - Usp Hlo LB; numconst; unfold sp0 in *; zlia]. }
 assert (LEN : (1 <= length tr <= 30)%nat).
 { unfold trm, call_trace. destruct (frame0_ok ly regs0); [apply unwind_of_chain_length | cbn; lia]. }
-(* YFjh.v:571-580, the trace length with its upper word. *)
+(* YFjh.v:575-584, the trace length with its upper word. *)
 assert (OBJ1 : val_mem tfibsegs (mrestrict (w_H W) mem1) (sp0 - 2120) 8 LENv).
 { unfold LENm. replace (Z.of_nat (length tr)) with (Z.of_nat (length tr) + 2 ^ 32 * 0) by zlia.
 apply val_mem_4_4; [zlia | zlia | |].

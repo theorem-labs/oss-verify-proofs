@@ -39,6 +39,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 1294 of its 1360 lines of code are new or changed and 460 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): SEGMENT WA3 (lane CawA102, a Theorem Labs lane,
    prover CawA102WA3; re-proved on the caw_pst base by CawA102R.CawRWA3; re-proved on the Batch-2 ledger base by
    CawA102R.CawDWA3; re-fitted to the f97c re-keyed base by CawA102R.CawGWA3; re-fitted to the batch base by
@@ -62,7 +65,7 @@
    now its NAMED projection (caw_pre_fpre, caw_pre_univ, caw_pre_rc, caw_pre_size, caw_pre_data0, caw_pre_data62,
    caw_pre_ledger); caw_carry still carries caw_cnt D (the top supplies it by caw_pre_cnt), which the free's RL_free_step reads;
    (3) the text's new OUTCOME conjunct (PRH_FnCheck.v:1379-1388) and the base's caw_dead touch no cut of this stretch (caw_at_OOM is
-   unchanged, Caw102A_Base.v:618-623; caw_at_R now ends with the free's hull budget, :607). Beyond DW, the stretch's lemmas end
+   unchanged, Caw102A_Base.v:619-624; caw_at_R now ends with the free's hull budget, :608). Beyond DW, the stretch's lemmas end
    at caw_k_OOMR, SRrG at RW (caw_wa3_holds : caw_seg_WA3R .. P RW); caw_call / caw_lx / caw_loop take the hull budget.
    THE IMAGE: A' = asan pin sha256 1be0f53d96cb9d6c, parametric over {PA : PAImg A_prog_listing} (the base's caw_img).
    THE INPUTS, each BY PATH as first fitted at a working branch (= the tree of record
@@ -190,6 +193,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== 1. THE MODEL SIDE: pure lemmas, PORTED from
    lib/A/Prog/H2CawPure.v (blob af16a877672b), statements and proofs unchanged (image-free) ======== *)
 Lemma cawp_sfx_trans : forall x y z : list Z,
@@ -1661,4 +1666,3 @@ Qed.
 End wa3.
 
 Check caw_wa3_holds.
-Print Assumptions caw_wa3_holds.

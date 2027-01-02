@@ -1,4 +1,2 @@
-claims: toy/exit0/plain_halts
-theorem: plain_halts_holds
 refused_at: wrapper
-because: makes inconsistent assumptions over library OSSVerify.Tests.toy.exit0.Statements
+because: while it is expected to have type

@@ -38,6 +38,7 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 30 of its 66 lines of code are new or changed and 417 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc): segment S_MF_KROLE of its walk (KDISP 0x86684 -> KMODEL 0x867b8 or
    KDONE 0x86cd0; the G2 walk owner's working note, not in this delivery, section 4, 130 instructions): ieq(k, kl, "role") (0x86694); a miss
    to KMODEL; a hit: the fold of the value into low.i (cap 64, a counted-down loop), the five-words loop over
@@ -116,9 +117,7 @@ assert (FOLD : KR_FOLD_stmt (fx := fx0) B n) by (eapply kr_s_fold; eauto).
 eapply kr_s_disp; eauto.
 Qed.
 About s_mf_krole.
-Print Assumptions s_mf_krole.
 End e.
 End f.
 End d.
 About s_mf_krole.
-Print Assumptions s_mf_krole.

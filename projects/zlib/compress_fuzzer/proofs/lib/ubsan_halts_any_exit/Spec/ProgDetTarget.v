@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas ck_pieces_short61, ck_msg_concat and check_fail_E, which no proof
+   uses, are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -132,21 +134,6 @@ End Stable.
 Section Out.
 Variable Km : Model -> Prop.
 Hypothesis HKm : Km_ok Km.
-
-Lemma ck_pieces_short61 : forall k, Forall (fun p => zlength p < 2^61) (ck_pieces k).
-Proof. intros [|]; unfold ck_pieces, pieces_check; repeat constructor; vm_compute; reflexivity. Qed.
-
-Lemma ck_msg_concat : forall k, concat (ck_pieces k) = ck_msg k.
-Proof. intros k. reflexivity. Qed.
-
-Lemma check_fail_E {A} : forall so tr0 k (Q : A -> assnE PState), zlength (so_buf so) < 2^62 ->
-  (forall mo, Km mo -> X (tr0 ++ evw 2 (ck_msg k) ++ evw 1 (so_buf so) ++ [ExitEv (exit_code 77) (m_fs mo)])) ->
-  mspecE sel X (SoA ps_so Km so tr0) (check_failM ops errp cbx k) Q.
-Proof.
-  (* a failed check is an unreachable leaf of the issued build's model ([ZTargetC.check_failM]): the exact-trace
-     claim holds there vacuously, and [prog_det_gen] rules the leaf out by [leaves_unreachable_m] *)
-  intros so tr0 k Q _ _. unfold check_failM. cbv zeta. red_ops. apply mspecE_munr.
-Qed.
 
 Lemma Forall_skipn_Z : forall (P : Z -> Prop) n (l : list Z), Forall P l -> Forall P (skipn n l).
 Proof. intros P n l H. revert n. induction H as [|a l Ha Hl IH]; intros [|n]; cbn; [constructor|constructor|constructor; assumption|apply IH]. Qed.

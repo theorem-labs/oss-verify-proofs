@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE3a.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -632,6 +636,8 @@ rewrite H1 in H2. injection H2 as H3. exact H3.
 Qed.
 Lemma v_xor_0 : forall v : word, v_xor v (Z_to_bv 64 0) = v.
 Proof. intros v. unfold v_xor. rewrite u_lit0, Z.lxor_0_r. apply Z_to_bv_bv_unsigned. Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_words : forall k regs (w c : Z),
 w + 8 * Z.of_nat k = E - E mod 8 ->
 P <= w ->
@@ -729,6 +735,8 @@ rewrite !getr_other by assumption. reflexivity.
 Qed.
 Hypothesis Hrom : forall a : Z, tfib_D_const_HIGHS_0x8080808080808080 <= a < (tfib_D_const_ONES_0x0101010101010100 + 8) ->
 rdn tfibsegs mem (Z_to_bv 64 a) 1 = rdn tfibsegs (fun _ : word => @None byte) (Z_to_bv 64 a) 1.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma rd_C1 : exists bs, rdn tfibsegs mem (Z_to_bv 64 tfib_D_const_ONES_0x0101010101010100) 8 = Some bs /\ bytes_le_to_Z bs = C1.
 Proof.
 rodc.
@@ -743,6 +751,8 @@ rewrite (rdn_ext1 tfibsegs 8 mem (fun _ : word => @None byte) (Z_to_bv 64 tfib_D
 - eexists. split; [vm_compute; reflexivity|]. vm_compute. reflexivity.
 - intros k Hk. rewrite word_add_nat, u_Z2bv by lia. apply Hrom. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_aligned : forall regs (q c : Z),
 P <= q <= E -> q mod 8 = 0 ->
 getr regs 10 = Z_to_bv 64 q ->

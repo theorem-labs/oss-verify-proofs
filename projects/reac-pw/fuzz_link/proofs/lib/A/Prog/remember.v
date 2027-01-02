@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module names changed; 289 of its 324 lines of code are new or changed and 1270 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/kernel_msg0_a.v, with its module paths and module names changed; 397 of its 434 lines of code are new or changed and 287 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* remember (reac_served_mark.c:38-47) on image A (fuzz_link.asan 0x89db4, 288 bytes; listing
    (internal path) (internal record, sha256 e02062b286f1)): THE WALK of
    lib/A/Prog/remember_c.v `remember_acontract` (link_amem.v's `aleaf_fx`: K = REMEMBER_AK = 8256, EV = 0, SIDE = [],
@@ -76,6 +78,8 @@ Hypothesis SNP : asnprintf_link_realizes pa_segs B PCAP_RLO PCAP_RHI LA_W_SNPRIN
    which take exactly these two hypotheses. *)
 Hypothesis TB : PcapSyms B.
 Hypothesis HSEGS : pa_segs = tfibsegs.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem remember_aproof : remember_acontract SK pa_segs PCAP_RLO PCAP_RHI B.
 Proof.
 unfold remember_acontract, aleaf_fx.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs Z_itab_trip Z_itab_exit Z_itab_loop.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_itab_lx.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -30,7 +33,6 @@ Proof.
     split; apply Z.ltb_ge; lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_init : forall X root max min cnt ofs wk tb m jf jg
     (x1 x8 x9 x12 x16 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x29 x30 x31 : word),
   ITM X (it_flags X jf jg) cnt ofs wk tb m ->
@@ -66,7 +68,6 @@ Qed.
 Lemma ity_code_cases : forall ty, (ity_code ty = 0 /\ ty = CODES) \/ (ity_code ty = 1 /\ ty = LENS) \/ (ity_code ty = 2 /\ ty = DISTS).
 Proof. intros [| |]; cbn; tauto. Qed.
 
-(* [comment removed for export] *)
 Lemma itab_type : forall X root max min cnt ofs wk tb m j1 ja jb j2
     (x1 x7 x8 x9 x12 x16 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   ITM X [CB 8 j1; CB 8 ja; CB 8 jb; CB 2 j2] cnt ofs wk tb m ->
@@ -94,7 +95,7 @@ Proof.
   pose proof (av32_zlength tb 1444 ltac:(lia)) as L32.
   rewrite itm_used_pow2 in NOSP, LP by lia. pose proof (enough_root root Rroot) as [ER1 ER2].
   unfold PC_IT_TYPE. destruct (ity_code_cases (tx_ty X)) as [[EC TY]|[[EC TY]|[EC TY]]]; rewrite EC.
-  - (* [comment removed for export] *)
+  -
     assert (EN : it_not_enough (tx_ty X) (2 ^ root) = false) by (rewrite TY; reflexivity). rewrite EN in NOSP, LP.
     assert (ELOW : forall m', rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) [CB 8 j1; C8 (wz 0); C8 (wz 0); CB 2 j2] ->
                    rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) (it_flags X j1 j2)) by (intros m' H; unfold it_flags, tx_fD, tx_fL; rewrite TY; exact H).
@@ -104,12 +105,12 @@ Proof.
     eapply evt_eq; [| eapply itab_init; [split; [apply ELOW; exact LOW| exact OFS| exact CNT| exact SAV| exact ST| exact Gw| exact Gc| exact MI| exact MU| exact WM]
       | exact XO'| exact IST0| exact Rroot| exact Rmax| exact Rmin| exact Rtab| exact TYC| exact LC| exact TYT| exact LT| exact TYW| exact LW| exact OK| exact LX| exact CALL]].
     unfold tx_match, tx_extraA, tx_baseA, tx_fD, tx_fL, PC_IT_INIT. rewrite TY. reflexivity.
-  - (* [comment removed for export] *)
+  -
     assert (EN : it_not_enough (tx_ty X) (2 ^ root) = (9 <? root)) by (rewrite TY; unfold it_not_enough, ENOUGH_LENS; exact ER1). rewrite EN in NOSP, LP.
     assert (ELOW : forall m', rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) [CB 8 j1; C8 (wz 0); C8 (wz 1); CB 2 j2] ->
                    rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) (it_flags X j1 j2)) by (intros m' H; unfold it_flags, tx_fD, tx_fL; rewrite TY; exact H).
     zs. zs. if_false. zs. zs. if_true. zs. zs. br_cases K.
-    { (* [comment removed for export] *)
+    {
       specialize (NOSP ltac:(apply Z.ltb_lt; lia)).
       eapply itab_ret_exit; [split; [exact LOW| exact OFS| exact CNT| exact SAV| exact ST| exact Gw| exact Gc| exact MI| exact MU| exact WM]| reflexivity
         | exact XO'| exact IST0| exact LW| exact LT| exact NOSP]. }
@@ -118,7 +119,7 @@ Proof.
     eapply evt_eq; [| eapply itab_init; [split; [apply ELOW; exact LOW| exact OFS| exact CNT| exact SAV| exact ST| exact Gw| exact Gc| exact MI| exact MU| exact WM]
       | exact XO'| exact IST0| exact Rroot| exact Rmax| exact Rmin| exact Rtab| exact TYC| exact LC| exact TYT| exact LT| exact TYW| exact LW| exact OK| exact LX| exact CALL]].
     unfold tx_match, tx_extraA, tx_baseA, tx_fD, tx_fL, PC_IT_INIT, Z_LEXT, Z_LBASE. rewrite TY. reflexivity.
-  - (* [comment removed for export] *)
+  -
     assert (EN : it_not_enough (tx_ty X) (2 ^ root) = (9 <? root)) by (rewrite TY; unfold it_not_enough, ENOUGH_DISTS; exact ER2). rewrite EN in NOSP, LP.
     assert (ELOW : forall m', rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) [CB 8 j1; C8 (wz 1); C8 (wz 0); CB 2 j2] ->
                    rw_cells psegs m' (bv_unsigned (tx_sp X) + -192) (it_flags X j1 j2)) by (intros m' H; unfold it_flags, tx_fD, tx_fL; rewrite TY; exact H).

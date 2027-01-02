@@ -3,8 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/AB01.v; the 50 hand-off states are fuzz_headamp.asan's own, collected by the start-up collector (coq/ColA.v) running that donor's checker on this image with the plan probed for it (tail XMemset*44); module paths changed *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB01.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w); then made for LPS 727298f3 in place of the recorded hand-off states of AB01_w.v and the recorded join state of AB03_w.v: both computed in the build from the start-up run at the 16 GiB limit, per CONFIG_RSEQ flag, with BudgetWit/AW/PlanRegen_w.v, the plan's fresh variables renumbered by values read from a probe of fuzz_headamp.asan's run at that limit, split per flag as plugin-hostd/fuzz_command's A/AB01rb.v, AB01r0.v and AB01r1.v (via reac-pw/fuzz_role's), the hand-off states collected in one run of the check. *)
-(* The start-up run's hand-off states and its band join state, per CONFIG_RSEQ flag, computed in
-   AB01r_w0.v and AB01r_w1.v from the definitions of AB01r_wb.v, put together here under the names
+(* Modified by Theorem Labs, 2026-12: the head comment names the files that the states come from now, A/AB01r0.v and
+   A/AB01r1.v. *)
+(* The start-up run's hand-off states and its band join state, per CONFIG_RSEQ flag, which
+   AB01r_w0.v and AB01r_w1.v take from A/AB01r0.v and A/AB01r1.v, put together here under the names
    the rest of the unit reads. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool.

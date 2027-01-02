@@ -1,0 +1,15 @@
+# The seconds of each test of this package's targets, which gen.py's split reads: <id><TAB><seconds>, the id as pytest names it from the target's working folder.
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_bad_range_is_not_silently_truncated	0.06
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_cli_help_describes_manifest	0.10
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_copied_tactic_body_renames_released_carrier_calls	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_copy_is_inclusive_and_renames_whole_dotted_tokens	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_duplicate_outputs_are_rejected_before_writing	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_lean_unit_reads_its_own_namespace_and_released_alias	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_macro_audit_rejects_old_qualified_carrier_calls	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_manifest_assembles_template_and_refuses_source_drift	0.02
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_period_and_numeric_projection_are_not_identifier_suffixes	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_profile_substitutions_do_not_assume_yk15	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_ranges_may_reorder_but_not_overlap_within_one_piece	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_type_pair_coverage_and_original_names_are_checked_locally	0.00
+tools/budgetwit/lean/test_lean.py::LeanBackendTests::test_type_probe_qualifies_pairs_and_keeps_strengthening_explicit	0.00
+tools/budgetwit/lean/test_lean.py::overhead	3.41

@@ -1,73 +1,77 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/Spec/AsanHandoffBoth.v, SHA-256
+   e1098e587f1a3cb30b70d369c1d07c4e13f03c8a0b306782ff62fe1a7a4069d3; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem ITree Nodes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ModelX NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import MainExport MainFactsBoth MainEntryBoth.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More ITree
+  Nodes.
+Import MemAnd3More.Mem ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanMainEntry.
+Import AsanMainEntry.MainExport.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
+  MainFactsBoth MainEntryBoth.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Stdio AsanCtrl AsanCtrlProps SizeHist AsanProgDeps AsanInv AsanBudget.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import AsanOK.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import RSim Prog ProgA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import EquivPA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree StdioAnd5More
+  AsanCtrl AsanCtrlProps RSimProgAnd5More AsanProgDepsAnd2More AsanInvAnd3More.
+Import STree StdioAnd5More.Stdio
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl AsanCtrlProps
+  RSimProgAnd5More.SizeHist AsanProgDepsAnd2More.AsanProgDeps AsanInvAnd3More.AsanInv AsanInvAnd3More.AsanBudget.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanOK.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require RSimAnd8More Prog.
+Import RSimAnd8More.RSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Prog
+  AsanProgDepsAnd2More.ProgA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require EquivPAAnd2More.
+Import EquivPAAnd2More.EquivPA.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ITreeA.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require ProgC ProgAC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require CRSimAnd7More.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanHandoff_general.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Definition a_space_beg0 (V : nat -> Z) : Z := 4096 * V 208%nat - 4096 * V 209%nat + 65536.
-Definition a_ptr_array0 (V : nat -> Z) : Z := 4096 * V 226%nat.
+Import AsanHandoff_general.AsanHandoff.
 Definition atop_of (sp : word) : Z := bv_unsigned sp - 8388608.
-Definition a_usp0 (V : nat -> Z) : Z := 32768 * V 0%nat + 4096 * V 10%nat + 16 * V 6%nat.
 
-
-Lemma ivs_sep_seps : forall l, ivs_sep l -> seps l.
-Proof.
-  induction l as [|p l IH]; intros H; [constructor|]. constructor.
-  - apply Forall_forall. intros q Hq. apply In_nth_error in Hq as [j Hj].
-    destruct (H 0%nat (Datatypes.S j) p q ltac:(lia) eq_refl Hj) as [A|B]; unfold wsep; [left; exact A| right; exact B].
-  - apply IH. intros i j p' q' Hij Hi Hj. apply (H (Datatypes.S i) (Datatypes.S j) p' q'); [lia| exact Hi| exact Hj].
-Qed.
 
 Lemma live_bytes_ivs_sum : forall l, live_bytes l = ivs_sum l.
 Proof. induction l as [|[a n] l IH]; [reflexivity|]. cbn [ivs_sum snd]. rewrite <- IH. reflexivity. Qed.
-
-Lemma ivs_sum_app : forall l1 l2, ivs_sum (l1 ++ l2) = ivs_sum l1 + ivs_sum l2.
-Proof. induction l1 as [|e l1 IH]; intros; cbn [ivs_sum app]; [lia|]. rewrite IH. lia. Qed.
-
-Lemma ivs_sum_nonneg : forall l, 0 <= ivs_sum l.
-Proof. induction l as [|e l IH]; cbn [ivs_sum]; [lia|]. pose proof (bv_unsigned_in_range _ (snd e)). lia. Qed.
-
-Lemma ledger_den_In : forall V l maps, ledger_den V l maps ->
-  forall b n k, In (LMap b n k) l -> In (wa (zv V b), wa n) maps.
-Proof.
-  induction l as [|[b n k|n] l IH]; intros maps HD b' n' k' Hin; cbn [ledger_den] in HD.
-  - contradiction.
-  - destruct HD as (maps' & -> & HD'). destruct Hin as [E|Hin].
-    + injection E as -> -> ->. left. reflexivity.
-    + right. eapply IH; eauto.
-  - destruct Hin as [E|Hin]; [discriminate|].
-    destruct HD as [HD'|(iv & maps' & -> & _ & HD')]; [eapply IH; eauto| right; eapply IH; eauto].
-Qed.
-
-Lemma ledger_den_length : forall V l maps, ledger_den V l maps -> (length maps <= length l)%nat.
-Proof.
-  induction l as [|[b n k|n] l IH]; intros maps HD; cbn [ledger_den] in HD.
-  - subst maps. cbn. lia.
-  - destruct HD as (maps' & -> & HD'). cbn. pose proof (IH _ HD'). lia.
-  - destruct HD as [HD'|(iv & maps' & -> & _ & HD')]; cbn; pose proof (IH _ HD'); lia.
-Qed.
-
-Lemma pfact_In : forall V f, Forall (pfact_ok V) both_pure_facts -> In f both_pure_facts -> pfact_ok V f.
-Proof. intros V f H Hin. rewrite Forall_forall in H. apply H, Hin. Qed.
 
 
 Lemma live_chunks_ainit : forall sb pa, live_chunks (ainit sb pa) = [].
@@ -99,33 +103,13 @@ Proof.
   split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [left; reflexivity|].
   split; [intros id ch Hl; rewrite lookup_empty in Hl; discriminate|].
   split; [exact H1|]. split; [exact H2|]. split; [exact H3|]. split; [exact H4|].
-  change (live_budget (ainit sb pa)). unfold live_budget. rewrite live_chunks_ainit. unfold AsanInv.cntP, AsanInv.zlen. cbn [secs secbytes flat_map List.filter length Z.of_nat].
+  change (live_budget (ainit sb pa)). unfold live_budget. rewrite live_chunks_ainit. unfold
+    AsanInvAnd3More.AsanInv.cntP, AsanInvAnd3More.AsanInv.zlen. cbn [secs secbytes flat_map List.filter length
+    Z.of_nat].
   split; [| split; [unfold SMAX, HB; cbn; lia| unfold LSBYTES, HB; lia]].
   intros c Hc. rewrite Z.mul_0_r. unfold LMAX, HB. destruct (c =? 1); [lia|]. destruct (c =? 2); lia.
 Qed.
 
-
-Definition pfact_eqb (f g : pfact) : bool :=
-  match f, g with
-  | PVar n lo hi, PVar n' lo' hi' => Nat.eqb n n' && Z.eqb lo lo' && Z.eqb hi hi'
-  | PRange e lo hi, PRange e' lo' hi' => zexp_eqb e e' && Z.eqb lo lo' && Z.eqb hi hi'
-  | PDisj a1 n1 a2 n2, PDisj a1' n1' a2' n2' => zexp_eqb a1 a1' && Z.eqb n1 n1' && zexp_eqb a2 a2' && Z.eqb n2 n2'
-  | PDisjS a1 n1 a2 n2, PDisjS a1' n1' a2' n2' => zexp_eqb a1 a1' && zexp_eqb n1 n1' && zexp_eqb a2 a2' && zexp_eqb n2 n2'
-  | _, _ => false
-  end.
-
-Lemma pfact_eqb_eq : forall f g, pfact_eqb f g = true -> f = g.
-Proof.
-  intros [n lo hi|e lo hi|a1 n1 a2 n2|a1 n1 a2 n2] [n' lo' hi'|e' lo' hi'|a1' n1' a2' n2'|a1' n1' a2' n2'] H; cbn in H; try discriminate.
-  - apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2].
-    apply Nat.eqb_eq in H1. apply Z.eqb_eq in H2. apply Z.eqb_eq in H3. subst. reflexivity.
-  - apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2].
-    apply zexp_eqb_eq in H1. apply Z.eqb_eq in H2. apply Z.eqb_eq in H3. subst. reflexivity.
-  - apply andb_prop in H as [H H4]. apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2].
-    apply zexp_eqb_eq in H1. apply Z.eqb_eq in H2. apply zexp_eqb_eq in H3. apply Z.eqb_eq in H4. subst. reflexivity.
-  - apply andb_prop in H as [H H4]. apply andb_prop in H as [H H3]. apply andb_prop in H as [H1 H2].
-    apply zexp_eqb_eq in H1. apply zexp_eqb_eq in H2. apply zexp_eqb_eq in H3. apply zexp_eqb_eq in H4. subst. reflexivity.
-Qed.
 
 Lemma pfact_find : forall V f, Forall (pfact_ok V) both_pure_facts -> existsb (pfact_eqb f) both_pure_facts = true -> pfact_ok V f.
 Proof.
@@ -133,7 +117,6 @@ Proof.
   exact (proj1 (Forall_forall _ _) HF f Hin).
 Qed.
 
-Definition uns2 (p : word * word) : Z * Z := (bv_unsigned (fst p), bv_unsigned (snd p)).
 Lemma reserved_eval : map uns2 (segments_reserved bsegs) = [(65536, 176128); (241664, 602112); (843776, 20480); (864256, 5947392)].
 Proof. vm_compute. reflexivity. Qed.
 
@@ -144,8 +127,6 @@ Definition iv_of (e : word * word) : Z * Z := (bv_unsigned (fst e), bv_unsigned 
 Definition resv_of (V : nat -> Z) : list (Z * Z) := map iv_of (resv_entries V).
 Lemma live_bytes_uns2 : forall l, live_bytes l = fold_right (fun q acc => snd q + acc) 0 (map uns2 l).
 Proof. induction l as [|[a n] l IH]; [reflexivity|]. cbn [map fold_right uns2 fst snd]. rewrite <- IH. reflexivity. Qed.
-Lemma Forall_uns2 : forall (P : Z * Z -> Prop) l, Forall P (map uns2 l) -> Forall (fun e => P (uns2 e)) l.
-Proof. induction l as [|e l IH]; intros H; [constructor|]. cbn [map] in H. apply Forall_cons_iff in H as [H1 H2]. constructor; auto. Qed.
 Lemma reserved_facts :
   Forall (fun e => bv_unsigned (fst e) + bv_unsigned (snd e) <= RES_HI) (segments_reserved bsegs)
   /\ zlen (segments_reserved bsegs) <= LEN0 /\ live_bytes (segments_reserved bsegs) <= RTOT0
@@ -153,7 +134,8 @@ Lemma reserved_facts :
 Proof.
   pose proof reserved_eval as E. split; [|split; [|split]].
   - apply (Forall_uns2 (fun q => fst q + snd q <= RES_HI)). rewrite E. unfold RES_HI. repeat constructor; cbn; lia.
-  - unfold AsanInv.zlen. rewrite <- (length_map uns2), E. unfold LEN0. cbn [length Z.of_nat Pos.of_succ_nat Pos.succ]. lia.
+  - unfold AsanInvAnd3More.AsanInv.zlen. rewrite <- (length_map uns2), E. unfold LEN0. cbn [length Z.of_nat
+    Pos.of_succ_nat Pos.succ]. lia.
   - rewrite live_bytes_uns2, E. unfold RTOT0. cbn -[Z.le Z.pow]. lia.
   - apply (Forall_uns2 (fun q => 65536 <= fst q /\ fst q + snd q <= 6811648)). rewrite E. repeat constructor; cbn; lia.
 Qed.
@@ -204,25 +186,17 @@ Qed.
 
 Lemma ivs_wf_of_bounds : forall l K, K <= 2^64 ->
   Forall (fun iv : word * word => bv_unsigned (fst iv) + bv_unsigned (snd iv) <= K) l -> ivs_wf l.
-Proof. intros l K HK H q Hq. rewrite Forall_forall in H. unfold iv_wf, B, BackingAlgebra.S. pose proof (H q Hq). lia. Qed.
+Proof. intros l K HK H q Hq. rewrite Forall_forall in H. unfold iv_wf, B, BackingAlgebraAnd2More.BackingAlgebra.S. pose
+  proof (H q Hq). lia. Qed.
 
-(* helpers for the launch's reservation tail rx (amodel's am_reserved) *)
-Lemma live_bytes_app : forall l1 l2, live_bytes (l1 ++ l2) = live_bytes l1 + live_bytes l2.
-Proof. induction l1 as [|[a n] l IH]; intros l2; cbn [app live_bytes]; [lia| rewrite IH; lia]. Qed.
-Lemma live_bytes_sum_sizes : forall l, live_bytes l = AsanPlanSound.APS.sum_sizes l.
-Proof. induction l as [|[a n] l IH]; [reflexivity|]. cbn [live_bytes AsanPlanSound.APS.sum_sizes fst snd]. rewrite IH. reflexivity. Qed.
-Lemma sum_sizes_nonneg : forall l, 0 <= AsanPlanSound.APS.sum_sizes l.
-Proof. induction l as [|[a n] l IH]; cbn [AsanPlanSound.APS.sum_sizes fst snd]; [lia|]. pose proof (bv_unsigned_in_range 64 n). lia. Qed.
+Lemma live_bytes_sum_sizes : forall l, live_bytes l = AsanStartupPlanAndTraceLemmas.AsanPlanSound.APS.sum_sizes l.
+Proof. induction l as [|[a n] l IH]; [reflexivity|]. cbn [live_bytes
+  AsanStartupPlanAndTraceLemmas.AsanPlanSound.APS.sum_sizes fst snd]. rewrite IH. reflexivity. Qed.
+Lemma sum_sizes_nonneg : forall l, 0 <= AsanStartupPlanAndTraceLemmas.AsanPlanSound.APS.sum_sizes l.
+Proof. induction l as [|[a n] l IH]; cbn [AsanStartupPlanAndTraceLemmas.AsanPlanSound.APS.sum_sizes fst snd]; [lia|].
+  pose proof (bv_unsigned_in_range 64 n). lia. Qed.
 Lemma region_free_app : forall l1 l2 lo n, region_free (l1 ++ l2) lo n = (region_free l1 lo n && region_free l2 lo n)%bool.
 Proof. induction l1 as [|[a sz] l IH]; intros l2 lo n; cbn [app region_free]; [reflexivity|]. rewrite IH. apply andb_assoc. Qed.
-Lemma region_free_of_wsep : forall l (lo n : word), (forall e, In e l -> wsep (lo, n) e) -> region_free l lo n = true.
-Proof.
-  induction l as [|[a sz] l IH]; intros lo n H; [reflexivity|]. cbn [region_free].
-  rewrite (IH lo n (fun e He => H e (or_intror He))), andb_true_r.
-  pose proof (H (a, sz) (or_introl eq_refl)) as Hw. unfold wsep in Hw. cbn [fst snd] in Hw.
-  unfold iv_overlap. apply negb_true_iff. apply andb_false_iff.
-  destruct Hw as [Hw|Hw]; [right| left]; apply Z.ltb_ge; lia.
-Qed.
 
 Lemma AMI_init : forall V sp fs mo,
   bmodel V sp fs mo -> Forall (pfact_ok V) both_pure_facts ->
@@ -255,11 +229,12 @@ Proof.
   assert (B4 : live_bytes (segments_reserved bsegs) = 6746112).
   { rewrite live_bytes_uns2, reserved_eval. reflexivity. }
   rewrite Hres.
-  split. { unfold AsanInv.zlen, LEN0. rewrite length_app, L4. lia. }
+  split. { unfold AsanInvAnd3More.AsanInv.zlen, LEN0. rewrite length_app, L4. lia. }
   split. { rewrite live_bytes_app, B4, live_bytes_sum_sizes. unfold RTOT0. pose proof (sum_sizes_nonneg rx). lia. }
   split. { eapply Forall_impl; [|exact Hbnd]. cbv beta. intros iv (A1 & A2 & A3 & A4 & A5 & A6). unfold entry_ok. repeat split; try assumption. lia. }
   split; [exact W2|]. split; [exact W3|]. split; [apply ivs_sep_seps; exact Hsep|].
-  split. { split; [unfold atop_ok, ACEIL, AsanInv.ATOP_MAX; lia|]. unfold alloc_top, stack_max_size. rewrite Htop. lia. }
+  split. { split; [unfold atop_ok, ACEIL, AsanInvAnd3More.AsanInv.ATOP_MAX; lia|]. unfold alloc_top, stack_max_size.
+    rewrite Htop. lia. }
   exists (vm_maps (m_vmmaps mo)). split; [rewrite app_nil_r; reflexivity|]. split.
   -
     cbn [ledger_den both_ledger] in Hmaps.
@@ -290,7 +265,7 @@ Proof.
     split; [apply (INL (ZLit LS_LO) _ AsanPlan.AP.KRWLAZY); inled|].
     split; [apply (INL (ZLit GAP_LO) _ AsanPlan.AP.KNONELAZY); inled|].
     split; [apply (INL (ZLit HS_LO) _ AsanPlan.AP.KRWLAZY); inled|].
-    split; [unfold AsanInv.zlen, LEN0; cbn [length both_ledger] in HLEN; lia|].
+    split; [unfold AsanInvAnd3More.AsanInv.zlen, LEN0; cbn [length both_ledger] in HLEN; lia|].
     split. { rewrite live_bytes_ivs_sum. rewrite ivs_sum_app in Htot. pose proof (ivs_sum_nonneg (vm_reserved (m_vmmaps mo))).
              unfold TOT0. unfold both_totsz in Htot. lia. }
     unfold resv_of, resv_entries. rewrite map_app. apply Forall_app. split.
@@ -300,7 +275,8 @@ Proof.
     + apply Forall_forall. intros iv Hiv. apply in_map_iff in Hiv as (e & <- & He).
       exists e. split; [apply in_app_iff; left; apply in_app_iff; left; exact He|]. unfold iv_of. cbn [fst snd]. lia.
   - rewrite commit_bytes_ainit, Z.add_0_r.
-    assert (W4 : AsanCeil.init_sp_ok (m_vmmaps mo)) by (unfold AsanCeil.init_sp_ok, sp_window_lo; rewrite Htop; lia).
+    assert (W4 : BackingAlgebraAnd2More.AsanCeil.init_sp_ok (m_vmmaps mo)) by (unfold
+      BackingAlgebraAnd2More.AsanCeil.init_sp_ok, sp_window_lo; rewrite Htop; lia).
     rewrite <- (nonlazy_sum_count (MX mo []) eq_refl ltac:(split; [exact W1| split; [exact W2| split; [exact W3| rewrite m_vmmaps_MX; exact W4]]])).
     rewrite (same_but_mat_nonlazy mo (MX mo []) (same_but_mat_MX mo [])). unfold EAGER0. unfold both_eager in Hnl. lia.
 Qed.
@@ -366,38 +342,6 @@ Proof.
     change (m_channel_reader (strip mo)) with (m_channel_reader mo). exact (bm_rdr _ _ _ _ HM).
 Qed.
 
-Corollary AHAND_init : forall rsA V sp inp mo,
-  bmodel V sp (in_fs inp) mo -> Forall (pfact_ok V) both_pure_facts ->
-  AHAND AAllocAsan nstepA PhiA minvA rsA AAllocAsanOK inp (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) (MX mo []).
-Proof.
-  intros rsA V sp inp mo HM HP. destruct (AI_init V sp (in_fs inp) mo HM HP) as (H1 & H2 & H3 & H4 & _).
-  unfold AHAND. split; [exact H1|]. split; [exact H2|]. split; [exact H3|]. split; [exact H4|].
-  split.
-  { cbn [ok_cost AAllocAsanOK]. unfold aps_init. cbn [aps_m]. rewrite acost_ainit0. lia. }
-  apply tglob_trivial. intros; exact I.
-Qed.
-
-Corollary equiv_PA_asan : forall lim, 2^31 <= lim -> forall rsP rsA V sp enP inp mo,
-  valid_entry (mkImage psegs p_init_pc p_phdrs) enP inp -> valid_input_either inp ->
-  bmodel V sp (in_fs inp) mo -> Forall (pfact_ok V) both_pure_facts ->
-  trace_equiv (tree_traces (prog psegs rsP inp enP) (mo0 psegs lim enP inp))
-              (ptraces nstepA nexit (progA_tree AAllocAsan (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []))
-  /\ (forall tr r mo', ~ tpath nstepA (progA_tree AAllocAsan (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []) tr r mo').
-Proof.
-  intros lim Hlim rsP rsA V sp enP inp mo He Hi HM HP. apply (equiv_PA _ _ _ _ rsP rsA AAllocAsanOK lim Hlim enP inp _ _ He Hi). apply AHAND_init; assumption.
-Qed.
-
-Corollary equiv_PA_asan_toP : forall lim, 2^31 <= lim -> forall rsP rsA V sp segsX pcX phX enX inp mo,
-  valid_entry (mkImage segsX pcX phX) enX inp -> valid_input_either inp ->
-  bmodel V sp (in_fs inp) mo -> Forall (pfact_ok V) both_pure_facts ->
-  trace_equiv (tree_traces (prog psegs rsP inp (toP enX)) (mo0 psegs lim (toP enX) inp))
-              (ptraces nstepA nexit (progA_tree AAllocAsan (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []))
-  /\ (forall tr r mo', ~ tpath nstepA (progA_tree AAllocAsan (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []) tr r mo').
-Proof.
-  intros lim Hlim rsP rsA V sp segsX pcX phX enX inp mo He Hi HM HP.
-  apply (equiv_PA_toP _ _ _ _ rsP rsA AAllocAsanOK lim Hlim segsX pcX phX enX inp _ _ He Hi). apply AHAND_init; assumption.
-Qed.
-
 Corollary AHAND_D_init : forall D rsA V sp inp mo,
   bmodel V sp (in_fs inp) mo -> Forall (pfact_ok V) both_pure_facts ->
   AHAND_D AAllocAsan nstepA PhiA minvA rsA AAllocAsanOK D inp (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) (MX mo []).
@@ -412,9 +356,11 @@ Qed.
 Corollary equiv_PA_asan_toP_D : forall lim, 2^31 <= lim -> forall D1 D2 rsP rsA V sp segsX pcX phX enX inp mo,
   valid_entry (mkImage segsX pcX phX) enX inp -> valid_input_either inp ->
   bmodel V sp (in_fs inp) mo -> Forall (pfact_ok V) both_pure_facts ->
-  trace_equiv (tree_traces (ProgC.progD D1 psegs rsP inp (toP enX)) (mo0 psegs lim (toP enX) inp))
-              (ptraces nstepA nexit (ProgAC.progA_treeD AAllocAsan D2 (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []))
-  /\ (forall tr r mo', ~ tpath nstepA (ProgAC.progA_treeD AAllocAsan D2 (aps_init (a_space_beg0 V) (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []) tr r mo').
+  trace_equiv (tree_traces (CRSimAnd7More.ProgC.progD D1 psegs rsP inp (toP enX)) (mo0 psegs lim (toP enX) inp))
+              (ptraces nstepA nexit (CRSimAnd7More.ProgAC.progA_treeD AAllocAsan D2 (aps_init (a_space_beg0 V)
+                (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []))
+  /\ (forall tr r mo', ~ tpath nstepA (CRSimAnd7More.ProgAC.progA_treeD AAllocAsan D2 (aps_init (a_space_beg0 V)
+    (a_ptr_array0 V) (resv_of V) (atop_of sp)) rsA (argv_Z (in_argv inp))) (MX mo []) tr r mo').
 Proof.
   intros lim Hlim D1 D2 rsP rsA V sp segsX pcX phX enX inp mo He Hi HM HP.
   apply (equiv_PA_D _ _ _ _ rsP rsA AAllocAsanOK lim Hlim D1 D2 (toP enX) inp _ _ (toP_valid _ _ _ enX inp He) Hi). apply AHAND_D_init; assumption.

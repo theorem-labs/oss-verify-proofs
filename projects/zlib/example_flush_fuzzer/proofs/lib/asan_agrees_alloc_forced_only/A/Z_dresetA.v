@@ -1,8 +1,8 @@
-(* reloc-zl14c f8aa2cf8b769b5cdb4fb3c6dce3a2388 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemma le4_eq_mod32, which no proof uses, is taken out; the faster step
+   tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -15,6 +15,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit D_clx D_libiface L_libA I_lift X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_env Z_trees_iface Z_adler32 ZG_dinit_kit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -55,15 +56,6 @@ Proof.
   rewrite Zminus_mod_idemp_l.
   replace (m mod 18446744073709551616 + 2147483648 - 2147483648) with (m mod 18446744073709551616) by lia.
   symmetry. apply Znumtheory.Zmod_div_mod; [lia | lia | exists 4294967296; reflexivity].
-Qed.
-
-Lemma le4_eq_mod32 : forall (w : word) mt, bv_unsigned w mod 2^32 = mt mod 2^32 -> le4 w = le4 (wz mt).
-Proof.
-  intros w mt H. unfold le4.
-  rewrite <- (Z_to_le_bytes_mod 4 (bv_unsigned w) 32) by lia.
-  rewrite <- (Z_to_le_bytes_mod 4 (bv_unsigned (wz mt)) 32) by lia.
-  rewrite H. rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. cbn [Z.of_N].
-  rewrite <- (Znumtheory.Zmod_div_mod (2 ^ 32) (2 ^ 64)) by (try lia; exists (2 ^ 32); reflexivity). reflexivity.
 Qed.
 
 Definition zs_rawA (As ni ai ti no ao to : Z) (p1 p2 : list byte) (msg : word) (dt : word) (p3 : list byte) (adl resv : word) : list cell :=
@@ -158,7 +150,7 @@ Proof using AF LO LOS SPH LAY BEL LOW LV AM CHK WR.
   split; [unfold zs_rawA, zs_pub, ZA_ZCALLOC, ZA_ZCFREE; cbn [app]; exact ZS|]. split; [assumption| exact ST1].
 Qed.
 
-(* r1: 1.4's tail writes past the first 212 bytes of the state (matches at +5928), so W2 is the whole block *)
+(* 1.4's tail writes past the first 212 bytes of the state (matches at +5928), so W2 is the whole block *)
 Let W2 := [(lo, sp + -48); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + 5968)].
 
 Definition rkR (x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) : bvmap 5 word :=

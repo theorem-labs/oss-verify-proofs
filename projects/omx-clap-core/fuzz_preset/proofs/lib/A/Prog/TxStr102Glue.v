@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1285 of its 1379 lines of code are new or changed and 684 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset, the #102 IMAGE-GENERIC GLUE of the tx_string walk (fuzz_preset.c merged :408-430, body instruction-equal
    to the base's :374-396), shared by image A' and image B'.
    OWNER: a Theorem Labs lane (lane TxStrBp), a working branch; announced blob: to be named when it lands
@@ -520,7 +522,7 @@ Context {ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte
 #[local] Notation AJR R := (ajournal_xR (SK := SK) SEGS B PST ARx R).
 #[local] Notation RCF := (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf).
 #[local] Notation SRRCF := (YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf).
-(* ---- the allocator laws at the cf instance's head (25 fields, YCbqG.v:331-357; 16 at YCbqG 83da015952be) ---- *)
+(* ---- the allocator laws at the cf instance's head (25 fields, YCbqG.v:332-358; 16 at YCbqG 83da015952be) ---- *)
 Context {LAWS : AR_laws_x SEGS B ARx cf_head}.
 (* MARKED STAND-IN (owner a Theorem Labs lane, the unit's image binding of B: PALib's fields, pal_got_uar and its disjointness included) *)
 Context {PAL : PALib (L := L) (PI := PA) B}.
@@ -778,7 +780,7 @@ Definition ts_liveR (R : world SEGS -> world SEGS -> Prop)
   F = frame_addr lyc 0 pos /\
   ts_mem Wc memc F (flag_addr lyc 0 pos).
 (* ts_live keeps its OWN body, with ts_liveR beside it as the copy over R. It was kept for walks that took a ts_live
-   hypothesis apart; no file does now (BTxStep.v:290 / BTxString.v:288 liveb and ATxStep.v:298 livea are @ts_liveR
+   hypothesis apart; no file does now (BTxStep.v:290 / BTxString.v:297 liveb and ATxStep.v:307 livea are @ts_liveR
    at WR). ts_live_R_wle below is the guard that the two bodies cannot drift. *)
 Definition ts_live (lyc : alayout) (Sc : astate) (Hpc : list Z) (Wc : world SEGS) (memc : word -> option byte)
   (mdc : Model) (kj pos F b cap f own : Z) (ks add pre : list Z) : Prop :=

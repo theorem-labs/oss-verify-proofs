@@ -94,7 +94,6 @@ Proof.
 Qed.
 
 About plain_halts_of_lib.
-Print Assumptions plain_halts_of_lib.
 
 (* the netlink library's talk over the fake kernel's socket calls *)
 Lemma nl_talk_closed : nl_talk_c.nl_talk_contract.
@@ -116,4 +115,3 @@ Proof.
 Qed.
 
 About plain_halts_holds.
-Print Assumptions plain_halts_holds.

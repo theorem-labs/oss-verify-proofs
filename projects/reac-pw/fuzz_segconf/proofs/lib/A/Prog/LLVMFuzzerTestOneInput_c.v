@@ -91,7 +91,7 @@ Definition LIT_NOSUCH : list Z := SegModel.sb "nosuch0"%string.
 Definition LIT_ENP : list Z := SegModel.sb "enp1s0"%string.
 Definition LTOI_LITS : list (list Z) := [LIT_LABEL; LIT_PROBE; LIT_NOSUCH; LIT_ENP].
 
-(* the program's writable statics: longl only (the plain / UBSan owner's frame_G, lib/FrameAPI.v:14) *)
+(* the program's writable statics: longl only (the plain / UBSan owner's frame_G, lib/FrameAPI.v:19) *)
 Definition ltoi_PG (LONGL : Z) : list (Z * Z) := [(LONGL, LONGL + LONGL_N)].
 (* the global invariant at call j: longl[120] is 0 (plain GI_SLOT, lib/Prog/SlotFR.v:42-44, over the reader); the
    body is SegGlob.zero_atA's at (LONGL + 120, 1) *)

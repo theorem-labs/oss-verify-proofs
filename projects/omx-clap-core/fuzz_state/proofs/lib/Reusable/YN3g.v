@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the node obligation sys_rob and the new system calls); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/Reusable/YN3g.v). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -182,7 +183,7 @@ rewrite Hch. cbn [negb].
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
    pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). iovec_entry_accesses has read_iovec_entry's
+   read_u64_ms then word_add_BV (YP0n.v:1015). iovec_entry_accesses has read_iovec_entry's
    shape, outer match on a+8 and inner on a, so the ledger reduces to the literal. *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }

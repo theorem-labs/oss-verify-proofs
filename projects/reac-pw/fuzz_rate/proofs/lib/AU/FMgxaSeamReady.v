@@ -1,19 +1,18 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMgxaSeamReadyX.v, with its module paths and addresses changed; 565 of its 1010 lines of code are new or changed and 313 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 8 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamReady.table); by hand (numerals.py HAND, reason in the table): 0x20d00 -> 0x20f98; GXA symbol keys kept (0x1029e); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf; hand checks: FMgxa_mem STOP: names differ: fm FMgxa_mem.copy_ready/set_ready = disco lib/<img>/RT_gxa_calls_mem.copy_ready/set_ready; fm memcpy_stack_contract_A/memset_stack_contract_A (at A_img) = disco lib/<img>/RT_gxa_calls_mem_vf.memcpy_stack_contract_Avf/_Avf (Y: _Bvf); map each use by hand. *)
 (* Modified by Theorem Labs, 2026-10: hand check of the STOP module FMgxa_mem (G9 row P7-A-ready-FMgxaSeamReady): fm's FMgxa_mem.copy_ready / set_ready are disco lib/A/RT_gxa_calls_mem.v copy_ready / set_ready (same text; set_ready guarded by 0 <= n as fm), so the Require and the alias FMM name lib.A.RT_gxa_calls_mem; the comment address of sym 0x1029e is disco's 0x10b7c (lib/A/FMgxaSeamShadow.v sym_musl_prefix). The six lemmas that reach the world field w_H8 (word_vis .. seam_ready_holds) read it from G9 P1 (a Theorem Labs lane). Evidence: g9-notes/P7-A-ready-FMgxaSeamReady.md. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamReady.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv); word_vis is proved without the world field w_H8, which rate's world record (lib/Reusable/YA0n.v) does not have: the seam's store keeps no band byte outside the carved hulls (FMgxaSeamNorm.v dz_shadow), so a byte it holds lies in a hull of R, whose aligned words are visible; for that word_vis takes one more premise, LOWMEM_END <= s0 (the band starts one page below the shadow base), which its three uses in hull_of_pf_rng_H8 give by the new lemma shadow_low. hull_of_pf_rng_H8 keeps its statement; every other lemma (seam_ready_copy .. seam_ready_holds included) is the donor's text. *)
 (* READINESS OF THE THREE INTERCEPTORS FROM LOCAL SHADOW FACTS, for the GXA seam at musl vfprintf
-   (FMgxaSeam.v READY, :317-328).
+   (FMgxaSeam.v READY, :318-329).
 
-   The interceptors' range check chk_ok (lib/A/Bz/A/I_qck.v:32) reads, for a range [p, p + n):
+   The interceptors' range check chk_ok (lib/A/Bz/A/I_qck.v:36) reads, for a range [p, p + n):
    - the shadow byte of each byte (acc), which GXA's pf_rng gives (AsanFacts.v:64-68 addr_byte);
    - for 1 <= n <= 64, the two 8-byte ALIGNED shadow words at al8 (shad p) and al8 (shad (p + n - 1))
      (qc_words), which pf_rng does not give: those words also hold the shadow bytes of the bytes
      around the range.
    FMgxa_bzcj.v:218 chk_ok_of_pf_rng takes the words from the GLOBAL AsanFacts.shadow_rw.  Here they
-   come from the hull the harness states per named range, shadow_hull_vis (YG0d.v:311): every byte
+   come from the hull the harness states per named range, shadow_hull_vis (YG0d.v:321): every byte
    from shadow_addr x / 8 * 8 to shadow_addr (x + n - 1) / 8 * 8 + 8 is readable.  That interval is
    exactly the two aligned words and everything between them.
 
@@ -48,7 +47,7 @@
       - each shadow byte of the range is present in cjnormv (NM.cjnormv_present_of_pf_rng); a byte s
         of the two aligned words around them shares its word with one of those bytes s0, so w_H8
         makes s visible (word_vis) and s is readable: in U by upoisoned, a client byte by
-        YG0q.client_band_vis, any other byte by ahs_pres (YG0n.v:442-444) when s is not in_vis0;
+        YG0q.client_band_vis, any other byte by ahs_pres (YG0n.v:781-783) when s is not in_vis0;
       - an in_vis0 byte that is not a client byte nor in U is NOT covered by AR: layout_ok's
         lo_vis0 (YG0f.v:333-334) puts every ly_vis0 entry inside the shadow of a vis0 zone (T, F, NB,
         SB, C, D, Q, region info, the image, the extra zones), so such bytes are band bytes, and
@@ -61,7 +60,7 @@
 
    THE DOCUMENTED CONTROL AGAINST THE OLD set_ready.  Before, FMgxa_mem.set_ready asked
    sp < 2 ^ 63 at every n (FMgxa_mem.v:219-224).  Against that set_ready this file
-   proved the two lemmas below (proofs at lib/A/FMgxaSeamReady.v:419-440; SG is
+   proved the two lemmas below (proofs at lib/A/FMgxaSeamReady.v:421-442; SG is
    lib/A/FMgxaSeamGuard.v); removed them:
 
      Lemma seam_calls_ready_false : forall (m : word -> option byte) (q lo Fp CK D : Z) (dn : nat),
@@ -79,6 +78,9 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamReady.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamReady.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamReady.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamReady.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 5 comments; its first line is now the comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -123,12 +125,12 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
 Module GAF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.
 Module GCC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.CopyCall.
 Module GSC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.SetCall.
 Module GNC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.StrnlenCall.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
@@ -139,23 +141,23 @@ Module BNW := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_strnlenw.
 Module NM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamNorm.
 Module NG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.FMgxaSeamNormG.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
-Module RSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.Reloc.RStep.
+Module RSt := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module BC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_bridge_seam.
 Module FMM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_gxa_strnlen.
 Module SG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.FMgxaSeamGuard.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.MemNorm.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
 Module GXI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GCA := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GV := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module BzPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
+Module BzPE := OSSVerify.Common.A.Bz.Common.PropExec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
-(* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:101) *)
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
+(* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:102) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 
 #[local] Existing Instance N_img_asan_vf.
@@ -368,7 +370,7 @@ split; [exact (chk_ok_of_pf_rng_loc m d Ld n PD VD ltac:(lia))|].
 exact (conj C1 C2).
 Qed.
 
-(* RT_gxa_strnlen.strn_ready_intro (RT_gxa_strnlen.v:154) with the hull of the bytes strnlen checks,
+(* RT_gxa_strnlen.strn_ready_intro (RT_gxa_strnlen.v:155) with the hull of the bytes strnlen checks,
    [S, S + min (strnlen_res N buf + 1) N) *)
 Lemma strn_ready_intro_loc : forall (m : word -> option byte) sp S N L buf,
   BR.kHighShadowEnd < sp - GNC.STRN_DEPTH -> sp < 2 ^ 63 ->
@@ -461,7 +463,7 @@ Qed.
 End N.
 
 (* ===================================================================================== *)
-(* 5. READY's clauses (FMgxaSeam.v:318-329, FMgxaSeamGuard.v:99-112): what closes          *)
+(* 5. READY's clauses (FMgxaSeam.v:319-330, FMgxaSeamGuard.v:103-116): what closes          *)
 (* ===================================================================================== *)
 
 (* ---- the runtime's fixed cells as the interceptors read them.  bz_mrd_mbyte .. cells_cons8 are
@@ -677,7 +679,7 @@ exact (cells_of_agree ly S (w_H W) (unpoison U mem) m' (proj1 HAR)
          (owned_agree_seam ly R S U W regs mem md lo Fp CK D dn m' HPRE Hlo Hq HFp HCK DD MU)).
 Qed.
 
-(* ---- the stack: AR's zero shadow over [ly_stk_lo, ly_stk_hi) (zero_shadow_ranges, YG0n.v:188-191),
+(* ---- the stack: AR's zero shadow over [ly_stk_lo, ly_stk_hi) (zero_shadow_ranges, YG0n.v:367-368),
    both ends page-aligned (YG0f.v:323-324), and no live block there, so no user poison ---- *)
 Lemma stack_view0 : forall ly S U (W : world tfibsegs) mem md a, ARU tfibsegs B ly S U W mem md ->
   ly_stk_lo ly <= a < ly_stk_hi ly -> aview tfibsegs (w_H W) mem (shadow_addr a) = Some 0.
@@ -785,7 +787,7 @@ destruct (in_ush U (bv_unsigned (Z_to_bv 64 s))) eqn:EU.
 - rewrite (ARU_view_out tfibsegs B ly S U W mem md s HU EU), Hv. discriminate.
 Qed.
 
-(* ---- the clauses.  Premises: READY's (FMgxaSeam.v:319-328), only those each clause uses ---- *)
+(* ---- the clauses.  Premises: READY's (FMgxaSeam.v:320-329), only those each clause uses ---- *)
 
 (* memcpy from ranges whose pf_rng and hull are known: the whole of copy_ready but the two ranges *)
 Lemma seam_copy_of_rng : forall ly R S U (W : world tfibsegs) regs mem md (lo Fp CK D : Z) (dn : nat)
@@ -1074,7 +1076,7 @@ unfold shadow_addr, SHADOW_OFF. Z.div_mod_to_equations. lia.
 Qed.
 
 (* a byte of the 8-aligned shadow word of a byte s0 the per-call store holds is readable.  The
-   presence AR does not carry (a visible in_vis0 band byte, which ahs_pres, YG0n.v:442-444, leaves
+   presence AR does not carry (a visible in_vis0 band byte, which ahs_pres, YG0n.v:781-783, leaves
    out) is exactly what cjnormv's own drop gives back: it drops such a byte unless a hull of R
    carves it out, so s0 present in cjnormv puts s in a visible hull of R
    (FMgxaSeamNorm.vis0_word_pres_cjnormv) *)

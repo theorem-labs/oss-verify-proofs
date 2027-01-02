@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Check shared contracts across the independently built zlib proof libraries.
 
+A library that a script made in checksum_fuzzer's form has neither file of REQUIRED in
+Contracts/. Its script keeps its copies, so it is left out, and nothing compares its copies.
+One line on stderr names each library that is left out.
+
 Run python3 tests/zlib/shared.py at the repository root. To propagate a change,
 save stdout as a patch, review it and use git apply on the intended hunks.
 """
@@ -15,8 +19,8 @@ SOURCES = {
     **dict.fromkeys(REQUIRED, "sysfail_fuzzer"),
     "Framework/ClientFrame.v": "gzio_fuzzer",
     "Framework/Client.v": "api-driver",
-    "Framework/Regions.v": "zlib_uncompress2_fuzzer",
-    "Stream/Decode.v": "zlib_uncompress2_fuzzer",
+    "Framework/Regions.v": "zlib_uncompress_fuzzer",
+    "Stream/Decode.v": "zlib_uncompress_fuzzer",
     "Framework/Permission.v": "compress_fuzzer",
     "Stream/Codec.v": "compress_fuzzer",
     "Framework/Retained.v": "minigzip_fuzzer",
@@ -36,7 +40,7 @@ SOURCES = {
     "Framework/Mutable.v": "sysfail_fuzzer",
     "Framework/Scalar.v": "sysfail_fuzzer",
     "Checksum/Null.v": "sysfail_fuzzer",
-    "Memory/Fill.v": "zlib_uncompress2_fuzzer",
+    "Memory/Fill.v": "zlib_uncompress_fuzzer",
     "Checksum/Event.v": "gzio_fuzzer",
 }
 
@@ -73,7 +77,7 @@ def binding(unit, module):
     if module == "Checksum/Fold.v":
         return "gzio_fuzzer", FOLD
     if module == "Memory/Spec.v":
-        return "zlib_uncompress2_fuzzer", MEMORY
+        return "zlib_uncompress_fuzzer", MEMORY
     if module in ("Adler/Spec.v", "Crc/Spec.v"):
         if unit in C_MODEL:
             return "sysfail_fuzzer", C_MODEL
@@ -119,13 +123,18 @@ def render(data, source, target, model=None, *, isolated=False):
 
 
 def check(root, out):
+    found = {p.parents[1].name: p for p in root.glob("*/proofs/lib")}
     libs = {
-        p.parents[1].name: p
-        for p in root.glob("*/proofs/lib")
-        if (p / "Contracts").is_dir()
+        unit: p
+        for unit, p in found.items()
+        if any((p / "Contracts" / name).is_file() for name in REQUIRED)
     }
     if not libs:
         raise ValueError(f"no zlib contracts in {root}")
+    left_out = sorted(found.keys() - libs.keys())
+    if left_out:
+        print(f"left out, with no Contracts/ file of {', '.join(REQUIRED)}: {', '.join(left_out)}",
+              file=sys.stderr)
     spaces = {unit: namespace(lib) for unit, lib in libs.items()}
     checked = 0
     stale = 0

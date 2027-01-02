@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/U/Reusable/YN3e_cfw.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the vvar/vDSO pages; the section variables its proofs use); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
 (* Modified by Theorem Labs, 2026-12: module names: AgreeLift and 14 other modules in place of removed files with the same code; Reusable.YK0h and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -14,10 +15,8 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP0
   YL02 YN3u.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YN3h.
 From OSSVerify.libdiginet.fuzz_codec.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02 YN3e.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK15_cfw YP03_cfw YP0n2_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import SymTac_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0d YK15_cfw YP03_cfw YP0n2_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02 YN3e SymTac_cfw.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

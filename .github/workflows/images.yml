@@ -12,9 +12,9 @@
 #
 # It never changes a pin. It prints each pushed digest in the run's summary, and a new digest reaches release.yaml, a
 # project.yaml or a harness.yaml only by a pull request that changes images.checker or images.runner; pr.yml re-checks,
-# in the new image, what runs in it (tools/oft/keys.py: each part's content key holds the image it runs in). Nothing
-# pins a fork checker yet: the pull request that moves the checks to the fork's Rocq pins release.yaml's, with the
-# record of its build, and from then on a project's or a harness's own images block names its model's fork checker with
+# in the new image, what runs in it (tools/oft/keys.py: each part's content key holds the image it runs in). Each
+# checker pin names a fork checker: release.yaml's names the one of release.yaml's model, and a project's or a
+# harness's own images block names the one of its own model. A file that names a fork checker's digest also holds
 # the record of its build. A build of the same files gives another digest (the apt mirror state and file times are not
 # pinned), so each build pushes a new digest, under a tag that names the commit, the run and, for a stock checker, its
 # model (a fork checker's tag starts with fork- and names the fork release and, for a model other than release.yaml's,
@@ -43,9 +43,8 @@
 #     changed, often none. (A `paths:` filter would not do: GitHub skips a push of more than 3,000 changed files whose
 #     first 3,000 hold none of the paths, and a release, the only kind of change lint lets touch toolchain/, changes
 #     some 10,000 files with toolchain/ near the end.)
-#   - daily: the runner is built again when the public repository's tools/oft is another git tree than the one the
-#     newest runner was built from (the summary names both); the checker and the test image take no input from outside
-#     this repository, and are not;
+#   - daily: verify-pins and git_objects run (below) and no image is built. A change of the public repository's
+#     tools/oft builds no runner by itself: a run by hand does;
 #   - by hand, on main only: gh workflow run images.yml --ref main -f image=both   (or checker, or runner, or tests, or
 #     none, which builds nothing; both is the checker and the runner, and checker and both build every checker leg;
 #     tests is the test image alone); with -f model=<40-hex commit> as well, and
@@ -58,7 +57,9 @@
 # Daily, and by hand with -f image=none, the job verify-pins also verifies the attestation of each digest
 # release.yaml pins, of each checker image a project or a harness names, and of the test image's pin
 # (below). A run by hand that builds an
-# image skips it: that run is made for the new images, and the push job verifies each one's attestation.
+# image skips it: that run is made for the new images, and the push job verifies each one's attestation. The plan
+# job's output pins says whether a push changed a file that verify-pins reads, or could not list its changes; no job
+# reads it yet.
 #
 # The run's one verdict is the job `images`, which always runs (a skipped job reports success): the plan passed, the
 # image and push jobs passed when the plan named an image and were skipped when it named none, and verify-pins passed
@@ -70,11 +71,17 @@
 #   checker  toolchain/checker.Dockerfile and toolchain/lps-core.paths, and the model: rocq-linux-process-semantics at
 #            release.yaml's semantics.commit, cut to the files lps-core.paths lists (the `lps` build context). The
 #            Dockerfile refuses a cut whose hash is not its LPS_TREE_SHA256, so a new model changes the Dockerfile.
-#            This file is an input too: it names the fork release and holds the fork checker's steps, so a change to it
-#            builds both checkers of release.yaml's model and the fork checker of each other model. A fork checker also
-#            takes the fork's commit, as GitHub's archive of it (opam checks its sha256), and the `rocq-opam-released`
+#            This file is an input too, by what a build takes from it: its jobs image and push, less the lines of
+#            their scripts that hold a comment alone, and its env and defaults. A push that changes any of that builds
+#            both checkers of release.yaml's model and the fork checker of each other model, and so does one whose
+#            edit of this file the plan step cannot compare with the file before. Any other edit of this file builds
+#            none. A fork checker also takes the fork's commit, as GitHub's archive of it (opam checks its sha256), and
+#            the `rocq-opam-released`
 #            build context: rocq-prover/opam's released/ at the Dockerfile's ROCQ_OPAM_REPO_SHA, which the stock checker
 #            fetches too, with three package files added (the image job's step that makes the context says how).
+#            Where the one site that holds coq-flocq's archive is down, either build takes the `opam-archives` build
+#            context too: the packages' archives, that one from the Internet Archive with the SHA-512 its package's file
+#            pins (the image job's step archives says how).
 #            Each other model's legs, a model a project or a harness names or the `model` input, are the commit of a
 #            line of tools/oft/model.yaml, cut by that line's cut and built with the line's sha256 as the
 #            LPS_TREE_SHA256 build argument; its inputs are toolchain/checker.Dockerfile less its ARG LPS_TREE_SHA256
@@ -91,13 +98,12 @@
 #   tests    buck2/python/image/, the build context: the Dockerfile, the git-core PPA's key git-core-ppa.asc, hosts,
 #            the image's /etc/hosts, and third-party.py and static.c, which the Dockerfile's steps run. Every other
 #            input is pinned in the Dockerfile: buildpack-deps:noble by digest, Ubuntu's packages and the git-core PPA
-#            by a dated snapshot, pgvector's release tarball by its SHA-256. The Dockerfile's last step is the image's
-#            own check, as each user id of a runner.
+#            by a dated snapshot. The Dockerfile's last step is the image's own check, as each user id of a runner.
 #
 # The checker's and the runner's packages are public and linked to no repository, so a push publishes those images at
 # once. The test image's package is private and linked to this repository, as its first push made it, so each reader of
 # the test image signs in to ghcr.io before it reads it, as verify-pins and pr.yml's and release-check.yml's lps_pin
-# (.github/scripts/pr/lps-pin-runner-attestation.sh) do. The checker and the test image hold only public inputs.
+# (lps-pin-runner-attestation.sh) do. The checker and the test image hold only public inputs.
 # Before the runner is built, the job refuses tools/oft that breaks a rule oft release-tree applies to it, with this
 # repository's facts (release_tree.tools_problems: a file under tools/oft that discloses what facts.hold holds back, a
 # file at an ignored path, facts with an error). Nothing this workflow adds names this private repository in a public
@@ -189,8 +195,7 @@ on:
         required: false
         default: ""
 permissions: {}
-# Only git_objects, which sets its own cache-mode, writes the Actions cache; every other job may read it at most
-# (rule 9 of the CI rules of OSSV-276).
+# Only git_objects, which sets its own cache-mode, writes the Actions cache; every other job may read it at most.
 cache-mode: read
 defaults:
   run:
@@ -215,19 +220,18 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read       # the pushed commit and the one before it, to compare their trees
-      packages: read       # the runner package's versions, for the daily run
-      attestations: read   # which pushed runner this workflow finished
     outputs:
       images: ${{ steps.plan.outputs.images }}
       tools_commit: ${{ steps.plan.outputs.tools_commit }}
       tools_tree: ${{ steps.plan.outputs.tools_tree }}
+      pins: ${{ steps.plan.outputs.pins }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           # The job fetches the commit before this one (with this token) and compares the two trees, which needs no
-          # file contents; release.yaml names the pinned runner.  For the checker's legs it reads each project.yaml,
-          # each harness.yaml and tools/oft/model.yaml with main's own resolver and model rule (tools/oft/unitmodel.py
-          # and model.py, and the modules they import): images are built from main alone (the plan step's first line).
+          # file contents.  For the checker's legs it reads release.yaml, each project.yaml, each harness.yaml and
+          # tools/oft/model.yaml with main's own resolver and model rule (tools/oft/unitmodel.py and model.py, and the
+          # modules they import): images are built from main alone (the plan step's first line).
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -261,39 +265,16 @@ jobs:
           set -euo pipefail
           [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::images are built from main only, not $GITHUB_REF"; exit 1; }
           public="${GITHUB_REPOSITORY_OWNER}/oss-verify-proofs"
-          runner_image=ghcr.io/${GITHUB_REPOSITORY_OWNER}/oss-fuzz-theorems-runner
           tools_commit=""
           tools_tree=""
           # the public repository's main, and the git tree of its tools/oft: what a runner carries
           public_tools() {
-            [ -z "$tools_commit" ] || return 0
             tools_commit=$(gh api "repos/$public/commits/main" --jq .sha)
             tools_tree=$(gh api "repos/$public/contents/tools?ref=$tools_commit" \
               --jq '.[] | select(.name == "oft" and .type == "dir") | .sha')
             [[ "$tools_commit" =~ ^[0-9a-f]{40}$ && "$tools_tree" =~ ^[0-9a-f]{40}$ ]] ||
               { echo "::error::$public main gives no commit and tools/oft tree: '$tools_commit' '$tools_tree'"; return 1; }
             echo "$public main: $tools_commit, tools/oft tree $tools_tree"
-          }
-          # The newest runner this workflow finished: the newest version with a build- tag whose attestation this
-          # repository holds. A push that failed before its attestation was stored (the registry check, the
-          # attestation) leaves a version with no attestation, and such a version is passed over, so the next daily
-          # run builds the runner again. One whose attestation then failed to verify holds an attestation and is taken
-          # as finished: its run failed, and a run by hand builds the runner again.
-          newest_runner() {
-            local digests d n
-            digests=$(gh api "/orgs/${GITHUB_REPOSITORY_OWNER}/packages/container/${runner_image##*/}/versions?per_page=100" \
-              --jq '[.[] | select(any(.metadata.container.tags[]?; startswith("build-")))] | sort_by(.created_at) | reverse | .[].name') ||
-              { echo "::warning::the runner package's versions could not be read" >&2; return 1; }
-            for d in $digests; do
-              [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]] || continue
-              # the call answers 200 with an empty list for a digest with no attestation: count them
-              n=$(gh api "repos/$GITHUB_REPOSITORY/attestations/$d" --jq '.attestations | length' 2> /dev/null) || n=0
-              if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ]; then
-                echo "$runner_image@$d"; return 0
-              fi
-            done
-            echo "::warning::no pushed runner has an attestation of this repository" >&2
-            return 1
           }
           # the files each image is built from (the header); a path that ends in / stands for every file under it; the
           # checker's inputs are each leg's, below (this file among those of each fork leg)
@@ -309,6 +290,28 @@ jobs:
               elif grep -qxF -- "$path" "$RUNNER_TEMP/changed.txt"; then
                 return 0
               fi
+            done
+            return 1
+          }
+          # verify-pins' inputs: the lines of its sparse checkout, as patterns (a test holds the two lists equal).  pins
+          # says whether a push changed a path that one of them takes, or its changes could not be listed; a run by
+          # hand or a daily run says false, as verify-pins' own condition decides those.
+          pins_inputs=(
+            /release.yaml '/.buckconfig.loca[l]' '/projects/*/project.yaml' '/projects/*/*/harness.yaml'
+            /tools/oft/__init__.py /tools/oft/layout.py /tools/oft/model.py /tools/oft/requirements.txt
+            /tools/oft/unitmodel.py /tools/oft/yamlio.py /tools/oft/ci/project-models/tests-image.py
+            /tools/oft/ci/project-models/tests-image-copy.sh
+          )
+          pins=false
+          # whether the push changed a path that a pattern of pins_inputs takes, as a sparse checkout that is not in
+          # cone mode reads it: from the top of the tree, a * that takes no /, a [..] class, and each path under a
+          # directory the pattern matches.  A path that git diff quotes (one with a ", a \ or a control character,
+          # even with core.quotePath=false) counts as changed, as this step cannot match it.
+          changed_pins() {
+            local pattern re
+            for pattern in "${pins_inputs[@]}"; do
+              re=$(printf '%s' "${pattern#/}" | sed -e 's/\./\\./g' -e 's/\*/[^\/]*/g')
+              if grep -qE -- "^$re(/|\$)|^\"" "$RUNNER_TEMP/changed.txt"; then return 0; fi
             done
             return 1
           }
@@ -334,26 +337,18 @@ jobs:
               legs=model
             fi
           elif [ "$EVENT" = schedule ]; then
-            # the runner is built again when the public tools/oft are not the ones the newest finished runner carries;
-            # with no such runner, the one release.yaml pins is compared, and an image without the label counts as
-            # another tree
-            public_tools
-            ref=$(newest_runner) || ref=$(sed -n 's/^  runner: //p' release.yaml)
-            [[ "$ref" =~ ^ghcr\.io/[a-z0-9-]+/oss-fuzz-theorems-runner@sha256:[0-9a-f]{64}$ ]] ||
-              { echo "::error::no runner to compare with: '$ref'"; exit 1; }
-            old=$(docker buildx imagetools inspect "$ref" --format '{{json .Image.Config.Labels}}' |
-              jq -r '."oss-fuzz-theorems.tools.tree" // "none"')
-            echo "runner $ref: tools/oft tree $old; the public repository's: $tools_tree" | tee -a "$GITHUB_STEP_SUMMARY"
-            [ "$old" = "$tools_tree" ] || runner=true
+            # a schedule event has no commit before it, so without this branch the last one would build every image
+            echo "a daily run builds no image"
           elif [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]] &&
                git fetch --no-tags --depth=1 origin "$BEFORE" &&
                git -c core.quotePath=false diff --no-renames --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changed.txt"; then
             if changed_any "$runner_inputs"; then runner=true; fi
             if changed_any "$tests_inputs"; then tests=true; fi
             legs=changed
+            if changed_pins; then pins=true; fi
           else
             echo "::warning::no tree to compare with ('$BEFORE'): every image is built, the checker for every model"
-            runner=true tests=true legs=every
+            runner=true tests=true legs=every pins=true
           fi
           # The checker's legs, by main's own resolver and model.py.  Each model has two, the stock and the fork build
           # (the header).  release.yaml's model is cut by toolchain/lps-core.paths and held to the Dockerfile's own
@@ -369,11 +364,12 @@ jobs:
           # of those did: a change of release.yaml's model alone, which moves that ARG line, rebuilds no other model's
           # checker, and a change of this file no other model's stock checker.  The tag of a line's fork build names
           # its model by its first 12 hexadecimal digits (the image job's name step), so two line models of one run
-          # with the same 12 are refused.
+          # with the same 12 are refused.  This file counts as changed only where what a build takes from it is another
+          # (build_inputs, below).
           checker='[]'
           if [ "$legs" != none ]; then
             checker=$(python - "$legs" "${MODEL:-}" "${BEFORE:-}" "$RUNNER_TEMP/changed.txt" <<'PY'
-          import json, subprocess, sys
+          import json, re, subprocess, sys
           import yaml
           from oft import model, unitmodel, yamlio
           legs, wanted, before, changed = sys.argv[1:]
@@ -381,10 +377,38 @@ jobs:
           IMAGES_YML = ".github/workflows/images.yml"
 
 
-          def show(path):
-              # path's text at the commit before this push, or None
-              r = subprocess.run(["git", "show", "%s:%s" % (before, path)], capture_output=True)
+          def show(path, commit=before):
+              # path's text at commit, by default the one before this push, or None
+              r = subprocess.run(["git", "show", "%s:%s" % (commit, path)], capture_output=True)
               return r.stdout.decode("utf-8") if r.returncode == 0 else None
+
+
+          def build_inputs(commit):
+              # what a build takes from this file at commit, as JSON, in which true is not 1: the jobs image and push,
+              # less the lines of their scripts that hold a comment alone, and the env and the defaults of the file.
+              # From the plan's outputs a leg takes its model, line and build, which this script compares itself.
+              text = show(IMAGES_YML, commit)
+              if text is None:
+                  raise ValueError("git shows no such file at %s" % commit)
+              top = yamlio.load(text)
+              jobs = [top["jobs"][name] for name in ("image", "push")]
+              for step in (step for job in jobs for step in job["steps"] if "run" in step):
+                  lines = step["run"].split("\n")
+                  # #! names an interpreter, and a comment right after a line that ends in a backslash cuts its command
+                  step["run"] = [line for i, line in enumerate(lines)
+                                 if not re.match(r"\s*#(?!!)", line) or i and lines[i - 1].endswith("\\")]
+              return json.dumps([jobs, top.get("env"), top.get("defaults")], sort_keys=True)
+
+
+          def build_inputs_changed():
+              # whether this push changed that.  Whatever keeps the two from being compared counts as a change: the next
+              # push compares with this one, so nothing later would build what this one left out.
+              try:
+                  return build_inputs(before) != build_inputs("HEAD")
+              except Exception as e:
+                  print("::warning::%s cannot be compared with the one before this push, so the checkers are built: %s"
+                        % (IMAGES_YML, " ".join(str(e).split()) or type(e).__name__), file=sys.stderr)
+                  return True
 
 
           out = []
@@ -418,6 +442,8 @@ jobs:
           if legs == "changed":
               with open(changed, encoding="utf-8", errors="surrogateescape") as f:
                   paths = set(f.read().splitlines())
+              if IMAGES_YML in paths and not build_inputs_changed():
+                  paths.remove(IMAGES_YML)
           if legs == "every" or paths & {DOCKERFILE, "toolchain/lps-core.paths", IMAGES_YML}:
               leg(release, False, "release.yaml's, cut by toolchain/lps-core.paths, the stock and the fork build")
           if legs == "changed" and DOCKERFILE in paths:
@@ -472,6 +498,7 @@ jobs:
             echo "images=$images"
             echo "tools_commit=$tools_commit"
             echo "tools_tree=$tools_tree"
+            echo "pins=$pins"
           } >> "$GITHUB_OUTPUT"
           echo "images to build: $images" | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -520,15 +547,14 @@ jobs:
       # the fork's three opam packages: never 9.2.0, the stock version, and it holds the tag with / written as - (an
       # opam version has no /).
       ROCQ_FORK_REPOSITORY: https://github.com/theorem-labs/rocq
-      ROCQ_FORK_TAG: bet/rocq-9.2-speed-8.0.9-forced-2
-      ROCQ_FORK_BRANCH: ossv/release/9.2/2026-12-28-speed-8.0.9-soundness-fixes
-      ROCQ_FORK_COMMIT: "8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e"
-      ROCQ_FORK_ARCHIVE_SHA256: "69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1"
-      ROCQ_FORK_OPAM_VERSION: 9.2+bet-rocq-9.2-speed-8.0.9-forced-2
-      # The stock checker image that release.yaml pins today, used only to compare with: the fork checker's package
-      # list is compared with its list, and each proof of False the fork checker must refuse must compile in it. It is
-      # named here, not read from release.yaml, because the pull request that moves the checks to the fork's Rocq
-      # moves that pin to the fork checker.
+      ROCQ_FORK_TAG: bet/rocq-9.2-speed-8.0.9-forced-3
+      ROCQ_FORK_BRANCH: ossv/release/9.2/2026-12-31-speed-8.0.9-write-interface
+      ROCQ_FORK_COMMIT: "0402763e59eb13fdd728a6db048aab3c3002fb7d"
+      ROCQ_FORK_ARCHIVE_SHA256: "fef82aa3bd5e6ac3eb3afbc89008372d328faea87cf15094e5dc491625cf3ec3"
+      ROCQ_FORK_OPAM_VERSION: 9.2+bet-rocq-9.2-speed-8.0.9-forced-3
+      # A stock checker image of release.yaml's model, used only to compare with: the fork checker's package list is
+      # compared with its list, and each proof of False the fork checker must refuse must compile in it. It is named
+      # here, because release.yaml pins a fork checker.
       STOCK_CHECKER: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
@@ -895,6 +921,63 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      # coq-flocq 4.2.2's archive is on one site alone, and not in the cache of opam's own repository, which holds
+      # most of the other packages' archives.  Where its own address gives no whole answer or an HTTP 5xx, this step
+      # takes the Internet Archive's copy of that address and checks it against the SHA-512 that the package's file
+      # pins.  It puts the copy in the download cache of a throwaway copy of the base image and lets the Dockerfile's
+      # opam-archives stage gather every archive there, as the build does, and the build below takes that folder as the
+      # stage.  Any other answer but the archive is a failure.  The image holds the same package files and archives
+      # either way, and nothing in it names the second address.  The step can go once the Dockerfile takes another
+      # coq-flocq, or once opam's own cache holds this archive.
+      - name: coq-flocq's archive from the Internet Archive, only where its own site is down
+        id: archives
+        if: matrix.image == 'checker'
+        env:
+          WEB_ARCHIVE: https://web.archive.org/web/2026id_/
+          CONTEXT: ${{ steps.context.outputs.dir }}
+          FORK_PACKAGES: ${{ steps.context.outputs.opam_packages }}
+        run: |
+          set -euo pipefail
+          dockerfile=toolchain/checker.Dockerfile
+          base=$(sed -n 's/^ARG OPAM_BASE=//p' "$dockerfile")
+          commit=$(sed -n 's/^ARG ROCQ_OPAM_REPO_SHA=//p' "$dockerfile")
+          packages=${FORK_PACKAGES:-$(sed -n 's/^ARG OPAM_PACKAGES="\([^"]*\)"$/\1/p' "$dockerfile")}
+          package=coq-flocq.4.2.2
+          case " $packages " in
+            *" $package "*) ;;
+            *) echo "::notice::this image takes no $package: the build takes each archive from its own address"; exit 0 ;;
+          esac
+          if [ -z "$base" ] || [ -z "$commit" ]; then
+            echo "::error::$dockerfile names no base or no commit of rocq-prover/opam"; exit 1
+          fi
+          # the package's file, as the Dockerfile's fetch-rocq-opam stage takes it
+          repo="$RUNNER_TEMP/flocq-opam-repo" file="released/packages/coq-flocq/$package/opam"
+          git init -q "$repo"
+          git -C "$repo" remote add origin https://github.com/rocq-prover/opam.git
+          git -C "$repo" fetch -q --depth=1 --filter=blob:none origin "$commit"
+          pinned=$(git -C "$repo" show "$commit:$file" | tr -s ' \n' ' ' |
+            sed -n 's/.* url { src: "\(https:[^"]*\)" checksum: "sha512=\([0-9a-f]\{128\}\)" }.*/\1 \2/p')
+          read -r url sha512 <<< "$pinned"
+          [ -n "$sha512" ] ||
+            { echo "::error::$file at rocq-prover/opam $commit has not one https address and its SHA-512"; exit 1; }
+          code=$(curl -sS -L -o /dev/null --max-time 15 -w '%{http_code}' "$url") || code=000
+          case $code in
+            2??) echo "$url answers HTTP $code: the build takes the archive from there"; exit 0 ;;
+            000 | 5??) echo "::notice::$url gives ${code/000/no whole answer}: its copy in the Internet Archive is asked" ;;
+            *) echo "::error::$url answers HTTP $code"; exit 1 ;;
+          esac
+          seed="$RUNNER_TEMP/flocq-seed" folder="sha512/${sha512:0:2}"
+          mkdir -p "$seed/$folder"
+          curl -sS -L --fail --retry 2 --max-time 30 --retry-max-time 60 -o "$seed/$folder/$sha512" "$WEB_ARCHIVE$url" ||
+            { echo "::error::$WEB_ARCHIVE$url gives no copy of the archive"; exit 1; }
+          sha512sum -c --strict - <<< "$sha512  $seed/$folder/$sha512" ||
+            { echo "::error::the copy at $WEB_ARCHIVE$url has not the SHA-512 that $file pins"; exit 1; }
+          printf 'FROM %s\nCOPY --chown=opam:opam . .opam/download-cache/\n' "$base" |
+            docker buildx build --load --progress plain -t opam-base-with-flocq -f - "$seed"
+          docker buildx build -f "$dockerfile" --target opam-archives --build-arg OPAM_BASE=opam-base-with-flocq \
+            --build-arg "OPAM_PACKAGES=$packages" ${CONTEXT:+--build-context "rocq-opam-released=$CONTEXT"} \
+            --progress plain --output "type=local,dest=$RUNNER_TEMP/opam-archives" toolchain/
+          echo "dir=$RUNNER_TEMP/opam-archives" >> "$GITHUB_OUTPUT"
       # The Dockerfile's last steps are the image's self-test, so an image that fails it is never built. No
       # provenance or SBOM is attached to the image and no git information is read: BuildKit's would name this
       # private repository in the public package.  A checker leg of a model.yaml line takes that line's sha256 as
@@ -926,6 +1009,7 @@ jobs:
           BUILDX_GIT_LABELS: "0"
           CONTEXT: ${{ steps.context.outputs.dir }}
           FORK_PACKAGES: ${{ steps.context.outputs.opam_packages }}
+          ARCHIVES: ${{ steps.archives.outputs.dir }}
         run: |
           set -euo pipefail
           dockerfile="toolchain/$KEY.Dockerfile" context=toolchain/
@@ -957,6 +1041,7 @@ jobs:
                      --label "oss-fuzz-theorems.rocq.commit=$ROCQ_FORK_COMMIT") ;;
             *) echo "::error::$KEY has no build '$BUILD'"; exit 1 ;;
           esac
+          [ -z "$ARCHIVES" ] || args+=(--build-context "opam-archives=$ARCHIVES")
           start=$(date +%s)
           docker buildx build -f "$dockerfile" "${args[@]}" \
             --label org.opencontainers.image.revision="$GITHUB_SHA" --provenance=false --sbom=false \
@@ -1737,7 +1822,13 @@ jobs:
           TAG: ${{ steps.layout.outputs.tag }}
         run: |
           set -euo pipefail
-          docker push --quiet "$TAG"
+          # ghcr.io at times refuses a push (`unknown blob`), so it is tried three times, 10 and 20 s apart. The tag is
+          # this run's alone, so another try overwrites nothing.
+          for try in 1 2 3; do
+            if docker push --quiet "$TAG"; then break; fi
+            [ "$try" != 3 ] || { echo "::error::the push of $TAG failed in 3 tries: docker's errors are above"; exit 1; }
+            echo "try $try of 3 failed; the next in $((try * 10)) s"; sleep $((try * 10))
+          done
           ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$TAG")
           [[ "$ref" =~ ^${NAME//./\\.}@sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for the pushed image: '$ref'"; exit 1; }
           # The registry holds what was built: the pushed manifest names the built image's config, or, for an index,
@@ -1858,7 +1949,7 @@ jobs:
       # only an attested and verified image is offered for a pin: in release.yaml, once the release gate's image job
       # has scanned it; in a project.yaml or a harness.yaml, held by pr.yml's lps_pin to its attestation and the
       # rollback rule, and a fork checker to its build record too, and by publish-gate.yml's image job before a release
-      # carries it. release.yaml's fork checker is offered for no pin yet. A line's checkers are offered for a project's
+      # carries it. release.yaml pins its model's fork checker. A line's checkers are offered for a project's
       # or a harness's own images block: its stock checker before the switch to the fork's Rocq, with no record, and its
       # fork checker from the switch on, with its record. A fork checker's summary gives the verdicts of its checks (the
       # image job's, by the layout step, and the scan's), the list of differences (the comment beside the build step,
@@ -2342,7 +2433,7 @@ jobs:
     # in this repository on the daily schedule and by hand, never on a push (a push to main happens many times an
     # hour, and one store a day is what the measurements above ask for) nor on a run with -f copy_digest; in the public
     # repository on each push to main (WHY DAILY says why its key names the pushed commit); never on a merge queue
-    # group's branch (CI rule 9)
+    # group's branch
     if: >-
       !startsWith(github.ref, 'refs/heads/gh-readonly-queue/') && !inputs.copy_digest
       && ((github.repository_id == '1425069221'

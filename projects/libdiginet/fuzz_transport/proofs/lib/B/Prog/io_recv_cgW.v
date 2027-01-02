@@ -3,6 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AF0x.v, with its module paths and module names changed; 708 of its 766 lines of code are new or changed and 514 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/io_send_seg_entry.v, with its module paths, module names and numbers changed; 1878 of its 1981 lines of code are new or changed and 663 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
+(* Modified by Theorem Labs, 2026-12: the last setting of lia, after the last section, is removed: nothing below it
+   calls lia. *)
 (* io_recv, image B: Theorem transport_io_recv_cg_holds : the statement transport_io_recv_cg_holds_stmt of
    lib/B/Prog/io_recv_cg.v, the machine walk of io_recv on fuzz_transport.asan-ubsan at 0x83368 (168 bytes, frame 32).
    Image B's twin of lib/A/Prog/io_recv_cgW.v: the same 42 words (image B adds no UBSan check to io_recv), the same
@@ -66,10 +73,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TSess0
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Mem.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import io_recv_seg_m.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TGNB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.TransportGNoticeB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -78,7 +86,7 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TIR := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TIoRecv.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 
 (* ------------------------------------------------------------------ *)
 (* The walk's state and its kept facts                                 *)
@@ -114,6 +122,8 @@ Definition ir_E (regs : bvmap 5 word) (Bw : list byte) : env := Eimg (PI := PI_t
 Lemma ir_agree : forall regs Bw, env_agree 32 (Ereg regs (ir_vals Bw)) (ir_E regs Bw).
 Proof. intros regs Bw. split; [intros n Hn; unfold ir_E; apply Eimg_low; unfold A_TEXT; lia | reflexivity]. Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The entry state: the frame below sp, the four globals holding the world's bytes, the three aliases. *)
 Lemma ir_entry : forall (W : world segs) regs mem Bw,
   tw_at TMAP_B (aview segs (w_H W) mem) Bw ->
@@ -1076,7 +1086,7 @@ Ltac ir_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)

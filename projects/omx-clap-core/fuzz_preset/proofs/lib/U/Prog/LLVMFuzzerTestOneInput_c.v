@@ -1,13 +1,14 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 9 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI SlotPack.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract SlotPack.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -23,7 +24,7 @@ Definition SLOT_K : Z := 14704.
 Definition slot_G : list (Z * Z) := GL_runs.
 
 Section Slot.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} {LS : lib_shape}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} {LS : lib_shape}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Context {SH : sink_head} {SK : sink_syms}.
@@ -58,7 +59,7 @@ Definition LLVMFuzzerTestOneInput_contract (CS : list byte -> list Z) : Prop :=
     slot_syms ->
     slot_globals ->
     slot_sinks ->
-    (forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @frame_allocator rc fx' B API) ->
+    (forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @frame_allocator rc fx' B API) ->
     slot_shape ->
     ra mod 2 = 0 ->
     empty = 0x35230 ->

@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; 4 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fs program part, the IMAGE-GENERIC half of the statement base: every definition here is generic in segs / B and in the
    build's numerals (those it needs are parameters), so it is stated ONCE and serves both builds. The numerals and the
    names instantiated at them are per build: lib/A/FSH_Base.v, FSH_Rt.v, FSH_Harness.v over fs.asan and lib/B/FSH_*.v
@@ -32,19 +37,19 @@ Local Open Scope Z_scope.
    Required here only to name it; the removal is #[global] so that it holds wherever this file is loaded, including
    files that load FSH_Gen without importing it (this Require is what would otherwise bring the instance in). Every
    S0 / lane site passes SK explicitly: build A `@... AE2k.tfib_sink_head` (ofl_head 0x5fb628), build B
-   `@... FSH_Base.fsB_sink_head` (0x5fbb28). The ASan instance A/AE2k.v:45 tfib_sink_head is removed in
+   `@... FSH_Base.fsB_sink_head` (0x5fbb28). The ASan instance A/AE2k.v:36 tfib_sink_head is removed in
    lib/{A,B}/FSH_Harness.v, the S0 files that reach AE2k. Measured: with these removals a bare use leaves ?SK
    unresolved ("no type class instance found"). Other implicit classes of S0's specs: FPState and RunCeil have no global
-   instance in lib/ (only #[local] fx0 copies); lib_shape has #[global] ff_lib_shape (Reusable/YI0a.v:55, cgif's
-   file shape) and checksum_shape (ZTraceSpec.v:14, fs's plain shape, the one fs_lib_contract_x is meant for), neither
+   instance in lib/ (only #[local] fx0 copies); lib_shape has #[global]
+   checksum_shape (ZTraceSpec.v:14, fs's plain shape, the one fs_lib_contract_x is meant for), which is not
    in this file's load closure.
-   NOT a third instance (a Theorem Labs lane 22:2xZ, measured 2026-10-28 by a scratch with the U chain loaded first, then the S0 imports of
-   a B context): lib/U/Reusable/YI5b.v:12 `#[global] Instance src0_sink_head` is an instance of
-   lib.U.Reusable.YI16.sink_head, which U/Reusable/YI16.v:11 declares as its OWN Class, a constant distinct from the
-   lib.Reusable.YI16.sink_head S0's specs take (`eq_refl : RC.sink_head = UC.sink_head` fails). With it loaded,
-   `Definition _ : lib.Reusable.YI16.sink_head := _` still fails, while `_ : lib.U.Reusable.YI16.sink_head` resolves to it.
-   It cannot fill S0's SK, so it is not removed here: removing it would only break U-side elaboration (the UBSan plain
-   chain) in files that load both chains. `YI5b.src0_sink_head` below resolves to lib.Reusable.YI5b's (Locate). *)
+   A third instance, not removed here: lib/U/Reusable/YI5b.v:12 `#[global] Instance src0_sink_head` (the ofl_head of the
+   UBSan plain build) is an instance of the same Class, lib.Reusable.YI16.sink_head (common/Reusable/YI16.v), so in a
+   file that also loads the U chain it could fill S0's SK. This file's Require closure does not hold it, so there is
+   nothing to remove here. Each file that loads the U chain together with this file also loads lib/A/FSTfibParts.v or
+   lib/B/FSTfibPartsB.v, and these remove it (#[global]). So a new file that loads this file and the U chain without
+   one of the two needs its own removal of lib.U.Reusable.YI5b.src0_sink_head.
+   `YI5b.src0_sink_head` below resolves to lib.Reusable.YI5b's (Locate). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI5b.
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
@@ -62,10 +67,10 @@ Definition PRESET_FILE_MAX_BYTES : Z := 3 * 2 ^ 20.    (* preset_file.h:61; fs.c
    path force cno 3 + decode_ff 1 + crt 78 + starved 2 = 84, above the 74 this estimate gave; 96 leaves slack. *)
 Definition FS_CNT_LIB : Z := 96.
 (* the shared core's per-call event bound: fs keeps cgif's EV_LIB = 2000 (A/ACfn.v:24) against the Theorem Labs core's
-   EV_MAX = 11776 (Reusable/YG00.v:38, from a Theorem Labs lane via a working branch): 4 * 2000 + 3 = 8003 <= 11776
+   EV_MAX = 11776 (common/Reusable/YG00.v, from a Theorem Labs lane via a working branch): 4 * 2000 + 3 = 8003 <= 11776
    (the driver's 4 calls, A/AD1r.v:582). *)
 Definition FS_EV_LIB : Z := 2000.
-(* allocator ticks (one per malloc, one per free, YG00.v:233, :540; a realloc 3 in cgif_rgb's model, lib/YG0f.v:15-21
+(* allocator ticks (one per malloc, one per free, by `tick` of YG00; a realloc 3 in cgif_rgb's model, lib/YG0f.v:15-21
    realloc_tree: free NULL; malloc; free) per call, at most, where they do not depend on a tree (source counts,
    FsProgramPart.md sections 2-3; the tree-dependent ones, pj_parse / pj_free / pj_set / pj_write / parse_* /
    write_value / put, are the lanes'). ESTIMATED from source. *)
@@ -107,7 +112,7 @@ Definition STK_RT_REALLOC : Z := ASTACK + 0x8a0.
                                               (* realloc: ASTACK + its own runtime prefix 0x8a0 (interceptor 0x7f0 +
                                                  unwind 0x70 + asan_realloc 0x10 + Reallocate 0x30), which sits ABOVE
                                                  the inner Allocate / Deallocate whose contracts need ly_bot < sp_callee
-                                                 (AllocG.v:76, DeallocG.v:82; ReallocG.v:122 RSTACK); FSupoisonRealloc's
+                                                 (AllocG.v:76, DeallocG.v:82; ReallocG.v:120 RSTACK); FSupoisonRealloc's
                                                  arealloc_realizesU takes `ly_bot ly + 0x8a0 < spZ regs` (a Theorem Labs lane;
                                                  ruled by a Theorem Labs lane 2026-10-29T08:04Z). *)
 (* strtod: the released plain walk's stack, lib/Prog/strtod_c.v:13 STRTOD_K (same musl code in fs.asan,
@@ -119,7 +124,7 @@ Definition PROBE_PAGE : Z := 4096.
 Definition zmaxl (l : list Z) : Z := fold_right Z.max 0 l.
 
 (* ---- fake frames live at a call (the donor's per-spec premise `Z.of_nat (length (frames S)) <= N`, cgif lib/YC21.v:38;
-   ajournal keeps frames S' = frames S at return, YCbq.v:354); a spec's N = the fake-frame functions above it on the
+   ajournal keeps frames S' = frames S at return, YCbq.v:356); a spec's N = the fake-frame functions above it on the
    harness's call path (FSH_Fn_FORM.md section 2) ---- *)
 Definition FRL_LLVMF : Z := 0.                (* tfib_lib_pre_x: frames S = [] (A/ACfn.v:41) *)
 Definition FRL_CHECK : Z := 1.                (* called by LLVMFuzzerTestOneInput: its class-0 frame *)
@@ -169,7 +174,7 @@ Definition fregs_kept (f f' : YK11.FPState) : Prop := ReaderRes.fregs_kept f f'.
 
 (* ---- the narrow form of fs's document, shared by WRITER and READER (owner 21:26Z). Definitions only, byte-for-byte
    from a working branch: plain_byte / plain_bytes from lib/A/FSW_writer_model.v:17-18 and
-   jv_plain from lib/A/FSH_Fn_writer.v:121-131. Under plain_bytes put_string's escape arms (the two-char escapes and the
+   jv_plain from lib/A/FSH_Fn_writer.v:122-132. Under plain_bytes put_string's escape arms (the two-char escapes and the
    \u%04x snprintf at A 0x85d04 / B 0x86214) are unreachable, which is why fs's snprintf walk left the port; READER's
    FS_DOC_STRS discharges the premise for the document fs.c:237-248 builds. FSW_writer_model.v's lemmas
    (plain_not_special, spieces_run_plain, spieces_plain, wstr_plain, wstr_plain_length, wstr_plain_mem) use only these
@@ -241,14 +246,14 @@ intros STK FP regs ly S W mem md k Q W' c' (ly' & S' & regs' & mem' & md' & Ec &
 exists ly', S', regs', mem', md'. split; [exact Ec|]. split; [exact J|]. split; [exact R | exact HQ].
 Qed.
 (* the keep conjunct of a window-relative post, shared by WRITER and READER (text of WRITER's
-   working branch lib/A/FSH_Fn_writer.v:124, unchanged): every byte of [s, ot) outside the caller's object
+   working branch lib/A/FSH_Fn_writer.v:125, unchanged): every byte of [s, ot) outside the caller's object
    [o, o + n) keeps its value and its writability (pj_out n = 32; struct pj_in per READER) *)
 Definition wkeep (W W' : world segs) (mem mem' : word -> option byte) (s ot o n : Z) : Prop :=
   forall a, s <= a < ot -> ~ (o <= a < o + n) ->
     mbyte segs (rdW W' mem') a = mbyte segs (rdW W mem) a /\
     (writable_at segs (rdW W mem) a <-> writable_at segs (rdW W' mem') a).
 
-(* ecall_pre (YG0d.v:277) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355) *)
+(* ecall_pre (YG0d.v:286) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355) *)
 Definition ecall_pre_k (STK : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) : Prop :=
   ecall_pre segs B ly S W regs mem md /\ ly_stk_lo ly + STK <= spZ regs /\
@@ -281,7 +286,7 @@ Definition cstr (W : world segs) (mem : word -> option byte) (p : Z) (l : list Z
    8-byte word at p in amem_range (the Bz walks' region_in_mem needs p + 7, RUNTIME-str I_consts.v:20) and a length under
    2 ^ 32 (istrlen_spec, I_strlen.v:110; fs's strings are under 3 MiB).
    VACUITY (audit 2026-10-28): `p + len + 1 <= alloc_ceiling` is FALSE of a real-stack pointer, since astk_ok gives
-   alloc_ceiling <= ly_stk_lo ly <= spZ regs - STK (YCbq.v:331-333, alloc_ceiling 0x7fff7f800000 YK06.v:13). It is KEPT
+   alloc_ceiling <= ly_stk_lo ly <= spZ regs - STK (YCbq.v:331-333, alloc_ceiling 0x7fff7f800000 of YK06.v). It is KEPT
    because no fs string argument is a real-stack address on a live path: every string fs passes to strlen / strcmp /
    memchr / bcmp is in a reader block, in the image, or in a GRANTED FAKE FRAME (put_string's `esc` = its class-0 frame
    + 0x20, strlen at A 0x85d0c / B 0x8621c), and a fake frame lies below alloc_ceiling: owned_extents holds
@@ -337,7 +342,7 @@ Definition fs_rblock (ly : alayout) (S : astate) (W : world segs) (mem : word ->
   In (p - HEAD, n + HEAD) (ablocks B ly S) /\ p mod 16 = 0 /\ 0 < n /\
   val_mem segs (rdW W mem) (p - HEAD) 8 n.
 
-(* the shadow of the STACK reads 0. AR gives it: ARm's am_zshadow (YG0n.v:217) covers zero_shadow_ranges, whose head is the
+(* the shadow of the STACK reads 0. AR gives it: ARm's am_zshadow (YG0n.v:218) covers zero_shadow_ranges, whose head is the
    stack (YG0n.v:187-190). Not a contract premise (a Theorem Labs lane): derive it from AR where needed. No shadow-zero
    fact over fs's .data / .bss is stated: fs registers 34 asan globals with poisoned redzones (A/AF0m.v:278-279). *)
 Definition stk_sh0 (W : world segs) (mem : word -> option byte) (lo hi : Z) : Prop :=
@@ -568,8 +573,8 @@ Definition asnprintf_realizes_at (fmts : list (Z * list fpiece)) (gcan can : Z) 
 (* the image facts the build's code and runtime calls take, as one constant fact about B (a Theorem Labs lane /
    fm_img_facts): rom_view, the stack-protector cells, cstr_ok and the non-owned read-only home of every
    read-only string strs and format fmts, and (ALLOC a Theorem Labs lane, 21:36Z) that the journal footprint of fuzz/alloc.c's
-   statics is not runtime-owned. The last one is what lets a static store keep AR: AR_frame_law (YG0d.v:438-445) and
-   AR_owned_image_law (:473-474) let a walk change an image byte only where it is not owned, and nothing else about B
+   statics is not runtime-owned. The last one is what lets a static store keep AR: AR_frame_law (YG0d.v:447-454) and
+   AR_owned_image_law (:482-483) let a walk change an image byte only where it is not owned, and nothing else about B
    says the four cells are not. It is a fact about B alone, so it is the first conjunct, with the projection
    fs_pstat_not_owned; the final instance proves it for fs's TfibB from Tfib_owned_static (the donor's pattern,
    A/AD1u.v:26 owned_off) - NOT here, and note A/AB01.v, A/AB03.v are relocated, not yet regenerated.

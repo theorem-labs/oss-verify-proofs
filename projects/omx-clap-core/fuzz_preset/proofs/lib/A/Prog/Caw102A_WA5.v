@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 305 of its 342 lines of code are new or changed and 489 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): segment WA5 (lane CawA102,
    a Theorem Labs lane), the two property checks, from the cut CAW_PC_CHK (+276) to the cut CAW_PC_END (+300).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -56,10 +58,10 @@
    forced by the batch text tcheck_as_written_specX (PRH_FnCheck.v c40cf3fdcd2a :832-902):
    - the run-word list DW is gone (the text's binder and prh_univ_closure's argument): the Section variable DW is
      removed, so the statement is caw_seg_WA5 (fx := fx) B SK CTX0 P. This is the only statement change.
-   - caw_pre now has 27 conjuncts (Caw102A_Base.v:230-257: the room counts sec_cnt / ccnt24 follow room_live_cf, :862-863,
+   - caw_pre now has 27 conjuncts (Caw102A_Base.v:232-259: the room counts sec_cnt / ccnt24 follow room_live_cf, :863-864,
      then the hull budget and HPOS) and is read BY NAME: the positional destruct of caw_pre is replaced by the base's
      projections caw_pre_fpre / caw_pre_rc / caw_pre_case (the three parts this segment reads).
-   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :879-888): this segment builds only the r = 0 arm
+   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :880-889): this segment builds only the r = 0 arm
      (`r = 0 /\ ownv = 0 /\ caw_prog D (caw_evs D) S3`, unchanged), so nothing moves with it.
    Unchanged: this segment writes no memory and makes no event, so it hands caw_at_CHK's ledger (at ownv), its caw_prog
    D (caw_evs D) S3 and the carry's caw_cnt D to caw_at_END's r = 0 arm as they are; the property checks are unchanged.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_manifest.asan from proofs/omx-clap-core/fuzz_state/lib/A/Bz/A/I_pcxchk.v: module paths and 23 address numerals by alreloc 7a60a01f65f446d8, each paired by object; the decided numerals are listed in the commit body. *)
 (* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_preset.asan (image A, d83eb25d) from proofs/omx-clap-core/fuzz_manifest/lib/A/Bz/A/I_pcxchk.v: module paths (lib/A/Bz -> lib/A/PSnpBz) and 23 address numerals by alreloc (sha256 c4338d099cfb8025), each by symbol + offset in both images (per-numeral report: the relocation record, reloc-A). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz Require BvWfKernel.
@@ -31,6 +32,8 @@ Open Scope Z_scope.
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
 Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
 Local Ltac mem_after_store ::= mem_after_store_fast.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 Local Definition zal (k x r : Z) : Prop := (x mod k = r)%Z.
 Local Lemma zal_ex : forall k x r : Z, (0 < k)%Z -> (x mod k = r)%Z -> exists q, x = (k * q + r)%Z.

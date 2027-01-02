@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YE05.v, with its module paths changed; 2671 of its 2756 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip (fs.asan 0x81a9c, 667 insns), build A: lane A0 of its ASan walk, entry (0x81a9c) -> crt_INV_81d0c -
    segment 0, the class-3 fake-frame grant at 0x81b10 and the resume at 0x81b14, and segments 1-4 (the frame header and
    shadow, preset_base64_encode, malloc want, strlen (input), malloc same), up to the head of the expected_text loop.
@@ -36,7 +39,7 @@
      `jal preset_base64_encode` 0x81c80 with a0 = bd, a1 = |bs|.
    Secondary patterns (shape only, no text copied): cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/
    AChf.v:77 `pb_flushFrameX_A` and ACic.v:95 `pb_flushFrameX` for the grant and the backwards chain; a Theorem Labs lane's
-   working branch lib/A/FSH_check_reject_clean_starved.v:305-406 (crcs_entry,
+   working branch lib/A/FSH_check_reject_clean_starved.v:306-407 (crcs_entry,
    crcs_seg0, crcs_sm_site) for the entry and segment-0 shape. A new file: no licence lines (internal).
    The function's rule-24 line (checker a Theorem Labs lane 04:26Z, crt-lane-head.md): proves function check_round_trip -
    PORTED from a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip.v:11
@@ -85,6 +88,8 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 (* membership of a chunk in a literal chunk list *)
 Ltac crtA_in := cbn [In]; repeat (first [ left; reflexivity | right ]).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure facts of this walk ---- *)
 (* the stack budget crt passes its interceptor callees, checked by computation; STK_check_round_trip itself is read
    through the base's crt_STK_eq at each use (no STK_* numeral in this file, owner 08:1xZ) *)
@@ -2015,7 +2020,7 @@ Qed.
    crt_rt_call, whose post keeps every byte outside the callee's stack window). t is cstr_ok at the call from the
    entry's block and bytes (the journal's block clause) and from crt_base's last conjunct, which keeps the input clear
    of every user-poisoned head of the entry's U; the text's head is a different live block's. The return is re-seated
-   by crtA_reseat (a Theorem Labs lane's a23_reseat, a working branch FSH_crt_segA23.v:131-252, renamed). *)
+   by crtA_reseat (a Theorem Labs lane's a23_reseat, a working branch FSH_crt_segA23.v:133-254, renamed). *)
 Lemma crtA_reseat : forall cx E k ly' S' U' (W' : world tfibsegs) regs' mem' md' r cs1 csF,
   crt_E cx E -> spZ (c_regs cx) mod 16 = 0 -> 192 <= spZ (c_regs cx) ->
   alloc_ceiling + STK_check_round_trip <= spZ (c_regs cx) -> spZ (c_regs cx) <= 2 ^ 47 ->

@@ -214,7 +214,6 @@ Qed.
 
 End CompositeAsm.
 
-Print Assumptions zr_huff_dyn_holds.
 
 
 (** Adapter: the LEN head (telescoped form, fused pins,
@@ -252,5 +251,3 @@ Proof.
            B3B5Stmts.dyn_root_opshape_acc
            GtCodesRes.zr_codes_fetch_res_holds).
 Qed.
-
-Print Assumptions zr_huff_dyn_leg_holds.

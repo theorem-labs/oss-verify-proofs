@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD26.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD26.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the CONFIG_RSEQ-symbolic auxiliary vector; the stack strings at the top of the stack VMA (with the exec file name)). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -67,10 +68,10 @@ Hypothesis Hargv : in_argv inp = [a0; p].
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED for this file: the old
    [Hfit] was consumed at exactly one site, the [rd0_dir_tfa] call in [tfib_dir_arm_at],
    and only to feed that Prop's old [entry_stack_fits] premise, which AD1v.v drops.
-   Firing control for that zero: the same query fires twice in AD2i.v (:264, :754), genuine
+   Firing control for that zero: the same query fires twice in AD2i.v (:265, :755), genuine
    direct consumptions, in a section that is not this one.
    [Hva] is now [valid_argv (in_argv inp)] rather than [valid_argv [a0; p]], matching both
-   YP08's own section hypothesis (YP08.v:486) and AD1v's Props, so [eassumption] discharges
+   YP08's own section hypothesis (YP08.v:494) and AD1v's Props, so [eassumption] discharges
    the YP08 section lemmas below; [Hargv] converts whenever the [[a0; p]] spelling is wanted. *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -80,7 +81,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).

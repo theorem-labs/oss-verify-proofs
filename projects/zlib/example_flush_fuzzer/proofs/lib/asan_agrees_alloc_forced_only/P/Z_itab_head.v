@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -43,8 +46,8 @@ Proof.
   ld16 Gw wk 288 (il_As (tx_L X) + 808) sym ltac:(lia).
   set (w := arr_get wk sym) in *.
   zs. zs. br_cases K.
-  - (* [comment removed for export] *) zs. br_cases K2.
-    + (* [comment removed for export] *)
+  - zs. br_cases K2.
+    +
       zs. zs. zs. rewrite zext32_x2 by lia. zs. zs.
       assert (HNC : tx_ty X <> CODES).
       { intros HC. specialize (RLC HC). assert (tx_match X = 20) by (rewrite Emt, HC; reflexivity). lia. }
@@ -58,14 +61,14 @@ Proof.
       replace (w + 1 <? it_match (tx_ty X)) with false by (symmetry; apply Z.ltb_ge; lia).
       replace (it_match (tx_ty X) <=? w) with true by (symmetry; apply Z.leb_le; lia).
       rewrite wrap8_mod. change (2 ^ 8) with 256. itl_close.
-    + (* [comment removed for export] *)
+    +
       zs. zs. zs.
       zs. zs. rewrite sllw_m1 by lia. zs. rewrite srlw_small' by lia. zs. zs.
       apply evt_done. unfold PC_IT_FILL. unfold it_here_val, it_here_op. fold w. unfold tx_match in K, K2.
       replace (w + 1 <? it_match (tx_ty X)) with false by (symmetry; apply Z.ltb_ge; lia).
       replace (it_match (tx_ty X) <=? w) with false by (symmetry; apply Z.leb_gt; lia).
       itl_close.
-  - (* [comment removed for export] *)
+  -
     zs. zs.
     zs. zs. rewrite sllw_m1 by lia. zs. rewrite srlw_small' by lia. zs. zs.
     apply evt_done. unfold PC_IT_FILL. unfold it_here_val, it_here_op. fold w. unfold tx_match in K.
@@ -103,7 +106,7 @@ Proof.
   - exfalso. cbn [Z.of_nat Z.pow_pos Z.pow] in Rcn. assert (c = 0) by lia. subst c. rewrite Z.land_0_l in K. lia.
   - cbn [Z.of_nat Z.pow_pos Z.pow] in Rcn. assert (c = 0) by lia. subst c. cbn [incr_rec]. change (0 ≫ 1) with 0.
     rewrite Z.land_0_l. apply evt_done. unfold PC_IT_HUFF. itl_close.
-  - (* [comment removed for export] *)
+  -
     cbn [incr_rec]. rewrite (Z.land_comm huff c). replace (Z.land c huff =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb].
     eapply IH; [unfold PC_IT_INCR; itl_close| reflexivity| reflexivity| split; assumption| lia| lia|].
     rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 1) with 2. rewrite Nat2Z.inj_succ, Z.pow_succ_r in Rcn by lia. lia.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/pem/proofs/lib/B/I_fprintf.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed; 9 of its 532 lines of code are new or changed and 10 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -12,6 +13,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Re
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Printf_pieces Printf_bridge.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow X_bridge X_bridge2.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_small R_m2s I_consts I_qck RT_iface D_iface D_defs D_kit D_clx I_iodefs I_lift F_achk F_printf_iface Printf_stdio_iface F_stdio_write F_fwritex_stderr F_stdio_flush F_fprintf I_pck I_pcbits I_pchead I_pcfmt I_vprintfw I_fprintfw I_fpbridge I_vprintf F_fwrite FX_lib F_pop_arg F_pkit X_open I_read.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

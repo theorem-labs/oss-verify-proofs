@@ -3,25 +3,36 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN19.v, with its module paths and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (YN2i.ledger_same takes the equation that the step leaves the kernel build unchanged). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 29 other modules in place of removed files with the same code; Reusable.YK02 and 34 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia and nia get only the facts that they need; lia and tauto get no
+   hypothesis where they need none. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15
+  YK0v YK02 YP0n YM06 YK1j YM00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03
+  YP04 YP0g_cf YP01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0a_cf YN0p_cf
-YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i
-YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN2w YN1d_cf YN31 YN0z_cf
-YN13_cf YN1m_cf YN15_cf YN16_cf YN12_cf YN1n_cf YN1b_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z
+  YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf YN2b
+  YN2e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN25_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0a_cf YN0p_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i
+  YN2k.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0j_cf YN0h_cf YN0i_cf YN1k_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN2w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN1d_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0z_cf YN13_cf YN1m_cf YN15_cf YN16_cf
+  YN12_cf YN1n_cf YN1b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -289,7 +300,8 @@ intros ms HS HF. pose proof facts_N as (HK & _ & _ & _ & _ & Hk & _ & _ & _ & _ 
 destruct cs_facts' as (C33 & _). pose proof pre_facts' as (_ & _ & P3 & P4 & _). pose proof (proj1 alloc_ceiling_val) as AC.
 assert (E33 : bv_unsigned (ew E 33) = cs L A sc g j1 j2 33) by (rewrite (agree_cs' E 33 HA) by lia; apply u64_of_Z; lits; lia).
 assert (E2 : bv_unsigned (ew E 2) = sp) by (rewrite (agree_reg' E 2 HA) by lia; reflexivity).
-assert (U62 : bv_unsigned (ew E 62) = 16 * k) by (rewrite E62; subst k; rewrite u64_of_Z by nia; lia).
+assert (U62 : bv_unsigned (ew E 62) = 16 * k) by (rewrite E62; subst k; rewrite u64_of_Z by (clear - Hk; nia);
+(clear; lia)).
 unfold ssN1. apply st_ok_add_alias.
 - apply (st_ok_add_fact src0segs E (mkSS (ss_pc (add_cond ss_g4 C_nest)) (ss_regs (add_cond ss_g4 C_nest)) (R_tabs :: ss_mem (add_cond ss_g4 C_nest)) None (ss_facts (add_cond ss_g4 C_nest)))).
 + apply (st_ok_add_region src0segs E (add_cond ss_g4 C_nest) ms R_tabs HS); [vm_compute; reflexivity | apply tabs_region_ok; apply statics1; exact HF |].
@@ -357,7 +369,7 @@ split; [exact Ems|]. split; [rewrite (RD 1%bv (SLit PS_RAS)) by inlist; reflexiv
 split; [rewrite (RD 10%bv (SLit j)) by inlist; cbn [sv_denot]; reflexivity|].
 split.
 { rewrite (RD 11%bv (SOff 62 12)) by inlist. cbn [sv_denot]. rewrite E62. fold K.
-rewrite (u64_of_Z (16 * nu * K)) by nia. apply f_equal. unfold total, k. lia. }
+rewrite (u64_of_Z (16 * nu * K)) by (clear - cs_facts' HKr; nia). apply f_equal. unfold total, k. lia. }
 split.
 { unfold callee_pre. rewrite SPZ. change (errno_addr B) with ERRNO. change (ms_tp B) with TP. rewrite ?B_segs.
 split; [rewrite (RD 1%bv (SLit PS_RAS)) by inlist; cbn [sv_denot]; vm_compute; reflexivity|].
@@ -427,7 +439,8 @@ repeat (destruct Hr0 as [<-|Hr0]; [ first [ solve [exfalso; apply Hnj; inlist]
 | unfold getr, regupd, reg_get; rewrite bvmap_get_set_same; reflexivity
 | match goal with |- getr _ ?r = _ =>
 let PR := fresh "PR" in let kk := eval vm_compute in (bv_unsigned r) in
-assert (PR : getr regs' r = getr regs1 r) by (replace r with (Z_to_bv 5 kk) by (apply bv_eq; reflexivity); apply (PRS kk); unfold callee_saved; lia);
+assert (PR : getr regs' r = getr regs1 r) by (replace r with (Z_to_bv 5 kk) by (apply bv_eq; reflexivity); apply
+(PRS kk); unfold callee_saved; (clear; lia));
 etransitivity; [exact PR | unfold getr, regupd, reg_get; rewrite bvmap_get_set_other by (intros HH; discriminate HH); reflexivity] end ] |]).
 destruct Hr0. }
 destruct (st_ok_clobber src0segs NR_JUNK 65 E1 _ _ regs' (Z_to_bv 64 PS_RAS) mm (seg_rom src0segs) HSI AT65 NZ EXT) as (En2 & HA2 & HS2).
@@ -490,13 +503,13 @@ all: match goal with
 | |- ?h <= ptr_addr L1 m + 0 \/ ptr_addr L1 m + 40 <= ?l =>
 destruct (Z_le_dec h (ptr_addr L1 m)); [left; lia|]; destruct (Z_le_dec (ptr_addr L1 m + 40) l); [right; lia|]; exfalso;
 destruct (Z_lt_le_dec (ptr_addr L1 m) l);
-[apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]
-| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]]
+[apply (IMGm l); [first [apply src0_rwseg_img; (clear - J3; lia) | apply src0_tabs_img; lits; lia] | lia]
+| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | (clear; lia)]]
 | |- ptr_addr L1 m + 40 <= ?l \/ ?h <= ptr_addr L1 m + 0 =>
 destruct (Z_le_dec (ptr_addr L1 m + 40) l); [left; lia|]; destruct (Z_le_dec h (ptr_addr L1 m)); [right; lia|]; exfalso;
 destruct (Z_lt_le_dec (ptr_addr L1 m) l);
-[apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]
-| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]]
+[apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; (clear; lia)] | lia]
+| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | (clear; lia)]]
 end. }
 assert (FOK : facts_ok E3 facts_NR).
 { rewrite FG2.
@@ -559,7 +572,8 @@ repeat (destruct Hr0 as [<-|Hr0]; [ first [ solve [exfalso; apply Hnj; inlist]
 | unfold getr, regupd, reg_get; rewrite bvmap_get_set_same; reflexivity
 | match goal with |- getr _ ?r = _ =>
 let PR := fresh "PR" in let kk := eval vm_compute in (bv_unsigned r) in
-assert (PR : getr regs' r = getr regs1 r) by (replace r with (Z_to_bv 5 kk) by (apply bv_eq; reflexivity); apply (PRS kk); unfold callee_saved; lia);
+assert (PR : getr regs' r = getr regs1 r) by (replace r with (Z_to_bv 5 kk) by (apply bv_eq; reflexivity); apply
+(PRS kk); unfold callee_saved; (clear; lia));
 etransitivity; [exact PR | unfold getr, regupd, reg_get; rewrite bvmap_get_set_other by (intros HH; discriminate HH); reflexivity] end ] |]).
 destruct Hr0. }
 destruct (st_ok_clobber src0segs NRf_JUNK 65 E1 _ _ regs' (Z_to_bv 64 PS_RAS) mm (seg_rom src0segs) HSI AT65 NZ EXT) as (En2 & HA2 & HS2).
@@ -617,8 +631,8 @@ destruct (Z_lt_le_dec (ptr_addr L1 m) l);
 | |- ptr_addr L1 m + 40 <= ?l \/ ?h <= ptr_addr L1 m + 0 =>
 destruct (Z_le_dec (ptr_addr L1 m + 40) l); [left; lia|]; destruct (Z_le_dec h (ptr_addr L1 m)); [right; lia|]; exfalso;
 destruct (Z_lt_le_dec (ptr_addr L1 m) l);
-[apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]
-| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]]
+[apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; (clear; lia)] | lia]
+| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | (clear; lia)]]
 end. }
 assert (FOK : facts_ok E3 facts_NRf).
 { eapply (facts_ok_agree 64 E E3); [exact HA3 | exact FAT |].
@@ -687,7 +701,9 @@ assert (BASE : forall E', env_agree 64 E E' -> NRbase (snd r) L' mem'' md'' E').
 split; [exact AK'|]. split; [exact UB|]. split; [exact HBel|]. split.
 { destruct VM' as [vm' ->]. destruct VM1 as [vm1 ->]. exists vm'. apply YN2d_cf.with_vmmaps_twice. }
 split.
-{ intros x Hx Ns Ne Nc No No' Nn. rewrite (FR' x Hx); [apply HF; [exact Hx | unfold WS, ASF; lia] | change (ms_ctx B) with CTX; exact Nc | exact No | exact No' | exact Nn |].
+{ intros x Hx Ns Ne Nc No No' Nn. rewrite (FR' x Hx); [apply HF;
+[exact Hx | unfold WS, ASF; (clear - Hstk' EASF Ns; lia)] | change (ms_ctx B) with CTX; exact Nc | exact No | exact No'
+| exact Nn |].
 unfold call_scratch. change (errno_addr B) with ERRNO. lia. }
 split; [| split; [exact GD' | exact HAE]].
 intros a Ha. rewrite <- B_segs. apply SCR'. unfold call_scratch. change (errno_addr B) with ERRNO. lia. }
@@ -936,8 +952,9 @@ assert (U40 : bv_unsigned (ew E8 40) = ptr_addr L1 m) by (rewrite E8_40; destruc
 apply Forall_forall. intros r Hr'. apply (in_map (fun r => (r_base r, r_lo r, r_hi r))) in Hr'. rewrite SKf0 in Hr'.
 unfold extent_disjoint. cbn [r_base r_lo r_hi R_fmh base_val]. cbn [In] in Hr'.
 destruct Hr' as [H|[H|[H|[H|[H|[H|[]]]]]]]; apply (f_equal (fun t => match t with (b, l, h) => (b, l, h) end)) in H; cbn in H; injection H as X1 X2 X3;
-rewrite <- X1, <- X2, <- X3; cbn [base_val]; rewrite ?U40, ?(agree_reg' E8 2 AG8) by lia;
-try replace (Z_to_bv 5 (Z.of_nat 2)) with (2%bv : reg) by (apply bv_eq; reflexivity); fold sp; unfold ASF in *; lits; lia. }
+rewrite <- X1, <- X2, <- X3; cbn [base_val]; rewrite ?U40, ?(agree_reg' E8 2 AG8) by (clear; lia);
+try replace (Z_to_bv 5 (Z.of_nat 2)) with (2%bv : reg) by (apply bv_eq; reflexivity); fold sp; unfold ASF in *; lits;
+(clear - DJm Hstk pre_facts' AC; lia). }
 apply (st_ok_add_fact src0segs E8 _ ms0 87 F_ptr0) in HS1. 2:{ unfold afact_ok, F_ptr0. cbn [af_lo af_hi af_al2]. rewrite E8_87, lit64_small by lia. change (2 ^ 3) with 8. repeat split; lia. }
 exact HS1.
 Qed.
@@ -1189,7 +1206,7 @@ assert (FPe : footprint sf = footprint sq).
 { unfold footprint. rewrite Ars, Rs. f_equal. f_equal. apply YN2c.flat_map_ext_in. intros kk _. rewrite RO. reflexivity. }
 assert (UBe : user_blocks sf = user_blocks sq) by (unfold user_blocks; rewrite UMs; reflexivity).
 assert (OWe : forall x, owned B L' sf x <-> owned B L' sq x).
-{ intros x. unfold owned, alloc_owned, in_footprint, in_user_block. rewrite FPe, UBe. tauto. }
+{ intros x. unfold owned, alloc_owned, in_footprint, in_user_block. rewrite FPe, UBe. clear; tauto. }
 assert (NMe : forall x, in_nonmap_region L' sf x <-> in_nonmap_region L' sq x).
 { intros x. unfold in_nonmap_region. split; intros [P Q]; (split; [destruct P as (r & rg & H); exists r, rg; rewrite ?RO in *; exact H | intros (r & rg & H); apply Q; exists r, rg; rewrite ?RO in *; exact H]). }
 exists L', (ms_regs ms4), (ms_mem ms4), md'. cbn [fst snd].

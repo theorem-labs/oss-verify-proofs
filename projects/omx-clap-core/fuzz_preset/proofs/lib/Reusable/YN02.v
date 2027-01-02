@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (mmap's declined placement, guarded by the model's own mmap gates; the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -334,7 +335,7 @@ mkCfg (advance_past_svc (apply_effect (pend_at regs pc mem rom) (munmap_eff (pen
    one.  So this repair adds no premise and no consumer anywhere changes.
    Its next function is the inlined cfg where this statement's is [munmap_nx], and
    [E] above is precisely their equality at [tt], so the three [node_ok] conjuncts
-   ([YK15.v:190-195]) are transported pointwise rather than through functional extensionality --
+   ([common/Reusable/YK15.v]) are transported pointwise rather than through functional extensionality --
    the same shape [node_mprotect_rw] below uses. *)
 destruct (node_munmap_cfg segs (pend_at regs pc mem rom) model (getr regs 17) _
 Hh eq_refl Hno Hargs

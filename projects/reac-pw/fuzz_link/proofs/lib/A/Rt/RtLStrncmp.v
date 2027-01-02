@@ -6,7 +6,7 @@
      runtime's fixed cells) and writes the call site's registers out as the walk states them (bz_canon);
    - post side: RtBzLift.v reads the walk at the call site (srr_of_canon_bz) and gives the donor-form post
      (rt_post_ro_win); RtBzPre.v bz_window gives its window facts;
-   - the answer: the walk returns strncmp_res (A/Bz/A/IcptSpec.v:38), which is 0 exactly when the compared
+   - the answer: the walk returns strncmp_res (common/A/Bz/A/IcptSpec.v), which is 0 exactly when the compared
      prefixes of the two strings with their NULs agree (strn_eq, RtBzHStr.v); proved here on the byte values,
      as FMspec_str.v does for strncasecmp (shared list facts: RtBzSpecStrn.v).
    Only the runtime layer is imported (RtBzHBase, RtBzHStr, RtBzPre, RtBzSpecStrn): no program module. *)
@@ -38,7 +38,7 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.A.I_tramp.

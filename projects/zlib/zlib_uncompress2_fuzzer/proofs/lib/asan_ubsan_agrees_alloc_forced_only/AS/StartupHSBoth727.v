@@ -1,14 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12: its Require lines and full module paths that named this library's files that are
+   the ASan library's (asan_agrees_alloc_forced_only) word for word now name the ASan library's file of the same path; a
+   Require sentence that named both kinds is split in two. Addresses of this build written as names of its symbol
+   module, Symbols.AsanUbsan, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/AS/StartupHSBoth727.v, SHA-256
+   7e84c75cae81f46c99d32f8d87d21f4d7a83e5754d537fe48024487c2de74d1f and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/AS/StartupHSBoth727.v, SHA-256
+   f7e79294f3f47427582456bebc41d2df792e649d15aacfa7a6fa07def61abfad; the data, from this target's older library; names
+   of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 (* AS/StartupHSBoth727, the Both twin of AS/StartupHSAsan727 *)
 (* the Both start-up hand-off states, one per rseq value (r = 0 / 1).
    Each is the state the plan checker computed at that hand-off (the meet of every branch reaching it: their common
-   facts, the loosest budgets), from the old Both start-up plans moved by AsanRenum. The checker re-checks every entailment. *)
+   facts, the loosest budgets), from the Both start-up plans moved by AsanRenum. The checker re-checks every
+   entailment. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanPlan.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3And3More.
+Import AxSymExec3And3More.AxSymExec3.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AsanPlan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.

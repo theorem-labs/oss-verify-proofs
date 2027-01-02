@@ -1,14 +1,14 @@
-(* fs program part, lane ENTRY: the ROOM AT THE TOP of a live ASan block. AR_blocks_law (Reusable/YG0d.v:425) bounds a
+(* fs program part, lane ENTRY: the ROOM AT THE TOP of a live ASan block. AR_blocks_law (Reusable/YG0d.v:431) bounds a
    block by `p + req_size n <= alloc_ceiling`, which is one byte too weak for the premises the runtime string and byte
-   contracts take: FSH_Gen.v's cstr_ok asks `p + |l| + 8 <= alloc_ceiling` (:281) and src_rd the same (:301), because
+   contracts take: FSH_Gen.v's cstr_ok asks `p + |l| + 8 <= alloc_ceiling` (:283) and src_rd the same (:303), because
    musl's strlen / bcmp read the whole 8-byte word that holds the last byte. fe_block_room closes the gap from the
    chunk geometry, for every live block:
    - a PRIMARY chunk sits at region_base ly c + x with x + class_size c <= rg_alloc_user (reg S c) <= kFreeArrayOffset
-     (0xE0000000, YG00.v:14), and a region is 2 ^ 32 wide and ends below ASAN_CEIL (YG0s.v region_in_prim), so the
-     chunk ends at least 2 ^ 32 - 0xE0000000 bytes below the ceiling;
+     (0xE0000000, common/Reusable/YG00.v), and a region is 2 ^ 32 wide and ends below ASAN_CEIL (YG0s.v region_in_prim),
+     so the chunk ends at least 2 ^ 32 - 0xE0000000 bytes below the ceiling;
    - a SECONDARY chunk's mapping holds needed_size = rounded_size n + 2 * rz_size n user-and-redzone bytes
-     (YG00.v:70-74), and rz_size >= 16 (YG0a.v rz_size_bounds), so the user bytes end at least 16 bytes below the end
-     of the chunk's extent, which AR bounds by ASAN_CEIL (YG0s.v cfacts).
+     (common/Reusable/YG00.v), and rz_size >= 16 (YG0a.v rz_size_bounds), so the user bytes end at least 16 bytes below
+     the end of the chunk's extent, which AR bounds by ASAN_CEIL (YG0s.v cfacts).
    rule 24: no function proved. Owner: the ENTRY walk (a Theorem Labs lane, segment S6); FSW_entry_s3.v (check_no_overread's source
    block) and FSW_entry_s5.v (the text) Require it. Imports the core only. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -27,7 +27,7 @@ Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 
 (* the user bytes of a SECONDARY chunk end at least 16 bytes below its extent: the mapping holds a redzone on each
-   side (needed_size n = needed_primary n + rz_size n, YG00.v:72-73) *)
+   side (needed_size n = needed_primary n + rz_size n, common/Reusable/YG00.v) *)
 Lemma fe_sec_slack : forall n, 0 <= n -> from_primary n = false ->
   rz_size n + req_size n + 8 <= sec_map_size n - kPage.
 Proof.

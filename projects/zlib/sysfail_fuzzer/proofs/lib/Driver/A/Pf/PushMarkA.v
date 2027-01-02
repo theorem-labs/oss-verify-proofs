@@ -7,8 +7,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCel
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsGen ZArmsDef2S.
 
 Import ListNotations. Local Open Scope Z_scope.
-Module Invoke:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.PushInvokeA.
-Module Flag:=Invoke.Flag.
+Module Flag:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.PushFlagA.
 Module HS:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmHsetSA.
 Definition join_pc:=addr! (AddrAS.f_dsl_step+0x4bb0).
 Section Record.
@@ -25,11 +24,11 @@ Theorem call s10 q5 q6 q7 q11 q12 q13 q14 q15 q16 q17 q28 q29 q30 q31 fr fc Q : 
  (forall mx ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6,
   munch [(v+24*Z.of_N slot+208,v+24*Z.of_N slot+216)] m mx -> wmono psegsAS m mx -> mem_inv psegsAS mx -> VAT psegsAS mx v cx ->
   a1=wz hn -> evtFA psegsAS R Q (after ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 fr fc mx)) ->
- evtFA psegsAS R Q (Invoke.returned F FB pv cap fl s10 rcw q5 q6 q7 q11 q12 q13 q14 q15 q16 q17 q28 q29 q30 q31 fr fc m).
+ evtFA psegsAS R Q (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.PushInvokeA.returned F FB pv cap fl s10 rcw q5 q6 q7 q11 q12 q13 q14 q15 q16 q17 q28 q29 q30 q31 fr fc m).
 Proof.
  intros (vat & wf & shzero & valid & pos & upper & align & region & vmrange & shrange & ptr & number & small & found & physical & frame_range & saved) next.
  pose proof (ZArmsDef2S.lor_DEF_USED_u64 hn number) as used_range.
- unfold Invoke.returned,after,arm_regsSA,join_pc,Flag.native_return. fold sp v in next|-*.
+ unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.PushInvokeA.returned,after,arm_regsSA,join_pc,Flag.native_return. fold sp v in next|-*.
  assert (handle_range:rng R (sp+112) 8) by (eapply ExecF.rng_sub;[exact frame_range|lia|lia]).
  assert (spill_range:rng R (sp+88) 8) by (eapply ExecF.rng_sub;[exact frame_range|lia|lia]).
  rewrite MState.ret_pc_even by (vm_compute;easy).

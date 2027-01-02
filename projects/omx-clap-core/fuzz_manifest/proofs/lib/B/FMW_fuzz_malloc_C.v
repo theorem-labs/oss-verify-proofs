@@ -34,6 +34,8 @@ Hypothesis HB : TfibSyms B.
 Hypothesis TL : TfibLib B.
 #[local] Notation LAWS := (AR_laws_ok tfibsegs B).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* entry atoms past the registers: 32 g_live, 33 g_peak, 34..36 the entry ra, s0, s1 saved in own's frame *)
 Definition fmmC_extra (regs : bvmap 5 word) (live peak : Z) : list word :=
   [w64 live; w64 peak; getr regs 1; getr regs 8; getr regs 9].

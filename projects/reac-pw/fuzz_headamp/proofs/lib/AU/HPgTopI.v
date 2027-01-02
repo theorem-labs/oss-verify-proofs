@@ -19,6 +19,7 @@
    the walks of headamp's X01 (lib/A/HPgSegM.v hq_S_X01f_stmt and hq_S_X01r_stmt) are new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgX01.v, with its module paths, module names and addresses changed; 306 of its 361 lines of code are new or changed and 1170 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the three Print Assumptions sentences are taken out. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; addresses from the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff): THE WHOLE RUN OF LLVMFuzzerTestOneInput AT IMAGE
@@ -307,7 +308,6 @@ all: first
 Qed.
 End i.
 
-Print Assumptions headamp_lib_x_B.
 
 (* ============================ the final statement at image B's own record ============================ *)
 (* HPgLibU.headamp_lib_x_all_stmt's contract at image B's core record: the symbols YD2l.TfibB, the sink
@@ -481,12 +481,9 @@ all: first
 Qed.
 End fin.
 
-Print Assumptions headamp_lib_x_all_fx.
 About headamp_lib_x_all_fx.
 
 (* lib/AU/HPgLibU.v's statement, the one image B's closing takes: the contract at every float state, given the lib
    shape's leaf law and the allocator's two operations. *)
 Theorem headamp_lib_x_all : HPgLibU.headamp_lib_x_all_stmt.
 Proof. intros rc LS LEAF AFREE AMALLOC fx. exact (@headamp_lib_x_all_fx fx rc LS LEAF AFREE AMALLOC). Qed.
-
-Print Assumptions headamp_lib_x_all.

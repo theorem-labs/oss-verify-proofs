@@ -10,6 +10,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -34,6 +36,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A Require Import AE20.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.BudgetWit.AW Require Import AE2y_w AE7f_w.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -460,6 +463,8 @@ Hypothesis HB : UciSyms B.
 Hypothesis X1 : xret_realizes tfibsegs B X1_PC XW1 XTRUE.
 Hypothesis X2 : xret_realizes_noar tfibsegs B X2_PC XW2 XTRUE.
 Hypothesis X3 : xret_realizes tfibsegs B X3_PC XW3 X3PRE.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ex_entryP : forall (W : world tfibsegs) regs mem tid cval sew,
 2 ^ 44 <= spZ regs -> spZ regs <= 2 ^ 47 -> spZ regs mod 16 = 0 ->
 (forall a, spZ regs - VF_STK <= a < spZ regs -> apresent (w_H W) mem a) ->

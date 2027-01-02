@@ -553,7 +553,7 @@ Proof.
             - exact NTA.
             - exact (od_tframe m mC sp _ TF TFA MUz Hsp).
             - exact (od_relro m mC sp REL MUz WO).
-            - eassumption.
+            - exact WMw0.
             - exact HMz.
             - rewrite Hsp; Z.div_mod_to_equations; lia.
             - rewrite Hsp; exact STz.

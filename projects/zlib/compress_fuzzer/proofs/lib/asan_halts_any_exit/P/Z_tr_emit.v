@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: 9 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -100,27 +101,11 @@ Qed.
 Lemma lo16_idem : forall x, (x mod 2^16) mod 2^16 = x mod 2^16.
 Proof. intros. apply Z.mod_mod. lia. Qed.
 
-Lemma sb_nb_canon : forall s v, 0 <= ds_bi_valid s ->
-  BitsModel2.sb_nb s v mod 2^16 = Z.lor (ds_bi_buf s mod 2^16) ((Z.shiftl (v mod 2^16) (ds_bi_valid s)) mod 2^16).
-Proof.
-  intros s v H. unfold BitsModel2.sb_nb. rewrite !wrap16_mod, lo16_idem, lo16_lor. reflexivity.
-Qed.
-
 Lemma lo8_of_lo16 : forall x y, x mod 2^16 = y mod 2^16 -> x mod 2^8 = y mod 2^8.
 Proof.
   intros x y H. rewrite <- (mod_pow2_mod_pow2 x 16 8), <- (mod_pow2_mod_pow2 y 16 8) by lia. rewrite H. reflexivity.
 Qed.
 
-Lemma or_lh_sllw : forall BB V k, 0 <= k < 32 ->
-  bv_unsigned (wz (Z.lor (bv_unsigned (sx16 (wz BB))) (bv_swrap 32 (Z.shiftl V (k mod 32)) mod 18446744073709551616))) mod 2^16
-  = Z.lor (BB mod 2^16) ((Z.shiftl (V mod 2^16) k) mod 2^16).
-Proof.
-  intros BB V k Hk. rewrite lo16_unsigned_wz, lo16_lor, lo16_sx16, lo16_unsigned_wz, lo16_mod64, lo16_swrap32.
-  rewrite (Z.mod_small k 32) by lia. rewrite lo16_shl by lia. reflexivity.
-Qed.
-
-Lemma lo8_wrap8 : forall x y, x mod 2^16 = y mod 2^16 -> x mod 2^8 = wrap8 y mod 2^8.
-Proof. intros x y H. rewrite wrap8_mod, Z.mod_mod by lia. apply lo8_of_lo16. exact H. Qed.
 Lemma lo8_wrap8_land : forall x y, x mod 2^16 = y mod 2^16 -> x mod 2^8 = wrap8 (Z.land y 255) mod 2^8.
 Proof.
   intros x y H. rewrite wrap8_mod. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. rewrite !Z.mod_mod by lia.
@@ -169,15 +154,6 @@ Ltac bits8 :=
 Lemma lo8_unsigned_wz : forall E, bv_unsigned (wz E) mod 2^8 = E mod 2^8.
 Proof. intros. rewrite unsigned_lit_wrap. apply mod_pow2_mod_pow2. lia. Qed.
 
-Lemma lenb0 : forall len, bv_unsigned (wz len) mod 2^8 = wrap8 (Z.land (wrap16 len) 255) mod 2^8.
-Proof. intros len. rewrite lo8_unsigned_wz. bits8. Qed.
-Lemma lenb1 : forall len, bv_unsigned (wz (Z.shiftr len 8)) mod 2^8 = wrap8 (Z.shiftr (wrap16 (wrap16 len)) 8) mod 2^8.
-Proof. intros len. rewrite lo8_unsigned_wz. bits8. Qed.
-Lemma lenb2 : forall len, bv_unsigned (wz (Z.lxor len 65535)) mod 2^8 = wrap8 (Z.land (wrap16 (Z.lnot len)) 255) mod 2^8.
-Proof. intros len. rewrite lo8_unsigned_wz. bits8. Qed.
-Lemma lenb3 : forall len, bv_unsigned (wz (Z.shiftr (Z.lxor len 65535) 8)) mod 2^8 = wrap8 (Z.shiftr (wrap16 (wrap16 (Z.lnot len))) 8) mod 2^8.
-Proof. intros len. rewrite lo8_unsigned_wz. bits8. Qed.
-
 Definition nbv (BB BV V : Z) : Z := wrap16 (Z.lor BB (Z.shiftl (wrap16 V) BV)).
 
 Definition sbF_PB (PB : arr) (PD BB BV V l : Z) : arr :=
@@ -215,13 +191,6 @@ Definition ct_readable (W : list ivl) (m0 : mem) (T : Z) (fc dl : arr) (n : Z) :
   forall m', munch W m0 m' -> wmono psegs m0 m' -> mem_inv psegs m' -> forall i, 0 <= i < n ->
      ov_read_bytes psegs m' (wa (T + 4 * i)) 2 = Some (le2 (wz (arr_get fc i)))
   /\ ov_read_bytes psegs m' (wa (T + 4 * i + 2)) 2 = Some (le2 (wz (arr_get dl i))).
-
-Lemma ct_readable_rebase : forall W W' m0 m T fc dl n,
-  ct_readable W m0 T fc dl n -> munch W m0 m -> wmono psegs m0 m -> sub_fp W' W -> ct_readable W' m T fc dl n.
-Proof.
-  intros W W' m0 m T fc dl n H MU WM SUB m' MU' WM' MI i Hi. apply H; [|eapply wmono_trans; eassumption| exact MI| exact Hi].
-  eapply munch_trans; [exact MU|]. eapply munch_weaken; [exact SUB| exact MU'].
-Qed.
 
 Lemma ct_readable_ro : forall W m0 T fc dl N n, (forall m, mem_inv psegs m -> bytes_at psegs m T (u16s (avct fc dl N))) -> n <= N ->
   ct_readable W m0 T fc dl n.
@@ -264,14 +233,6 @@ Proof.
   intros V k HV Hk. rewrite <- (srlw_val V k Hk). unfold wrap16.
   replace (Z.land V 65535) with V; [reflexivity|].
   change 65535 with (Z.ones 16). rewrite Z.land_ones by lia. symmetry. apply Z.mod_small. exact HV.
-Qed.
-
-Lemma srliw7 : forall x, 0 <= x < 2^31 -> bv_swrap 32 (Z.shiftr (bv_wrap 32 x) 7) = Z.shiftr x 7.
-Proof.
-  intros x Hx. assert (E : bv_wrap 32 x = x) by (apply bv_wrap_small; unfold bv_modulus; cbn; lia). rewrite E.
-  apply bv_swrap_small. unfold bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
-  change (4294967296 `div` 2) with 2147483648. rewrite Z.shiftr_div_pow2 by lia. change (2^7) with 128.
-  pose proof (Z.div_pos x 128 ltac:(lia) ltac:(lia)). pose proof (Z.div_le_upper_bound x 128 x ltac:(lia) ltac:(lia)). lia.
 Qed.
 
 Ltac state_eq tac := f_equal; unfold mkR; repeat f_equal; tac.

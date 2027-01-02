@@ -35,6 +35,10 @@
    WORD: 45 '-', 48 '0', 58, -10, -11, -45, -58, -1, 18446744073709551605 / ..606 / ..615 (= -11, -10, -1 mod
    2 ^ 64: the listing's immediates as the engine prints them), 288230376218820621 (a5, +0x350 .. +0x360:
    2 ^ 58 + 2 ^ 26 + 13), 255 / 256 (a byte); register and atom numbers (2 .. 33). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; a contradiction is looked for last, not first, in a choice of cases. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,6 +74,8 @@ Open Scope Z_scope.
 (* ======== pure: the number arm's refusals at its first bytes (fuzz_preset.c :221-226), from WalkS8a's model
    S8aModel.v (prhex_V_cons :106, prhex_V_num :342) and the byte tests of S8aNumPure.v ======== *)
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma eva_skipn_nth : forall (x : list Z) i, (i < length x)%nat -> skipn i x = nth i x 0 :: skipn (S i) x.
 Proof.
 induction x as [|y x IH]; intros [|i] Hi; cbn [length] in Hi; try lia; [reflexivity|].
@@ -542,6 +548,8 @@ Hypothesis U25 : bv_unsigned (ew E0 25) = shadow_addr fr.
 Hypothesis U32 : bv_unsigned (ew E0 32) = b0.
 Hypothesis U33 : bv_unsigned (ew E0 33) = b1.
 
+(* the lia of YM05.v again: with the faster lia the lemmas below would lose section hypotheses *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma eva_cLT_ok : forall o, 0 <= o <= 2 -> Z.of_nat i1 + o < len -> acond_ok E0 (eva_cLT o).
 Proof.
 intros o Ho Hl. pose proof eva_cut_facts as (_ & _ & _ & _ & _ & F6 & F7 & F8 & F9 & _).
@@ -563,6 +571,8 @@ intros p s Hp0 Hps Hs. unfold zcanon, M64.
 rewrite (Z.mod_small (p + 0)), (Z.mod_small s), (Z.mod_small (p + s)), Z.mod_small by lia. lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma eva_entry : forall sg cs, (sg = 1 /\ c = 45 \/ sg = 0 /\ c <> 45) -> conds_ok E0 cs ->
   st_ok_pi SEGS VAL E0 (eva_ss1 sg cs)
     (restrict (w_H W) (mkst regs (Z_to_bv 64 (BASE + EVA_K EV_NUM)) mem (seg_rom SEGS))).
@@ -610,12 +620,11 @@ Ltac eva_regcbn H :=
   rewrite ?U9, ?U25, ?U11 in H.
 Ltac eva_awr1 :=
   unfold awr_byte;
-  first [ exfalso; lia
-        | left; lia
+  first [ left; lia
         | right; right; right; unfold in_frames; exists 1, (ea_pos a); split; [left; reflexivity|];
           right; unfold in_zr; cbn [fst snd];
           match goal with Hfa : frame_addr _ 1 (ea_pos a) = ea_fr a |- _ => rewrite Hfa end;
-          change (fs_frame_bytes 1 / 8) with 16; lia ].
+          change (fs_frame_bytes 1 / 8) with 16; lia | exfalso; lia ].
 Ltac eva_awr :=
   lazymatch goal with |- awr_ok ?E ?rs ?stk ?sp0 ?fp ?b0 ?bc ?lyc ?own =>
     let rs' := eval vm_compute in rs in change (awr_ok E rs' stk sp0 fp b0 bc lyc own) end;
@@ -629,7 +638,7 @@ Ltac eva_inw_split Hin tac :=
   exfalso; exact (eva_inw_nil _ _ Hin).
 Ltac eva_wz :=
   let z := fresh "z" in let Hz := fresh "Hz" in let Hin := fresh "Hin" in intros z Hz Hin;
-  eva_inw_split Hin ltac:(unfold ev_wz, STK_RT_STRTOD, ESTACK; first [exfalso; lia | lia]).
+  eva_inw_split Hin ltac:(unfold ev_wz, STK_RT_STRTOD, ESTACK; first [lia | exfalso; lia ]).
 Ltac eva_wzS :=
   let z := fresh "z" in let Hz := fresh "Hz" in let Hin := fresh "Hin" in intros z Hz Hin;
   eva_inw_split Hin ltac:(cbv beta; lia).

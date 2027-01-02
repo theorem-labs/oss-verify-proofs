@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_caw_emit.v, with its numbers changed; 794 of its 888 lines of code are new or changed and 1097 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* The ACCEPT and the remaining REFUSAL arms of the tail of the inlined expected_body of check_as_written
    (fs.asan A_check_as_written 0x81590), machine code 0x81724 .. 0x817dc / 0x8197c, C source fuzz_state.c:96:
 
@@ -192,7 +193,7 @@ unfold U in HU. rewrite fsw_SOff0 in HU.
 apply bv_eq. rewrite <- HU. rewrite unsigned_lit_small by lia. reflexivity.
 Qed.
 
-(* the state with the one-byte region of six[m - 1] added (YP09.v:158 mem_ok: regions_wf, Forall region_ok,
+(* the state with the one-byte region of six[m - 1] added (YP09.mem_ok: regions_wf, Forall region_ok,
    pairwise disjoint) *)
 Lemma caa_add_six : forall (W : world tfibsegs) E ms six m l txt sp0,
   st_ok tfibsegs E caa_ss0 (restrict (w_H W) ms) ->

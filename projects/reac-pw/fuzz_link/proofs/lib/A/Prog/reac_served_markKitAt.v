@@ -202,7 +202,7 @@ Proof using HSEGS.
 Qed.
 
 (* a byte of the image's file range [0x10000, pcap_img_end) is visible in every memory: mbyte falls back to seg_rom
-   (YP09.v:18-22), which is Some on all of it (AB13.v:148 tfib_rom_all) *)
+   (YP09.v), which is Some on all of it (AB13.v:149 tfib_rom_all) *)
 Lemma srm_img_vis : forall a (H : word -> bool) (m : word -> option byte),
   0x10000 <= a < pcap_img_end -> aview SEGS H m a <> None.
 Proof using HSEGS.

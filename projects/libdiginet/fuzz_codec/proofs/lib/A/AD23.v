@@ -4,6 +4,11 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AD23.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD23.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -17,9 +22,13 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AD1v AD26 AD24 
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+(* up to the next such line or the end of the section: YM05_fast.v's lia that tries without the equations of quotients
+   and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma S_G_shape : ss_mem S_G = ss_mem S_CPp /\ ss_resv S_G = None /\ sr_get (ss_regs S_G) 10%bv = sv_big
 /\ ss_mem S_RF = ss_mem S_CPp /\ ss_resv S_RF = None /\ ss_mem S_MG = ss_mem S_CPp /\ ss_resv S_MG = None
 /\ ss_mem S_OOM2 = ss_mem S_MGp /\ ss_resv S_OOM2 = None /\ ss_mem S_MC = ss_mem S_MGp /\ ss_resv S_MC = None
@@ -167,6 +176,8 @@ rewrite (zcanon_id (bv_unsigned (ew E A_LEN))), (zcanon_id (bv_unsigned (ew E A_
 rewrite (zcanon_id (bv_unsigned (ew E A_LEN) * 2)), (zcanon_id (bv_unsigned (ew E A_N) * 2)) by (unfold M64; lia).
 rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma G_havoc : forall E buf cap k ws, (A_N < k)%nat -> gvals E buf cap -> gvals (havoc E k ws) buf cap.
 Proof. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
 Lemma G_ewset : forall E buf cap k v, (A_N < k)%nat -> gvals E buf cap -> gvals (ewset E k v) buf cap.
@@ -200,6 +211,8 @@ apply SRr_ret. split; [reflexivity|].
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => exists msx end. eexists. split; [reflexivity|].
 split; [exact HS|]. split; [exact HF | exact HFr]. }
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_reseat : forall E2 (W' : world tfibsegs) regs3 mem3 regs4 mem4 (nb ncp mblk : Z) ly S md,
 st_ok tfibsegs E2 S_MC (mkst regs3 (w64 A_icpt_memcpy) (mrestrict (w_H W') mem3) (seg_rom tfibsegs)) ->
 bv_unsigned (ew E2 0) = usp -> usp <= bv_unsigned (ew E2 6) ->

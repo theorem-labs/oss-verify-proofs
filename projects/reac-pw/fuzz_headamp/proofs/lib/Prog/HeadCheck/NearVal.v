@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (** The value of the inlined pod_nearest(f, 0, 255) in the plain LLVMFuzzerTestOneInput (0x14548 -> 0x145e8 /
     0x1464c; pod.h:152-171 with lo = 0, hi = 255, cell_value at fuzz_headamp.c:105): [hn_bin], the result as the
     machine computes it register by register, equals Pod/Nearest.v's [nearest] at (0, 255): [hn_bin_nearest].
@@ -17,7 +20,7 @@ From Flocq.IEEE754 Require BinarySingleNaN.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Spec.SoftFloat.
+Module SF := OSSVerify.Common.CJ.Spec.SoftFloat.
 Abbreviation f128_of_f32 := C_extendsftf2.f128_of_f32.
 Abbreviation f128_of_i64 := C_floatditf.f128_of_i64.
 (** 0.5L and -0.5L (low word + 2^64 * high word). *)

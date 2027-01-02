@@ -4,8 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainC.v (drain recycle tail; file sha256 e00664a4181f) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainC.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (3 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): DoRecycle's call premise DMwalkIF.dr_pre_r (the interface)
-   at Recycle's call site 0x345c8, from the state DMdeq.ATDR (DMdeq.v:194-208) leaves and the
+   at Recycle's call site 0x345c8, from the state DMdeq.ATDR (DMdeq.v:200-214) leaves and the
    instance's re-quarantine field DMiface.di_requar_r (DMiface.v:204-211).  It also discharges the three
    conjuncts the interface gained for H2 (layout_ok, img_cover and the stack outside the owned set), which is
    what that head change promised: they cost the instance nothing because the drain has them at Drain's entry
@@ -41,7 +43,7 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* Recycle's return address after the call of DoRecycle (DMdeq.ATDR, DMdeq.v:198). *)
+(* Recycle's return address after the call of DoRecycle (DMdeq.ATDR, DMdeq.v:199). *)
 Lemma ret_ok_3326c : YK0s.ret_ok (w64 0x345cc).
 Proof. vm_compute. reflexivity. Qed.
 

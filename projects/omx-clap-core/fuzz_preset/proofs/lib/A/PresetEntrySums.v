@@ -49,7 +49,7 @@ Local Ltac rooms :=
 
 (* ================================================================ a reading's live room *)
 
-(* the live room of one granted reading of a text of m bytes: the LIVE_pj_parse (PRH_FnPj.v:239-240)
+(* the live room of one granted reading of a text of m bytes: the LIVE_pj_parse (PRH_FnPj.v:253-254)
    with PjGrammar.G10's peak bound 224 m + 16384 and G7_4's call bound 2 m + 2 *)
 Definition LIVE_RD_BOUND (m : Z) : Z := 2 * (224 * m + 16384) + PresetReqAt.HEAD * (2 * m + 3).
 
@@ -120,9 +120,9 @@ Qed.
 
 (* ---------------------------------------------------------------- the sites, generic in CfParams *)
 
-(* check_no_overread: PRH_FnCheck.v:768 `blocks_bytes S + LIVE_check_no_overread x <= LIVE_MAX` (def :506), its
-   exact form Ent102CutsA.v:158 / Ent102GrantA.v:304, and the walk's argument (e_x E) (ecov_cno, Ent102CutsA.v:616;
-   Ent102L1A.v:449-450). The text has size <= 3 * 2 ^ 20 (:753), which is |x| <= MAXB. *)
+(* check_no_overread: PRH_FnCheck.v:768 `blocks_bytes S + LIVE_check_no_overread x <= LIVE_MAX` (def :523), its
+   exact form Ent102CutsA.v:160 / Ent102GrantA.v:304, and the walk's argument (e_x E) (ecov_cno, Ent102CutsA.v:618;
+   Ent102L1A.v:450-451). The text has size <= 3 * 2 ^ 20 (:753), which is |x| <= MAXB. *)
 Lemma live_cno_fits : forall x, Z.of_nat (length x) <= PresetReqAt.MAXB ->
   0 <= PRH_FnCheck.LIVE_check_no_overread x <= PresetLiveBytes.ENTRY_ROOM.
 Proof.
@@ -131,15 +131,15 @@ Proof.
 Qed.
 
 (* parse_noting: PRH_FnCheck.v:636 `blocks_bytes S + PRH_FnPj.LIVE_pj_parse tb <= LIVE_MAX`, its exact form
-   Ent102CutsA.v:206 / Ent102GrantA.v:196, the walk's argument (e_x E) (Ent102L2A.v:618, ecov_pno Ent102CutsA.v:618);
-   pj_parse: PRH_FnPj.v:630 `blocks_bytes S + LIVE_pj_parse tl <= LIVE_MAX` at tl = x (PRH_FnCheck.v:506, :512) *)
+   Ent102CutsA.v:208 / Ent102GrantA.v:196, the walk's argument (e_x E) (Ent102L2A.v:618, ecov_pno Ent102CutsA.v:620);
+   pj_parse: PRH_FnPj.v:630 `blocks_bytes S + LIVE_pj_parse tl <= LIVE_MAX` at tl = x (PRH_FnCheck.v:523, :512) *)
 Lemma live_pj_parse_fits : forall tl, Z.of_nat (length tl) <= PresetReqAt.MAXB ->
   0 <= PRH_FnPj.LIVE_pj_parse tl <= PresetLiveBytes.ENTRY_ROOM.
 Proof. intros tl HX. pose proof (live_pj_parse_lin tl) as B. unfold LIVE_RD_BOUND in B. rooms. lia. Qed.
 
 (* pj_parse at round_trip_text's read-back: serves pj_parse's own premise PRH_FnPj.v:630 `blocks_bytes S +
    LIVE_pj_parse tl <= LIVE_MAX` at tl := WriterValue.wdoc t p (the call round_trip_text makes). The same term is a
-   summand of the DEFINITION LIVE_round_trip_text (PRH_FnCheck.v:516-517), whose premise :1199 live_rtt_fits serves *)
+   summand of the DEFINITION LIVE_round_trip_text (PRH_FnCheck.v:533-534), whose premise :1199 live_rtt_fits serves *)
 Lemma live_pj_parse_wdoc_fits : forall x t p, Z.of_nat (length x) <= PresetReqAt.MAXB ->
   PRH_FnCheck.ck_read x = Some t ->
   0 <= PRH_FnPj.LIVE_pj_parse (WriterValue.wdoc t p) <= PresetLiveBytes.ENTRY_ROOM.
@@ -147,7 +147,7 @@ Proof. intros x t p HX Hr. pose proof (live_pj_parse_wdoc x t p Hr) as B. unfold
 
 (* pj_parse at the rewrite's read-back: serves pj_parse's own premise PRH_FnPj.v:630 at
    tl := WriterValue.wdoc (ck_crt_tree t) true (the call check_round_trip's rewrite makes). The same term is a summand
-   of the DEFINITION LIVE_check_round_trip (PRH_FnCheck.v:523-527). The copy's compact text is at most 36 bytes
+   of the DEFINITION LIVE_check_round_trip (PRH_FnCheck.v:540-544). The copy's compact text is at most 36 bytes
    longer (copy_len_false) *)
 Lemma live_pj_parse_crt_fits : forall x t, Z.of_nat (length x) <= PresetReqAt.MAXB ->
   PRH_FnCheck.ck_read x = Some t ->
@@ -171,14 +171,14 @@ Qed.
 
 (* check_as_written: PRH_FnCheck.v:855 `blocks_bytes S + LIVE_check_as_written size <= LIVE_MAX` (def :509),
    size = Z.of_nat (length x) <= 3 * 2 ^ 20 (:846); Ent102GrantA.v:263; the walk's argument (e_n E) (ecov_caw,
-   Ent102CutsA.v:624, with e_n E <= EC_NMAX) *)
+   Ent102CutsA.v:626, with e_n E <= EC_NMAX) *)
 Lemma live_caw_fits : forall size, 0 <= size <= PresetReqAt.MAXB ->
   0 <= PRH_FnCheck.LIVE_check_as_written size <= PresetLiveBytes.ENTRY_ROOM.
 Proof. intros size HX. unfold PRH_FnCheck.LIVE_check_as_written. rooms. lia. Qed.
 
 (* check_reject_clean_starved on the accepted tree: PRH_FnCheck.v:1110
    `blocks_bytes S + LIVE_check_reject_clean_starved tb t <= LIVE_MAX` (def :511-512) at tb = the input, t = its tree
-   (Ent102L5cA.v:376-377 `(e_x E) .. t`; ecov_crs1 Ent102CutsA.v:630) *)
+   (Ent102L5cA.v:376-377 `(e_x E) .. t`; ecov_crs1 Ent102CutsA.v:632) *)
 Lemma live_crcs_fits : forall x t, Z.of_nat (length x) <= PresetReqAt.MAXB -> PRH_FnCheck.ck_read x = Some t ->
   0 <= PRH_FnCheck.LIVE_check_reject_clean_starved x t <= PresetLiveBytes.ENTRY_ROOM.
 Proof.
@@ -192,7 +192,7 @@ Proof.
 Qed.
 
 (* the same text on the refused arm, at the tree it fixes there: Ent102L4A.v:670-671 `(e_x E) .. PjTree.JNull`
-   (ecov_crs0 Ent102CutsA.v:626) *)
+   (ecov_crs0 Ent102CutsA.v:537) *)
 Lemma live_crcs_null_fits : forall x, Z.of_nat (length x) <= PresetReqAt.MAXB ->
   0 <= PRH_FnCheck.LIVE_check_reject_clean_starved x PjTree.JNull <= PresetLiveBytes.ENTRY_ROOM.
 Proof.
@@ -243,8 +243,8 @@ Lemma live_tx_fits : 0 <= PRH_FnTx.LIVE_tx <= PresetLiveBytes.ENTRY_ROOM.
 Proof. assert (TX : PRH_FnTx.LIVE_tx = 1073741824) by reflexivity. rewrite TX. rooms. lia. Qed.
 
 (* tx_put / tx_string / tx_line / tx_value: PRH_FnTx.v:352 / :403 / :456 / :522
-   `blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX` (LIVE_tx :154), WHOLE: each text has iface_room_pos at entry
-   (:331 / :388 / :442 / :502) and cap0 >= 0 (prhtx_rec :181); no event is needed (entry_sum_pos) *)
+   `blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX` (LIVE_tx :166), WHOLE: each text has iface_room_pos at entry
+   (:331 / :388 / :442 / :502) and cap0 >= 0 (prhtx_rec :215); no event is needed (entry_sum_pos) *)
 Theorem tx_entry_sum :
   forall U (sm : list Z -> Z * Z) (x : list Z) (os : list (option nat * option nat * option nat))
          (i : nat) (H0 : list Z) (hist : list YG00.chunk) (S : astate) (cap0 : Z),
@@ -266,7 +266,7 @@ Lemma preset_head : @cf_head CP = PresetReqAt.HEAD.
 Proof. reflexivity. Qed.
 
 (* `preset` fixes cf_head = 16 and cf_malloc_max = 402653184 by reflexivity: true for int102's lib/A/CfParamsPreset.v
-   blob b60d0f63c926 (:94, cf_malloc_max = 2 ^ 28 + 2 ^ 27). If that value changes, rebuild the six proofs that use it:
+   blob b60d0f63c926 (:95, cf_malloc_max = 2 ^ 28 + 2 ^ 27). If that value changes, rebuild the six proofs that use it:
    alloc_req_fits, strdup_req_fits, live_parse_string_fits, live_grow_fits, live_pj_set_fits, live_pj_string_fits. *)
 Local Ltac preset := let HD := fresh "HD" in let CM := fresh "CM" in
   assert (HD : @cf_head CP = 16) by reflexivity; assert (CM : @cf_malloc_max CP = 402653184) by reflexivity;
@@ -283,7 +283,7 @@ Lemma strdup_req_fits : forall cs : list Z, Z.of_nat (length cs) + 1 + @cf_head 
   0 <= Z.of_nat (length cs) + 1 + @cf_head CP <= PresetLiveBytes.ENTRY_ROOM.
 Proof. intros cs H. preset. rooms. lia. Qed.
 
-(* parse_string: PRH_FnReader.v:549 `LIVE_parse_string Q < cf_malloc_max /\ blocks_bytes S + LIVE_parse_string Q <=
+(* parse_string: PRH_FnReader.v:381 `LIVE_parse_string Q < cf_malloc_max /\ blocks_bytes S + LIVE_parse_string Q <=
    LIVE_MAX` (def :356): the second conjunct from the first *)
 Lemma live_parse_string_fits : forall Q : nat, @PRH_FnReader.LIVE_parse_string CP Q < @cf_malloc_max CP ->
   0 <= @PRH_FnReader.LIVE_parse_string CP Q <= PresetLiveBytes.ENTRY_ROOM.

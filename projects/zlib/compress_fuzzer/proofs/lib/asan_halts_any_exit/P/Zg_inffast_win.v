@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemma FFM_split, which no proof uses, is taken out; comments are brought up
+   to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -124,13 +125,6 @@ Definition FFMs (me : mem) : Prop :=
   rw_cells psegs me (ff_sp X) (ff_frame_cells s sv)
   /\ isA me (ix_L X) s /\ isT me (ix_L X) s /\ izs me (ix_L X) c
   /\ icodes me (ix_L X) s /\ iwin me (ix_L X) s /\ iin me X /\ iarrs s /\ ilay_ok (ix_L X) s.
-
-Lemma FFM_split : forall f m, FFM X s c sv f m -> FFMs m /\ CPM X c (f_ob f) (f_out f) m.
-Proof.
-  intros f m (A & B & C & D & E & F & G & H & I & J & K). split; [| split; assumption].
-  split; [exact A|]. split; [exact B|]. split; [exact C|]. split; [exact D|]. split; [exact E|]. split; [exact F|].
-  split; [exact G|]. split; [exact J| exact K].
-Qed.
 
 Lemma FFMs_transport : forall me m', ix_ok X -> (is_window_blk s <> None -> ix_hasw X = true) ->
   FFMs me -> munch (ffW X) me m' -> wmono psegs me m' -> FFMs m'.

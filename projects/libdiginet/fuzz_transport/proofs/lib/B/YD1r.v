@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the call loop takes the float-state invariant P of lib/A/YD1w.v lib_site_x: each call of LLVMFuzzerTestOneInput may return at another float state fx' with P fx', and the loop goes on at fx'. calls_loop is split at the call into lib_call and after_call (the driver walk between two calls, stated at an arbitrary float state) and proved by induction over the calls left at every float state with P (ms_at, st_ok_ms_at). *)
 (* Modified by Theorem Labs, 2026-10: the program call's journal is at the harness's globals (lib/B/YD1w.v lib_post, ajournal_gx at G_HARNESS_B): after_call reads it as the donor's journal from a start memory memS that agrees with mem outside the hull [G_HARNESS_B_LO, G_HARNESS_B_HI) (lib/B/TransportDrvGB.v drv_journal_of_gx), and journal_regions_kept / lib_reseat take memS, that agreement and the kept regions' hull side condition (lib/B/YD2f.v L_mem_avoids_G). libreac/fuzz_pcap's G form (Reusable/YD1r.v:235-350, 677-704). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YD1r.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -23,6 +25,7 @@ Unset Lia Cache. Unset Nia Cache.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YD21 YD25 YD23 YD2h YD1w YD2f YD2b YD2g YD1s YD2c YD2d YD29 YD2e.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Definition RA_EMITC : Z := 0x811ac.
@@ -95,6 +98,8 @@ Lemma S_VPr_eq : S_VPr = mkSS RA_EMIT (sr_sets (ss_regs S_VP) ([(10%bv, SLit 2)]
 Proof. vm_compute. reflexivity. Qed.
 Lemma S_LR_eq : S_LR = mkSS RA_LLVMF (sr_sets (ss_regs S_L) ([(10%bv, SLit 0)] ++ junk_upd K_LR CLOB')) L_mem None (ss_facts S_L).
 Proof. vm_compute. reflexivity. Qed.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma rsFQ_eq : rsFQ = tl L_mem0 /\ ss_mem S_XM = WIN (-208) :: rsFQ /\ ss_mem S_FQr = WIN (-208) :: rsFQ /\ concat XM_pieces = CM_mem
 /\ tl (ss_mem S_FQ) = tl L_mem0 /\ tl (ss_mem S_VP) = tl L_mem0 /\ tl (ss_mem S_L2) = tl L_mem /\ ss_mem S_BR = ss_mem S_VP /\ ss_mem S_FQ = ss_mem S_VP
 /\ ss_mem S_LR = L_mem /\ ss_mem S_L = L_mem.

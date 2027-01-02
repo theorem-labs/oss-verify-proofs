@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/X_close.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 390 of its 418 lines of code are new or changed and 233 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -20,6 +22,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import D_rlkit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_dresetA Z_dresetA2 Z_dresetA3 Z_dresetA4.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateReset14.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -210,8 +213,7 @@ Proof. intros m L Y v H. exact H. Qed.
 Lemma dlens_set_matches : forall Y v, dlens Y -> dlens (set_matches Y v).
 Proof. intros Y v H. destruct H. constructor; assumption. Qed.
 
-(** 1.4: deflateReset's lm_init part also clears matches (0x866a4), so the reset's state is [set_matches (LM X) 0];
-    Z_dresetA4's [DST_LM] with that state *)
+(** 1.4: deflateReset's lm_init part also clears matches (0x866a4), so the reset's state is [set_matches (LM X) 0] *)
 Lemma DST_LM14 : forall (m2 m5 : mem) L X k1 k2 k3 k4 k5 hd0 hd1 hd2 hd3 hd4,
   DST haI bsegs m2 L X -> (forall x, lm_keep L x -> m5 (wa x) = m2 (wa x)) ->
   rw_cells bsegs m5 (dl_As L) (dsA_cells L (set_matches (LM X) 0) k1 k2 k3 k4 k5) ->

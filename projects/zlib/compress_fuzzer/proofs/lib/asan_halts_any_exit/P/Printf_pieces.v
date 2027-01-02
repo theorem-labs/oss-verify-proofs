@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths, names and numbers changed for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas impl_post_evt and implM_post_evt, which no proof uses, are taken out.
+   *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,20 +14,6 @@ Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
-
-Lemma impl_post_evt : forall segs {node R} (atn : node -> machine_state -> Prop) (t : itree node R) (Q Q' : R -> machine_state -> Prop) ms,
-  ITree.impl segs atn t Q ms -> (forall r ms', Q r ms' -> evt segs (Q' r) ms') -> ITree.impl segs atn t Q' ms.
-Proof.
-  intros segs node R atn t. induction t as [r|n k IH]; intros Q Q' ms H HQ; cbn in *.
-  - eapply evt_cut; [exact H|]. exact (HQ r).
-  - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp. eapply IH; [apply Hk | exact HQ].
-Qed.
-Lemma implM_post_evt : forall segs {St A} (c : M St A) s (Q Q' : A -> St -> machine_state -> Prop) ms,
-  Monad.implM segs c s Q ms -> (forall a s' ms', Q a s' ms' -> evt segs (Q' a s') ms') -> Monad.implM segs c s Q' ms.
-Proof.
-  intros segs St A c s Q Q' ms H HQ. unfold Monad.implM in *. eapply impl_post_evt; [exact H|].
-  intros [|[a s']] ms'; cbn; [intros _; apply evt_done; exact I | apply HQ].
-Qed.
 
 Section Outs.
   Variable segs : list Segment.
@@ -286,4 +274,3 @@ Proof. intros fmt s [<-|[<-|[<-|[<-|[]]]]]; vm_compute; reflexivity. Qed.
 
 Lemma fp_calls_too_big : fp_calls (Datatypes.length FMT_too_big) FMT_too_big [PA_u 67108864] = [].
 Proof. vm_compute. reflexivity. Qed.
-

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD25.v, with its module paths changed; checked unchanged against fuzz_preset asan-ubsan pin d663f82d7f48 (sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994), unstripped twin c90d4fa54d43: every address is a YImgCellsB name generated from that pin, and every other numeral is image-independent or equal in the old and new twins (measurement: a Theorem Labs lane ye2p/MEASURE.md and a Theorem Labs lane bprime/YE2p-YD25-check.md). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -183,11 +186,11 @@ Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -
    [rnd] is a Section VARIABLE rather than an existential: [eagree] compares an env against
    [EL] POINTWISE below [K_M1], and indices 1 and 2 of [YP08.E0] are now [z_argv]s anchored
    to [bv_unsigned (ed_top rnd)], so an existential would lose exactly the equalities the
-   consumers destructure ([YD22.v:64] uses [proj1 HE1] and [proj2 HE1] against its own [EL]).
+   consumers destructure ([YD22.v:65] uses [proj1 HE1] and [proj2 HE1] against its own [EL]).
    CONSEQUENCE for callers, measured by reading each call to its closing paren: every
    discharged argument list of a Section-f export that mentions [EL] gains ONE argument,
    [rnd], immediately after [p]; nothing else moves.  [eagree_6] (and [rd_cpy], its only
-   user, YD25.v:706) additionally gains [brk mbase] before [inp] and the four new
+   user, YD25.v:707) additionally gains [brk mbase] before [inp] and the four new
    hypotheses after [Hsp]. *)
 Hypothesis Hargv : in_argv inp = [a0; p].
 Hypothesis Hsp : valid_sp sp.
@@ -196,7 +199,7 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -207,7 +210,7 @@ Proof. intros E [HE _]. rewrite HE by (unfold K_M1; lia). reflexivity. Qed.
 Lemma eagree_6 : forall E, eagree E -> usp <= bv_unsigned (ew E 6).
 Proof.
 (* [z_rand] remains SP-anchored and uses the run's rseq flag. This unit's [YP08]
-   retains the full section prefix, including unused image arguments (YP08.v:481-496). *)
+   retains the full section prefix, including unused image arguments (its Section [t]). *)
 intros E [HE _]. rewrite HE by (unfold K_M1; lia).
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp))).
 assert (Hz : z_rand usp (kb_rseq (in_kernel inp)) (in_argv inp) (in_envp inp) + 16 < 2 ^ 63)
@@ -269,6 +272,8 @@ destruct (Z.eq_dec len 0) as [->|Hnz].
 - rewrite (Z.mod_small (2 ^ 64 - len)) by lia.
 replace (2 ^ 64 - len + cap) with ((cap - len) + 1 * 2 ^ 64) by lia. rewrite Z_mod_plus_full. apply Z.mod_small. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rd_to_RW : forall E (W : world tfibsegs) ms md len cap,
 eagree E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->
 bv_unsigned (ew E A_LEN) = len -> bv_unsigned (ew E A_CAP) = cap -> 0 <= len < cap -> cap <= 2 ^ 26 ->

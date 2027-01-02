@@ -1,7 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 52 of its 66 lines of code are new or changed and 52 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; AllocSlots and 21 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* segconf's calloc (musl mallocng; plain 0x16904) with no 4096-byte cap: the statements only.
    calloc_realizes_big / _cf: YO0d.calloc_realizes and knock's AllocCallocCf.calloc_realizes_cf without the
    ms_calloc premise (this frame fixes ms_calloc = None) and with the cap m * n <= CALLOC_BIG_CAP.
@@ -10,13 +10,12 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i YM06_cf YO0d_cf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract AllocSlots SlotAgree.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05 YM06_cf YO0d_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract SlotAgree.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocSlots.
 Import ListNotations.
 Local Open Scope Z_scope.
 

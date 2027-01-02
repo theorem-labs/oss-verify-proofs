@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1v.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build; the arms on the way to the program's calls (file_arm_tfa, rd0_file_tfa, hdr_tfa) carry stk_top, the start-up stack from the entry sp to the stack top present, with its frame lemmas, and frm0 (rounding mode 0, fcsr bits 5..7), the float fact the program contract asks for at every call. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD1v.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -73,7 +74,7 @@ Qed.
 Definition frm0 {fx : YK11.FPState} : Prop := Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : asyms.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn.  Every Prop below therefore carries the draw.
    Shape copied from the in-tree ported donor YL0p.v:39-45 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
@@ -85,8 +86,8 @@ Variable B : asyms.
    MEASURED: no prover of these Props consumes [entry_stack_fits] as a fact -- every [Hfit]
    there is either passed straight on to another Prop of this family or handed to
    [argv_str_fits'], whose premise at this revision is [bv_unsigned top <= kHighMemEnd]
-   (AD1v.v:77-78), not [entry_stack_fits].  Firing control for that zero: the same query
-   does fire on AD2i.v:264 and AD2i.v:754, two genuine direct consumptions, in a section
+   (AD1v.v:78-79), not [entry_stack_fits].  Firing control for that zero: the same query
+   does fire on AD2i.v:265 and AD2i.v:755, two genuine direct consumptions, in a section
    that is not one of these Props. *)
 #[local] Notation ELV sp rnd a0 p inp xw xd :=
 (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).

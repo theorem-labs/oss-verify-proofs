@@ -350,6 +350,3 @@ Proof. vm_compute. reflexivity. Qed.
 Example zr_l0d_control_empty :
   dec_stream (bytes_bits (zr_stored_body (zr_body_fuel []) [])) = Some [].
 Proof. vm_compute. reflexivity. Qed.
-
-Print Assumptions ZRepro_Emitter_l0_zlib_holds.
-Print Assumptions zr_body_decodes.

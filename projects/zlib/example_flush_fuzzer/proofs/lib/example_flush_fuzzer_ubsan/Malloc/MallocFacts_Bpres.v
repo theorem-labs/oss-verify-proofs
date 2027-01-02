@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma get_shadow_ext, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
@@ -105,8 +106,6 @@ Hypothesis ES : s_shadow st' = s_shadow st.
 
 Lemma meta_slot_ext g : meta_slot st g <-> meta_slot st' g.
 Proof. unfold meta_slot. rewrite EA. tauto. Qed.
-Lemma get_shadow_ext rid : get_shadow st' rid = get_shadow st rid.
-Proof. unfold get_shadow. rewrite ES. reflexivity. Qed.
 
 Hypothesis EL : forall x, m_next (get_meta_rec st' x) = m_next (get_meta_rec st x) /\ m_prev (get_meta_rec st' x) = m_prev (get_meta_rec st x).
 

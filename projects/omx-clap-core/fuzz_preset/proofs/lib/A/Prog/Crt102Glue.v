@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 580 of its 611 lines of code are new or changed and 747 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): the walk's live journal and every
    stretch statement sit at the world relation R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf, the relation of the text's
    post QF (fpostFbm is AFTER-FREE-ONLY, restated at wle' in PRH_Base.v's R FAMILIES block). crt_live_journal is
@@ -175,7 +177,7 @@ Section f.
 Context {B : asyms}.
 Context {ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop}.
 (* G1 (kb round): the journal from the entry at a wild-trace budget WS (YCbqG.v ajournal_xw; its last conjunct is
-   `incl (wild_part (as_universe B) (st_depot S')) (wild_part (as_universe B) (st_depot S) ++ WS)`, YCbqG.v:401). The unbudgeted ajournal_x is ajournal_xw at
+   `incl (wild_part (as_universe B) (st_depot S')) (wild_part (as_universe B) (st_depot S) ++ WS)`, YCbqG.v:403). The unbudgeted ajournal_x is ajournal_xw at
    WS = [], and no statement of this file names it any more.
    The re-hiding move: the journal is the engine's R form ajournal_xwR at
    R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (YCbqG.v; its fourth conjunct is `wle' SEGS RZ_cf W W'`, every other
@@ -296,7 +298,7 @@ Record crt_side (lyc : alayout) (Sc : astate) (Hpc : list Z) (Wc : world SEGS) (
    the room left): 0 at M, 32 between rtt1 and rtt2, 64 at U and W, 66 at L0, L3, C, X and J (THE BOUNDARIES'
    note). The room a later callee asks comes from the text's entry room by YCbqGwild.ajournal_xw_roomR (YCbqGwild.v:384) and
    wild_room_le (:186): `wild_room (as_universe B) [] (66 - kb) (st_depot Sc)`. At WS = [] the field is the unbudgeted journal at wle'
-   (ajournal_xR, YCbqG.v:426-430; its wle form is ajournal_x, :413-417), and a live state at kb is one at every larger budget. *)
+   (ajournal_xR, YCbqG.v:428-432; its wle form is ajournal_x, :415-419), and a live state at kb is one at every larger budget. *)
 Record crt_live (kb : nat) (lyc : alayout) (Sc : astate) (Hpc : list Z) (Wc : world SEGS) (memc : word -> option byte)
   (mdc : Model) (kj pos : Z) (Dx Lamc : list (Z * Z)) (peakc cntc ownc ranc : Z) : Prop := mk_crt_live {
   crt_live_journal : exists WS : list (list Z),
@@ -310,7 +312,7 @@ Record crt_live (kb : nat) (lyc : alayout) (Sc : astate) (Hpc : list Z) (Wc : wo
   crt_live_fspill : crt_spill Wc memc CRT_SP_F (frame_addr lyc CRT_CID pos);
   (* COPY'S SHADOW IS OPEN from H to Z: the prologue writes its seven shadow bytes (s2+0x1c .. +0x22) as 00 and
      nothing writes them again until the re-poison at +0x348, so every boundary has it. Two consumers:
-     round_trip_text's `ck_out_ok .. copy 56` at M, whose wdest_ok (PRH_Base.v:877-881) asks for both of these at
+     round_trip_text's `ck_out_ok .. copy 56` at M, whose wdest_ok (PRH_Base.v:1934-1938) asks for both of these at
      the call's memory (Crt102Entry's finding), and pj_free's prhPj_slot at &copy in the tail, whose 56-byte
      memset of the node is instrumented (Crt102Tail's finding). *)
   crt_live_copy_open : range_addressable (aview SEGS (w_H Wc) memc) SHADOW_OFF
@@ -795,7 +797,7 @@ Record crt_at_L0_B (fxk : YK11.FPState) (lyc : alayout) (Sc : astate) (Hpc : lis
    = 0, so `set` = 1 and `copy` holds the rewritten tree crt_tc over the blocks Dc it owns; O1's two flag tests fell
    through (g_own_ran_out = 0, fuzz_alloc_ran_out () = 0); s5 = 1 (+0x290); s10 = O1's auipc (+0x288), whose + 0x2d0
    is g_own_ran_out; the U spills; the count at pj_write's entry crt_cw cset; the room used so far (Crt102Model's
-   cm_live_write `b'` premise). WRITTEN in row T4 (lib/B/Prog/Crt102B_T4.v:215-236) and CHECKED
+   cm_live_write `b'` premise). WRITTEN in row T4 (lib/B/Prog/Crt102B_T4.v:217-238) and CHECKED
    conjunct by conjunct against the B' listing by row CRT-B-UGKO1 (which
    produces this state). Landed with exactly one substitution, `crt_dregsB` -> the frozen `crt_dregs_B` (the T4
    copies of the register snapshots are deleted by the unit owner's ruling: equal only by permutation); its local

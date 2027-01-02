@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0w.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name; ported input-owned launch and tail-end diagnostic bounds from reac-pw/fuzz_rate). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -43,6 +46,8 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem src0_open_failed : forall regs mem model (e : Z),
 0 < e < 4096 ->
 m_halted model = None -> m_vm_lazy model = [] ->
@@ -59,9 +64,9 @@ intros regs mem model e He Hh Hlz Hfd2 Hregs Hmem HG HR.
 unfold runs_main in HR; rewrite Hargv in HR.
 unfold diag, wr, ex, ch_stderr. rewrite msg_cannot_open_eq.
 assert (Hal : (2 <= length (in_argv inp))%nat) by (rewrite Hargv; cbn; lia).
-(* [YP08.layout_facts]'s fourth conjunct is now [z_rand + 16 <= z_strs] (YP08.v:757) and no
+(* [YP08.layout_facts]'s fourth conjunct is now [z_rand + 16 <= z_strs] (YP08.v:755) and no
    longer [< 2^63]; conjuncts 6 and 7 carry it on to [ztop <= SP_HI], and [SP_HI] is
-   0x800000000000 = 2^47 (YP08.v:311), so the [unfold] below still hands [lia] a literal
+   0x800000000000 = 2^47 (YP08.v:307), so the [unfold] below still hands [lia] a literal
    power-of-two ceiling for every atom in this proof. *)
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L.
 (* Donor YL0v.v:305-307 discharges the over-read ceiling from [STE] with [LF]/[ZAB]. *)

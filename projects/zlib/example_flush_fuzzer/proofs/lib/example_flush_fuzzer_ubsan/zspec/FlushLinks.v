@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; files that nothing here uses are no
+   longer loaded. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface FL4Inst.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
@@ -9,7 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
   InflateSync InflateSyncPost
   DeflateInvKeep RefDeflateRel RefDeflatePost RefDeflateHdr4 RefDeflateHdr5 DeflateInv DeflInvTally DeflInvFbo DeflInvCore DeflInvMain
   BoundArith BoundTfb BoundInv BoundSlow BoundCore BoundCall
-  HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallInfl HarnessFlush HarnessFlushFacts.
+  HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallInfl HarnessFlushFacts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec Require Import FlushStages FlushM FlushBound.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -53,8 +55,6 @@ Proof.
 Qed.
 Lemma skipn_repeat : forall {A} (x : A) n m, skipn n (repeat x m) = repeat x (m - n).
 Proof. intros A x n. induction n as [|n IH]; intros [|m]; cbn; try reflexivity. apply IH. Qed.
-Lemma firstn_repeat : forall {A} (x : A) n m, (n <= m)%nat -> firstn n (repeat x m) = repeat x n.
-Proof. intros A x n. induction n as [|n IH]; intros [|m] H; cbn; try reflexivity; [lia|]. rewrite IH by lia. reflexivity. Qed.
 Lemma Forall_firstn_ : forall {A} (P : A -> Prop) n l, Forall P l -> Forall P (firstn n l).
 Proof. intros A P n. induction n as [|n IH]; intros [|x l] H; cbn; [constructor|constructor|constructor|]. inversion H; subst. constructor; [assumption| apply IH; assumption]. Qed.
 Lemma Forall_skipn_ : forall {A} (P : A -> Prop) n l, Forall P l -> Forall P (skipn n l).
@@ -175,7 +175,6 @@ Section LINKS.
   Definition L_DTOT : Z := zs_total_out L_DZR2.
   Local Strategy expand [L_DZC1 L_DSV1 L_DX1 L_DRC1 L_DOUT1 L_DNOUT1 L_DNIN1 L_DZR1 L_LC1 L_B3 L_LC1' L_DZC2 L_DSV2 L_DX2 L_DRC2 L_DOUT2 L_DNOUT2 L_DZR2 L_LC2 L_DTOT].
 
-  Lemma L_n : 4 <= n <= 2 ^ 20. Proof. exact Hn. Qed.
   Lemma len_d : length d = Z.to_nat (zlength d). Proof. unfold zlength. lia. Qed.
   Lemma cl0_eq : fl_clen (zlength d) = cl0. Proof. unfold cl0. apply fl_clen_CLEN. lia. Qed.
   Lemma cl0_range : 126 <= cl0 < 2 ^ 22. Proof. rewrite <- cl0_eq. apply fl_clen_range. lia. Qed.
@@ -219,11 +218,6 @@ Section LINKS.
   Proof.
     unfold L_DX2, L_DRC2, fl_s2, fl_r2. rewrite L_DSV2_eq, fl_call2_core. change Z_FINISH with 4.
     destruct (deflate_core (fl_ds2 d) 4) as [s rc]. split; reflexivity.
-  Qed.
-
-  Theorem links_rc2 : L_DRC2 = Z_OK \/ L_DRC2 = Z_STREAM_END.
-  Proof.
-    destruct L_DX2_eq as [_ E]. replace L_DRC2 with (zr_rc (fl_r2 d)) by (rewrite <- E; reflexivity). apply flush2_zr_rc; [lia | exact Hb].
   Qed.
 
   Theorem links_st2 : ds_status L_DX2 = 113 \/ ds_status L_DX2 = 666.
@@ -271,8 +265,6 @@ Section LINKS.
     change (Z.to_nat 0) with 0%nat. rewrite firstn_O, app_nil_l.
     unfold L_LC1. rewrite Z.add_0_l, <- F1, <- F4, skipn_repeat. f_equal. f_equal. lia.
   Qed.
-  Lemma LC1_length : length L_LC1 = Z.to_nat cl0.
-  Proof. destruct compr1_list as [E L]. rewrite <- E, arr_to_list_len, L. reflexivity. Qed.
 
   Lemma compr1'_list : arr_to_list (fl_compr1' d) = L_LC1' /\ arr_len (fl_compr1' d) = cl0.
   Proof.
@@ -458,9 +450,4 @@ Section LINKS.
     destruct call3_post as [_ (_ & _ & _ & R & _)]. exact R.
   Qed.
 
-  Theorem links_rcs : In (zr_rc L_IR1) IRCS /\ In (zr_rc L_IR2) [Z_OK; Z_STREAM_ERROR; Z_BUF_ERROR; Z_DATA_ERROR] /\ In (zr_rc L_IR3) IRCS.
-  Proof.
-    destruct call1_post as [_ (_ & _ & _ & R1 & _)]. destruct sync_post as [_ (_ & _ & _ & R2 & _)]. destruct call3_post as [_ (_ & _ & _ & R3 & _)].
-    split; [exact R1 | split; [exact R2 | exact R3]].
-  Qed.
 End LINKS.

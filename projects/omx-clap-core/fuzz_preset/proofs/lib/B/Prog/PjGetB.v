@@ -14,6 +14,12 @@
    head carries lies below alloc_ceiling + 8 (a live block, the image band) and moves across the stores. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_drain_pro.v, with its module paths, module names and numbers changed; 1682 of its 1766 lines of code are new or changed and 1187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; of two reductions modulo 2^64 the inner one is taken away first, so that
+   lia is not tried on the outer one; slow calls of lia get only the facts that they need; lia and tauto get no
+   hypothesis where they need none; four commands that only wrote text are taken out; lia is not tried on goals of one
+   form that it never proves here. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d, unstripped twin c90d4fa54d43): the program walks of
    fuzz_preset's pj_get_str (34 words, entry pa_sigma AS_pj_get_str) and pj_get (112 words, entry pa_sigma AS_pj_get) over
    a Theorem Labs lane's whole-program listing lib/B/Listing_prog.v of the #102 pins (c97cc46b3e13 at the cut: the listing
@@ -96,7 +102,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import S1Ledg
 From Stdlib Require Import FunctionalExtensionality.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34 does the same): every SK below is explicit *)
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35 does the same): every SK below is explicit *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -106,6 +112,10 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- Z.of_nat _ = bv_unsigned _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* pj_get_str's offset in the listing (DERIVED: its slot times 4, PAImg_prog B_entry_pj_get_str) *)
 Definition AF_gsB : Z := 4 * Z.of_nat (B_prog_slot AS_pj_get_str).
 (* the shadow base atom (an extra env slot, 32) and the span the token engine checks it against *)
@@ -558,7 +568,8 @@ match goal with |- ?G => assert (TAIL2 : forall z (members : list (list Z * jv))
       cbn [gs_facts2B f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
       rewrite Usp2, Uz, F8, S08, unsigned_lit_small by (unfold SHADOW_OFF; lia).
       change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite Z.pow_0_r, Z.mod_1_r.
-      repeat match goal with |- _ /\ _ => split end; try exact I; lia. }
+      repeat match goal with |- _ /\ _ => split end; try exact I; (clear - C1 FS FS2 Hes Hsp47 Hal16 Hzr Hkc Hz8; lia).
+      }
   assert (SHOK2 : sh_ok SEGS GS_Bx2B [] EZ (mrestrict (w_H W2) mem2)) by constructor.
   (* the shadow checks of the member's loads: inside the kids block's user range *)
   assert (UB : U EZ GS_Bx2B = SHADOW_OFF)
@@ -984,7 +995,8 @@ Qed.
 (* the arithmetic of a refuted UBSan trap branch: drop each zcanon whose argument is in range, then split each test *)
 Ltac pgl_zc H :=
   repeat match type of H with context [zcanon ?x] =>
-    rewrite (zcanon_id x) in H by (unfold M64; repeat match goal with |- context [if ?c then _ else _] => destruct c end; lia)
+    lazymatch x with context [zcanon _] => fail | _ => idtac end; rewrite (zcanon_id x) in H by
+    (unfold M64; repeat match goal with |- context [if ?c then _ else _] => destruct c end; lia)
   end.
 Ltac pgl_ltb H := repeat match type of H with context [?a <? ?b] => destruct (Z.ltb_spec a b) end.
 (* a register at the loop head reached from the entry, in U form over the entry env *)
@@ -1172,16 +1184,16 @@ assert (HS : st_ok_pi SEGS VAL E ss_pgl
     all: eapply (chunk_ok_val SEGS _ _ _ _ 8 _ _);
       [ cbn [sv_denot]; lazymatch goal with |- context [ew _ ?q] =>
           let j0 := eval vm_compute in (q - 32)%nat in change q with (32 + j0)%nat end;
-        rewrite EX by (unfold A_TEXT; lia); cbn [nth map pg_saves snd]; rewrite Z.add_0_r;
-        rewrite ?unsigned_lit_small by lia; reflexivity
+        rewrite EX by (unfold A_TEXT; (clear; lia)); cbn [nth map pg_saves snd]; rewrite Z.add_0_r;
+        rewrite ?unsigned_lit_small by (clear - Hkd0 Hxi0; lia); reflexivity
       | change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64);
         first [ exact Hxi0 | exact Hkd0
               | lazymatch goal with |- 0 <= bv_unsigned ?b < _ => exact (bv_unsigned_in_range 64 b) end ]
-      | cbn; lia
+      | cbn; (clear; lia)
       | change (N.to_nat 8) with 8%nat;
         first [ rewrite Z.add_0_r; exact Hxi1 | exact Hkd1
               | lazymatch goal with |- val_mem _ _ (_ + ?off) _ (bv_unsigned (getr regs ?r)) =>
-                  apply (HFR (off, r)); cbn [pg_saves In]; tauto end ] ].
+                  apply (HFR (off, r)); cbn [pg_saves In]; (clear; tauto) end ] ].
   - apply pairwise_disjoint_of_extents. unfold pgl_stk, pgl_node, pgl_key, extent_of_region.
     cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite U2, U8, U25.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
@@ -1294,10 +1306,12 @@ lazymatch type of HSX with ?T -> _ => assert (HRKX : T) end.
 { cbn [ms_mem restrict]. rewrite EM3, EM2, EM1.
   repeat constructor; intros a Ha;
     cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val] in Ha;
-    rewrite ?ew_ewset_other in Ha by lia; rewrite ?U2, ?U8, ?U25 in Ha;
+    rewrite ?ew_ewset_other in Ha by (clear; lia); rewrite ?U2, ?U8, ?U25 in Ha;
     first [ lia
-          | apply (mbyte_of_aview SEGS); apply Hfr2; [lia|]; intros Hw;
-            first [ lia | destruct (HFT a ltac:(unfold pj_footR; left; lia)) as (_ & _ & Hw'); apply Hw'; lia ] ]. }
+          | apply (mbyte_of_aview SEGS); apply Hfr2; [(clear - H47 Htop Htop2 C1 Hes HspT Hsp' Ha Ho4096 Ho47 Hcn Hi
+          Hy4096 Hyc; lia)|]; intros Hw;
+            first [ lia | destruct (HFT a ltac:(unfold pj_footR; left; (clear - Ha; lia))) as (_ & _ & Hw'); apply Hw';
+            (clear - FS Hw; lia) ] ]. }
 specialize (HSX HRKX). clear HRKX. rewrite <- restrict_mkst_fx in HSX.
 remember (havoc (ewset E 512 w) 48 (map (getr regs2) CLOB)) as E1 eqn:HE1 in HSX.
 assert (HIM1 : img_env VAL A_LIM E1) by (rewrite HE1; apply img_env_havoc; [assumption | cbv; lia]).
@@ -1337,7 +1351,8 @@ psrr_branch_tok RUN BR HS SHOK PG_BspanB.
   { exfalso. rewrite branch_eq_U in Hc.
     repeat first [rewrite U_SAlu in Hc | rewrite U_SMd in Hc | rewrite U_SOff in Hc | rewrite U_SLit in Hc].
     cbn [zalu_raw zmd_raw] in Hc. rewrite ?ew_ewset_other in Hc by lia. rewrite ?OLD1 in Hc by lia.
-    rewrite ?U33, ?U21, ?Z.add_0_r in Hc. pgl_zc Hc. pgl_ltb Hc; cbn in Hc; try discriminate Hc; lia. }
+    rewrite ?U33, ?U21, ?Z.add_0_r in Hc. pgl_zc Hc. pgl_ltb Hc; cbn in Hc; try discriminate Hc;
+    (clear - Hk4096 H0 H; lia). }
   clear Hc. paj_run_tok_x_inv RUN HS HJ2 SHOK HPM PG_BspanB; [gs_awr0|].
   gs_memeq HF EM5. clear HF HG HFr.
   (* slot 93: bltu (kids + 56 i) kids, the pointer-overflow trap: refuted *)
@@ -1815,11 +1830,12 @@ psrr_branch_tok RUN BR HS SHOK PG_BspanB.
            lazymatch goal with |- val_mem _ _ (_ - 96 + ?off) _ (bv_unsigned (getr regs ?r)) =>
              let od := eval vm_compute in (off - 96) in
              let q := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
-             replace (spZ regs - 96 + off) with (spZ regs + od) by lia;
+             replace (spZ regs - 96 + off) with (spZ regs + od) by (clear; lia);
              apply (slot_of_region SEGS EL' _ (spZ regs) _ _ _ _ _ od (SOff q 0) (bv_unsigned (getr regs r)) RG);
-             [ subst EL'; rewrite ?ew_ewset_other by lia; exact Usp
+             [ subst EL'; rewrite ?ew_ewset_other by (clear; lia); exact Usp
              | cbn [In]; repeat first [left; reflexivity | right]
-             | subst EL'; cbn [sv_denot]; rewrite ?ew_ewset_other by lia; rewrite EL by (unfold A_TEXT; lia);
+             | subst EL'; cbn [sv_denot]; rewrite ?ew_ewset_other by (clear; lia); rewrite EL by
+             (unfold A_TEXT; (clear; lia));
                rewrite (ew_Ereg_nat regs _ q r) by reflexivity; rewrite Z.add_0_r; reflexivity
              | exact (bv_unsigned_in_range 64 _) ]
            end |]).
@@ -1987,10 +2003,6 @@ Theorem pj_get_str_holds_B_top :
 Proof. exact (pj_get_str_holds_B_K0 SK TB ARI PALibB.exvi_eh_laws PALibB.exvi_eh_palib ASC). Qed.
 End top.
 
-Print Assumptions pj_get_holds_B_K0.
-Print Assumptions pj_get_str_holds_B_K0.
-Print Assumptions pj_get_holds_B_top.
-Print Assumptions pj_get_str_holds_B_top.
 Set Printing All.
 Check pj_get_holds_B_K0.
 Check pj_get_str_holds_B_K0.

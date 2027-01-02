@@ -3,10 +3,11 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: WfP_cf_pop_add_prim proves WfP_cf's new field wfc_qsize (the queues do not change). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG06bcf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the CACHE PATH of malloc_cf:
    the errbuf report of the class-full arm, populate_cf, get_from_allocator_cf, cache_alloc_cf, and the
    step that pops the cached record into a new allocated chunk. cgif's YG06.v (populate_okx :326,
-   get_from_allocator_okx :441, pop_ok :611, cache_alloc_okx :645), YG06.v:239 (cls_ok_add_ko) and
+   get_from_allocator_okx :441, pop_ok :611, cache_alloc_okx :645), YG06.v:240 (cls_ok_add_ko) and
    YG02.v:309 (WfP_add_prim_chunk), restated over WfP_cf (YG01cf.v) and atok_cf (YGcfTok.v), on top of
    YG02cf.v / YG06cf.v.
    What differs from cgif:

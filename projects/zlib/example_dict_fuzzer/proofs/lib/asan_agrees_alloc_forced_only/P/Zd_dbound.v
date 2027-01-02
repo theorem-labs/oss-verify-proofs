@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
 (* Modified by Theorem Labs, 2026-12. Share the deflateBound calculation. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded. *)
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require DeflateLength.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -28,6 +29,7 @@ Lemma deflateStateCheck_status : forall s s', ds_status s = ds_status s' -> defl
 Proof. intros s s' E. unfold deflateStateCheck. rewrite E. reflexivity. Qed.
 
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ModelRel.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Definition wraplen_of (wrap ss : Z) : Z :=
   if Z.abs wrap =? 0 then 0 else if Z.abs wrap =? 1 then 6 + (if negb (ss =? 0) then 4 else 0) else 18.
 

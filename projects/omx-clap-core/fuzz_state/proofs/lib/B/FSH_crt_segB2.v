@@ -5,6 +5,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YN0j.v, with its module paths and module names changed; 548 of its 586 lines of code are new or changed and 260 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/FSH_crt_segC.v, with its module names and addresses changed; 1896 of its 1996 lines of code are new or changed and 486 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip 0x81b9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan-ubsan (image
    tfibsegs = lib/B/YB1v.v, the pinned fuzz_state.asan-ubsan sha256
    5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc008e51491f44c053d204): the B twin of the ASan walk of lib/B/FSH_Fn_crt.v
@@ -96,6 +100,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the FP-cover obligations of the three pj_set sites, BY PATH from a working branch
    lib/A/FSH_crt_segB.v:65-119 (text unchanged; the same text as lib/B/FSH_crt_segB.v's) ================= *)
 (* ================= the class-3 frame's objects (offsets from F; B's segment 6 stores the slots 0x38 := F + 0x20,
@@ -310,7 +316,7 @@ destruct (HFP a Hf) as [Hlt | [(b & n & Hbn & Hr) | Hp]]; [lia| |].
 Qed.
 End t.
 
-(* ================= pj_set's `rd_sum Dold0 <= live` at the three sites (FSH_Fn_reader.v:549, Dold0 = kids_blk kids cap
+(* ================= pj_set's `rd_sum Dold0 <= live` at the three sites (FSH_Fn_reader.v:552, Dold0 = kids_blk kids cap
    ++ keys_blk 6 keys cap) from the EXACT live equation the boundary invariants carry (FSH_crt_base.crt_INV_821ac's
    `live = c_live cx + enc_size len + dec_size tb2 + rd_sum (Ddoc ++ Dst)`; the inner invariants of this lane carry the
    same equation with v's blocks Dv appended), through FSH_crt_site.crt_dold0_le (this lane's text, moved there). *)
@@ -2246,5 +2252,3 @@ apply (crt_seg_call SK B 0x82288 0x83e58 0x82298 crtB2_c14 (crt_INV_8212c B) (cr
 - exact H14.
 Qed.
 End from.
-
-Print Assumptions crtB2_from_8212c.

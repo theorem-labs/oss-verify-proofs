@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for libdiginet/fuzz_transport image B (asan-ubsan) by gen_ad1k.py (frozen 2a6885e5c27f, start-up tool set) from fuzz_transport.asan-ubsan, the regions of its generated lib/B/YD2j.v and the owned statics of its generated lib/B/YF0m.v; the donor lib/YD1k.v gives the text only *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: le_num decides each comparison of two numbers in the list of chunks by one
+   vm_compute, not by cbn and lia. *)
+(* Modified by Theorem Labs, 2026-12: row is one tactic for the steps that end each row of the list of chunks. *)
 (* Read from: fuzz_transport.asan-ubsan (libdiginet/fuzz_transport asan-ubsan) sha256 41113a03c82fde8282db830ab5f4fbe376e392a38d22670b8cb8c9f02969ece4; unstripped twin sha256 e217cb0a84f1e1810805155304b281a259ef83a85f50efcf0c65b40697bfa4dc *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -233,6 +236,10 @@ intros ly S W mem md p n HAR Hp Hn Hn0. split.
 - intros x Hx. apply (zero_shadow_range _ SHADOW_OFF 0x10000 (0x20fc0 - 0x10000) eq_refl eq_refl (rodata_zero_shadow ly S W mem md HAR) x). lia.
 - intros s Hs. rewrite (rodata_hull_zero ly S W mem md p n HAR Hp Hn Hn0 s Hs). discriminate.
 Qed.
+(* a <= b for two numbers; fails at once when it is false *)
+Local Ltac le_num := vm_compute; let H := fresh in intro H; discriminate H.
+(* one row of the list below: c is CH for a region and its chunk, and row proves the five premises of CH *)
+Local Ltac row c := apply c; [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto].
 Lemma ro_img_of_IMG : forall E m, mem_ok tfibsegs E m IMG_REGIONS -> ro_img m.
 Proof.
 intros E m HM E'. unfold img_ro_region.
@@ -248,34 +255,34 @@ revert Hcb. rewrite Hb. cbn [base_val YP09.c_off YP09.c_val cbyte]. rewrite !Z.a
 intros ->. exists b. split; reflexivity. }
 unfold img_ro_chunks, IMG_RO_HI.
 repeat (apply Forall_cons;
-[ first [ apply (CH R_A1a 65536 744); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1b 66288 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1c 66320 32); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1d 66360 16); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1e 66384 104); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1f 66504 8); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1g 66520 104); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1h 66688 192); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1i 66944 51400); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1j 118365 16019); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1k 134388 716); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1l 135136 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1m 135168 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1n 135200 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1o 135232 3); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1p 135264 9); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1q 135296 9); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1r 135328 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1s 135360 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1t 135392 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1u 135424 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1v 135456 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1w 135488 38); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1x 135552 41); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1y 135616 9); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1z 135648 1412); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1aa 137064 96); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ab 137162 530486); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia] ] |]).
+[ first [ row (CH R_A1a 65536 744)
+| row (CH R_A1b 66288 24)
+| row (CH R_A1c 66320 32)
+| row (CH R_A1d 66360 16)
+| row (CH R_A1e 66384 104)
+| row (CH R_A1f 66504 8)
+| row (CH R_A1g 66520 104)
+| row (CH R_A1h 66688 192)
+| row (CH R_A1i 66944 51400)
+| row (CH R_A1j 118365 16019)
+| row (CH R_A1k 134388 716)
+| row (CH R_A1l 135136 6)
+| row (CH R_A1m 135168 6)
+| row (CH R_A1n 135200 6)
+| row (CH R_A1o 135232 3)
+| row (CH R_A1p 135264 9)
+| row (CH R_A1q 135296 9)
+| row (CH R_A1r 135328 7)
+| row (CH R_A1s 135360 6)
+| row (CH R_A1t 135392 6)
+| row (CH R_A1u 135424 6)
+| row (CH R_A1v 135456 6)
+| row (CH R_A1w 135488 38)
+| row (CH R_A1x 135552 41)
+| row (CH R_A1y 135616 9)
+| row (CH R_A1z 135648 1412)
+| row (CH R_A1aa 137064 96)
+| row (CH R_A1ab 137162 530486) ] |]).
 apply Forall_nil.
 Qed.
 Lemma mconsts_of_IMG : forall E W mem, mem_ok tfibsegs E (mrestrict (w_H W) mem) IMG_REGIONS -> mconsts_view W mem.

@@ -12,6 +12,9 @@
    over the inline checks #1..#4 to 0x86ef8; there the registers and the regions' fields give cr_mid and cr_regs_at. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 375 of its 436 lines of code are new or changed and 466 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactic mfdj is given again here, so that each goal gets only the facts that it
+   needs, and one more lia gets five facts. *)
 (* S_MF_ENTRY, part 2: m_file's walk on fuzz_segconf.asan (image A, m_file at 0x85ebc) from the entry to the inner
    cut ENT_LBL at the label test 0x85ff4 (m_file_s_entry_c.v), lemma mf_entry_walk. From the entry seed
    (m_file_s_entry_1.v, mf_entry_seed): the prologue run 0x85ebc-0x85f2c, whose `beqz` on the use-after-return
@@ -108,6 +111,19 @@ Let HBgot := pal_got_shadow B TL. Let HBcell := pal_cell B TL.
 (* ===================================== the walk ===================================== *)
 (* 0x85ebc .. 0x85f30: the prologue's stores, the realignment, the two GOT loads and the option cell's `beqz`
    (the cell is AR's constant 1, so the executor drops the real-stack fallback), to the frame request. *)
+(* mfdj of m_file_s_entry_1, but each goal gets only the facts that it needs: lia takes all their disjunctions apart *)
+Local Ltac mfdj h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 :=
+  lazymatch goal with |- all_disjoint ?Ey ?ry ?rsy =>
+    let rs2 := eval vm_compute in rsy in change (all_disjoint Ey ry rs2) end;
+  cbn [all_disjoint]; unfold extent_disjoint;
+  cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val];
+  repeat match goal with U : bv_unsigned (ew ?Ey ?n) = _ |- context [bv_unsigned (ew ?Ey ?n)] => rewrite U end;
+  clear - h1 h2 h3 h4 h5 h6 h7 h8 h9 h10;
+  unfold mf_nam, seg_spec.MC_GEN, seg_spec.SEG_M_SIZE, mf_s1, SB, SHADOW_OFF in *;
+  repeat split; first [ clear - h1 h2 h5; lia | clear - h4 h5 h6; lia | clear - h1 h3 h5 h9; lia | lia ].
+
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mf_entry_walk : forall (fx0 : YK11.FPState), ENT_LBL_F B -> MF_ENTRY_stmt (fx := fx0) B.
 Proof.
 intros fx0 LBL v CX HFRM.
@@ -329,7 +345,7 @@ assert (ZOw : 65536 <= VAL (A_OBJ 0) /\ VAL (A_OBJ 0) + 8 <= 6295552 /\
 assert (ZFw : 4096 <= F /\ F + 128 <= alloc_ceiling /\ F mod 32 = 0 /\
               F = 32 * (F / 32) /\ F / 8 = 4 * (F / 32) /\
               mf_nam (F + 128 <= 2147446784 \/ 17594333495296 <= F))
-  by (unfold mf_nam, kLowShadowBeg, kHighMemBeg in *; lia).
+  by (clear - HFb HFal HFq HFd8 HFapp; unfold mf_nam, kLowShadowBeg, kHighMemBeg in *; lia).
 pose proof (palf_sep B TLF) as Hsepw. cbn [zseps zseps_from fst snd] in Hsepw.
 lazymatch type of Hsepw with ?T => change (mf_nam T) in Hsepw end.
 assert (ZFi : mf_nam (F + 128 <= 65536 \/ 6295552 <= F)) by (unfold mf_nam, off_img, kImgEnd in *; lia).

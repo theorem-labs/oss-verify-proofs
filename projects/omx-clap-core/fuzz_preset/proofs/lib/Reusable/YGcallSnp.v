@@ -4,6 +4,9 @@
    journal at a reflexive and transitive world relation R (binders first; the call keeps the world, so no law of R is
    read); aj_snprintf_at_xrom keeps its statement and is the instance at wle. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the snprintf RUNTIME ROW and its CALL-SITE RULE, GENERIC over the allocator invariant ARx
    of YCbqG.v (Section Variables segs B PST ARx rlo rhi), beside YGcallMx.v's strcmp / strlen rows. No allocator
    instance, no image class, no address and no ledger is named here. TEXT FOR ANNOUNCEMENT (a Theorem Labs lane, owner ruling
@@ -14,7 +17,7 @@
    1. THE TEXT asnprintf_realizes_xrom rlo rhi FF K gc gv img_lo img_hi cr pc = a Theorem Labs lane's shared snprintf top over
       ecall_pre_x: FMsnprintfSharedCf.v:32-67 sh_asnprintf_realizes_cf (
       here by path; header line 1) with
-      - ecall_pre_cf segs B -> ecall_pre_x segs B ARx (FCiface.v:43-49; = ecall_pre_cf at ARx := ARcf segs B),
+      - ecall_pre_cf segs B -> ecall_pre_x segs B ARx (FCiface.v:44-50; = ecall_pre_cf at ARx := ARcf segs B),
       - ARcf segs B -> ARx in the post, the ghost set Hp threaded UNCHANGED (snprintf allocates nothing and moves no
         poison window: a Theorem Labs lane's measurement, the internal file preset-snprintf-U.md sections 3.2 and 4),
       - the per-call rom_view -> arodata_okP segs rlo rhi B (aview segs (w_H W) mem): the _xro form of
@@ -24,7 +27,7 @@
         conjunct (the m-form; YGcallMxmn.v's convention, over YAkMemnorm, not YAjMemnorm).
       Everything else is the shared top's text as it stands: the destination's amem_range d (w + 8) (a Theorem Labs lane,
       "the destination's 8-byte slack": musl vfprintf's pf_rng asks app_mem (D + i + 7)), the format
-      family FF (preset: a8's FF_preset, pieces literal / %c / %04x, CfSnprintfPreset.v:34-42), the stack window K,
+      family FF (preset: a8's FF_preset, pieces literal / %c / %04x, CfSnprintfPreset.v:35-43), the stack window K,
       the stack-protector cells gc -> gv -> cval, the image range [img_lo, img_hi) the destination avoids, the
       read-only ranges cr (consts_view), the argument words va_words (a3..a7, then xs on the caller's stack), the
       written part w = sn_len (n - 1) T, the entry rounding mode 0. The post: the float state fx' keeps every f
@@ -41,13 +44,13 @@
       The leaf is LiaTwx2-free but NOT override-free (a Theorem Labs lane's measured probe, 2026-10-29: `Print Ltac lia` after
       Requiring the leaf alone prints the YM05 / YM03 body, "Redefined by: YM05 YM03"), and this file already carries
       that override, so the leaf buys one home only, not a stock lia.
-   2. THE RULE aj_snprintf_at_xrom (Section l): aj_strcmp_at_x's derivation (YGcallMx.v:507-567) at this text. The call's
-      ecall_pre_x is proved inline from the journal as YCbq.v:1913 ecall_pre_at proves cgif's; the destination's
-      dest_ok from awr_byte (awr_byte_present_x, YGcallMx.v:194) and the window disjointness; the journal is kept at the
-      call's state by ajournal_x_after_write (YCbqG.v:394) over the destination and the window K, with the float
-      state existential as in apost_base_xF (YCbqG.v:225-232). The keep is the LAST conclusion conjunct in
+   2. THE RULE aj_snprintf_at_xrom (Section l): aj_strcmp_at_x's derivation (YGcallMx.v:509-569) at this text. The call's
+      ecall_pre_x is proved inline from the journal as YCbq.v:1930 ecall_pre_at proves cgif's; the destination's
+      dest_ok from awr_byte (awr_byte_present_x, YGcallMx.v:240) and the window disjointness; the journal is kept at the
+      call's state by ajournal_x_after_write (YCbqG.v:1085) over the destination and the window K, with the float
+      state existential as in apost_base_xF (YCbqG.v:671-678). The keep is the LAST conclusion conjunct in
       IMPLICATION form (YAkMemnorm.memnorm segs memT -> YAkMemnorm.memnorm segs mem2), with no memnorm premise.
-   3. asnprintf_realizes_xrom_conj (Section cj): YGcallMx.v:575-613's shape (a text at ARx holds at ARx /\ P).
+   3. asnprintf_realizes_xrom_conj (Section cj): YGcallMx.v:577-615's shape (a text at ARx holds at ARx /\ P).
 
    This file's Require closure holds no lib/Lib file and no LiaTwx2 `Ltac lia ::=` (it Requires neither PRH_Base, nor
    YAjMemnorm, nor any lib/Lib file; lib/Spec/PresetRodata.v Requires only Stdlib, BvBase / MemImageType and YK11 /
@@ -278,7 +281,7 @@ split; [exact HP|]. split; [exact Hres|]. split; [exact Hbytes|]. split; [exact 
 split; [exact Hpres2 | exact Hmn].
 Qed.
 
-(* aj_strcmp_at_x's shape (YGcallMx.v:507) at the snprintf text: a0 = d (the destination, every written byte one the
+(* aj_strcmp_at_x's shape (YGcallMx.v:509) at the snprintf text: a0 = d (the destination, every written byte one the
    journal may write), a1 = n, a2 = f (the format, with the argument words ws), the call's stack window K inside the
    journal's budget; the call returns a0 = |T| with the destination holding sn_bytes (n - 1) T, keeps the journal at
    the call's state, writes only the destination and its window K, leaves a float state fx' that keeps every f
@@ -325,7 +328,7 @@ End l.
 End snp.
 
 (* ---------------------------------------------------------------------------- *)
-(* 3. The text at ARx holds at ARx /\ P for any P on (ly, S): the call keeps ly and S (YGcallMx.v:572-613's shape).  *)
+(* 3. The text at ARx holds at ARx /\ P for any P on (ly, S): the call keeps ly and S (YGcallMx.v:574-615's shape).  *)
 Section cj. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable B : asyms.

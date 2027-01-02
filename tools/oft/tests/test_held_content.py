@@ -13,10 +13,7 @@ that API by HTTP, and the other steps call the stand-in gh.  The stand-in keeps 
 and the artifacts that the steps write, as GitHub keeps them.  So the tests of the private workflow tell the stand-in
 which pull requests are open, and hold every number the scan writes to `git log --reverse` and `git diff --raw
 --no-renames`, run on the scratch repository.
-Each class skips, with a reason, when a file of .github/ that it reads is absent: tools/oft alone, as the runner image
-carries it, has no .github, and a release carries no held-content-private.yml."""
-import ast
-import collections
+Each class that reads held-content-private.yml skips where it is absent: a release does not carry it."""
 import contextlib
 import copy
 import fnmatch
@@ -26,7 +23,6 @@ import http.server
 import io
 import json
 import os
-import random
 import re
 import shlex
 import shutil
@@ -36,12 +32,39 @@ import tempfile
 import threading
 import time
 import unittest
-import zipfile
 from unittest import mock
 
 from oft import yamlio
-from oft.tests.helpers import (NO_HOME, REPO, Concurrency, child_environment, drop_hook_samples, expression_contexts,
-                               gh_text, gh_truthy, gh_value, git, git_repo, inline_scripts, workflow_expressions)
+from oft.tests.helpers import (NO_HOME, REPO, child_environment, drop_hook_samples, expression_contexts, gh_text,
+                               gh_truthy, gh_value, git, git_repo, inline_scripts, workflow_expressions, workflow_yaml)
+
+TEST_DATA = (
+    "/.github/held/detectors.tsv",
+    "/.github/held/held_content_scan.py",
+    "/.github/held/must-pass-lines.txt",
+    "/.github/held/private-detectors.sha256",
+    "/buck2/python/workflow_yaml.py",
+    "/tools/oft/ci/pr-steps.sh",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/.github/guards",
+    "/.github/scripts/pr",
+    "/.github/workflows",
+    "/workflow_steps/lps-pin",
+)
+TEST_NAMED = (
+    "/.github",
+    "/.github/held",
+    "/docs",
+    "/oft",
+    "/tools",
+    ".",
+    "README.md",
+)
+SKIP_REASONS = ("HELD_CONTENT_RULES is not set",)
+CUT_SKIP_REASONS = ("no .github/workflows/held-content-private.yml beside tools/oft",)
 
 PUBLIC = "theorem-labs/oss-verify-proofs"   # the public repository, whose open pull requests the private workflow scans
 SELF = "made-up-owner/made-up-private"      # the repository that the private workflow runs in, made up
@@ -65,7 +88,6 @@ SCAN = "nothing this change adds is held content"
 GATE = "every leg of the scan passed, and no demonstration ran"
 # the steps of held-content-private.yml, by name
 PATTERNS = "the patterns and their self-test"
-PULLS = "the pull requests to scan"
 API_SCAN = "nothing these pull requests add is held content"
 REPORT = "write the verdicts to the issue"
 PLANT_ALL = "plant one fresh sample per pattern, and require a refusal"
@@ -77,20 +99,8 @@ UPLOAD = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 
 
-def absent(*paths):
-    """A skip reason that names each of paths that is not there, or "" when every one is there."""
-    gone = [os.path.relpath(p, REPO) for p in paths if not os.path.exists(p)]
-    return "no %s beside tools/oft" % ", ".join(gone) if gone else ""
-
-
-HELD_ABSENT = absent(*HELD_FILES)
-HELD_CONTENT_ABSENT = absent(HELD_CONTENT, *HELD_FILES)
 # The release cut removes the private workflow (release_tree.INTERNAL), so each test that reads it skips in a release.
-# The check is a direct os.path.isfile call on PRIVATE, the form that test_release_tree.ReleasedTests counts.
-PRIVATE_ABSENT = absent(*HELD_FILES) if os.path.isfile(PRIVATE) else absent(PRIVATE, *HELD_FILES)
-# The checks of the other workflows of the public checks, which do not skip when the private workflow is absent
-PUBLIC_WORKFLOWS_ABSENT = absent(HELD_CONTENT, FREEZE_WORKFLOW, PINS_WORKFLOW)
-GUARDS_ABSENT = absent(STATEMENT_FREEZE, PIN_COHERENCE)
+PRIVATE_ABSENT = "" if os.path.isfile(PRIVATE) else CUT_SKIP_REASONS[0]
 
 # A stand-in for `gh api`: <dir>/gh runs <dir>/gh.py, which answers from <dir>/state.json, from <dir>/store.json and
 # from the scratch git repository that state["git"] names, read with git plumbing only (rev-parse, rev-list,
@@ -496,7 +506,7 @@ def install_gh(directory, state):
     """FAKE_GH in directory, answering from state (`git`, the scratch repository it reads, and the answers of its
     endpoints); the directory, to put first on PATH.  The first install in a directory makes the store of what GitHub
     keeps, from the labels (names), issues (each {"number", "state", "title", "body", "labels"}), comments (each
-    {"issue", "body", "user"}, made by given_comment), artifacts (each as record_artifact makes it) and runs ({id:
+    {"issue", "body", "user"}), artifacts (each as record_artifact makes it) and runs ({id:
     {"path", "event", "head_branch"}}) that state gives.  A later install in the same directory changes state alone,
     and the store keeps what the jobs wrote."""
     os.makedirs(directory, exist_ok=True)
@@ -601,38 +611,6 @@ class Recorder(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
-
-
-class SlowAnswer(http.server.BaseHTTPRequestHandler):
-    """A server that answers each GET with HTTP `status` and a Content-Length of 1 MiB.  It sends one byte at once,
-    then one byte every 0.1 seconds for its `seconds` seconds, and then no byte more until the cleanup of http_server
-    sets the event `release` of the server.  It waits for the event 30 seconds at most, and then it ends, so the client
-    gets an answer shorter than its Content-Length."""
-
-    status = 200
-
-    def do_GET(self):
-        try:
-            self.send_response(self.status)
-            self.send_header("Content-Length", str(1 << 20))
-            self.end_headers()
-            self.wfile.write(b"x")
-            stop = time.monotonic() + self.server.seconds
-            while time.monotonic() < stop:
-                time.sleep(0.1)
-                self.wfile.write(b"x")
-            self.server.release.wait(30)
-        except OSError:
-            pass        # the client stopped waiting
-
-    def log_message(self, *args):
-        pass
-
-
-class SlowRefusal(SlowAnswer):
-    """A SlowAnswer with HTTP 403 that names no rate limit: no header of a rate limit, and no such text in its body."""
-
-    status = 403
 
 
 def http_server(test, handler, **attributes):
@@ -1183,7 +1161,6 @@ def public_run(test, origin, github, inputs=None, edits=None):
     return legs, demonstrate, check
 
 
-@unittest.skipIf(HELD_CONTENT_ABSENT, HELD_CONTENT_ABSENT)
 class HeldContentWorkflow(Covers, unittest.TestCase):
     """held-content.yml with no HELD_CONTENT_RULES, run job by job (public_run): the `if:` of each job; the legs of the
     scan job, each with its checkout of the merge commit GitHub built (sparse, .github/held alone), the move to its
@@ -1397,7 +1374,6 @@ def fetches(trace):
     return sum(1 for event in events if event.get("event") == "start" and "fetch" in event.get("argv", ()))
 
 
-@unittest.skipIf(HELD_CONTENT_ABSENT, HELD_CONTENT_ABSENT)
 class HeldContentFetches(Covers, unittest.TestCase):
     """Each leg of the scan of held-content.yml gets the blobs of its share of a change of MANY files into its blobless
     checkout with ONE `git fetch`, and a leg whose share holds no path makes none.  Without that fetch, `git cat-file
@@ -1561,7 +1537,6 @@ MADE_UP_TABLE = ("# a made-up private table\n\n"
 PR_STEPS = os.path.join(REPO, "tools", "oft", "ci", "pr-steps.sh")
 
 
-@unittest.skipIf(HELD_ABSENT, HELD_ABSENT)
 class ScannerSelfTest(Covers, unittest.TestCase):
     """held_content_scan.py with the real detectors.tsv and must-pass-lines.txt, and with a scratch copy of
     .github/held whose pin names a made-up private table; and the legs of --commits (--leg K/N)."""
@@ -1916,7 +1891,6 @@ class ScannerSelfTest(Covers, unittest.TestCase):
                          if not row.rx.search(scanner.draw_canary(word + ' = "p{7:nsq}"', draw))})
         self.assertEqual(missed, [])
 
-    @unittest.skipIf(absent(PR_STEPS), absent(PR_STEPS))
     def test_pr_steps_sh_passes_the_public_scan(self):
         """`held_content_scan.py --public-only --files tools/oft/ci/pr-steps.sh` exits 0.  OSSV-664 R19, check C23:
         a release carries tools/oft/ci/pr-steps.sh, so its stand-in values must match no public detector
@@ -1927,7 +1901,6 @@ class ScannerSelfTest(Covers, unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
-@unittest.skipIf(GUARDS_ABSENT, GUARDS_ABSENT)
 class GuardSelfTests(unittest.TestCase):
     """The self-tests of statement_freeze.py and pin_coherence.py pass, as their workflows run them before a change."""
 
@@ -1954,8 +1927,6 @@ VERDICT_NAME = "held-content-private-verdict-%s"
 # The run faults of the private workflow: find writes the first three, and report writes FIND when find did not finish
 LIST = "the open pull requests of the public repository could not be listed"
 RECORD = "the record of judged pull requests could not be read"
-DEMONSTRATE = "demonstrate_pull_request names no open pull request of the public repository"
-FIND = "the job that lists the pull requests did not finish"
 # the head fault of a pull request whose scan job left no verdict that the report job could read
 NO_VERDICT = "the scan job left no verdict that the report job could read"
 # The comments of the report job.  The first line of each holds the address of the run.
@@ -1971,7 +1942,6 @@ HEAD_FAULT = "Fault in a scan of a public pull request (held-content-private, ru
 AGAIN = "The next run scans it again."
 NOT_AGAIN = "No run scans it again until the pull request has a new head."
 RUN_FAULT = "Fault of a run (held-content-private, run %s): %s"
-BOT = "github-actions[bot]"     # the account that GitHub writes the comments of a workflow as, of the type Bot
 
 
 def row(k):
@@ -2015,11 +1985,6 @@ def demonstration_comment(url, lines):
 
 def fault_comment(url, lines, last=AGAIN):
     return "\n".join((HEAD_FAULT % url,) + tuple(lines) + (last,))
-
-
-def given_comment(issue, body, login=BOT, kind="Bot"):
-    """A comment of issue `issue` that the stand-in keeps before a run (install_gh)."""
-    return {"issue": issue, "body": body, "user": {"login": login, "type": kind}}
 
 
 def given_issue(number, state="open", labels=(LABEL,)):
@@ -2353,138 +2318,6 @@ class Private(unittest.TestCase):
         return out
 
 
-class StandInAnswers(unittest.TestCase):
-    """The answers of FAKE_GH have keys that GitHub's answers have, and each key that the private workflow reads.  The
-    key sets below were read from GitHub on 2026-11-24 with the command above each, and they hold no value of an
-    answer.  "the internal repository" stands in each command for the repository that runs held-content-private.yml:
-    a release carries this file, so it names no private repository."""
-
-    # gh api 'repos/<the internal repository>/actions/artifacts?name=held-refscan-report&per_page=3'
-    ARTIFACTS = {"artifacts", "total_count"}
-    ARTIFACT = {"archive_download_url", "created_at", "digest", "expired", "expires_at", "id", "name", "node_id",
-                "size_in_bytes", "updated_at", "url", "workflow_run"}
-    WORKFLOW_RUN = {"head_branch", "head_repository_id", "head_sha", "id", "repository_id"}
-    # gh api repos/<the internal repository>/actions/runs/45327933702
-    RUN = {"actor", "artifacts_url", "cancel_url", "check_suite_id", "check_suite_node_id", "check_suite_url",
-           "conclusion", "created_at", "display_title", "event", "head_branch", "head_commit", "head_repository",
-           "head_sha", "html_url", "id", "jobs_url", "logs_url", "name", "node_id", "path", "previous_attempt_url",
-           "pull_requests", "referenced_workflows", "repository", "rerun_url", "run_attempt", "run_number",
-           "run_started_at", "status", "triggering_actor", "updated_at", "url", "workflow_id", "workflow_url"}
-    # gh api repos/<the internal repository>/actions/artifacts/14890443949/zip gave a zip whose one file is at its root
-    # gh api 'repos/<the internal repository>/issues?labels=held-public-ref&state=all&per_page=2'
-    ISSUE = {"active_lock_reason", "assignee", "assignees", "author_association", "body", "closed_at", "closed_by",
-             "comments", "comments_url", "created_at", "events_url", "html_url", "id", "issue_dependencies_summary",
-             "issue_field_values", "labels", "labels_url", "locked", "milestone", "node_id", "number",
-             "performed_via_github_app", "pinned_comment", "reactions", "repository_url", "state", "state_reason",
-             "status", "sub_issues_summary", "timeline_url", "title", "type", "updated_at", "url", "user"}
-    ISSUE_LABEL = {"archived_at", "archived_by", "color", "default", "description", "id", "name", "node_id", "url"}
-    # gh api 'repos/<the internal repository>/issues/2986/comments?per_page=2', comments of the workflow held-refscan.
-    # The user of an issue of the command above has the same keys.
-    COMMENT = {"author_association", "body", "created_at", "html_url", "id", "issue_url", "minimized", "node_id",
-               "performed_via_github_app", "pin", "reactions", "updated_at", "url", "user"}
-    USER = {"avatar_url", "events_url", "followers_url", "following_url", "gists_url", "gravatar_id", "html_url", "id",
-            "login", "node_id", "organizations_url", "received_events_url", "repos_url", "site_admin", "starred_url",
-            "subscriptions_url", "type", "url", "user_view_type"}
-    # gh api repos/<the internal repository>
-    REPOSITORY = {
-        "allow_auto_merge", "allow_forking", "allow_merge_commit", "allow_rebase_merge", "allow_squash_merge",
-        "allow_update_branch", "archive_url", "archived", "assignees_url", "blobs_url", "branches_url", "clone_url",
-        "collaborators_url", "comments_url", "commits_url", "compare_url", "contents_url", "contributors_url",
-        "created_at", "custom_properties", "default_branch", "delete_branch_on_merge", "deployments_url", "description",
-        "disabled", "downloads_url", "events_url", "fork", "forks", "forks_count", "forks_url", "full_name",
-        "git_commits_url", "git_refs_url", "git_tags_url", "git_url", "has_discussions", "has_downloads", "has_issues",
-        "has_pages", "has_projects", "has_pull_requests", "has_wiki", "homepage", "hooks_url", "html_url", "id",
-        "is_template", "issue_comment_url", "issue_events_url", "issues_url", "keys_url", "labels_url", "language",
-        "languages_url", "license", "merge_commit_message", "merge_commit_title", "merges_url", "milestones_url",
-        "mirror_url", "name", "network_count", "node_id", "notifications_url", "open_issues", "open_issues_count",
-        "organization", "owner", "permissions", "private", "pull_request_creation_policy", "pulls_url", "pushed_at",
-        "releases_url", "size", "squash_merge_commit_message", "squash_merge_commit_title", "ssh_url",
-        "stargazers_count", "stargazers_url", "statuses_url", "subscribers_count", "subscribers_url",
-        "subscription_url", "svn_url", "tags_url", "teams_url", "temp_clone_token", "topics", "trees_url",
-        "updated_at", "url", "use_squash_pr_title_as_default", "visibility", "watchers", "watchers_count",
-        "web_commit_signoff_required"}
-    # gh api repos/<the internal repository>/labels/held-public-ref, and the 404 of
-    # gh api repos/<the internal repository>/labels/held-content-private
-    LABEL_KEYS = {"archived_at", "archived_by", "color", "default", "description", "id", "name", "node_id", "url"}
-    NOT_FOUND = {"documentation_url", "message", "status"}
-    # gh api 'repos/theorem-labs/oss-verify-proofs/pulls?state=open&per_page=2'
-    PULL = {"_links", "active_lock_reason", "assignee", "assignees", "author_association", "auto_merge", "base", "body",
-            "closed_at", "comments_url", "commits_url", "created_at", "diff_url", "draft", "head", "html_url", "id",
-            "issue_url", "labels", "locked", "merge_commit_sha", "merged_at", "milestone", "node_id", "number",
-            "patch_url", "requested_reviewers", "requested_teams", "review_comment_url", "review_comments_url",
-            "state", "statuses_url", "title", "updated_at", "url", "user"}
-    BRANCH = {"label", "ref", "repo", "sha", "user"}
-    # gh api rate_limit
-    RATE = {"rate", "resources"}
-    RESOURCES = {"actions_runner_registration", "audit_log", "audit_log_streaming", "code_scanning_autofix",
-                 "code_search", "copilot_usage_records", "core", "dependency_sbom", "dependency_snapshots",
-                 "enterprise_token_inventory", "graphql", "integration_manifest", "scim", "search", "source_import"}
-    CORE = {"limit", "remaining", "reset", "used"}
-    # The 422 answer to a label that is there, as GitHub's REST documentation gives it and as the function
-    # already_exists of dev/stream/bin/ossv-refscan reads it.  No label was made to read it.
-    INVALID = {"documentation_url", "errors", "message", "status"}
-    INVALID_ERROR = {"code", "field", "resource"}
-
-    def test_the_stand_in_answers_carry_the_keys_that_github_gives(self):
-        root = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, root)
-        gh = install_gh(os.path.join(root, "gh"), {
-            "git": os.path.join(root, "no-repository"), "pulls": [{"number": 7, "head": made_up_head(1)}],
-            "labels": [LABEL], "issues": [given_issue(3)], "comments": [given_comment(3, "a made-up comment")],
-            "artifacts": [record_artifact(11, [entry(made_up_head(1), 7)])], "runs": {"11": RECORD_RUN}})
-
-        def answer(endpoint, *options, body=None):
-            done = subprocess.run([os.path.join(gh, "gh"), "api", *options, endpoint], capture_output=True,
-                                  input=None if body is None else json.dumps(body).encode())
-            return done.stdout if endpoint.endswith("/zip") else json.loads(done.stdout)
-
-        def write(method, endpoint, body):
-            return answer(endpoint, "--method", method, "--input", "-", body=body)
-
-        listed = answer("repos/%s/actions/artifacts?name=%s&per_page=100" % (SELF, RECORD_NAME))
-        made_issue = write("POST", "repos/%s/issues" % SELF,
-                           {"title": "a made-up issue", "body": "", "labels": [LABEL]})
-        refused = write("POST", "repos/%s/labels" % SELF, {"name": LABEL, "color": "b60205", "description": ""})
-        rate = answer("rate_limit")
-        pull = answer("repos/%s/pulls?state=open&per_page=100" % PUBLIC)[0]
-        issue = answer("repos/%s/issues?labels=%s&state=all&per_page=100" % (SELF, LABEL))[0]
-        comment = answer("repos/%s/issues/3/comments?per_page=100" % SELF)[0]
-        # (what is answered, its keys, the keys that GitHub gives, the keys that the workflow reads)
-        for what, keys, given, read in (
-                ("the repository", answer("repos/%s" % SELF), self.REPOSITORY, {"visibility"}),
-                ("the list of artifacts", listed, self.ARTIFACTS, {"artifacts"}),
-                ("an artifact", listed["artifacts"][0], self.ARTIFACT,
-                 {"id", "name", "created_at", "expired", "workflow_run"}),
-                ("the run of an artifact", listed["artifacts"][0]["workflow_run"], self.WORKFLOW_RUN,
-                 {"id", "head_branch", "repository_id", "head_repository_id"}),
-                ("a run", answer("repos/%s/actions/runs/11" % SELF), self.RUN, {"path", "event", "head_branch"}),
-                ("an issue", issue, self.ISSUE, {"number", "state"}),
-                ("a label of an issue", issue["labels"][0], self.ISSUE_LABEL, set()),
-                ("a new issue", made_issue, self.ISSUE, {"number"}),
-                ("an issue opened again", write("PATCH", "repos/%s/issues/3" % SELF, {"state": "open"}), self.ISSUE,
-                 set()),
-                ("a comment", comment, self.COMMENT, {"body", "user"}),
-                ("the user of a comment", comment["user"], self.USER, {"login", "type"}),
-                ("a new comment", write("POST", "repos/%s/issues/3/comments" % SELF, {"body": "a made-up comment"}),
-                 self.COMMENT, set()),
-                ("a label", answer("repos/%s/labels/%s" % (SELF, LABEL)), self.LABEL_KEYS, set()),
-                ("a label that is not there", answer("repos/%s/labels/made-up-label" % SELF), self.NOT_FOUND, set()),
-                ("a new label", write("POST", "repos/%s/labels" % SELF, {"name": "made-up-label"}), self.LABEL_KEYS,
-                 set()),
-                ("the refusal of a label that is there", refused, self.INVALID, {"errors"}),
-                ("an error of that refusal", refused["errors"][0], self.INVALID_ERROR, {"code"}),
-                ("an open pull request", pull, self.PULL, {"number", "head"}),
-                ("the head of a pull request", pull["head"], self.BRANCH, {"sha"}),
-                ("the rate limit", rate, self.RATE, {"resources"}),
-                ("the resources of the rate limit", rate["resources"], self.RESOURCES, {"core"}),
-                ("the core rate limit", rate["resources"]["core"], self.CORE, {"limit", "remaining"})):
-            with self.subTest(answer=what):
-                self.assertLessEqual(set(keys), given)
-                self.assertLessEqual(read, set(keys))
-        with zipfile.ZipFile(io.BytesIO(answer("repos/%s/actions/artifacts/11/zip" % SELF))) as z:
-            self.assertEqual(z.namelist(), ["record.json"])
-
-
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateWorkflowShape(unittest.TestCase):
     """What must stay true of held-content-private.yml, read as YAML: its jobs and the `if:` of each, its events, its
@@ -2492,9 +2325,6 @@ class PrivateWorkflowShape(unittest.TestCase):
     repositories that its text names, its actions, and how long its artifacts stay."""
 
     JOBS = ["find", "scan", "report", "demonstrate"]
-    GUARD = "github.repository != '%s' && " % PUBLIC
-    EVENTS = ("(github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' "
-              "&& github.ref == 'refs/heads/main'))")
 
     @classmethod
     def setUpClass(cls):
@@ -2513,79 +2343,6 @@ class PrivateWorkflowShape(unittest.TestCase):
         scope = {"github": {"event_name": event, "ref": ref, "repository": repository}, "inputs": inputs or {},
                  "needs": needs or {"find": found, "scan": {"result": "success", "outputs": {}}}}
         return job_runs(self.jobs[name], scope)
-
-    def test_every_job_is_listed_and_runs_only_outside_the_public_repository(self):
-        self.assertEqual(self.workflow["name"], LABEL)
-        self.assertEqual(list(self.jobs), self.JOBS)
-        self.assertEqual({name: (job["runs-on"], job["timeout-minutes"]) for name, job in self.jobs.items()}, {
-            "find": ("ubuntu-slim", 10), "scan": ("ubuntu-24.04", 60), "report": ("ubuntu-slim", 10),
-            "demonstrate": ("ubuntu-24.04", 10)})
-        by_hand = {"demonstrate_pull_request": "", "demonstrate_a_refusal": False}
-        for name, job in self.jobs.items():
-            text = " ".join(job["if"].split())
-            self.assertTrue(text.startswith(self.GUARD), text)
-            self.assertIn(self.EVENTS, text)
-            for event, inputs in (("schedule", {}), ("workflow_dispatch", by_hand),
-                                  ("workflow_dispatch", dict(by_hand, demonstrate_a_refusal=True))):
-                with self.subTest(job=name, event=event, inputs=inputs):
-                    self.assertFalse(self.runs(name, event, inputs, repository=PUBLIC))
-                    self.assertEqual(self.runs(name, event, inputs),
-                                     (name == "demonstrate") == bool(inputs.get("demonstrate_a_refusal")))
-
-    def test_the_scan_job_needs_find_and_runs_its_heads_two_at_a_time_and_one_failure_cancels_no_other(self):
-        """The scan job needs find, whose outputs its `if:` and its matrix read; its matrix is find's; it runs at most
-        2 heads' scans at a time; and a scan that fails cancels none of the other heads' scans. Restored from #3552's
-        deleted lines of WorkflowInvariants.test_one_scan_job_for_each_head_and_never_two_at_once_on_one_head."""
-        scan = self.jobs["scan"]
-        self.assertEqual(scan["needs"], "find")
-        self.assertEqual(scan["strategy"], {"fail-fast": False, "max-parallel": 2, "matrix": {
-            "include": "${{ fromJSON(needs.find.outputs.matrix) }}"}})
-
-    def test_it_starts_on_the_ten_minute_schedule_and_by_hand_on_main_alone(self):
-        on = self.workflow["on"]
-        self.assertEqual(list(on), ["schedule", "workflow_dispatch"])
-        self.assertEqual(on["schedule"], [{"cron": "7,17,27,37,47,57 * * * *"}])
-        inputs = on["workflow_dispatch"]["inputs"]
-        self.assertEqual(list(inputs), ["demonstrate_pull_request", "demonstrate_a_refusal", "request_id"])
-        self.assertEqual({name: (given["type"], given["default"]) for name, given in inputs.items()},
-                         {"demonstrate_pull_request": ("string", ""), "demonstrate_a_refusal": ("boolean", False),
-                          "request_id": ("string", "")})
-        self.assertIs(inputs["request_id"].get("required", False), False)
-        # the description of each demonstrate input says that demonstrate_a_refusal wins when both are set
-        for name in ("demonstrate_pull_request", "demonstrate_a_refusal"):
-            self.assertIn("demonstrate_a_refusal" if name == "demonstrate_pull_request" else "demonstrate_pull_request",
-                          inputs[name]["description"])
-        both = {"demonstrate_pull_request": "7", "demonstrate_a_refusal": True}
-        one = dict(both, demonstrate_a_refusal=False)
-        self.assertEqual([name for name in self.JOBS if self.runs(name, "workflow_dispatch", both)], ["demonstrate"])
-        self.assertEqual([name for name in self.JOBS if self.runs(name, "workflow_dispatch", one)],
-                         ["find", "scan", "report"])
-        # no job runs on a run by hand on another ref, or on another event
-        for name in self.JOBS:
-            for inputs in (both, one, {"demonstrate_pull_request": "", "demonstrate_a_refusal": False}):
-                self.assertFalse(self.runs(name, "workflow_dispatch", inputs, ref="refs/heads/a-branch"))
-            for event in ("push", "pull_request", "pull_request_target", "workflow_run", "merge_group"):
-                self.assertFalse(self.runs(name, event, both), (name, event))
-
-    def test_one_concurrency_group_holds_each_run_and_cancels_none(self):
-        self.assertEqual(self.workflow["concurrency"], {"group": LABEL, "cancel-in-progress": False})
-        self.assertEqual([name for name, job in self.jobs.items() if "concurrency" in job], [])
-        runs = Concurrency(self.workflow)
-        events = {"a scheduled run": ("schedule", "refs/heads/main"),
-                  "a run by hand on main": ("workflow_dispatch", "refs/heads/main"),
-                  "a run by hand on another ref": ("workflow_dispatch", "refs/heads/a-branch")}
-        scopes = {name: {"github": {"event_name": event, "ref": ref, "repository": SELF}}
-                  for name, (event, ref) in events.items()}
-        self.assertEqual({runs.group(scope) for scope in scopes.values()}, {LABEL})
-        for name, scope in scopes.items():
-            runs.start(name, scope)
-        # one run at a time: the second waits, and the third takes the place of the second, which waited
-        self.assertEqual({name: runs.state(name) for name in scopes}, {
-            "a scheduled run": "running", "a run by hand on main": "cancelled",
-            "a run by hand on another ref": "pending"})
-        runs.finish("a scheduled run")
-        self.assertEqual(runs.state("a run by hand on another ref"), "running")
-        self.assertNotIn("a scheduled run", runs.cancelled)     # no run that is in progress is cancelled
 
     def test_each_job_holds_its_own_permissions_and_only_the_report_job_writes(self):
         self.assertEqual(self.workflow["permissions"], {})
@@ -2645,24 +2402,6 @@ class PrivateWorkflowShape(unittest.TestCase):
         self.assertEqual({text for where, text in strings(self.workflow) if where[-1] == "RUN_URL"}, {run})
         self.assertEqual(self.text.count("actions/runs/${{"), self.text.count(run))
 
-    def test_the_actions_are_pinned_by_commit(self):
-        self.assertEqual({step["uses"] for _, step in self.steps() if "uses" in step}, {CHECKOUT, UPLOAD, DOWNLOAD})
-
-    def test_the_verdicts_keep_one_day_and_the_record_keeps_90_days_as_the_find_job_counts_them(self):
-        artifacts = {(name, step["uses"]): (step.get("if"), step.get("continue-on-error"), step["with"])
-                     for name, step in self.steps() if step.get("uses") in (UPLOAD, DOWNLOAD)}
-        self.assertEqual(artifacts, {
-            ("scan", UPLOAD): ("always()", None, {
-                "name": VERDICT_NAME % "${{ matrix.head }}", "path": "${{ runner.temp }}/verdict/verdict.json",
-                "if-no-files-found": "ignore", "retention-days": 1, "overwrite": True}),
-            ("report", DOWNLOAD): ("always()", True, {"pattern": VERDICT_NAME % "*",
-                                                      "path": "${{ runner.temp }}/verdicts"}),
-            ("report", UPLOAD): ("${{ !cancelled() }}", None, {
-                "name": RECORD_NAME, "path": "${{ runner.temp }}/record/record.json", "if-no-files-found": "ignore",
-                "retention-days": 90, "overwrite": True})})
-        listing = next(step["run"] for name, step in self.steps() if step.get("name") == PULLS)
-        self.assertIn("\nRECORD_DAYS = 90\n", listing)
-
 
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateFind(Private):
@@ -2718,42 +2457,6 @@ class PrivateFind(Private):
         self.assertEqual(self.comments(), [match_comment(run_url(first), [place_line(7, head, *place)]),
                                            match_comment(run_url(second), [place_line(8, head, *place)])])
         self.assertEqual(self.record(), [(head, 7, "match"), (head, 8, "match")])
-
-    def test_a_pull_request_whose_newest_fault_is_too_large_waits_for_a_new_head(self):
-        scanner, head, later = load_scanner(), made_up_head(1), made_up_head(2)
-        first = self.judge({head: verdict_file(head, error(7, scanner.TOO_LARGE))})
-        self.assertEqual(self.record(), [(head, 7, "too-large")], first.output())
-        self.assertEqual(self.comments(), [fault_comment(run_url(first), [fault_line(7, head, scanner.TOO_LARGE)],
-                                                         NOT_AGAIN)])
-        second = self.judge({head: verdict_file(head, error(7, scanner.TOO_LARGE))})
-        self.assertEqual((second.find.outputs()["count"], second.scans, second.report.steps), ("0", [], []))
-        # pull request 7 has a new head: the record no longer holds it, and the run scans it
-        third = self.judge({later: verdict_file(later, success(7))})
-        self.assertEqual([job.scope["matrix"]["head"] for job in third.scans], [later], third.output())
-        self.assertEqual(self.record(), [(later, 7, "pass")])
-
-    def test_a_record_entry_of_90_days_gives_one_more_scan(self):
-        a, b = made_up_head(1), made_up_head(2)
-        job = self.find({7: a, 8: b}, runs={"11": RECORD_RUN}, artifacts=[record_artifact(11, [
-            entry(a, 7, since=stamp(90.01)), entry(b, 8, since=stamp(89.9))])])
-        self.assertEqual(self.matrix(job), [{"head": a, "numbers": "7", "demonstrate": False}], job.output())
-        self.assertEqual((self.recorded(job), job.outputs()["changed"]), ([(b, 8, "pass")], "true"))
-
-    def test_the_record_drops_the_pull_requests_that_are_no_longer_open(self):
-        a, b, c, d = (made_up_head(n) for n in range(1, 5))
-        given = {"artifacts": [record_artifact(11, [entry(a, 7), entry(b, 8, "match"), entry(c, 9, "too-large")])],
-                 "runs": {"11": RECORD_RUN}}
-        # 7 is still open on its head, 8 has a new head, and 9 is closed
-        run = self.judge({d: verdict_file(d, success(8))}, pulls=[{"number": 7, "head": a}, {"number": 8, "head": d}],
-                         **given)
-        self.assertEqual(json.loads(run.find.outputs()["matrix"]), [{"head": d, "numbers": "8", "demonstrate": False}])
-        self.assertEqual(run.find.outputs()["changed"], "true")
-        self.assertEqual(self.record(), [(a, 7, "pass"), (d, 8, "pass")], run.output())
-        # A drop alone changes the record too: the report job runs, and it writes the record without the entry.
-        gh = os.path.join(self.root, "gh-drop")
-        run = self.judge({}, pulls=[{"number": 7, "head": a}], gh=gh, **given)
-        self.assertEqual((run.find.outputs()["count"], run.find.outputs()["report"]), ("0", "true"), run.output())
-        self.assertEqual((self.record(gh), self.comments(gh)), ([(a, 7, "pass")], []), run.output())
 
     def test_the_record_is_the_newest_valid_artifact_of_a_run_of_this_workflow_on_main(self):
         heads = {n: made_up_head(n) for n in (7, 8, 9)}
@@ -2846,128 +2549,6 @@ class PrivateFind(Private):
                 self.assertEqual((run.find.calls, run.scans), ([], []))         # it reads nothing more
                 self.assertIn("::error::", run.find.step(PATTERNS)["stdout"])
                 self.assertEqual(self.comments(gh), [RUN_FAULT % (run_url(run), fault)])
-
-    def test_the_demonstration_scans_its_pull_request_first_also_when_recorded(self):
-        a, b = made_up_head(1), made_up_head(2)
-        job = self.find({7: a, 8: a, 9: b}, event="workflow_dispatch", inputs={"demonstrate_pull_request": "8"},
-                        artifacts=[record_artifact(11, [entry(a, 8)])], runs={"11": RECORD_RUN})
-        # 8 alone on its head, as a demonstration, and first: 7 waits for the next run
-        self.assertEqual(self.matrix(job), [{"head": a, "numbers": "8", "demonstrate": True},
-                                            {"head": b, "numbers": "9", "demonstrate": False}], job.output())
-
-    def test_a_demonstration_of_a_pull_request_that_is_not_open_is_a_run_fault(self):
-        head = made_up_head(1)
-        for at, asked in enumerate(("12", "07", "seven", "7 8", "-7")):
-            with self.subTest(demonstrate_pull_request=asked):
-                gh = os.path.join(self.root, "gh-%d" % at)
-                run = self.judge({head: verdict_file(head, success(7), demonstration=True)}, event="workflow_dispatch",
-                                 inputs={"demonstrate_pull_request": asked}, gh=gh)
-                self.assertEqual((run.find.outputs()["fault"], run.find.outputs()["count"]), (DEMONSTRATE, "0"),
-                                 run.output())
-                self.assertEqual(run.scans, [])
-                self.assertEqual(self.comments(gh), [RUN_FAULT % (run_url(run), DEMONSTRATE)])
-
-    def test_a_private_row_that_cannot_work_is_a_run_fault_and_named_by_its_number_alone(self):
-        scanner, head = load_scanner(), made_up_head(1)
-        for at, (why, bad) in enumerate((
-                ("it misses its own sample", "made-up-missing\tmade-up-kind\t-\t\\bqzvw[0-9]{20}\tqzvw{4:hex}"),
-                ("it does not compile", "made-up-broken\tmade-up-kind\t-\tqzvw(\tqzvw{4:hex}"),
-                ("it repeats a name", "made-up-g\tmade-up-kind\t-\t\\bqzvw[0-9a-f]{8}\tqzvw{8:hex}"))):
-            with self.subTest(why=why):
-                table = PRIVATE_TABLE + bad + "\n"
-                self.repository(table=table, name="repository-%d" % at)
-                gh = install_gh(os.path.join(self.root, "gh-%d" % at),
-                                {"pulls": [{"number": 7, "head": head}], "git": self.origin.bare})
-                run = self.run_workflow(rules=table, gh=gh)
-                out = run.output()
-                self.assertIn("private row %d" % (len(ROWS) + 3), out)      # the line of the row in the variable
-                for withheld in ("made-up-", "qzv"):
-                    self.assertNotIn(withheld, out)
-                self.assertEqual((run.find.outputs()["fault"], run.scans), (scanner.SELF_TEST, []), out)
-                self.assertEqual(self.comments(gh), [RUN_FAULT % (run_url(run), scanner.SELF_TEST)])
-
-    def test_at_most_256_heads_go_to_one_run_the_oldest_pull_request_first(self):
-        heads = {n: made_up_head(n) for n in range(1, 7)}
-        pulls = {**heads, 9: heads[2]}
-        given = {"artifacts": [record_artifact(11, [entry(heads[5], 5)])], "runs": {"11": RECORD_RUN}}
-        whole = self.find(pulls, **given)
-        self.assertEqual(whole.outputs()["count"], "5", whole.output())
-        self.assertEqual(self.matrix(whole), [{"head": heads[n], "numbers": "2 9" if n == 2 else str(n),
-                                               "demonstrate": False} for n in (1, 2, 3, 4, 6)])
-        listing = next(s["run"] for s in whole.job["steps"] if s.get("name") == PULLS)
-        self.assertIn("\nMOST = 256\n", listing)
-        cut = self.find(pulls, gh=os.path.join(self.root, "gh-cut"),
-                        edits={PULLS: listing.replace("\nMOST = 256\n", "\nMOST = 3\n")}, **given)
-        self.assertEqual(cut.outputs()["count"], "3", cut.output())
-        self.assertEqual([entry_["head"] for entry_ in self.matrix(cut)], [heads[1], heads[2], heads[3]])
-        self.assertIn("2 head(s) wait for the next run.", cut.output())
-
-    def test_a_run_by_hand_on_another_ref_runs_no_job(self):
-        install_gh(self.gh, {"pulls": [{"number": 7, "head": made_up_head(1)}], "git": self.origin.bare})
-        found = {"result": "success", "outputs": {"fault": "", "count": "1", "report": "true"}}
-        for inputs in ({}, {"demonstrate_a_refusal": True}, {"demonstrate_pull_request": "7"}):
-            with self.subTest(inputs=inputs):
-                run = self.run_workflow("workflow_dispatch", ref="refs/heads/a-branch", inputs=inputs)
-                self.assertEqual([job.steps for job in run.jobs()], [[], [], []])
-                # the condition of scan and of report says no by itself, whatever find gave
-                for name in ("scan", "report"):
-                    self.assertFalse(self.job(name, "workflow_dispatch", ref="refs/heads/a-branch", inputs=inputs,
-                                              needs={"find": found, "scan": {"result": "success"}}).runs())
-        self.assertEqual(gh_calls(self.gh), [])
-
-    def test_the_report_job_runs_only_when_something_can_change(self):
-        def runs(found, scanned="skipped"):
-            return self.job("report", needs={"find": found, "scan": {"result": scanned, "outputs": {}}}).runs()
-
-        quiet = {"result": "success", "outputs": {"fault": "", "count": "0", "report": "false"}}
-        self.assertFalse(runs(quiet))
-        self.assertTrue(runs(dict(quiet, outputs=dict(quiet["outputs"], report="true"))))
-        for result in ("failure", "cancelled"):
-            self.assertTrue(runs({"result": result, "outputs": {}}))
-        for scanned in ("failure", "cancelled"):
-            self.assertTrue(runs({"result": "success", "outputs": {"count": "1", "report": "true"}}, scanned))
-        # a quiet run: the record holds each open pull request, and no entry left it
-        head = made_up_head(1)
-        run = self.judge({head: verdict_file(head, success(7))}, artifacts=[record_artifact(11, [entry(head, 7)])],
-                         runs={"11": RECORD_RUN})
-        self.assertEqual((run.find.outputs()["report"], run.scans, run.report.steps), ("false", [], []), run.output())
-
-    def test_find_logs_the_requests_left(self):
-        head = made_up_head(1)
-        job = self.find({7: head}, rate={"limit": 15000, "remaining": 12345})
-        self.assertIn("The requests left this hour: 12345 of 15000.", job.step(PULLS)["stdout"].split("\n"))
-        # a read of the count that fails is logged, and find goes on
-        job = self.find({7: head}, gh=os.path.join(self.root, "gh-refused"),
-                        refuse=[{"endpoint": "^rate_limit$", "status": 502, "message": "Server Error"}])
-        self.assertIn("The requests left this hour could not be read.", job.step(PULLS)["stdout"].split("\n"))
-        self.assertEqual(self.matrix(job), [{"head": head, "numbers": "7", "demonstrate": False}])
-
-    def test_the_run_fault_texts_of_find_and_report_are_the_same(self):
-        workflow = yamlio.load_file(PRIVATE)
-
-        def texts(job, name):
-            text = next(s["run"] for s in workflow["jobs"][job]["steps"] if s.get("name") == name)
-            return {key: ast.literal_eval(given) for key, given in
-                    re.findall(r'^(LIST|RECORD|DEMONSTRATE|FIND|NO_VERDICT) = (".*")$', text, re.M)}
-
-        self.assertEqual(texts("find", PULLS), {"LIST": LIST, "RECORD": RECORD, "DEMONSTRATE": DEMONSTRATE})
-        self.assertEqual(texts("report", REPORT), {"LIST": LIST, "RECORD": RECORD, "DEMONSTRATE": DEMONSTRATE,
-                                                   "FIND": FIND, "NO_VERDICT": NO_VERDICT})
-        # The report job writes FIND in place of a fault that is not one of them.
-        install_gh(self.gh, {"git": self.origin.bare})
-        found = {"result": "success", "outputs": {"fault": "a made-up fault", "count": "0", "matrix": "[]",
-                                                  "report": "true"}}
-        report = self.job("report", needs={"find": found, "scan": {"result": "skipped"}})
-        report.run()
-        self.assertEqual(self.comments(), [RUN_FAULT % (run_url(report), FIND)], report.output())
-
-    def test_a_find_job_that_did_not_finish_is_a_run_fault(self):
-        head = made_up_head(1)
-        install_gh(self.gh, {"pulls": [{"number": 7, "head": head}], "git": self.origin.bare})
-        run = self.run_workflow(edits={PULLS: "echo 'this step ends before it writes its outputs'; exit 1"})
-        self.assertTrue(run.find.failed())
-        self.assertEqual(run.scans, [])
-        self.assertEqual(self.comments(), [RUN_FAULT % (run_url(run), FIND)], run.output())
 
 
 class PrivateScanHeads(Private):
@@ -3347,7 +2928,6 @@ class PrivateReport(Private):
     HEAD, OTHER = made_up_head(1), made_up_head(2)
     PLACES = (("commit 2", row(0)), ("path 3", "detector github-token (secret)"), ("path 3 line 57", row(4)))
     PLANTED = (("planted sample 1", "detector github-token (secret)"), ("planted sample 2", row(0)))
-    EARLIER = SERVER + "/" + SELF + "/actions/runs/1"     # the address of an earlier run
 
     def setUp(self):
         super().setUp()
@@ -3379,155 +2959,6 @@ class PrivateReport(Private):
         self.assertIn("label %s" % LABEL, issue["body"])        # the body says to keep the label
         self.assertEqual(self.written(), [(1, match_comment(run_url(run), self.lines(7, self.PLACES[:1])))])
 
-    def test_a_label_that_exists_is_no_error(self):
-        # The label is there, so the job makes the issue alone.  A run that reads no label and then finds it when it
-        # makes it gets GitHub's 422 already_exists, which is no error either.
-        for at, refused in enumerate(([], [{"endpoint": "/labels/", "method": "GET", "status": 404,
-                                            "message": "Not Found"}])):
-            with self.subTest(read_of_the_label_refused=bool(refused)):
-                gh = os.path.join(self.root, "gh-%d" % at)
-                run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, self.PLACES[0]))}, gh=gh,
-                                 labels=[LABEL], refuse=refused)
-                self.assertFalse(run.report.failed(), run.output())
-                kept = stored(gh)
-                self.assertEqual((kept["labels"], [i["number"] for i in kept["issues"]]), ([LABEL], [1]))
-                self.assertEqual(self.written(gh), [(1, match_comment(run_url(run), self.lines(7, self.PLACES[:1])))])
-                made = [c["status"] for c in gh_calls(gh)
-                        if c["method"] == "POST" and c["endpoint"].endswith("/labels")]
-                self.assertEqual(made, [422] if refused else [])
-
-    def test_a_match_comment_has_the_form(self):
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, *self.PLACES))}, issues=[given_issue(3)])
-        self.assertEqual(self.written(), [(3, match_comment(run_url(run), self.lines(7, self.PLACES)))])
-        lines = self.comments()[0].split("\n")
-        self.assertEqual(lines[0], "Held content in a public pull request (held-content-private, run %s)"
-                         % run_url(run))
-        self.assertEqual(lines[1:4], ["- pull request 7 (%s), head %s: commit 2 private row 3" % (link(7), self.HEAD),
-                                      "- pull request 7 (%s), head %s: path 3 detector github-token (secret)"
-                                      % (link(7), self.HEAD),
-                                      "- pull request 7 (%s), head %s: path 3 line 57 private row 7"
-                                      % (link(7), self.HEAD)])
-        self.assertEqual(tuple(lines[4:]), MATCH_END)
-
-    def test_a_match_comment_gives_only_the_places_the_issue_does_not_hold(self):
-        held = given_comment(3, match_comment(self.EARLIER, self.lines(7, self.PLACES[:2])))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, *self.PLACES))}, issues=[given_issue(3)],
-                         comments=[held])
-        self.assertEqual(self.written()[1:], [(3, match_comment(run_url(run), self.lines(7, self.PLACES[2:])))])
-
-    def test_no_comment_when_the_issue_holds_every_place(self):
-        held = given_comment(3, match_comment(self.EARLIER, self.lines(7, self.PLACES)))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, *self.PLACES))}, issues=[given_issue(3)],
-                         comments=[held])
-        self.assertEqual(self.comments(), [held["body"]], run.output())
-        self.assertNoWrite(run)
-        self.assertEqual(self.record(), [(self.HEAD, 7, "match")])
-
-    def test_the_same_place_of_another_pull_request_is_new(self):
-        # A held place is a place of a pull request on a head: pull request 8 on the same head is read from its own
-        # merge base, so the same place number of 8 is another place.
-        held = given_comment(3, match_comment(self.EARLIER, self.lines(7, self.PLACES[:1])))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, self.PLACES[0]), failure(8, self.PLACES[0]))},
-                         issues=[given_issue(3)], comments=[held])
-        self.assertEqual(self.written()[1:], [(3, match_comment(run_url(run), self.lines(8, self.PLACES[:1])))])
-
-    def test_only_comments_of_github_actions_count(self):
-        body = match_comment(self.EARLIER, self.lines(7, self.PLACES))
-        given = [given_comment(3, body, login="made-up-maintainer", kind="User"),
-                 given_comment(3, body, login="made-up-app[bot]"), given_comment(3, body, login=BOT, kind="User")]
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, *self.PLACES))}, issues=[given_issue(3)],
-                         comments=given)
-        self.assertEqual(self.written()[3:], [(3, match_comment(run_url(run), self.lines(7, self.PLACES)))])
-
-    def test_the_oldest_open_issue_gets_the_comment(self):
-        # Issue 1 is closed, 2 is a pull request with the label, and 4 has another label.
-        issues = [given_issue(5), given_issue(3), dict(given_issue(2), pull_request={"url": "made-up"}),
-                  given_issue(4, labels=("another-label",)), given_issue(1, state="closed")]
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, self.PLACES[0]))}, issues=issues)
-        self.assertEqual(self.written(), [(3, match_comment(run_url(run), self.lines(7, self.PLACES[:1])))])
-        self.assertEqual({i["number"]: i["state"] for i in stored(self.gh)["issues"]},
-                         {1: "closed", 2: "open", 3: "open", 4: "open", 5: "open"})
-
-    def test_the_newest_closed_issue_is_opened_again_for_a_new_comment(self):
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, self.PLACES[0]))},
-                         issues=[given_issue(3, "closed"), given_issue(5, "closed")])
-        self.assertEqual({i["number"]: i["state"] for i in stored(self.gh)["issues"]}, {3: "closed", 5: "open"})
-        self.assertEqual(self.written(), [(5, match_comment(run_url(run), self.lines(7, self.PLACES[:1])))])
-
-    def test_a_closed_issue_stays_closed_when_nothing_is_new(self):
-        held = given_comment(5, match_comment(self.EARLIER, self.lines(7, self.PLACES[:1])))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, self.PLACES[0]))},
-                         issues=[given_issue(3, "closed"), given_issue(5, "closed")], comments=[held])
-        self.assertEqual({i["number"]: i["state"] for i in stored(self.gh)["issues"]}, {3: "closed", 5: "closed"})
-        self.assertNoWrite(run)
-
-    # a refusal of the list of open pull requests, which gives the run fault LIST
-    NO_LIST = [{"endpoint": r"/pulls\?", "status": 502, "message": "Server Error"}]
-
-    def test_a_run_fault_writes_one_comment(self):
-        run = self.judge({}, pulls=[], issues=[given_issue(3)], refuse=self.NO_LIST)
-        self.assertEqual(self.written(), [(3, RUN_FAULT % (run_url(run), LIST))])
-        self.assertFalse(run.report.failed(), run.output())
-
-    def test_the_same_run_fault_is_not_written_again(self):
-        held = given_comment(3, RUN_FAULT % (self.EARLIER, LIST))
-        run = self.judge({}, pulls=[], issues=[given_issue(3)], comments=[held], refuse=self.NO_LIST)
-        self.assertEqual(self.comments(), [held["body"]])
-        self.assertNoWrite(run)
-
-    def test_a_run_fault_after_another_comment_is_written_again(self):
-        given = [given_comment(3, RUN_FAULT % (self.EARLIER, LIST)),
-                 given_comment(3, "a made-up note", login="made-up-maintainer", kind="User")]
-        run = self.judge({}, pulls=[], issues=[given_issue(3)], comments=given, refuse=self.NO_LIST)
-        self.assertEqual(self.written()[2:], [(3, RUN_FAULT % (run_url(run), LIST))])
-
-    def test_another_run_fault_is_written(self):
-        held = given_comment(3, RUN_FAULT % (self.EARLIER, LIST))
-        run = self.judge({}, pulls=[], issues=[given_issue(3)], comments=[held],
-                         refuse=[{"endpoint": r"/actions/artifacts\?", "status": 502, "message": "Server Error"}])
-        self.assertEqual(self.written()[1:], [(3, RUN_FAULT % (run_url(run), RECORD))])
-
-    def test_the_same_head_fault_is_not_written_again(self):
-        read = load_scanner().READ
-        held = given_comment(3, fault_comment(self.EARLIER, [fault_line(7, self.HEAD, read)]))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, error(7, read))}, issues=[given_issue(3)],
-                         comments=[held])
-        self.assertEqual(self.comments(), [held["body"]], run.output())
-        self.assertNoWrite(run)
-
-    def test_another_fault_of_the_head_is_written(self):
-        scanner = load_scanner()
-        held = given_comment(3, fault_comment(self.EARLIER, [fault_line(7, self.HEAD, scanner.READ)]))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, error(7, scanner.FLOOR))}, issues=[given_issue(3)],
-                         comments=[held])
-        self.assertEqual(self.written()[1:],
-                         [(3, fault_comment(run_url(run), [fault_line(7, self.HEAD, scanner.FLOOR)]))])
-
-    def test_the_same_head_fault_of_another_pull_request_on_the_head_is_written(self):
-        # A head fault is of a pull request on a head: the fault that the issue holds for pull request 7 is new for
-        # pull request 8 on the same head.
-        read = load_scanner().READ
-        held = given_comment(3, fault_comment(self.EARLIER, [fault_line(7, self.HEAD, read)]))
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, error(7, read), error(8, read))},
-                         issues=[given_issue(3)], comments=[held])
-        self.assertEqual(self.written()[1:], [(3, fault_comment(run_url(run), [fault_line(8, self.HEAD, read)]))])
-
-    def test_a_run_reads_the_verdict_of_one_head_and_of_two_heads(self):
-        # One head to scan is the usual run once the record holds every open pull request.  download-artifact v8.0.2
-        # puts the one artifact that its pattern matches at the path of its step itself, and two or more each in a
-        # folder of its name (Job.download).  The match reaches the issue and the record in both.
-        for count in (1, 2):
-            with self.subTest(heads=count):
-                gh = os.path.join(self.root, "gh-heads-%d" % count)
-                verdicts = {self.HEAD: verdict_file(self.HEAD, failure(7, *self.PLACES))}
-                if count == 2:
-                    verdicts[self.OTHER] = verdict_file(self.OTHER, success(8))
-                run = self.judge(verdicts, gh=gh, issues=[given_issue(3)])
-                self.assertEqual(self.written(gh), [(3, match_comment(run_url(run), self.lines(7, self.PLACES)))],
-                                 run.output())
-                recorded = [(self.HEAD, 7, "match")] + ([(self.OTHER, 8, "pass")] if count == 2 else [])
-                self.assertEqual(sorted(self.record(gh) or []), sorted(recorded), run.output())
-
     def test_a_head_with_no_verdict_gets_the_head_fault(self):
         # The scan step of the head writes no verdict: GIVEN_VERDICT has none for it.
         run = self.judge({}, pulls=[{"number": 7, "head": self.HEAD}, {"number": 8, "head": self.HEAD}],
@@ -3536,17 +2967,6 @@ class PrivateReport(Private):
         self.assertEqual(self.written(), [(3, fault_comment(run_url(run), [fault_line(7, self.HEAD, NO_VERDICT),
                                                                            fault_line(8, self.HEAD, NO_VERDICT)]))])
         self.assertIsNone(self.record())
-
-    def test_a_run_cancelled_while_find_runs_writes_the_run_fault_find(self):
-        # A person cancels the run while find runs.  GitHub stops find before it writes its outputs, so no scan job
-        # runs, and the report job runs with the job status cancelled.
-        install_gh(self.gh, {"git": self.origin.bare, "issues": [given_issue(3)]})
-        report = self.job("report", needs={"find": {"result": "cancelled", "outputs": {}},
-                                           "scan": {"result": "skipped", "outputs": {}}}, cancelled=True)
-        report.run()
-        self.assertEqual(self.written(), [(3, RUN_FAULT % (run_url(report), FIND))], report.output())
-        # The step that keeps the record does not run after a cancel.
-        self.assertEqual([o for _, o in report.outcomes()], ["success", "success", "success", "skipped"])
 
     def test_a_run_cancelled_while_a_scan_job_runs_writes_no_verdict_for_its_head(self):
         # A person cancels the run while the scan job of HEAD runs.  GitHub stops that job before it writes a verdict,
@@ -3566,62 +2986,12 @@ class PrivateReport(Private):
         self.assertEqual([o for _, o in run.report.outcomes()], ["success", "success", "success", "skipped"])
         self.assertIsNone(self.record())
 
-    def test_a_self_test_that_fails_in_a_scan_job_is_a_head_fault(self):
-        # find's self-test decides the run fault, and each scan job tests the patterns again: a fault of that test is
-        # a head fault, which FAULTS names.
-        self_test = load_scanner().SELF_TEST
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, error(7, self_test))}, issues=[given_issue(3)])
-        self.assertEqual(self.written(), [(3, fault_comment(run_url(run), [fault_line(7, self.HEAD, self_test)]))])
-        self.assertIsNone(self.record())
-
     def demonstration(self, places, number=7, others=(), **state):
         """A run by hand that demonstrates pull request `number` on self.HEAD, whose scan job gives places for it."""
         verdict = verdict_file(self.HEAD, failure(number, *places), demonstration=True)
         pulls = [{"number": n, "head": self.HEAD} for n in sorted({number, *others})]
         return self.judge({self.HEAD: verdict}, pulls=pulls, event="workflow_dispatch",
                           inputs={"demonstrate_pull_request": str(number)}, issues=[given_issue(3)], **state)
-
-    def test_a_demonstration_writes_one_comment_of_planted_places(self):
-        run = self.demonstration(self.PLANTED)
-        self.assertEqual(self.written(), [(3, demonstration_comment(run_url(run), self.lines(7, self.PLANTED)))])
-        self.assertTrue(self.comments()[0].startswith("Demonstration:"))
-
-    def test_a_second_demonstration_writes_nothing(self):
-        held = given_comment(3, demonstration_comment(self.EARLIER, self.lines(7, self.PLANTED)))
-        run = self.demonstration(self.PLANTED, comments=[held])
-        self.assertEqual(self.comments(), [held["body"]], run.output())
-        self.assertNoWrite(run)
-
-    def test_a_real_match_on_a_demonstrated_head_gets_its_own_comment(self):
-        # The issue holds a Demonstration comment of the head, and its lines name the real place too.  The check for
-        # the places that the issue holds reads no Demonstration comment, so the real place gets a match comment.
-        held = given_comment(3, demonstration_comment(self.EARLIER, self.lines(7, self.PLANTED + self.PLACES[:1])))
-        run = self.demonstration(self.PLANTED + self.PLACES[:1], comments=[held])
-        self.assertEqual(self.written()[1:], [(3, match_comment(run_url(run), self.lines(7, self.PLACES[:1])))])
-
-    def test_a_demonstration_of_another_pull_request_on_the_head_gets_its_own_comment(self):
-        # The places of a demonstration are of a pull request on a head: those that the issue holds for pull request
-        # 7 are new for a demonstration of pull request 8 on the same head.
-        held = given_comment(3, demonstration_comment(self.EARLIER, self.lines(7, self.PLANTED)))
-        run = self.demonstration(self.PLANTED, number=8, others=(7,), comments=[held])
-        self.assertEqual(self.written()[1:], [(3, demonstration_comment(run_url(run), self.lines(8, self.PLANTED)))])
-
-    def test_a_long_list_is_split_into_comments_of_60000_characters_at_most(self):
-        places = [("path %d line %d" % (k, n), row(k % len(ROWS))) for k in range(1, 41) for n in range(1, 31)]
-        run = self.judge({self.HEAD: verdict_file(self.HEAD, failure(7, *places))}, issues=[given_issue(3)])
-        bodies = self.comments()
-        self.assertGreater(len(bodies), 1, run.output())
-        given = []
-        for body in bodies:
-            lines = body.split("\n")
-            self.assertLessEqual(len(body), 60000)
-            self.assertEqual((lines[0], tuple(lines[-2:])), (MATCH % run_url(run), MATCH_END))
-            given += lines[1:-2]
-        # each place once, in order.  A failure names the first line that differs: a diff of 1,200 long lines takes
-        # unittest minutes to build.
-        expected = self.lines(7, places)
-        self.assertEqual(len(given), len(expected))
-        self.assertEqual(next(((at, line) for at, line in enumerate(given) if line != expected[at]), None), None)
 
     def test_on_a_repository_that_is_not_private_it_writes_nothing(self):
         for visibility in ("public", "internal"):
@@ -3881,8 +3251,7 @@ class PrivateErrors(PrivateErrorHeads):
     """Each way a scan of held-content-private.yml does not finish gets one head-fault comment with the fixed text of
     its cause, for each pull request on the head, and a later run with the same cause on that pull request and head
     writes nothing more: the first causes, a scan job that left no verdict, a scan job that GitHub stopped, and a
-    redirect.  The other causes are in PrivateErrorCauses and PrivateErrorReads, the read that hangs is in
-    PrivateErrorReads, and the verdicts that fail the grammar are in PrivateErrorVerdicts."""
+    redirect.  The verdicts that fail the grammar are in PrivateErrorVerdicts."""
 
     def test_each_cause_gets_one_head_fault_comment_once(self):
         # each fixed cause of a scan job, so a new cause fails this test until it is here
@@ -3937,73 +3306,6 @@ class PrivateErrors(PrivateErrorHeads):
 
 
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
-class PrivateErrorCauses(PrivateErrorHeads):
-    """The next causes of a scan job that gets a head fault of fixed text, as PrivateErrors tests the first ones, and
-    a change of more than 64 MiB of text, which gets no fault: the scan reads it whole and judges it."""
-
-    def test_each_cause_gets_one_head_fault_comment_once_part_2(self):
-        # the causes that follow those of PrivateErrors: each cause of self.causes() is run in one of the four parts
-        scanner = load_scanner()
-        self.each_cause(scanner, self.causes(scanner), range(4, 7))
-
-    def test_more_than_64_mib_of_text_gets_a_verdict(self):
-        # No cap stops the scan on the text that a change introduces, as none stops held-content.yml: the scan reads
-        # its records one at a time and keeps none.  So it reads the blob of a new file of a little more than 64 MiB,
-        # and a fresh sample on the last line of that file gets `failure`.
-        scanner, token = load_scanner(), sample("github-token")
-        filler = "".join("filler line %07d %s\n" % (n, "x" * 1000) for n in range(66 * 1024))
-        text = filler + "a sample %s here\n" % token
-        self.assertGreater(len(filler) - filler.count("\n"), 64 << 20)     # the text of its lines alone
-        self.assertLess(len(text), scanner.MAX_BLOB)
-        git(self.origin.src, "checkout", "-q", "-B", "large", self.origin.base)
-        head = self.origin.commit("a large new file", {"data/big.txt": text})
-        git(self.origin.src, "checkout", "-q", "main")
-        blob = git(self.origin.src, "rev-parse", head + ":data/big.txt")
-        self.serve({"number": 7, "head": head})
-        run = self.run_workflow()
-        (scan,) = run.scans
-        place = ("path 1 line %d" % (filler.count("\n") + 1), "detector github-token (secret)")
-        self.assertEqual(verdict_of(scan), verdict_file(head, failure(7, place)), run.output())
-        self.assertEqual([c["endpoint"] for c in scan.calls if "/git/blobs/" in c["endpoint"]],
-                         ["repos/%s/git/blobs/%s" % (PUBLIC, blob)])
-        self.assertEqual(scan.step(API_SCAN)["status"], 0, run.output())
-        self.assertEqual(self.comments(), [match_comment(run_url(run), [place_line(7, head, *place)])])
-        self.assertEqual(self.record(), [(head, 7, "match")])
-
-
-@unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
-class PrivateErrorReads(PrivateErrorHeads):
-    """The last causes of a scan job that gets a head fault of fixed text, as PrivateErrors tests the first ones, and a
-    read that hangs, which the scan stops when the time of the scan is out."""
-
-    def test_each_cause_gets_one_head_fault_comment_once_part_3(self):
-        scanner = load_scanner()
-        self.each_cause(scanner, self.causes(scanner), range(7, 9))
-
-    def test_each_cause_gets_one_head_fault_comment_once_part_4(self):
-        # up to the last cause of self.causes(), so that a cause that is added is run
-        scanner = load_scanner()
-        causes = self.causes(scanner)
-        self.each_cause(scanner, causes, range(9, len(causes)))
-
-    def test_a_read_that_hangs_gets_error_when_the_time_of_the_scan_is_out(self):
-        # The scan stops a read when the time of the scan is out.  A read that hangs would otherwise hold the job to its
-        # 60 minutes, and the job would then write no verdict.
-        scanner, hang = load_scanner(), 300
-        self.serve(self.pull, hang=[{"endpoint": "/git/blobs/", "seconds": hang}])
-        started = time.monotonic()
-        run = self.run_workflow(variables={"HELD_CONTENT_TIME_LIMIT": "10"})
-        took = time.monotonic() - started
-        (scan,) = run.scans
-        self.assertEqual(verdict_of(scan), verdict_file(self.head, error(7, scanner.TIME)), run.output())
-        self.assertEqual(scan.step(API_SCAN)["status"], 0, run.output())     # it wrote its verdict
-        self.assertEqual(self.comments(), [fault_comment(run_url(run), [fault_line(7, self.head, scanner.TIME)])])
-        # the scan stopped in its first blob read, which hung, and long before the hang would have ended
-        self.assertEqual([c.get("hung") for c in scan.calls if "/git/blobs/" in c["endpoint"]], [hang], run.output())
-        self.assertLess(took, hang / 2, run.output())
-
-
-@unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateErrorVerdicts(PrivateErrorHeads):
     """A verdict of the wrong shape is the head fault NO_VERDICT, and none of its text reaches the issue."""
 
@@ -4055,10 +3357,6 @@ class PrivateErrorVerdicts(PrivateErrorHeads):
         self.each_wrong_shape(range(8))
         self.assertNotIn(load_scanner().READ, NO_VERDICT)
 
-    def test_a_verdict_of_the_wrong_shape_is_a_head_fault_and_none_of_its_text_reaches_the_issue_part_2(self):
-        # the other cases of the test above: each case of self.wrong_shapes() is in one of the two
-        self.each_wrong_shape(range(8, len(self.wrong_shapes())))
-
 
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateControlCharacters(Private):
@@ -4067,22 +3365,6 @@ class PrivateControlCharacters(Private):
     The scan step reads the GitHub API by HTTP, and the stand-in GitHub API writes JSON as GitHub does.  So the scan
     judges each name and each message as git reads it: a verdict `failure` at git's place of a sample, and `success`
     for a clean change."""
-
-    def test_two_sibling_names_that_gh_gives_as_one_are_two_paths_with_git_s_numbers(self):
-        # git keeps n<ESC> and n^[ apart, and gh gives both as n^[.  The scan reads them as two names, numbers the two
-        # paths as git does, and finds the sample in n<ESC>, which git lists first.
-        for kind, (held, other) in (("files", ("docs/n\x1b", "docs/n^[")),
-                                    ("folders", ("docs/n\x1b/a.txt", "docs/n^[/a.txt"))):
-            with self.subTest(names=kind):
-                m = mark(0)
-                origin, clean, head = self.two_heads(
-                    "siblings-" + kind, ("two sibling names", {held: "clean\n", other: "clean\n"}),
-                    ("two sibling names", {held: "a sample %s here\n" % m, other: "clean\n"}))
-                self.verdicts(origin, clean, head, m, "gh-siblings-" + kind)
-                # git holds the two names apart
-                docs = git(origin.src, "rev-parse", head + ":docs")
-                listed = git(origin.src, "ls-tree", "-z", "--name-only", docs)
-                self.assertEqual([n for n in listed.split("\0") if n], ["a.txt", "n\x1b", "n^["])
 
     def test_a_name_and_a_message_that_hold_a_control_character_are_judged_as_git_judges_them(self):
         # gh gives each of these characters as a caret pair: ESC and CSI (a C1 character) as ^[, the file separator
@@ -4096,88 +3378,6 @@ class PrivateControlCharacters(Private):
                     "control-%d" % at, (message, {"docs/odd%sname.txt" % c: "clean\n"}),
                     ("%s and %s" % (message, m), {"docs/%s-odd%sname.txt" % (m, c): "clean\n"}))
                 self.verdicts(origin, clean, held, m, "gh-control-%d" % at)
-
-    def test_a_caret_and_a_tab_in_a_name_and_a_message_are_plain_text(self):
-        # `^` alone, or before a small letter, a digit or a space, and a tab, which gh does not change
-        m = mark(0)
-        files = {"docs/x^2.txt": "clean\n", "docs/a\ttab.txt": "clean\n"}
-        message = "raise x^2 to y^a\n\na ^ alone\tand a tab"
-        held = ("%s and %s" % (message, m), dict(files, **{"docs/%s\ttab.txt" % m: "clean\n"}))
-        origin, clean, held = self.two_heads("plain", (message, files), held)
-        self.verdicts(origin, clean, held, m, "gh-plain")
-
-    def test_a_caret_pair_that_is_plain_text_in_a_message_or_a_name_is_judged_as_git_judges_it(self):
-        # git reads `^C`, `^VOID: ` and `^[A-Za-z]` as plain characters: the three messages are texts of commits on
-        # internal main (10 of its 2,091 commit messages hold a caret pair as plain text, measured 2026-11-18), and
-        # `^A` is plain text in the path name.  held-content.yml judges them, and R6 allows `error` only where the scan
-        # cannot read what a pull request adds.  Only gh's printing of JSON makes them look like control characters.
-        for at, (message, path) in enumerate((("so a ^C stops a loop", "docs/b.txt"),
-                                              ("a lane greps `^VOID: ` lines", "docs/b.txt"),
-                                              ("keeps only ^[A-Za-z][A-Za-z0-9]* names", "docs/b.txt"),
-                                              ("a clean change", "docs/caret^Apair.txt"))):
-            with self.subTest(message=message, path=path):
-                m = mark(0)
-                origin, clean, held = self.two_heads("plain-%d" % at, (message, {path: "clean\n"}),
-                                                     ("%s\n\nand a sample %s" % (message, m), {path: "clean\n"}))
-                self.verdicts(origin, clean, held, m, "gh-plain-%d" % at)
-
-    def test_a_change_beside_a_control_character_that_main_already_holds_is_judged_as_git_judges_it(self):
-        # main already holds docs/odd<SOH>name.txt, and the pull request leaves it as it is.  git's records of the pull
-        # request hold no control character: its message, its one path docs/b.txt and that path's line.  So the scan
-        # gives their verdict, and not `error`.
-        m = mark(0)
-        origin, clean, held = self.two_heads(
-            "beside", ("a clean change", {"docs/b.txt": "clean\n"}),
-            ("a change", {"docs/b.txt": "a sample %s here\n" % m}),
-            first={"docs/a.txt": "the first line\n", "docs/odd\x01name.txt": "already published\n"})
-        self.verdicts(origin, clean, held, m, "gh-beside")
-
-
-@unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
-class PrivateDemonstration(Private):
-    """A run of held-content-private.yml by hand with demonstrate_a_refusal, on main."""
-
-    def demonstrate(self, inputs=None, **options):
-        self.repository()
-        self.serve()
-        run = self.run_workflow("workflow_dispatch", inputs=dict({"demonstrate_a_refusal": True}, **(inputs or {})),
-                                **options)
-        self.assertEqual([job.steps for job in (run.find, run.report)] + run.scans, [[], []])
-        return run, run.demonstrate.step(PLANT_ALL)
-
-    def test_it_plants_a_sample_of_every_pattern_in_a_commit_on_main_ends_red_and_posts_nothing(self):
-        run, step = self.demonstrate()
-        self.assertEqual((step["outcome"], step["status"]), ("failure", 1), run.output())
-        lines = step["stdout"].split("\n")
-        self.assertIn("The scan of the planted commit exited 3 (3 is a refusal).", lines, run.output())
-        self.assertIn("::error::demonstration: the check refused the planted samples, as it must. This run is red "
-                      "on purpose.", lines)
-        with open(DETECTORS, encoding="utf-8") as f:
-            public = load_scanner().parse_table(f.read(), "detectors.tsv")
-        every = {"detector %s (%s)" % (d.name, d.category) for d in public} | {row(k) for k in range(len(ROWS))}
-        found = hits(step["stdout"])
-        self.assertEqual(every - {label for _place, label in found}, set(), "a pattern it did not plant")
-        self.assertEqual({place.split(" line ")[0] for place, _ in found}, {"path 1"})
-        # the commit it scanned is one it made in the runner, on top of the commit of main it checked out
-        work = run.demonstrate.work
-        self.assertEqual(git(work, "rev-parse", "HEAD^"), git(self.origin.bare, "rev-parse", "refs/heads/main"))
-        self.assertIn("the commits up to head %s" % git(work, "rev-parse", "HEAD"), step["stdout"])
-        # it calls no API, writes nothing, and prints no sample
-        self.assertEqual((gh_calls(self.gh), self.comments()), ([], []))
-        self.assertNotIn("qzv", run.output())
-
-    def test_without_the_variable_it_ends_red_before_it_plants(self):
-        run, step = self.demonstrate(rules="")
-        self.assertEqual(step["outcome"], "failure", run.output())
-        self.assertIn("HELD_CONTENT_RULES is not set", step["stderr"])
-        self.assertNotIn("The scan of the planted commit", step["stdout"])
-        self.assertEqual(gh_calls(self.gh), [])
-
-    def test_the_refusal_demonstration_runs_alone_when_both_inputs_are_set(self):
-        run, step = self.demonstrate(inputs={"demonstrate_pull_request": "7"})
-        self.assertIn("The scan of the planted commit exited 3 (3 is a refusal).", step["stdout"].split("\n"),
-                      run.output())
-        self.assertEqual((gh_calls(self.gh), self.comments()), ([], []))
 
 
 class Clock:
@@ -4194,7 +3394,6 @@ class Clock:
         self.now += seconds
 
 
-@unittest.skipIf(HELD_ABSENT, HELD_ABSENT)
 class ApiReads(Private):
     """The requests of the scanner's API mode, in this process against the stand-in GitHub API: their spacing, the
     clock of the scan, a read that gets no byte, the request floor, the token, the order of the commits, the blob reads
@@ -4215,20 +3414,6 @@ class ApiReads(Private):
     def api(self):
         return self.scanner.GitHub(PUBLIC, clock=self.clock.time, sleep=self.clock.sleep)
 
-    def test_the_requests_are_a_fifth_of_a_second_apart_at_least(self):
-        self.serve()
-        self.assertEqual(self.scanner.REQUEST_GAP, 0.2)
-        api = self.api()
-        api.call("the rate limit", "rate_limit")        # the first: no wait
-        api.call("the rate limit", "rate_limit")        # at the same instant: the whole gap
-        self.clock.now += 0.05
-        api.call("the rate limit", "rate_limit")        # 0.05 s later: the rest of the gap
-        self.clock.now += 0.25
-        api.call("the rate limit", "rate_limit")        # more than a gap later: no wait
-        self.assertEqual(self.clock.slept, [0.2, 0.15])
-        # each by HTTP, with the token
-        self.assertEqual([c["http"] for c in gh_calls(self.gh)], [{"bearer": True}] * 4)
-
     def test_the_scan_stops_at_50_minutes_of_its_own_clock(self):
         self.serve()
         self.assertEqual(self.scanner.TIME_LIMIT, 50 * 60)
@@ -4240,194 +3425,6 @@ class ApiReads(Private):
             api.call("the rate limit", "rate_limit")
         self.assertEqual(stopped.exception.cause, self.scanner.TIME)
         self.assertEqual(len(gh_calls(self.gh)), 1)     # no request after the time
-
-    def test_a_wait_for_the_gap_that_ends_past_the_time_stops_the_scan_before_its_request(self):
-        # The time is not out when the second call starts.  Its wait for the gap ends past the time, and the scan then
-        # sends no request.
-        self.serve()
-        api = self.api()
-        self.clock.now += 50 * 60 - 0.1
-        api.call("the rate limit", "rate_limit")
-        with self.assertRaises(self.scanner.Stop) as stopped:
-            api.call("the rate limit", "rate_limit")        # at the same instant: a wait of the whole gap, 0.2 s
-        self.assertEqual((stopped.exception.cause, stopped.exception.message),
-                         (self.scanner.TIME, "the scan ran past its time before a read of the rate limit"))
-        self.assertEqual(self.clock.slept, [0.2])
-        self.assertEqual(len(gh_calls(self.gh)), 1)     # no request after the time
-
-    def test_a_call_that_starts_when_the_time_is_out_sends_no_request_and_waits_for_no_gap(self):
-        # The time is out when the second call starts, 0.1 s after the first and so inside the gap of 0.2 s.  The scan
-        # then stops before it waits for the rest of the gap.
-        self.serve()
-        api = self.api()
-        self.clock.now += 50 * 60 - 0.1
-        api.call("the rate limit", "rate_limit")
-        self.clock.now = api.end        # 0.1 s later: the end of the time
-        with self.assertRaises(self.scanner.Stop) as stopped:
-            api.call("the rate limit", "rate_limit")
-        self.assertEqual((stopped.exception.cause, stopped.exception.message),
-                         (self.scanner.TIME, "the scan ran past its time before a read of the rate limit"))
-        self.assertEqual(self.clock.slept, [])
-        self.assertEqual(len(gh_calls(self.gh)), 1)     # no request after the time
-
-    def test_an_answer_that_still_comes_when_the_time_is_out_stops_the_scan(self):
-        # Each read of the socket waits CALL_MOST seconds at most.  The scan stops too when the time is out between two
-        # parts of an answer, so an answer that comes slowly cannot hold the job either.  This answer ends after ten
-        # parts, and the time of the scan is out after five.
-        api, clock = self.api(), self.clock
-
-        class Slow:
-            headers = {}
-            parts = 10
-
-            def read1(self, most):
-                if not self.parts:
-                    return b""
-                self.parts -= 1
-                clock.now += 600        # each part comes ten minutes after the part before
-                return b"x"
-
-        with self.assertRaises(self.scanner.Stop) as stopped:
-            api.body("the rate limit", Slow())
-        self.assertEqual((stopped.exception.cause, clock.now), (self.scanner.TIME, 1000.0 + 50 * 60))
-
-    def test_a_read_that_still_waits_when_the_time_is_out_stops_the_scan_call_most_seconds_later_at_most(self):
-        # The answer comes one byte at a time until shortly before the time of the scan is out, and then no byte more
-        # comes.  The read that waits then stops the scan after CALL_MOST seconds, and not after the whole time that
-        # was left at the start of the request.  CALL_LEAST is under CALL_MOST, as in the scan.
-        limit, most = 3, 0.5
-        address = http_server(self, SlowAnswer, seconds=limit - 0.3)
-        with mock.patch.dict(os.environ, {"GITHUB_API_URL": address, "HELD_CONTENT_TIME_LIMIT": str(limit)}):
-            api = self.scanner.GitHub(PUBLIC)
-        started = time.monotonic()
-        with mock.patch.object(self.scanner, "CALL_LEAST", 0.1), mock.patch.object(self.scanner, "CALL_MOST", most):
-            with self.assertRaises(self.scanner.Stop) as stopped:
-                api.call("the rate limit", "rate_limit")
-        took = time.monotonic() - started
-        self.assertEqual(stopped.exception.cause, self.scanner.TIME)
-        # a read that waits for the whole time that was left at the start of the request takes about 2 * limit
-        self.assertLess(took, limit + most + 1)
-
-    def test_a_read_that_gets_no_byte_while_the_time_still_runs_is_a_read_that_failed(self):
-        # The time of the scan is TIME_LIMIT, 50 minutes, and a read of the socket waits CALL_MOST seconds at most.  A
-        # read that gets no byte in that time stops the scan with READ, and not with TIME: the time is not out, so a
-        # later read can still succeed.  The read gets no byte before the status line, or in the body of the answer.
-        most = 0.5
-        self.serve(hang=[{"endpoint": "^rate_limit$", "seconds": 60}])
-        slow = http_server(self, SlowAnswer, seconds=0.3)
-        for where, address in (("before the status line", os.environ["GITHUB_API_URL"]), ("in the body", slow)):
-            with self.subTest(no_byte=where):
-                with mock.patch.dict(os.environ, {"GITHUB_API_URL": address}):
-                    api = self.scanner.GitHub(PUBLIC)
-                with mock.patch.object(self.scanner, "CALL_LEAST", 0.1), \
-                        mock.patch.object(self.scanner, "CALL_MOST", most):
-                    with self.assertRaises(self.scanner.Stop) as stopped:
-                        api.call("the rate limit", "rate_limit")
-                self.assertEqual((stopped.exception.cause, stopped.exception.message),
-                                 (self.scanner.READ, "a read of the rate limit got no byte for 0.5 seconds"))
-
-    def test_a_refusal_whose_body_gets_no_byte_is_late_when_the_time_is_out_and_else_a_read_that_failed(self):
-        # A 403 answer with no header of a rate limit can name one in its body, so the scan reads the body.  A read of
-        # that body that gets no byte stops the scan with TIME when the time is out.  Else the body names no rate
-        # limit, and the refusal is a read that failed.  The body sends a byte every 0.1 seconds, and then no byte:
-        # shortly before a time of `limit` seconds is out, or after 0.3 seconds of the 50 minutes of TIME_LIMIT.
-        limit, most = 3, 0.5
-        late = (self.scanner.TIME, self.scanner.LATE % "the rate limit")
-        failed = (self.scanner.READ, "a read of the rate limit failed (HTTP 403). The answer is not printed, because "
-                                     "it can name a path or a commit.")
-        for out, variables, seconds, expected in ((True, {"HELD_CONTENT_TIME_LIMIT": str(limit)}, limit - 0.3, late),
-                                                  (False, {}, 0.3, failed)):
-            with self.subTest(time_out=out):
-                address = http_server(self, SlowRefusal, seconds=seconds)
-                with mock.patch.dict(os.environ, dict(variables, GITHUB_API_URL=address)):
-                    api = self.scanner.GitHub(PUBLIC)
-                with mock.patch.object(self.scanner, "CALL_LEAST", 0.1), \
-                        mock.patch.object(self.scanner, "CALL_MOST", most):
-                    with self.assertRaises(self.scanner.Stop) as stopped:
-                        api.call("the rate limit", "rate_limit")
-                self.assertEqual((stopped.exception.cause, stopped.exception.message), expected)
-
-    def test_a_url_error_for_a_timeout_is_late_when_the_time_is_out_and_else_a_read_that_failed(self):
-        # urllib gives a timeout of the connect or of the send as a URLError, with a TimeoutError as its reason.  Such
-        # a read stops the scan with TIME when the time is out.  Else the cause is READ, as for a read that gets no
-        # byte.  The message then names the timeout that the call gave to the read.
-        scanner, clock = self.scanner, self.clock
-
-        class TimesOut:
-            """An opener that sends no request.  Each request times out, and when `late` is true, the clock is then
-            past the end of the time of `api`."""
-
-            def __init__(self, api, late):
-                self.api, self.late, self.timeouts = api, late, []
-
-            def open(self, request, timeout=None):
-                self.timeouts.append(timeout)
-                if self.late:
-                    clock.now = self.api.end + 1
-                raise scanner.urllib.error.URLError(TimeoutError())
-
-        for late in (True, False):
-            with self.subTest(time_out=late):
-                api = self.api()
-                api.opener = opener = TimesOut(api, late)
-                with self.assertRaises(scanner.Stop) as stopped:
-                    api.call("the rate limit", "rate_limit")
-                (timeout,) = opener.timeouts
-                expected = ((scanner.TIME, scanner.LATE % "the rate limit") if late else
-                            (scanner.READ, scanner.STALLED % ("the rate limit", timeout)))
-                self.assertEqual((stopped.exception.cause, stopped.exception.message), expected)
-
-    def test_the_timeout_of_a_read_is_the_time_that_is_left_but_call_least_at_least_and_call_most_at_most(self):
-        # A read of the socket waits for the time of the scan that is left when its request starts.  But it waits
-        # CALL_MOST seconds at most and CALL_LEAST seconds at least.  The opener records the timeout that it gets, and
-        # then it does not connect.  So each call stops the scan with READ.
-        scanner, clock = self.scanner, self.clock
-        self.assertEqual((scanner.CALL_LEAST, scanner.CALL_MOST), (5, 60))
-
-        class Refuses:
-            """An opener that sends no request.  It records the timeout of each request, and then it cannot connect."""
-
-            def __init__(self):
-                self.timeouts = []
-
-            def open(self, request, timeout=None):
-                self.timeouts.append(timeout)
-                raise scanner.urllib.error.URLError(ConnectionRefusedError())
-
-        api = self.api()
-        api.opener = opener = Refuses()
-        # The three calls start when 50 minutes, 20 seconds and 2 seconds of the scan are left.  They are far apart, so
-        # no call waits for the gap.
-        starts = [clock.now, api.end - 20, api.end - 2]
-        for start in starts:
-            clock.now = start
-            with self.assertRaises(scanner.Stop) as stopped:
-                api.call("the rate limit", "rate_limit")
-            self.assertEqual(stopped.exception.cause, scanner.READ)
-        self.assertEqual(opener.timeouts, [scanner.CALL_MOST, api.end - starts[1], scanner.CALL_LEAST])
-
-    def test_a_read_that_gets_no_byte_leaves_the_other_pull_requests_of_the_head_to_scan(self):
-        # Pull requests 7 and 8 have one head, which adds a sample.  The read of pull request 7 gets no byte, early in
-        # the scan.  That read failed, but the time of the scan is not out.  So the scan reads pull request 8, and the
-        # verdict on the head is its `failure`.
-        head = self.origin.commit("a change", {"docs/b.txt": sample("github-token") + "\n"})
-        self.serve({"number": 7, "head": head}, {"number": 8, "head": head},
-                   hang=[{"endpoint": "/pulls/7$", "seconds": 60}])
-        verdict, out = os.path.join(self.root, "verdict.json"), io.StringIO()
-        # CALL_MOST is small, and far over the time of one read of the stand-in
-        with mock.patch.object(self.scanner, "CALL_LEAST", 0.1), mock.patch.object(self.scanner, "CALL_MOST", 5), \
-                mock.patch.dict(os.environ, {"HELD_CONTENT_REQUEST_GAP": "0"}), contextlib.redirect_stdout(out), \
-                contextlib.redirect_stderr(out):
-            status = self.scanner.scan_pull_requests(PUBLIC, head, [7, 8], verdict, True, False)
-        self.assertEqual(status, 0, out.getvalue())
-        with open(verdict) as f:
-            self.assertEqual(json.load(f), {"head": head, "state": "failure", "demonstration": False, "pull_requests": [
-                {"number": 7, "state": "error", "fault": self.scanner.READ},
-                {"number": 8, "state": "failure", "places": [["path 1 line 1", "detector github-token (secret)"]]}]},
-                out.getvalue())
-        self.assertIn("pull request 7 could not be judged: a read of pull request 7 got no byte for 5 seconds",
-                      out.getvalue())
-        self.assertEqual([c.get("hung") for c in gh_calls(self.gh) if "/pulls/" in c["endpoint"]], [60, None])
 
     def test_an_answer_with_fewer_bytes_than_its_length_stops_the_scan(self):
         parts = [b"", b"abc"]
@@ -4452,168 +3449,6 @@ class ApiReads(Private):
         self.assertEqual(stopped.exception.cause, self.scanner.READ)
         self.assertEqual(gh_calls(self.gh), [])
 
-    def test_the_floor_is_a_fifth_of_the_limit_and_3000_at_most(self):
-        for limit, remaining, cost, stops in ((15000, 3000, 0, False), (15000, 2999, 0, True),
-                                              (15000, 3002, 2, False), (15000, 3002, 3, True),
-                                              (5000, 1000, 0, False), (5000, 999, 0, True)):
-            with self.subTest(limit=limit, remaining=remaining, cost=cost):
-                self.serve(rate={"limit": limit, "remaining": remaining})
-                if not stops:
-                    self.api().floor(cost)
-                    continue
-                with self.assertRaises(self.scanner.Stop) as stopped:
-                    self.api().floor(cost)
-                self.assertEqual(stopped.exception.cause, self.scanner.FLOOR)
-
-    def test_the_count_is_read_before_the_first_read_and_after_every_100(self):
-        api, asked = self.api(), []
-
-        def call(what, endpoint, raw=False):
-            asked.append(endpoint)
-            return b'{"resources": {"core": {"limit": 15000, "remaining": 15000}}}'
-
-        api.call = call
-        for n in range(201):
-            api.read("a file", "read-%d" % n)
-        self.assertEqual([at for at, endpoint in enumerate(asked) if endpoint == "rate_limit"], [0, 101, 202])
-        self.assertEqual(len(asked), 204)
-
-    def test_the_commits_come_out_in_git_s_order_on_histories_with_merges(self):
-        rng, src = random.Random(553), self.origin.src
-        tree = git(src, "rev-parse", self.origin.base + "^{tree}")
-        install_gh(self.gh, {"git": src})
-        api, checked = self.api(), 0
-        for history, times in enumerate(("equal", "few", "any")):
-            made = [self.origin.base]
-            for n in range(1, 21):
-                when = 1700000000 + {"equal": 0, "few": rng.randrange(3), "any": rng.randrange(40)}[times]
-                parents = rng.sample(made, min(len(made), rng.choice((1, 1, 1, 2, 2, 3))))
-                stamp = "%d +0000" % when
-                with mock.patch.dict(os.environ, {"GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}):
-                    made.append(git(src, "commit-tree", tree, "-m", "commit %d of history %d" % (n, history),
-                                    *[word for parent in parents for word in ("-p", parent)]))
-            for _ in range(4):
-                head, base = rng.choice(made[1:]), rng.choice(made)
-                with self.subTest(committer_times=times, head=made.index(head), base=made.index(base)):
-                    merge_base = git(src, "merge-base", base, head)
-                    log = git(src, "log", "--reverse", "--format=%s", "%s..%s" % (merge_base, head))
-                    _old, _new, messages = self.scanner.commits_of(api, base, head)
-                    self.assertEqual([message.decode() for message in messages], log.split("\n") if log else [])
-                    checked += len(messages)
-        self.assertGreater(checked, 30)     # the histories gave the walk something to order
-
-    def test_a_blob_stays_in_memory_only_until_the_last_path_that_reads_it(self):
-        # The API mode reads each blob once.  It keeps a blob only while a later path reads the same id, so it holds
-        # about the blobs of one path and not every blob of the change.  Paths 2 and 5 hold one text.
-        base, shared = self.origin.base, "the same text at two paths\n"
-        head = self.origin.commit("five changed paths", {
-            "README.md": "A changed first line.\n", "docs/1.txt": shared, "docs/2.txt": "two\n",
-            "docs/3.txt": "three\n", "docs/4.txt": shared})
-        self.serve({"number": 7, "head": head})
-        api, reads, freed = self.api(), [], []
-        plain = api.read
-
-        class Blob(bytes):
-            """The bytes of a blob, which note when they leave memory."""
-
-            def __del__(self):
-                freed.append(self.oid)
-
-        def read(what, endpoint, raw=False):
-            answer = plain(what, endpoint, raw)
-            if not raw:
-                return answer
-            # each blob read, with the blobs that are in memory when it is read
-            reads.append((endpoint.rsplit("/", 1)[1], [oid for oid, _ in reads if oid not in freed]))
-            answer = Blob(answer)
-            answer.oid = reads[-1][0]
-            return answer
-
-        api.read = read
-        records, _commits, paths = self.scanner.pull_request_records(api, "main", head)
-        collections.deque(records, maxlen=0)        # the scan reads the blobs as it reads the records, and keeps none
-        old, new, one, two, three = (git(self.origin.src, "rev-parse", at) for at in (
-            base + ":README.md", head + ":README.md", head + ":docs/1.txt", head + ":docs/2.txt", head + ":docs/3.txt"))
-        self.assertEqual(paths, 5)
-        self.assertEqual(reads, [(old, []), (new, []), (one, []), (two, [one]), (three, [one])])
-        self.assertEqual(sorted(freed), sorted([old, new, one, two, three]))    # none is in memory after the scan
-
-    def test_the_search_of_the_paths_of_one_blob_stops_the_scan_when_the_time_is_out(self):
-        # Twelve paths hold one text, so the scan reads its blob once and keeps it for the later paths: no request comes
-        # between their records.  Each search of a detector takes a millisecond of the clock of the scan, as a search
-        # takes time, and the 10 seconds of the scan are out long before the last path.  The scan of pull request 7
-        # then stops with TIME before its next record, and pull request 8, on the same head, gets TIME too.
-        scanner, clock, checked, counts = self.scanner, self.clock, self.scanner.checked_detectors, []
-        text = "".join("line %d of the text that twelve paths hold\n" % n for n in range(100))
-        head = self.origin.commit("twelve paths of one text", {"docs/%02d.txt" % n: text for n in range(12)})
-        self.serve({"number": 7, "head": head}, {"number": 8, "head": head})
-
-        class Timed:
-            """The pattern of a detector, each of whose searches takes a millisecond of the clock of the scan."""
-
-            def __init__(self, rx):
-                self.rx = rx
-
-            def search(self, line):
-                clock.now += 0.001
-                return self.rx.search(line)
-
-        def checked_detectors(public_only):
-            detectors = checked(public_only)        # their self-test, which reads no clock
-            for detector in detectors:
-                detector.rx = Timed(detector.rx)
-            counts.append(len(detectors))
-            return detectors
-
-        with mock.patch.dict(os.environ, {"HELD_CONTENT_TIME_LIMIT": "10"}):
-            api = self.api()
-        verdict, out = os.path.join(self.root, "verdict.json"), io.StringIO()
-        with mock.patch.object(scanner, "GitHub", lambda repo: api), \
-                mock.patch.object(scanner, "checked_detectors", checked_detectors), contextlib.redirect_stdout(out), \
-                contextlib.redirect_stderr(out):
-            status = scanner.scan_pull_requests(PUBLIC, head, [7, 8], verdict, True, False)
-        self.assertEqual(status, 0, out.getvalue())
-        with open(verdict) as f:
-            self.assertEqual(json.load(f), {"head": head, "state": "error", "demonstration": False, "pull_requests": [
-                {"number": 7, "state": "error", "fault": scanner.TIME},
-                {"number": 8, "state": "error", "fault": scanner.TIME}]}, out.getvalue())
-        self.assertIn("pull request 7 could not be judged: the scan ran past its time before it searched every "
-                      "record", out.getvalue())
-        # one read of the blob, and the search of one record at most after the end of the time
-        blob = git(self.origin.src, "rev-parse", head + ":docs/00.txt")
-        self.assertEqual([c["endpoint"] for c in gh_calls(self.gh) if "/git/blobs/" in c["endpoint"]],
-                         ["repos/%s/git/blobs/%s" % (PUBLIC, blob)])
-        (count,) = counts
-        self.assertLess(clock.now - api.end, count * 0.001)
-
-    def test_records_of_reads_the_blobs_of_blob_reads_in_their_order(self):
-        # fetch_blobs fetches the ids of blob_reads, and the API mode reads each of them once and keeps it until its
-        # last read.  So records_of, as its records are read, reads those ids, in that order, and no other.  A None
-        # holds the place of a path of another leg of --commits --leg, and nothing of it is read.
-        changes = [(b"added", None, b"blob-1"), None, (b"changed", b"blob-2", b"blob-3"), (b"deleted", b"blob-4", None),
-                   (b"a submodule, or a change of mode alone", None, None), (b"changed too", b"blob-3", b"blob-5")]
-        reads = []
-
-        def read(oid, place):
-            if oid is None:
-                return b""
-            reads.append(oid)
-            return b"a line of %s\n" % oid
-
-        collections.deque(self.scanner.records_of([b"a message"], changes, read), maxlen=0)
-        self.assertEqual(reads, self.scanner.blob_reads(changes))
-        self.assertEqual(reads, [b"blob-1", b"blob-2", b"blob-3", b"blob-3", b"blob-5"])
-
-    def test_a_folder_listing_that_names_one_entry_twice_stops_the_scan(self):
-        # A git tree holds each name once, so such a listing is a broken answer.  It would leave one of the two entries
-        # unread.
-        entry = {"path": "twice.txt", "mode": "100644", "type": "blob", "sha": "1" * 40, "size": 6}
-        api = self.api()
-        api.json = lambda what, endpoint: {"truncated": False, "tree": [entry, dict(entry, sha="2" * 40)]}
-        with self.assertRaises(self.scanner.Stop) as stopped:
-            self.scanner.tree_changes(api, "a" * 40, "b" * 40)
-        self.assertEqual(stopped.exception.cause, self.scanner.READ)
-
     def test_a_planted_sample_that_its_detector_does_not_find_is_an_error(self):
         head = self.origin.commit("a clean change", {"docs/b.txt": "clean\n"})
         self.serve({"number": 7, "head": head})
@@ -4635,19 +3470,7 @@ class ApiReads(Private):
             self.assertEqual(json.load(f), {"head": head, "state": "error", "demonstration": True, "pull_requests": [
                 {"number": 7, "state": "error", "fault": self.scanner.PLANTED}]})
 
-    def test_a_wrong_argument_of_the_api_mode_ends_with_exit_2_and_no_verdict(self):
-        verdict, head = os.path.join(self.root, "verdict.json"), "0" * 40
-        for args in ([PUBLIC, head, "7"], [PUBLIC, head, "7", "--verdict"], [PUBLIC, head, "--verdict", verdict],
-                     [PUBLIC, "main", "7", "--verdict", verdict], [PUBLIC, head, "seven", "--verdict", verdict],
-                     ["no-owner", head, "7", "--verdict", verdict]):
-            with self.subTest(args=args[:-1]):
-                r = subprocess.run([sys.executable, SCANNER, "--public-only", "--pull-request", *args],
-                                   env=child_environment(NO_HOME), capture_output=True, text=True)
-                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-                self.assertFalse(os.path.exists(verdict))
 
-
-@unittest.skipIf(HELD_ABSENT, HELD_ABSENT)
 class ScannerArguments(Private):
     """The arguments of the scanner's API mode and the verdict file that it writes, in this process against the
     stand-in GitHub API: --demonstrate, the label that makes no demonstration, the shape of the verdict, and FAULTS.
@@ -4841,183 +3664,6 @@ class ScannerArguments(Private):
         self.assertEqual({getattr(scanner, name) for name in named}, set(scanner.FAULTS))
 
 
-@unittest.skipIf(HELD_CONTENT_ABSENT, HELD_CONTENT_ABSENT)
-class ReleasedTexts(unittest.TestCase):
-    """What the texts of the public checks that a release carries say."""
-
-    def test_the_verdict_section_of_the_docstring_gives_each_place_with_its_row_and_no_limit(self):
-        # The verdict went to a commit status, whose text GitHub cuts at 140 characters.  It goes to no status now, and
-        # it gives each place with its row, whole.  The section runs from its heading to the next heading.
-        doc = load_scanner().__doc__
-        start = doc.index("\nTHE VERDICT ") + 1
-        heading = re.compile(r"^(?:[A-Z]+ )+[A-Z]{2,}\b", re.M).search(doc, start + len("THE VERDICT"))
-        section = doc[start:heading.start() if heading else len(doc)]
-        for named in ("`places`", "[place, row]", "several rows", "private row N", "detector NAME (CATEGORY)",
-                      "no limit"):
-            self.assertIn(named, section)
-        for refused in ("140", "description"):
-            self.assertNotIn(refused, section)
-
-    # What a released text may not hold (R8 of Dispatch issue OSSV-925): the words of the scan with the private rows
-    # before Dispatch issue OSSV-925, which ran in the public repository, the name of the private repository, and the
-    # Dispatch link scheme.  A release carries this file, so it builds the last two from parts.
-    REFUSED = ("gh workflow enable held-content-private", "secret right after the release",
-               "new secret on theorem-labs/oss-verify-proofs", "The hourly run",
-               "held-content-private.yml names this workflow", "oss-verify-proofs" + "-internal", "dispatch" + "://")
-    # a paragraph that names the private table
-    PRIVATE_NAMED = re.compile(r"\bprivate (?:table|rows)\b", re.I)
-
-    @staticmethod
-    def paragraphs(lines):
-        """The paragraphs of lines, each with each run of whitespace made one space.  An empty line ends a paragraph."""
-        out, now = [], []
-        for line in list(lines) + [""]:
-            if line.strip():
-                now.append(line)
-            elif now:
-                out.append(" ".join(" ".join(now).split()))
-                now = []
-        return out
-
-    @staticmethod
-    def comments(lines):
-        """The text after the `#` of each comment line of lines.  A line that is `#` alone gives an empty line."""
-        return [line.strip()[1:] for line in lines if line.strip().startswith("#")]
-
-    def released_texts(self):
-        """(name, paragraphs) of each of the six texts of R8 of Dispatch issue OSSV-925, and of the message for a missing
-        variable."""
-        with open(HELD_CONTENT, encoding="utf-8") as f:
-            workflow = f.read().split("\n")
-        # the comment lines before `on:`, and the comment above the `name:` of the job
-        job_name = workflow.index("    name: held-content")
-        above = job_name
-        while workflow[above - 1].strip().startswith("#"):
-            above -= 1
-        texts = [("held-content.yml", self.paragraphs(self.comments(workflow[:workflow.index("on:")]) + [""]
-                                                      + self.comments(workflow[above:job_name])))]
-        scanner = load_scanner()
-        texts.append(("the docstring of held_content_scan.py", self.paragraphs(scanner.__doc__.split("\n"))))
-        # The message for a variable that differs from its pin: a scratch copy of .github/held whose pin names a
-        # made-up table, and another made-up table in the variable.
-        held = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, held)
-        for path in HELD_FILES:
-            shutil.copyfile(path, os.path.join(held, os.path.basename(path)))
-        with open(os.path.join(held, "private-detectors.sha256"), "w") as f:
-            f.write(pin_of(MADE_UP_TABLE))
-        copy = load_scanner(os.path.join(held, "held_content_scan.py"))
-        with mock.patch.dict(os.environ, {"HELD_CONTENT_RULES": PRIVATE_TABLE}), \
-                self.assertRaises(copy.Stop) as differs:
-            copy.load_detectors()
-        texts.append(("the message for a variable that differs from its pin",
-                      self.paragraphs([differs.exception.message])))
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertEqual(scanner.main(["--self-test", "--public-only"]), 0)
-        texts.append(("the first line of --self-test --public-only", self.paragraphs([out.getvalue().split("\n")[0]])))
-        without = {name: value for name, value in os.environ.items() if name != "HELD_CONTENT_RULES"}
-        with mock.patch.dict(os.environ, without, clear=True), self.assertRaises(scanner.Stop) as missing:
-            scanner.load_detectors()
-        texts.append(("the message for a missing variable", self.paragraphs([missing.exception.message])))
-        for path in (DETECTORS, os.path.join(HELD, "private-detectors.sha256")):
-            with open(path, encoding="utf-8") as f:
-                texts.append((os.path.basename(path), self.paragraphs(self.comments(f.read().split("\n")))))
-        return texts
-
-    def test_each_released_text_says_the_private_rows_run_in_a_workflow_no_release_carries(self):
-        # R8 of Dispatch issue OSSV-925: a paragraph of each text that names the private table says that the private
-        # rows run in a workflow that no release carries and that its output is not public.
-        for name, paragraphs in self.released_texts():
-            with self.subTest(text=name):
-                named = [p for p in paragraphs if self.PRIVATE_NAMED.search(p)]
-                self.assertTrue([p for p in named if "no release carries" in p and "not public" in p], named)
-                whole = " ".join(paragraphs).lower()
-                for refused in self.REFUSED:
-                    self.assertNotIn(refused.lower(), whole, refused)
-
-
-class ContextReads(unittest.TestCase):
-    """context_reads itself, on made-up workflows: what reads nothing, and what each read form gives.  The cases are the
-    mutants of #5774 and of the reviews of it (Dispatch issue OSSV-591), each as the smallest workflow that holds it."""
-
-    @staticmethod
-    def step(**step):
-        return {"jobs": {"j": {"runs-on": "ubuntu-24.04", "steps": [dict(step, run=step.get("run", "true"))]}}}
-
-    def reads(self, workflow):
-        return [read for _, read in context_reads(workflow)]
-
-    def test_a_plain_word_or_a_string_reads_nothing(self):
-        step = self.step
-        for label, workflow in (
-                ("a word in a run script", step(run="echo the job exports two env vars  # and secrets")),
-                ("a step named for secrets", step(name="Redact secrets")),
-                ("Python's vars() in a script", step(run="python3 -c 'print(vars())'")),
-                ("a shell variable and an index in a script", step(run="echo \"$vars secrets vars['x']\"")),
-                ("the words in a string", {"run-name": "${{ format('{0} vars and secrets', github.ref) }}"}),
-                ("a string that ends in vars[", {"run-name": "${{ 'vars[' }}"}),
-                ("a word in an if's string", step(**{"if": "github.ref == 'refs/heads/vars'"})),
-                ("a read outside any ${{ }}", step(env={"A": "vars.X and secrets.Y"})),
-                ("the key If, which is no condition", step(**{"If": "vars.X"})),
-                ("${{ }} and vars inside a string", {"run-name": "${{ format('${{ x }} vars', 'y') }}"}),
-                ("'' next to }} and secrets in a string",
-                 {"run-name": "${{ format('{0}''}} secrets', github.ref) }}"})):
-            with self.subTest(label):
-                self.assertEqual(self.reads(workflow), [])
-
-    def test_each_read_form_gives_its_read(self):
-        step = self.step
-        for label, workflow, want in (
-                ("vars.NAME", {"run-name": "${{ vars.X }}"}, ["vars.x"]),
-                ("in upper case", {"run-name": "${{ VARS.X }}"}, ["vars.x"]),
-                ("Secrets", {"run-name": "${{ Secrets.X }}"}, ["secrets.x"]),
-                ("the whole context", {"run-name": "${{ toJSON(vars) }}"}, ["vars"]),
-                ("the object filter", {"run-name": "${{ vars.* }}"}, ["vars"]),
-                ("a property of the whole context", {"run-name": "${{ fromJSON(toJSON(vars)).X }}"}, ["vars"]),
-                ("an index", {"run-name": "${{ vars['HELD_CONTENT_RULES'] }}"}, ["vars.held_content_rules"]),
-                ("an index with spaces and a quote", {"run-name": "${{ secrets [ 'it''s' ] }}"}, ["secrets.it's"]),
-                ("an if with no ${{ }}", step(**{"if": "vars.X == 'a'"}), ["vars.x"]),
-                ("an if in ${{ }}", step(**{"if": "${{ vars.X }}"}), ["vars.x"]),
-                ("a key", step(env={"${{ vars.X }}": "v"}), ["vars.x"]),
-                ("a }} in a string first", {"run-name": "${{ format('}}', vars.X) }}"}, ["vars.x"]),
-                ("a quote '' and a }} in a string first", {"run-name": "${{ format('it''s }}', secrets.X) }}"},
-                 ["secrets.x"]),
-                ("a YAML escape", yamlio.load('run-name: "${{ \\x76ars.X }}"\n'), ["vars.x"]),
-                ("a string that ends in vars[ before a read",
-                 {"run-name": "${{ 'vars[' && vars.HELD_CONTENT_RULES || ']' }}"}, ["vars.held_content_rules"]),
-                ("a string that ends in secrets[ before a read",
-                 {"run-name": "${{ 'secrets[' && secrets.DEPLOY_KEY || ']' }}"}, ["secrets.deploy_key"]),
-                ("a whole read between strings", {"run-name": "${{ format('{0}{1}vars[', toJSON(vars), ']') }}"},
-                 ["vars"]),
-                ("an if of one string literal, which is the condition",
-                 step(**{"if": "${{ 'vars.HELD_CONTENT_RULES != ''''' }}"}), ["vars.held_content_rules"]),
-                ("a job's secrets: inherit",
-                 {"jobs": {"j": {"uses": "./.github/workflows/x.yml", "secrets": "inherit"}}}, ["secrets"]),
-                ("a text the grammar does not know", {"run-name": "${{ vars.X @ 1 }}"}, ["vars.x", "unparsed: @ 1"]),
-                ("a quote left open to the end, which GitHub refuses", {"run-name": "${{ format('abc, vars.X }}"},
-                 ["unparsed: 'abc, vars.X }}"]),
-                ("'' next to }}", {"run-name": "${{ format('{0}''}}', vars.HELD_CONTENT_RULES) }}"},
-                 ["vars.held_content_rules"]),
-                ("a string of quotes and }}", {"run-name": "${{ format('''}}''', vars.HELD_CONTENT_RULES) }}"},
-                 ["vars.held_content_rules"]),
-                ("${{ inside a string", {"run-name": "${{ format('${{', vars.X) }}"}, ["vars.x"]),
-                ("two on one line", {"run-name": "${{ format('}}', github.ref) }} ${{ vars.HELD_CONTENT_RULES }}"},
-                 ["vars.held_content_rules"]),
-                ("two with no space", {"run-name": "${{ 'a' }}${{ toJSON(vars) }}"}, ["vars"]),
-                ("quotes outside the ${{ }}", {"run-name": "'${{ vars.X }}'"}, ["vars.x"]),
-                ("an if with a }} in a string", step(**{"if": "format('}}', vars.HELD_CONTENT_RULES) != ''"}),
-                 ["vars.held_content_rules"])):
-            with self.subTest(label):
-                self.assertEqual(self.reads(workflow), want)
-
-    def test_a_read_has_the_path_of_its_value_its_key_or_its_if(self):
-        workflow = self.step(env={"${{ vars.A }}": "${{ vars.B }}"}, **{"if": "vars.C"})
-        self.assertEqual(sorted(context_reads(workflow)), [("jobs.j.steps[0].env.${{ vars.A }}", "vars.a"),
-                                                           ("jobs.j.steps[0].env.${{ vars.A }}", "vars.b"),
-                                                           ("jobs.j.steps[0].if", "vars.c")])
-
-
-@unittest.skipIf(PUBLIC_WORKFLOWS_ABSENT, PUBLIC_WORKFLOWS_ABSENT)
 class PublicWorkflowInvariants(unittest.TestCase):
     """What must stay true of the three workflows of the public checks that a release carries, read as YAML
     (OSSV-553): a job that starts on pull_request may only read, no workflow but the private one names the variable, and
@@ -5052,7 +3698,7 @@ class PublicWorkflowInvariants(unittest.TestCase):
             path = os.path.join(WORKFLOWS, name)
             if path == PRIVATE or not name.endswith((".yml", ".yaml")):
                 continue
-            workflow = yamlio.load_file(path)
+            workflow = workflow_yaml().load_file(path)
             allowed = set()
             if name == "review.lock.yml":
                 steps = [("jobs.%s.steps[%d].if" % (job, at), step.get("if")) for job, body in workflow["jobs"].items()

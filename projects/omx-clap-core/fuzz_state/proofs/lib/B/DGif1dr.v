@@ -7,6 +7,7 @@
    restated from the released QuarantineCallback::Recycle and LocalCache::Deallocate walks (YFfs, YFg7, YFg8, YFg9, YFg0)
    at DMspec.acall_post_x's raw frame clause and the stack window DMiface.KSTACK_CF. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* cgif_file's instance of the recycle-side fields of the generic Deallocate interface (DGif0.DIface), at the agreed
    instantiation ARXr := AllocGcgif.ARX_cgif B, AOX := aowned B, DRq := DRq_cgif B (below).
 
@@ -30,7 +31,7 @@
      contains.  The 1264 bytes DMiface.v:114-117 counts are the free-array growth arm's (FGt.tfib_efa_spec,
      FGt.v:85-88).  At cgif that arm is not reached: DRq_cgif's free-array room (YG03.RIx's fa_room, with a batch object
      still to free) is cd_pre's room conjunct, from which the released walk's segment facts show that the drained half
-     fits the mapped free array (YFfi.FH_ok, YFfi.v:462, by YG0l.return_room), so EnsureFreeArraySpace does not map;
+     fits the mapped free array (YFfi.FH_ok, YFfi.v:466, by YG0l.return_room), so EnsureFreeArraySpace does not map;
    - the model.  The recycle invariant after each call: YFhh.RIx_rc_step for Recycle, [RIx_cd_step_its] below (YFhh.
      RIx_cd_step with chunks of later batches still pending) for CacheDealloc. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

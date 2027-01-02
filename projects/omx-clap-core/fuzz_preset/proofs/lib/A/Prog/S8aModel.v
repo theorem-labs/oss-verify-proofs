@@ -1,10 +1,10 @@
 (* fuzz_preset, slice S8a EX-VALUE: the PURE model lemmas of the walk of ex_value (image A' asan #102, A' 0x832a4) against
    the text tex_value_specX (lib/A/PRH_FnEx.v). No machine state, no mkst, no memory: the grammar's reading prhex_V
-   (PRH_FnEx.v:62-63, PjGrammar.jr_value over ReaderRes.jr_strtod), the reader loop ev_L (S8aIface.v:54-56), the
-   differs bookkeeping ev_dl (S8aIface.v:82-86) and the whitespace mask EV_WSMASK (S8aIface.v:43).
+   (PRH_FnEx.v:97-98, PjGrammar.jr_value over ReaderRes.jr_strtod), the reader loop ev_L (S8aIface.v:68-70), the
+   differs bookkeeping ev_dl (S8aIface.v:96-100) and the whitespace mask EV_WSMASK (S8aIface.v:57).
    COPIED, NOT CITED: the model lemmas are preset's released plain lib/Prog/ex_value_m.v (run0, ex_cap, ex_name,
    ex_V_*, ex_L_step, suf_*, ex_V_rest, ex_string_rest, jv_eq_dec, list_neq_split, ex_arr_neq, ex_obj_neq) and
-   lib/Prog/ex_value_b.v:30-43 (ev_ws_mask, ev_ws_big), restated here over prhex_V / ev_L / ev_run0 (the plain ex_sm
+   lib/Prog/ex_value_b.v:38-51 (ev_ws_mask, ev_ws_big), restated here over prhex_V / ev_L / ev_run0 (the plain ex_sm
    and ReaderRes.jr_strtod are the same function of strtod_c.strtod_model). No plain or UBSan file is Required and no
    plain lemma is cited; the grammar facts used (agrees_*, fuel_mono, jr_value_fuel, jr_value_rest, skip_len,
    decode_stop, scan_quote, span_app) are lib/Spec/PjGrammar.v's.
@@ -505,7 +505,7 @@ Proof.
   replace (Z.of_nat (S (Z.to_nat dep))) with (dep + 1) by lia. reflexivity.
 Qed.
 
-(* ======== ITEM 5: the whitespace mask (plain ex_value_b.v:30-43, over Z) ======== *)
+(* ======== ITEM 5: the whitespace mask (plain ex_value_b.v:38-51, over Z) ======== *)
 
 Lemma evm_z_all : forall (P : Z -> bool) (n : nat) (m : Z), Z.of_nat n = m ->
   forallb P (map Z.of_nat (seq 0 n)) = true -> forall b, 0 <= b < m -> P b = true.

@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_requests (fuzz_link.c:498-517, requests_are :627-637) on image A (fuzz_link.asan 0x869a8, 368 bytes; listing
    (internal path) (internal record, sha256 da0e135719be)): the operation sent exactly
    the requests it owes, in order and byte for byte. As on the plain image the C argument `&g_nl` is dropped: the code
@@ -60,7 +64,7 @@
 
    What does NOT carry over from the plain text:
    - `frame_apart_gnl regs 48` (link-a/form/FORM.md (internal record, sha256 13aeff774164) 1a): the window is on the
-     real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:330-332) and g_nl is an image byte.
+     real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:345-347) and g_nl is an image byte.
    The plain Post `only_frame` (True) stays True.
    Released proofs (rule 24): none of check_requests (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038)).
 

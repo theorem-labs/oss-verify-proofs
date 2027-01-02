@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 1 other module in place of removed files with the same code; Reusable.YK0s and 12 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* segconf's calloc (musl mallocng, ubsan 0x172a0, 312 bytes) at the concrete instance src0_msyms / MRx, for every
    m * n <= CALLOC_BIG_CAP: calloc_realizes_big (CallocBigC.v). Adapted from libreac/fuzz_decode's U/CallocCert.v
     (relocated by alreloc a5c53bb2bed4): the cap 4096 is raised (run_entry_big), the clearing for
@@ -8,11 +11,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require PropExec MState Mem Cells Exec Frame Step.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require memset_ro_c.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import CallocBigC CallocPage.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 KindBGlue AllocCut CallocAZ CallocKB CallocRun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import
-  YK11 YK0s YM05 YM06 YP09 YO0i YO0f YO0g YO0d YO0s YO0u YO0x YO10 YH00 YH02 YH03 YN03 YN2b YN0a YN0d YN0e YN07
-  YN0i YN10 YN23 YN33.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import CallocBigC CallocPage Img0 KindBGlue AllocCut CallocAZ
+  CallocKB CallocRun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0s YM05 YM06 YP09 YO0i YO0f YO0g YO0d YO0s
+  YO0u YO0x YO10 YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH00 YH02 YH03 YN0a YN0d YN0e YN07 YN0i YN10
+  YN23 YN33.
 Import ListNotations.
 Open Scope Z_scope.
 Definition kr (a b : bvmap 5 word) : Prop :=

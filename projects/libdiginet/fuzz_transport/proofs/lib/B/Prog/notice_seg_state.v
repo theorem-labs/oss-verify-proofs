@@ -8,6 +8,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/SlostHead.v, with its module paths, module names and numbers changed; 2194 of its 2305 lines of code are new or changed and 967 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/diginet_session_init_cgW.v, with its module names changed; 706 of its 822 lines of code are new or changed and 2189 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* notice_seg_state: the N_STATE arm of notice's walk on fuzz_transport.asan-ubsan (lib/B/Prog/notice_cgW.v),
    from the jump `jr a0` (0x83474) with a0 = 0x834f4:
      0x834f4 - 0x83508  a6 = GOT (object 13), g = GOT.n (the 4-byte signed load at GOT + 0, read from the region of
@@ -66,13 +70,13 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module BAC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module AKA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module CSW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_state_wake_c.
@@ -562,7 +566,7 @@ Ltac ntstate_facts En :=
 Ltac ntstate_env :=
   let Ex := lazymatch goal with
     | HS : st_ok_pi _ _ ?Ex _ _ |- _ => Ex
-    | HS : OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ |- _ => Ex end in
+    | HS : OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ |- _ => Ex end in
   let Elo' := fresh "Elo" in let Ed' := fresh "Ed" in
   lazymatch goal with
   | Elo0 : forall j, (j < 43)%nat -> ew _ j = ew ?Eb j, Ed0 : ed _ = ed ?Eb |- _ =>

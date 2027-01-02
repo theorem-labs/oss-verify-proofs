@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b): THE CUT FILE of
    the harness entry LLVMFuzzerTestOneInput (B' 0x816cc, 804 bytes, 201 instructions, one `ret` at +0x2c4, no jalr).
@@ -146,7 +148,7 @@ Context {L : ptable asym} {PA : @PAImg rc L}.
 Local Notation segs := (@pa_segs rc L PA).
 (* THE WORLD RELATION AFTER A FREE (the re-hiding move): check_no_overread, the first
    callee that frees a live block, re-hides shadow, so from cut_cno on the journal's world conjunct and every lane's
-   continuation are at wle' over the fixed zone RZ_cf (YA0nH.v:148, YGcfRehidePost.v:152), not at wle. *)
+   continuation are at wle' over the fixed zone RZ_cf (YA0nH.v:148, YGcfRehidePost.v:154), not at wle. *)
 Local Notation WLE' := (wle' segs (@YGcfRehidePost.RZ_cf rc)).
 Variable B : asyms.
 Variable SK : YI16.sink_head.
@@ -950,7 +952,7 @@ Record ec_texts : Prop := MkEcTexts {
 
 (* the frame-area half: __asan_stack_malloc_1 of class 1 and its inline release (the interface's pcc_stack_malloc
    / pcc_stack_free at the instance), at every float state. The malloc half is stated in the unit's MEMNORM-KEEPING
-   form (YCbqGmn.v's convention, whose list names __asan_stack_malloc_1; in the released file lib/Reusable/YCbqGmn.v, deleted in this series): astack_malloc_realizes_cf (YG0dcf.v:556)
+   form (YCbqGmn.v's convention, whose list names __asan_stack_malloc_1; in the released file lib/Reusable/YCbqGmn.v, deleted in this series): astack_malloc_realizes_cf (YG0dcf.v:559)
    word for word, plus the keep implication (memnorm segs mem -> memnorm segs mem') in its post. Without it memnorm
    after the frame call is not derivable (the cf post constrains mem' only through aview; SRr is a CPS predicate, so
    a separate keep fact cannot be conjoined; L0Lane, 13:3xZ). ec_stack_malloc_cfm -> astack_malloc_realizes_cf by
@@ -1040,11 +1042,11 @@ Record ec_univ : Prop := MkEcUniv {
    cut_cno the walk keeps only the no-refusal arms, and the kit's refusal arms (check_as_written r = 1 with own = 1,
    check_round_trip r = 1, check_reject_clean_starved ran' = 1, parse_noting ran <> 0) are closed by this ONE shared
    fact in the ALLOCATOR-CONTRACT form - never a state invariant (which ec_inv's satisfiable states would refute).
-   It IS the interface's preset_no_refusal (lib/AU/PresetCfnB.v:667-681, a proved lemma: P8's no_null_preset over
+   It IS the interface's preset_no_refusal (lib/AU/PresetCfnB.v:668-682, a proved lemma: P8's no_null_preset over
    YGcfRoom.malloc_cf_null_full), word for word, at this call's model (e_sm E) (e_x E) (e_H0 E): a primary malloc_cf
    made at a consumer allocation of the run returns NULL only on an environment refusal (grant flag false). On a
-   realized path every kernel ask is granted (amalloc_realizes_cf, YG0dcf.v:132-133), so together: no NULL at a
-   consumer allocation. ec_allocs_follow is the interface's run_allocs_follow (PresetCfnB.v:537-539) verbatim (this
+   realized path every kernel ask is granted (amalloc_realizes_cf, YG0dcf.v:134-135), so together: no NULL at a
+   consumer allocation. ec_allocs_follow is the interface's run_allocs_follow (PresetCfnB.v:607-609) verbatim (this
    file cannot Require the interface). Satisfiable: the seam discharges ec_noref by preset_no_refusal itself. It
    reaches a callee's refusal arm through that callee's kit text, which must take it (or the kit's prh_granted on its
    oracle, discharged from it) and give ran' = ran / r = 0. *)
@@ -1072,7 +1074,7 @@ Record ec_hyps : Prop := MkEcHyps {
      `PresetHullBudget.hull_budget S Eg` at check_no_overread / parse_noting / check_as_written): at any run position of
      at most 4 calls, a granted list of at most one call's sections is within the cf layer's hull. Stated at this
      Section's generic cp; the composition discharges it ONCE at cp := CfParams_preset by
-     PresetHullPay.hull_budget_of_room_pos (lib/A/PresetHullPay.v:73). The segments cite it with PresetHullPay's
+     PresetHullPay.hull_budget_of_room_pos (lib/A/PresetHullPay.v:74). The segments cite it with PresetHullPay's
      hull_nt_* bounds (:91-123) and the cut's position (ec_inv's iface_room_pos, length (e_os E ++ [trp]) <= 4 from
      ec_pre's `length (e_os E) <= 3`). *)
   ech_hull_pay : forall sm x os i H0 hist S Eg, (length os <= 4)%nat ->
@@ -1236,7 +1238,7 @@ Proof. exact (ec_journal_unbaseR (@wle segs)). Qed.
 
 (* ONE HOME for the no-call step every segment repeats (parent 02:4xZ, after a Theorem Labs lane wrote it twice): the cut's
    budgeted journal across a stretch with NO call - materialize the model, keep the budget, and grow the spent budget to
-   the next cut's (the engine's rebase / materialize / unbase0, YCbqG.v:851 and YCbqGwild.v:387 / :440). *)
+   the next cut's (the engine's rebase / materialize / unbase0, YCbqG.v:853 and YCbqGwild.v:387 / :440). *)
 Lemma ec_inv_wk_growR : forall (R : world segs -> world segs -> Prop) {hl : Z} (LAWS : AR_laws_x segs B ARx hl)
   (E : ecx) own ly S Hp W mem md k WS (wk wk' : nat) X,
   ajournal_xwR (SK := SK) segs B PST ARx R LLVMF_STK (e_sp0 E) [] (e_ly E) (e_S E) [] (e_W E) (e_mem E) (e_md E) own

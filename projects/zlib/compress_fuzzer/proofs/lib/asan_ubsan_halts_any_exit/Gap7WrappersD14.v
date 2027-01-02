@@ -34,11 +34,11 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.Pn
   DynTblOkHolds.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import
   DeclIface ZRepro ZReproL0E ZReproL0C ZReproQ6A ZReproQ6I ZReproQ6W
-  W2Stream Q6AsmSupport Q6RawTail Q6ZlibEntry Q6GzipEntry GtInfTotal
-  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell ZrRawAsm ZREmitClose
+  W2Stream Q6AsmSupport Q6ZlibEntry Q6GzipEntry GtInfTotal
+  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell
   Gap7Strict.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Decapp DecappStrict
-  Q6TailPos ZREmitDecode ZReproG6RawLen GtBodySelect BsAsm.
+  Q6TailPos ZReproG6RawLen.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import Gap7WrappersD.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import Spec.PngModel.Inflate14.
 
@@ -170,35 +170,23 @@ Proof.
 Qed.
 
 
-(* ==========================================================================
-   2.  The wrappers.
-   ========================================================================== *)
 
 
 
 
 
 
-(* No Variable HselC here: the head is proved
-   elsewhere; the zlib and gzip wrappers pose
-   BsAsm.zr_body_select_holds as [HselC] at their use sites. *)
-
-(* No Hdecapp Hypothesis: supplied by the strict twin
-   DecappStrict.dec_stream_from_strict_app (+ the same forced mod-8
-   premise, discharged per call site by Decapp.bytes_bits_mod8 -- both
-   T instances are bytes_bits of a trailer; the strict counterexample
-   twin is machine-checked in DecappStrict). *)
-
-
-(* STRICT SUPPLY (zlib): proved as
-   ZREmitDecode.zlib_body_strict (same text); derived in-proof
-   below. *)
 
 
 
-(* STRICT SUPPLY (gzip): proved as
-   ZREmitDecode.gzip_body_strict (same text); derived in-proof
-   below. *)
+
+
+
+
+
+
+
+
 
 
 

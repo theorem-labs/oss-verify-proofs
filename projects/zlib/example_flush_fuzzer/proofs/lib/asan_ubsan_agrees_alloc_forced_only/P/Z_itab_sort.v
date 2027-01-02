@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -27,7 +28,6 @@ Proof.
   intros v. apply le2_wz_mod. rewrite unsigned_lit_wrap, wrap16_mod, Z.mod_mod by lia. apply Z.mod_mod_divide. exists (2 ^ 48). reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Record ITSM (X : itx) (low : list cell) (cnt o w tb : arr) (m : mem) : Prop := mkITSM {
   sm_low : rw_cells psegs m (bv_unsigned (tx_sp X) + -192) low;
   sm_ofs : u8arr psegs m (bv_unsigned (tx_sp X) + -166) (u16s (av16s o 1 15));
@@ -62,7 +62,6 @@ Proof.
     destruct (negb _); cbn [fst]; [|apply H]. rewrite arr_get_set. destruct (_ && _); [apply wrap16_range | apply H].
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_sort_loop : forall n X low cnt o0 w0 tb m (sym : Z)
     (x1 x5 x6 x8 x9 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x29 x30 x31 : word),
   let o := fst (itm_sort_k (tx_lens X) (tx_lofs X) sym o0 w0) in
@@ -86,7 +85,6 @@ Proof.
   pose proof (itm_sort_k_offs_ty (tx_lens X) (tx_lofs X) sym o0 w0 TYO0) as TYO. fold o in TYO.
   pose proof (itm_sort_k_work_range (tx_lens X) (tx_lofs X) sym o0 w0 TYW0) as TYW. fold w in TYW.
   set (l := arr_get (tx_lens X) (tx_lofs X + sym)). pose proof (TYL (tx_lofs X + sym)) as Rl. pose proof (L15 sym ltac:(lia)) as Rl15. fold l in Rl, Rl15.
-  (* [comment removed for export] *)
   assert (TAIL : forall m1 (y29 y30 y31 : word),
     ITSM X low cnt (fst (itm_sort_k (tx_lens X) (tx_lofs X) (sym + 1) o0 w0)) (snd (itm_sort_k (tx_lens X) (tx_lofs X) (sym + 1) o0 w0)) tb m1 ->
     evt psegs (sort_post X low cnt (fst (itm_sort_k (tx_lens X) (tx_lofs X) (tx_codes X) o0 w0)) (snd (itm_sort_k (tx_lens X) (tx_lofs X) (tx_codes X) o0 w0)) tb x5 x6 x17)
@@ -95,7 +93,7 @@ Proof.
                x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 (wz (tx_lensA X + 2 * sym)) y29 y30 y31) (tx_F X) (wz PC_IT_SORTN) (tx_fc X) None m1 (seg_rom psegs))).
   { intros m1 y29 y30 y31 SM1. pose proof SM1 as [LOW1 OFS1 CNT1 SAV1 ST1 Gw1 Gc1 Gl1 MI1 MU1 WM1].
     unfold PC_IT_SORTN. zs. zs. zs. br_cases KE.
-    - (* [comment removed for export] *)
+    -
       replace (sym + 1) with (tx_codes X) in SM1 by lia.
       apply evt_done. unfold sort_post, PC_IT_TYPE. do 21 eexists. split; [reflexivity| exact SM1].
     - replace (tx_lensA X + 2 * sym + 2) with (tx_lensA X + 2 * (sym + 1)) by lia.
@@ -107,7 +105,7 @@ Proof.
   pose proof (u16arr_read psegs _ (il_As (tx_L X) + 168) (av16 (tx_lens X) 320) (tx_lofs X + sym) _ (wa (tx_lensA X + 2 * sym)) Gl
                 (av16_nth (tx_lens X) 320 (tx_lofs X + sym) ltac:(lia)) ltac:(lia) ltac:(unfold tx_lensA; f_equal; lia)) as RD.
   zs. rewrite zx16_small by lia. clear RD. fold l. zs. br_cases K.
-  - (* [comment removed for export] *)
+  -
     replace (l =? 0) with true in TAIL by (symmetry; apply Z.eqb_eq; lia). cbn [negb] in TAIL.
     apply TAIL. split; assumption.
   - replace (l =? 0) with false in TAIL by (symmetry; apply Z.eqb_neq; lia). cbn [negb] in TAIL.
@@ -122,7 +120,6 @@ Proof.
     replace (1 + (l - 1)) with l in RD by lia. fold ol in RD.
     zs. rewrite zx16_small by lia. clear RD. zs. zs.
     replace (l ≪ 1) with (2 * l) by (rewrite Z.shiftl_mul_pow2 by lia; lia).
-    (* [comment removed for export] *)
     pose proof (u16arr_store_ok psegs _ (bv_unsigned (tx_sp X) + -166) (av16s o 1 15) (l - 1) (wa (bv_unsigned (tx_sp X) + -166 + 2 * (l - 1))) OFS
                   ltac:(rewrite av16s_length; lia) eq_refl) as SOK0.
     zstep.
@@ -134,7 +131,6 @@ Proof.
     replace (1 + (l - 1)) with l in OFS' by lia.
     pose proof (av16s_zlength (arr_set o l (wrap16 (ol + 1))) 1 15 ltac:(lia)) as L16o'.
     clear OFS L16o. store_done. rename OFS' into OFS. try clear SOK0.
-    (* [comment removed for export] *)
     zs. replace (ol ≪ 1) with (2 * ol) by (rewrite Z.shiftl_mul_pow2 by lia; lia).
     st16 Gw w 288 (il_As (tx_L X) + 808) ol (wrap16 sym) ltac:(apply le2_wz_wrap16).
     zs. apply TAIL. split; try assumption.
@@ -143,9 +139,8 @@ Qed.
 Lemma land_ones32 : forall x, 0 <= x < 4294967296 -> Z.land x 4294967295 = x.
 Proof. intros x H. change 4294967295 with (Z.ones 32). rewrite Z.land_ones by lia. apply Z.mod_small. change (2^32) with 4294967296. lia. Qed.
 
-Definition PC_IT_SORT0 : Z := 0x1f4d4.    (* [comment removed for export] *)
+Definition PC_IT_SORT0 : Z := 0x1f4d4.
 
-(* [comment removed for export] *)
 Lemma itab_sort : forall X low cnt o0 w0 tb m
     (x1 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   ITSM X low cnt o0 w0 tb m -> Z.of_nat (cells_size low) = 26 ->
@@ -161,7 +156,7 @@ Proof.
   pose proof XO as XO'. destruct XO as [XLO XAS XWIN XCO ARRS LAY]; unfold Z_ITABLE_STACK in XLO.
   pose proof SM as [LOW OFS CNT SAV ST Gw Gc Gl MI MU WM]. pose proof (it_saved_bound _ m SAV) as BSP.
   unfold PC_IT_SORT0. zs. br_cases K.
-  - (* [comment removed for export] *)
+  -
     rewrite !itm_sort_k_0 by lia. cbn [fst snd].
     apply evt_done. unfold sort_post, PC_IT_TYPE. do 21 eexists. split; [reflexivity| exact SM].
   - zs. zs. zs. rewrite land_ones32 by lia. zs. zs. zs.

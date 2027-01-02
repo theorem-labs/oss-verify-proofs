@@ -60,5 +60,3 @@ Proof.
     + destruct (dm_deflate_slow s t pre_out pre_in 4 Hrel Hmt Hinv ltac:(lia)) as (A & B & C & _).
       split; [exact A|]. split; [exact B | exact C].
 Qed.
-
-Print Assumptions br_dispatch.

@@ -1,8 +1,8 @@
-(* reloc-zl14c de2aa194f8c27d36aa70408197af8c46 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; `Proof using` keeps the
+   variables of the statement of fresh_frame_apart; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -14,6 +14,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeS2 RefInflate_runA RefInflateSafeH.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit D_clx I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_proA Z_infl_proA2 Z_infl_proA3 Z_infl_proA4 Zg_infl_defsA.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -75,7 +76,7 @@ Local Ltac ul := unfold SEGTOP_A, STACK_WIN, USTACK_TOP, RT_STACK in *; lia.
 Lemma fresh_frame_apart : forall Σ1 (m1 : mem) Fr x,
   ART RT Σ1 m1 -> rt_frames RT Σ1 = (Fr, 0%nat) :: rt_frames RT Σ -> rt_live RT Σ1 = rt_live RT Σ -> rt_sp0 RT Σ1 = rt_sp0 RT Σ ->
   aclient (rt_live RT Σ) (rt_frames RT Σ) usp x -> ~ (Fr <= x < Fr + 64) /\ ~ (shad Fr <= x < shad Fr + 8).
-Proof.
+Proof using AF FRMAX LOS LOU LOW USP16 USPH rest0.
   intros Σ1 m1 Fr x HA1 FRS LV SP0 H.
   assert (INF : In (Fr, 0%nat) (rt_frames RT Σ1)) by (rewrite FRS; left; reflexivity).
   pose proof (af_frames_range RT AF Σ1 m1 Fr 0 HA1 INF) as (F0 & F1 & F2 & F3). change (fs_size 0) with 64 in F1, F2, F3.

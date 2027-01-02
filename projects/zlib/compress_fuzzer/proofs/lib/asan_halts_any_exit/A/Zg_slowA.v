@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,12 +11,13 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.AS Require Im
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA ZBridge Arr RzCPS.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_slow_frame Zg_slow_frame.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_slow_kit Z_slow_model Z_slow.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Zg_fast_model.  (* [14] for SF_st_hash in wrapS_sbody (used qualified) *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Zg_fast_model.  (* for SF_st_hash in wrapS_sbody, by its full name *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require RefDeflSafeLF.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel RefDeflSafeW RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow RT_iface D_defs D_kit D_rlkit Zlib_iface Zh_kit ZG_dview ZG_drep ZA_kit ZA_env Z_dimgA ZG_dkit Z_defl_iface Z_trees_iface.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Z_slowA_defs Z_slowA_pro Z_slowA_kit Z_slowA_kit2 Z_slowA_fill Z_slowA_stages Z_slowA_tail1 Z_slowA_ledger Z_slowA_fbA2 Z_slowA_fbB2 Z_slowA_fbC2 Z_slowA_epi.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Z_slowA_defs Z_slowA_pro Z_slowA_kit Z_slowA_kit2 Z_slowA_stages Z_slowA_tail1 Z_slowA_ledger Z_slowA_fbA2 Z_slowA_fbB2 Z_slowA_fbC2 Z_slowA_epi.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_defl_ifaceA Zg_slowA_ledger Zg_slowA_epi Zg_slowA_fill Zg_slowA_kitD Zg_slowA_fbD2 Zg_slowA_tail.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

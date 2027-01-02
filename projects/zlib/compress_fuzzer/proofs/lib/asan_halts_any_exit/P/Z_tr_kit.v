@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: 9 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -81,20 +82,6 @@ Qed.
 Lemma shr8_small : forall X, 0 <= X < 2^16 -> 0 <= Z.shiftr X 8 < 256.
 Proof. intros X HX. rewrite Z.shiftr_div_pow2 by lia. change (2^16) with (256 * 2^8) in HX. split; [apply Z.div_pos; lia| apply Z.div_lt_upper_bound; lia]. Qed.
 
-Lemma b0_val : forall X, 0 <= X < 2^16 -> bv_unsigned (wz (bv_unsigned (Z_to_bv 8 X))) mod 2^8 = X mod 2^8.
-Proof.
-  intros X HX.
-  assert (E : bv_unsigned (Z_to_bv 8 X) = X mod 2^8) by (rewrite Z_to_bv_unsigned; reflexivity).
-  rewrite E. rewrite unsigned_lit by (pose proof (Z.mod_pos_bound X (2^8) ltac:(lia)); lia). apply Z.mod_mod. lia.
-Qed.
-
-Lemma b0_val_w : forall X, 0 <= X < 2^16 -> bv_unsigned (wz (bv_unsigned (Z_to_bv 8 X))) mod 2^8 = wrap8 X mod 2^8.
-Proof. intros X HX. rewrite b0_val, wrap8_mod, Z.mod_mod by lia. reflexivity. Qed.
-Lemma b0_val_land : forall X, 0 <= X < 2^16 -> bv_unsigned (wz (bv_unsigned (Z_to_bv 8 X))) mod 2^8 = wrap8 (Z.land X 255) mod 2^8.
-Proof.
-  intros X HX. rewrite b0_val, !wrap8_mod by lia. change 255 with (Z.ones 8). rewrite Z.land_ones by lia.
-  rewrite !Z.mod_mod by lia. reflexivity.
-Qed.
 Lemma b1_val : forall X, 0 <= X < 2^16 ->
   bv_unsigned (wz (bv_unsigned (Z_to_bv 8 (Z.shiftr X 8)))) mod 2^8 = wrap8 (Z.shiftr (wrap16 X) 8) mod 2^8.
 Proof.
@@ -171,37 +158,8 @@ Proof.
   - rewrite c2s_bytes. exact Hb.
   - rewrite c2s_size, <- u16s_length. exact Hw.
 Qed.
-Lemma u16arr_of_cells : forall m A ws, rw_cells psegs m A (c2s ws) -> u16arr psegs m A ws.
-Proof.
-  intros m A ws [[_ Hb] Hw]. rewrite c2s_bytes in Hb. rewrite c2s_size, <- u16s_length in Hw. split; assumption.
-Qed.
 
 Definition ctw_z (fc dl : arr) (n : Z) (k : Z) : word := if Z.even k && (k / 2 <? n) then wz 0 else ctw fc dl k.
-
-Lemma avct_fill : forall fc dl N n, 0 <= n <= N -> N <= arr_len fc ->
-  avct (arr_fill fc 0 n 0) dl N = map (ctw_z fc dl n) (zseq (2 * N)).
-Proof.
-  intros fc dl N n Hn HN. unfold avct. apply list_ext_nth.
-  - rewrite !length_map. reflexivity.
-  - intros k Hk. rewrite length_map, zseq_length in Hk.
-    replace k with (Z.to_nat (Z.of_nat k)) by lia.
-    rewrite !map_zseq_nth by lia. f_equal. unfold ctw_z, ctw.
-    destruct (even_div2_cases (Z.of_nat k) ltac:(lia)) as [[E D]|[E D]]; rewrite E; cbn [andb]; [|reflexivity].
-    rewrite arr_get_fill. unfold arr_inb.
-    destruct (Z.ltb_spec (Z.of_nat k / 2) n) as [C|C].
-    + replace ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? 0 + Z.max 0 n) && ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? arr_len fc))) with true; [reflexivity|].
-      symmetry. rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt. lia.
-    + replace ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? 0 + Z.max 0 n) && ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? arr_len fc))) with false; [reflexivity|].
-      symmetry. rewrite !andb_false_iff, !Z.leb_gt, !Z.ltb_ge. lia.
-Qed.
-
-Lemma zseq_122 : ltac:(let v := eval vm_compute in (zseq 122) in exact (zseq 122 = v)).
-Proof. vm_compute. reflexivity. Qed.
-Lemma zseq_78 : ltac:(let v := eval vm_compute in (zseq 78) in exact (zseq 78 = v)).
-Proof. vm_compute. reflexivity. Qed.
-
-Lemma arr_fill_unfold : forall {X} (a : parr X) ofs n v, arr_fill_nat a ofs (Z.to_nat n) v = arr_fill a ofs n v.
-Proof. reflexivity. Qed.
 
 Ltac mv_group LEM H MUx WMx :=
   lazymatch type of MUx with
@@ -274,15 +232,6 @@ Lemma av8_blit' : forall dst src N dofs sofs n, 0 <= dofs -> 0 <= n -> dofs + n 
   firstn (Z.to_nat dofs) (av8 dst N) ++ map (Z_to_bv 8) (arr_slice src sofs n) ++ skipn (Z.to_nat dofs + Z.to_nat n) (av8 dst N)
   = av8 (arr_blit dst dofs src sofs n) N.
 Proof. intros. rewrite av8_blit by assumption. rewrite Z2Nat.inj_add by lia. reflexivity. Qed.
-
-Lemma u8arr_join3z : forall m A (b1 b2 b3 : list byte) (k n : Z), 0 <= k -> 0 <= n -> length b1 = Z.to_nat k ->
-  u8arr psegs m A b1 -> rw_cells psegs m (A + k) [CB (Z.to_nat n) b2] -> u8arr psegs m (A + k + n) b3 ->
-  u8arr psegs m A (b1 ++ b2 ++ b3).
-Proof.
-  intros m A b1 b2 b3 k n Hk Hn L1 H1 H2 H3. apply (u8arr_join3k m A b1 b2 b3 (Z.to_nat k) (Z.to_nat n) L1 H1).
-  - rewrite Z2Nat.id by lia. exact H2.
-  - rewrite !Z2Nat.id by lia. exact H3.
-Qed.
 
 Ltac shl_norm :=
   rewrite ?Z.shiftl_mul_pow2 by lia;

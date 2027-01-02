@@ -5,7 +5,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/CmdWorldH8.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv layout over the CONFIG_RSEQ flag; the start-up hand-off states computed per CONFIG_RSEQ flag; the launch's ProcInput). *)
 (* Modified by Theorem Labs, 2026-11: the 2026-10 line above that says adapted from fuzz_manifest's FMworldH8.v, which main does not have (fuzz_manifest has it), describes fuzz_command's CmdWorldH8.v, the file this one was copied from: here the hand-off list is HS_tfib_list_all of A/AB01r.v, which this file Requires in place of A/CmdStartCert.v, avis8_all is a Lemma proved by vm_compute over it, not the field of a class, this file's sections neither take nor specialize a StartData, TfibHolesChk or TfibAvis8 context, and this library has no class StartData or TfibAvis8 and no A/CmdStartCert.v or A/CmdStartInst.v; its line references point at the lines they name; the head comment gives this image's hull end 0x601000, where it gave fuzz_command's 0x606000; the comment on avis8_all no longer names fm; and the negative control names fuzz_segconf.asan, where it named fuzz_command.asan. *)
-(* w_H8 (YA0n.v:24) for the entry world W1 (AD2i.v:1043): on the two shadow bands, H1 is constant on
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* w_H8 (YA0n.v:24) for the entry world W1 (AD2i.v:1045): on the two shadow bands, H1 is constant on
    each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 and this file proves it;
    AD1d, AD1f and AD1p pass the proof in.
 
@@ -14,7 +16,7 @@
    0x601000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
    in_allow runs over a_vis ch (YA0e.v:127-137).  Every entry of every a_vis of HS_tfib_list_all
    (AB01r.v, both CONFIG_RSEQ flags, checked by avis8_all below) has a base and a length that are multiples of 4096, except STK_P
-   (AD1g.v:102); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
+   (AD1g.v:104); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
    shadow space, so every window of every other entry has ends that are multiples of 8.  STK_P's app
    window starts at usp - 8388608, above both bands, and its shadow window is [SL, SHE) with
    SL = shadow_off + (usp - 8388608) / 8, which usp's 16-alignment can leave unaligned, and
@@ -413,9 +415,9 @@ Qed.
 (* ---- the companion fact: in_vis0 is constant on an 8-byte-aligned band word ----
    ahs_pres (YG0n.v:462-464) gives presence only for a band byte that is hidden or not in_vis0, so a
    reader of a whole 8-byte-aligned shadow word needs to know that its eight bytes agree on in_vis0.
-   They do: our ly_vis0 is VIS0 = map shz VZ (AD1g.v:760-762), and every zone of VZ is a vm map or
+   They do: our ly_vis0 is VIS0 = map shz VZ (AD1g.v:764-766), and every zone of VZ is a vm map or
    one of ly_T, ly_C, ly_D and the region-info page, each with a base and a length that are multiples
-   of 4096 (vm_bound AD1g.v:488, uT/uC/uD :394-396, uSp :437), so each VIS0 range has both ends at a
+   of 4096 (vm_bound AD1g.v:492, uT/uC/uD :398-400, uSp :441), so each VIS0 range has both ends at a
    multiple of 8. *)
 Context {rc : YM05.RunCeil}.
 Hypothesis Hceil : YM05.ceil_of_top (bv_unsigned sp - stack_max_size).

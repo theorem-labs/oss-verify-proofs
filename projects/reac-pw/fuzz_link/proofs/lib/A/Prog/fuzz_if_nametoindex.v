@@ -475,6 +475,8 @@ Proof.
     intros a Ha. cbn in Ha. lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ix_seat : forall AF G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W mem md k
     (regs_e regs : bvmap 5 word) n i p iv,
   ajournal_gx SEGS B G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W mem md k ->

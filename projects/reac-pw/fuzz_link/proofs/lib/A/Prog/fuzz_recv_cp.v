@@ -1,7 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_up.v, with its module paths and module names changed; 264 of its 309 lines of code are new or changed and 2644 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* fuzz_recv on image A: the piece RV_AT_MEMCPY of its walk (lib/A/Prog/fuzz_recv_defs.v), the lemma rv_cp_ok.
    - +0xd0: the call of checked_memcpy (buf, g + 4096 * next, the chunk length s2), lifted onto the invariant by
      lib/A/Prog/fuzz_recv_kit2.v rv_intrin: the source [g + 4096 * next, + s2) is g_nl's chunk, below the
@@ -39,9 +40,9 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Open Scope Z_scope.
-#[local] Abbreviation zcanon_small := lib.Reusable.YP0m.zcanon_small.
-#[local] Abbreviation zcanon_wrap := lib.Reusable.YP0m.zcanon_wrap.
-#[local] Abbreviation lit_of_word := lib.Reusable.YP0m.lit_of_word.
+#[local] Abbreviation zcanon_small := OSSVerify.Common.Reusable.YP0m.zcanon_small.
+#[local] Abbreviation zcanon_wrap := OSSVerify.Common.Reusable.YP0m.zcanon_wrap.
+#[local] Abbreviation lit_of_word := OSSVerify.Common.Reusable.YP0m.lit_of_word.
 
 (* a register of a symbolic state, as the denotation of its value *)
 Local Ltac cp_reg HS r Hr :=

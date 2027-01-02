@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102 pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4): THE SECOND
    COMPOSED TOP of the A' driver. The first composed top Ent102DrvTopA.TFIB_T_closed_A_walked (lib/A/Prog/Ent102DrvTopA.v,
@@ -9,7 +11,7 @@
    file taken by path; nothing re-proved):
      H_aintrin_realizes_xm_cpy_A      a Theorem Labs lane's PRowCpy.prow_memcpy_icpt_xm_A (lib/A/PRowCpy.v:39) at B := TfibB,
                                       ARx := ARcf tfibsegs TfibB, laws YGcallcf.AR_laws_x_cf of YG0lawscf.AR_laws_ok_cf;
-     H_aintrin_realizes_xm_set_A      a Theorem Labs lane's PRowSet.prow_memset_icpt_xm_A (lib/A/PRowSet.v:4394), the same way;
+     H_aintrin_realizes_xm_set_A      a Theorem Labs lane's PRowSet.prow_memset_icpt_xm_A (lib/A/PRowSet.v:4395), the same way;
      H_astack_malloc_realizes_cfm_A   a Theorem Labs lane's FCm01xm.stack_malloc0_contract_xm / stack_malloc1_contract_xm
                                       (lib/A/FCm01xm.v:24, :32) and FCm3xm.stack_malloc3_contract_xm (lib/A/FCm3xm.v:21),
                                       one per class of cf_fs_classes CfParams_preset = [0; 1; 3], fs_iface by
@@ -182,7 +184,6 @@ exact (Ent102DrvTopA.TFIB_T_closed_A_walked XM_LIB XN_LIB
 Qed.
 
 (* inside the Section: the remaining hypotheses by name, and the allowed axioms *)
-Print Assumptions TFIB_T_closed_A_walked2.
 End walked2.
 
 Set Printing Implicit.

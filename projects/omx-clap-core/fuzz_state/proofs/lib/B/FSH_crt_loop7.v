@@ -48,7 +48,7 @@
    the token run's shent_ok says (FSW_K fsw_run_tok_AJU with Bx := fs_Bx, SH := l7_SH; donor A/ACes.v:28-29). The two
    UBSan arms are unreachable from the head state's facts: atom 25 (the cursor) lies in [4096, 2^47 - 2^23] so a3 never
    equals a5 = 2^64 - 1, and atom 12 (a2 = 2^64 - 1 - same) lies above 2^64 - 2^47 while atom 11 (a1 = j) is at most
-   3145728 (decide_cond2's interval test, Reusable/YP0e.v:932).
+   3145728 (decide_cond2's interval test, common/Reusable/YP0e.v).
    Register map A -> B at the head: the cursor s9 (25, both; A also a0 = 25), j a2 (12) -> a1 (11), 32 a3 (13) -> a4 (14),
    the mask a4 (14) -> a6 (16), shadow base s2 (18, both); B only: a3 = t + i - 1 (13), a2 = 2^64 - 1 - same (12),
    a5 = 2^64 - 1 (15). The body writes t0 t1 a0 a1 a3 a7 s9 (5 6 10 11 13 17 25; A: 10 11 12 15 16 17 25). *)
@@ -120,7 +120,7 @@ Definition l7_factsF : facts :=
 Definition l7_ssF : sstate := mkSS L7_HEAD l7_regs [l7_rtF] None l7_factsF.
 Definition l7_SHF : list shent := [mkSHE 25 0 1].
 
-(* ---- the plain proof's invariant, on this build's lists (released check_round_trip_loops.v:611-612 cs_pre / cs_j,
+(* ---- the plain proof's invariant, on this build's lists (released check_round_trip_loops.v:617-618 cs_pre / cs_j,
    over HState.zs instead of map bv_unsigned) ---- *)
 Definition l7_txt (tb : list byte) : list Z := HState.zs (tb ++ [Z_to_bv 8 0]).
 Definition l7_byte (tb : list byte) (i : Z) : Z := nth (Z.to_nat i) (l7_txt tb) 0.
@@ -1081,7 +1081,7 @@ Proof.
   end.
 Qed.
 
-(* the whole loop, by induction on the trips left (released check_round_trip_loops.v:768 cs_loop) *)
+(* the whole loop, by induction on the trips left (released check_round_trip_loops.v:774 cs_loop) *)
 Lemma l7_loop : forall (n : nat) (i : Z) regs mem md (Q : world tfibsegs -> config -> Prop),
   Z.to_nat (Z.of_nat (length tb) - i) = n -> 0 <= i <= Z.of_nat (length tb) ->
   l7_at regs mem md i ->

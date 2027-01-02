@@ -31,6 +31,9 @@
      through every step (lib/A/PPgParseLib.v pz_kept_refl / pz_kept_run / pz_kept_trans / pz_kept_own). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/A/PPgParse0.v, with its module paths and numbers changed; 1325 of its 1383 lines of code are new or changed and 335 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: ctc_clear_big clears all large hypotheses with one clear, by the new module
+   CtcClear. *)
+(* Modified by Theorem Labs, 2026-12: the comment of clear_big names all that it keeps. *)
 (* check_text_counter (fuzz_codec.c:468-490) at image A 0x83b5c, 167 instructions, real frame 160 with sp realigned
    to 32 at 0x83b9c and a side-stack frame of class 0 requested at 0x83bd0, against lib/A/Prog/CPgChkC.v's
    cdc_check_text_counter_specX. a0 = q (the text), a1 = sg (the 24-byte array of the record), a2 = dt (the dots
@@ -107,6 +110,19 @@ Proof.
 intros cid l. induction l as [|[c p] t IH]; cbn [count_cid length]; [lia|]. destruct (c =? cid); lia.
 Qed.
 
+(* clear_big clears every hypothesis that is a proposition, but for those over integers and natural numbers, those that
+   are a /\, \/, ~ or <->, and those under cw_hold: all in one clear, since each clear types the whole context again *)
+Module CtcClear.
+Import Ltac2.Ltac2.
+Ltac2 kept (t : constr) : bool :=
+if YM03.lf_is_arith_head t then true
+else match Constr.Unsafe.kind t with Constr.Unsafe.App f _ => Constr.equal f '@cw_hold | _ => false end.
+Ltac2 clear_big () : unit :=
+let big := List.filter (fun h => let (_, _, t) := h in if kept t then false else YM03.lf_is_prop t) (Control.hyps ()) in
+let _ := YM03.lf_clear_list (List.map (fun h => let (x, _, _) := h in x) big) in ().
+Ltac clear_big := ltac2:(Control.enter clear_big).
+End CtcClear.
+
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : YI16.sink_head}.
 Section d.
@@ -119,16 +135,7 @@ Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis ML : model_laws (as_universe B).
 (* lia over the arithmetic facts only: the walk's big hypotheses (the symbolic state, the journals, the memory facts)
    are cleared first, so that lia's preprocessing does not traverse them *)
-Ltac ctc_clear_big :=
-  repeat match goal with
-  | H : ?T |- _ =>
-    lazymatch type of T with Prop =>
-    lazymatch T with
-    | @eq Z _ _ => fail | Z.le _ _ => fail | Z.lt _ _ => fail | _ /\ _ => fail | _ \/ _ => fail | ~ _ => fail
-    | cw_hold _ => fail | @eq nat _ _ => fail | le _ _ => fail | lt _ _ => fail
-    | _ => clear H
-    end end
-  end.
+Ltac ctc_clear_big := CtcClear.clear_big.
 Ltac ctc_lia := ctc_clear_big; lia.
 
 (* A region of the walk kept across a call or a runtime call whose post gives KT2 (its tcj_kept): a stack region

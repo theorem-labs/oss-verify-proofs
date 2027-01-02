@@ -1,8 +1,8 @@
-(* reloc-zl14c 903447f251647fddbae4bb195f6fadb0 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments that say nothing about the
+   proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -30,27 +30,9 @@ Definition TR_EMPTY : Z := 0x5f72a0.
 Definition fds0 : list (word * FdEntry) :=
   [(Z_to_bv 64 0, FdChannel (Z_to_bv 64 0)); (Z_to_bv 64 1, FdChannel (Z_to_bv 64 1)); (Z_to_bv 64 2, FdChannel (Z_to_bv 64 2))].
 
-Lemma asegs_below : segs_below_b asegs SEGTOP_A = true.
-Proof. lazy. reflexivity. Qed.
-Lemma asegs_wx : wx_segs_nowrap asegs.
-Proof. apply wx_segs_nowrap_of_b. lazy. reflexivity. Qed.
-
 Section Kit.
 Variable RT : rt_sig.
 Hypothesis AF : art_facts RT.
-
-Lemma PMfd_mat_stable : forall F0 fs0, mat_stable (PMfd F0 fs0).
-Proof. intros F0 fs0. exact (mat_stable_obs (fun fds fs' _ _ _ => fds = F0 /\ fs' = fs0)). Qed.
-
-Lemma ASTA_PM_mat_stable : forall Σ F0 fs0, mat_stable (fun mo => ARTM RT Σ mo /\ PMfd F0 fs0 mo).
-Proof. intros Σ F0 fs0. apply mat_stable_and; [exact (af_mat_stable RT AF Σ)| apply PMfd_mat_stable]. Qed.
-
-Lemma asta_evt : forall Σ F0 fs0 Pm Q, (forall ms, Pm ms -> evt asegs Q ms) ->
-  cps asegs (ASTA RT Σ (PMfd F0 fs0) Pm) (ASTA RT Σ (PMfd F0 fs0) Q).
-Proof.
-  intros Σ F0 fs0 Pm Q H. unfold ASTA.
-  apply (ast_evt asegs SEGTOP_A asegs_wx asegs_below); [apply ASTA_PM_mat_stable| exact H].
-Qed.
 
 Lemma ASTA_conseq : forall Σ PMc Pm Pm' c, ASTA RT Σ PMc Pm c -> (forall ms, Pm ms -> Pm' ms) -> ASTA RT Σ PMc Pm' c.
 Proof. intros Σ PMc Pm Pm' c H HP. unfold ASTA in *. eapply AST_conseq; [exact H| exact HP| auto]. Qed.

@@ -1,10 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas nb_pull_ok and nb_pull_dry, which no proof uses, are taken out; the
+   faster step tactics of Lib/WalkMem.v are loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface ZChecksum AdlerModel DeflateLz InflateState InflateArms RefInflateArmLib.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -125,18 +128,4 @@ Lemma nb_dry : forall n s c r, ir_bits r < n -> ir_have r = 0 -> NEEDBITS n (mkW
 Proof.
   intros n s c r Hb Hh. rewrite NEEDBITS_have1 by lia.
   replace (ir_bits r <? n) with true by (symmetry; apply Z.ltb_lt; lia). rewrite Hh. reflexivity.
-Qed.
-Lemma nb_pull_ok : forall n s c r, ir_have r = 1 -> 0 <= ir_bits r <= 56 -> ir_bits r < n <= ir_bits r + 8 ->
-  NEEDBITS n (mkW s c r) = ARun tt (mkW s c (pullr c r)).
-Proof.
-  intros n s c r Hh Hb Hn. rewrite NEEDBITS_have1 by lia.
-  replace (ir_bits r <? n) with true by (symmetry; apply Z.ltb_lt; lia). rewrite Hh. cbn [Z.eqb].
-  rewrite pullr_bits by lia. replace (ir_bits r + 8 <? n) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
-Qed.
-Lemma nb_pull_dry : forall n s c r, ir_have r = 1 -> 0 <= ir_bits r <= 56 -> ir_bits r + 8 < n ->
-  NEEDBITS n (mkW s c r) = ALeave (mkW s c (pullr c r)).
-Proof.
-  intros n s c r Hh Hb Hn. rewrite NEEDBITS_have1 by lia.
-  replace (ir_bits r <? n) with true by (symmetry; apply Z.ltb_lt; lia). rewrite Hh. cbn [Z.eqb].
-  rewrite pullr_bits by lia. replace (ir_bits r + 8 <? n) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
 Qed.

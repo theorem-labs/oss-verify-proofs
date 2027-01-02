@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFjk.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YFjk.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -20,6 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YB1q Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a. From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1w YE3d YB1q YFhy YFhz YFi0 YFi4 YFi9 YB1h YFjm YFid YFie YFjv YFjw YFjx YFjh YFjn YFjo.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -558,6 +561,8 @@ assert (D2 : ENDv / 8 <= mb / 8 + MSv / 8).
 assert (D3 : 9216 <= MSv / 8) by (apply Z.div_le_lower_bound; zlia).
 repeat split; repeat (apply Forall_cons || apply Forall_nil); cbn [fst snd]; zlia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma segG1 : forall (R : (word -> option byte) -> Prop), rstable R ->
 forall c, at_S Wy md1 WIN (PSR Wy SH0 R) S_P0 Wy c -> SRr tfibsegs Wy c (at_S Wy md1 WIN (PSR Wy SH2 R) S_X).
 Proof.

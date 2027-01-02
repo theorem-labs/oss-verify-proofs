@@ -17,6 +17,8 @@
    Numerals: 0x77c, 0x534, 0x9f8, 0xa7c (DERIVED: cut / pc offsets, B address minus B's ex_value entry); 8, 16, 24,
    32, 40, 64, 96, 104, 112, 120, 128, 136, 144, 152, 176 (LENGTH: spill slots, struct ex fields); 44, 93, 125 (WORD:
    ASCII); 56 (LENGTH: pj node size); 2 ^ 64, 4096 (LENGTH: bounds); register numbers 11, 21-27 (WORD). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -78,6 +80,8 @@ Hypothesis HYP : EXV_HYP B ARx SK.
 Hypothesis KRUN : forall fx : YK11.FPState, KIT_RUNs (fx := fx) B ARx SK.
 Hypothesis KOFS : forall fx : YK11.FPState, KIT_EXB_OF_S (fx := fx) B ARx SK.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* EXB at the end of an arm: KIT_RUNs across the run (it writes only the frame slots and in->p), s8 = 120(s1) *)
 Lemma b2_exb_end : forall (fx : YK11.FPState) E ly2 S2 Hp2 (W2 : world rsegs) (regs2 regs' : bvmap 5 word) mem2 md2
     mem' md' k pos,

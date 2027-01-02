@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* reac-pw/fuzz_segconf, ASan builds: the vocabulary that the ASan-level contracts of segconf's 34 program
    functions (lib/A/Prog/<F>_c.v) share. Statement text only: no function of the binary is proved here.
 
@@ -220,13 +224,13 @@ sa_heap B ly S q n \/ sa_fframe ly S q n \/ sa_img segs B q n.
    property of the arm, not of those two functions, so it is fixed here once). A caller keeps such a pointer in
    s0 across a call -- role 0x89600 `mv s0,a2` across `jal reac_segconf_find` 0x89610, split 0x89bcc
    `mv s0,a3` across `jal name_ok` 0x89d08 -- and the callee's afn_pre asks `achain ly rd sp s0 ch`
-   (lib/Reusable/YCbq.v:274), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
-   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:279) applies.
+   (lib/Reusable/YCbq.v:276), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
+   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:281) applies.
    The real-stack arm does not: it made only [d, d + n) present, and AR gives nothing above sp. With
-   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:411, :949).
+   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:413, :953).
    Every caller can supply it: the only real-stack destination in segconf is the harness's own cell passed to
    reac_segconf_role, and LLVMFuzzerTestOneInput has astack_pres at its entry
-   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:172) and keeps it across a call by astack_pres_journal (YCbq.v:951);
+   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:172) and keeps it across a call by astack_pres_journal (YCbq.v:955);
    check_absent passes out = 0; every other destination of every other contract (trim's p, name_ok's s,
    reac_box_catalogue's c, reac_declared_vlan_add's count cell, split's parent and vid at their real call site)
    is a side-stack frame slot and takes the frame arm. The conjunct also implies the presence of [d, d + n),
@@ -269,7 +273,7 @@ Definition sa_room_n (n : Z) (S : astate) : Prop := Z.of_nat (length (frames S))
 
 (* ============================ band room past a string, from where it lies ============================ *)
 (* The printf rows' family ends with cmd_args_amem (fuzz_command lib/A/Rt/RtPFCmd.v:82-87, taken by the interceptor lane's
-   FR_seg, RtPFSeg.v:169-177): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
+   FR_seg, RtPFSeg.v:170-178): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
    arithmetic application-range predicate (lib/Reusable/YG0d.v:325), which sa_addr gives only over |s| + 1. It
    needs no premise: it follows from where every contract already places the string (a G3 walk lane
    raised it as STOP #5 and withdrew it after checking image A; image B's G3 walk lane found the same). A live

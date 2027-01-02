@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op8 (image B): proves no function (kind: segment lemma of LLVMFuzzerTestOneInput's
    walk, image B). Sub-row AW72B-h: lc_op8_stmt of lib/B/Prog/LLVMFuzzerTestOneInput_segs.v, the piece OP8 of the
    image-B walk of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput: from the first instruction of arm 8 (+0x90c,
@@ -35,7 +38,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
-Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DS := OSSVerify.Common.Spec.DgnSpec.
 Module LCS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LLVMFuzzerTestOneInput_segs.
 
 (* ======== the model of op 8's reads ======== *)
@@ -128,7 +131,7 @@ Proof.
   pose proof (o8_at8_range D (Z.to_nat (o + 2))) as Rl. pose proof (o8_at8_range D (Z.to_nat (o + 3))) as Rh.
   fold lo hi.
   assert (Ew : Z.lor lo (Z.shiftl hi 8) mod 2 ^ 16 = w).
-  { unfold w. rewrite (OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Bytes.lor_shiftl8_add lo hi)
+  { unfold w. rewrite (OSSVerify.Common.Lib.Bytes.lor_shiftl8_add lo hi)
       by lia.
     apply Z.mod_small. lia. }
   rewrite Ew. replace (nn - 1 - 1 - 1 - 1) with (nn - 4) by lia. fold n.
@@ -138,21 +141,21 @@ Qed.
 (* ======== the machine run ======== *)
 
 Module O8Run.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.PropExec.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Exec.
+Import OSSVerify.Common.Lib.PropExec.
+Import OSSVerify.Common.Lib.MState.
+Import OSSVerify.Common.Lib.Mem.
+Import OSSVerify.Common.Lib.Exec.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Frame.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Import OSSVerify.Common.Lib.Cells.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Bytes.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.
+Import OSSVerify.Common.Lib.Bytes.
+Import OSSVerify.Common.Lib.ZBridge.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKAProof.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ExecF.
+Import OSSVerify.Common.Lib.ExecF.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.StepF.
 Local Open Scope Z_scope.
 
@@ -572,7 +575,7 @@ Qed.
 Lemma o8_bytes : forall (W : world segs) mem p (pl : list byte),
   decode_rd_ok W mem p (Z.of_nat (length pl)) ->
   garr8 segs (mrestrict (w_H W) mem) p (map (fun b : byte => bv_unsigned b) pl) ->
-  OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.bytes_at
+  OSSVerify.Common.Lib.Mem.bytes_at
     OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.rsegs mem p pl.
 Proof.
   intros W mem p pl (Hv & _ & _ & _ & H0 & H63) G.
@@ -596,7 +599,7 @@ Qed.
 
 Lemma o8_unw : forall v, 0 <= v < 2 ^ 64 -> bv_unsigned (w64 v) = v.
 Proof.
-  intros v R. unfold w64. exact (OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.unsigned_lit v R).
+  intros v R. unfold w64. exact (OSSVerify.Common.Lib.MState.unsigned_lit v R).
 Qed.
 
 Lemma o8_w64 : forall (x : word) v, bv_unsigned x = v -> 0 <= v < 2 ^ 64 -> x = w64 v.

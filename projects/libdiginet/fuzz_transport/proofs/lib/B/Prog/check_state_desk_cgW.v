@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_state_desk_cgW: the caller-journal walk of check_state_desk in image B (fuzz_transport.asan-ubsan
    41113a03c82f, 0x854bc = transportb_sigma TB_check_state_desk), and the theorem of lib/B/Prog/check_state_desk_cg.v.
    Image B's twin of lib/A/Prog/check_state_desk_cgW.v: the same walk over image B's kit (DgnTransportBCg.v,
@@ -49,10 +54,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import check_
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module ACL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
-Module DL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
+Module DL := OSSVerify.Common.Spec.DgnLib.
 
 (* ---- small facts the walk uses at every call site ---- *)
 

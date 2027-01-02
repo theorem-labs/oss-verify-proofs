@@ -8,6 +8,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg10.v, with its module paths and module names changed; 2634 of its 2686 lines of code are new or changed and 608 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_parse_value.v, with its module paths, module names, addresses and numbers changed; 1014 of its 1163 lines of code are new or changed and 2537 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_check_no_overread.v, with its module paths and module names changed; 1341 of its 1416 lines of code are new or changed and 1088 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 1
+   comment. *)
 (* check_no_overread 0x811c8 (fs.c), fs.asan: the TOP of the ASan walk of FSH_Fn_cno.v check_no_overread_spec.
    It chains segment 1 (FSW_check_no_overread.v cno_seg1), the sixteen call sites and the return, and states
    check_no_overread_ok. Each call site is one call step of the interface in FSW_check_no_overread.v (cno_site ->
@@ -52,6 +56,8 @@ Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the boundary states ================= *)
 (* the slot 0x18(s1) holds the first past_nul result (0x812fc), the walk's extra atom 48 *)
 Definition cno_sl18 : list YP09.chunk := [YP09.mkChunk 24 (CVal 8 (SOff 48 0))].
@@ -123,7 +129,7 @@ split; [|reflexivity]. intros n Hn. unfold Ereg. cbn [ew].
 destruct (n <? 32)%nat eqn:E; [reflexivity|]. apply Nat.ltb_ge in E.
 unfold cno_xs. rewrite app_nil_r, app_assoc. apply app_nth1. cbn [length fs_extraT cno_extra app]. lia.
 Qed.
-(* regions appended to a state (restated from lib/A/AD25.v:21, which this walk does not load) *)
+(* regions appended to a state (restated from lib/A/AD25.v:24, which this walk does not load) *)
 Lemma cno_app_regions {fx : YK11.FPState} : forall E ss ms rs',
   st_ok tfibsegs E ss ms -> regions_wf rs' = true -> Forall (region_ok tfibsegs E (ms_mem ms)) rs' ->
   pairwise_disjoint E rs' -> (forall r1 r2, In r1 (ss_mem ss) -> In r2 rs' -> extent_disjoint E r1 r2) ->
@@ -1524,4 +1530,3 @@ Qed.
 End F.
 
 About check_no_overread_ok.
-Print Assumptions check_no_overread_ok.

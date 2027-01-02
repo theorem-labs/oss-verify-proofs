@@ -16,9 +16,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PvDefs P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
 Lemma stk_back : forall m m0 lo hi, MemNorm.mem_rel rsegs m m0 -> Frame.stk rsegs m0 lo hi -> Frame.stk rsegs m lo hi.
 Proof.

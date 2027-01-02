@@ -32,6 +32,113 @@ Local Ltac OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib.Step.si
 Local Notation mem := (word -> option byte).
 Local Notation wz := (Z_to_bv 64).
 
+(* many range side goals, among them those of the 32-bit sign and zero extensions, hold without the
+   disjunctive separation facts of the blocks *)
+Local Ltac lia_nd := (repeat match goal with H : _ \/ _ |- _ => clear H end); lia.
+(* a separation goal between two blocks of the layout needs at most the separation facts that name those blocks *)
+Local Ltac lia_rel :=
+  (repeat match goal with
+   | L0 : dlay, H : _ \/ _ |- ?G =>
+       match type of H with
+       | context [?f L0] => lazymatch G with context [f L0] => fail | _ => clear H end
+       end
+   end); lia.
+Local Ltac lia_sep := first [ lia_rel | sf_unhide; lia_rel ].
+(* during the walk the block-separation facts are kept wrapped (set aside, not removed), so the range side goals
+   of the loads and stores do not case-split on them; a separation goal unwraps them *)
+Local Ltac sep_hide1 H := lazymatch type of H with sf_hide _ => idtac | ?T => change T with (sf_hide T) in H end.
+Local Ltac sp_lin :=
+  lazymatch goal with
+  | |- context [Z.shiftl _ _] => fail
+  | |- context [bv_swrap _ _] => fail
+  | _ => idtac
+  end.
+Local Ltac flia ::= first [ assumption | sp_lin; first [ lia_nd | lia | slim; lia ] ].
+Local Ltac zt_ins Wq A sT k kfail ::=
+  lazymatch goal with
+  | I : zins Wq A sT |- _ => k I
+  | _ : znot (zins Wq A sT) |- _ => kfail
+  | _ => let I := fresh "zhI" in
+         tryif assert (I : zins Wq A sT) by (unfold zins; first [ cbn [inside]; simpl_sizes; slia | lia | simpl_sizes; slia ])
+         then (zh_settle I; k I)
+         else (let N := fresh "zhN" in assert (N : znot (zins Wq A sT)) by exact I; zh_settle N; kfail)
+  end.
+Local Ltac zs ::= zstep; try (fix_litstore; mem_after_store_opt); rewrite ?sx32_wz, ?zx32_wz, ?bv_swrap32_id by first [ lia_nd | lia ].
+Local Ltac tslia ::= first [ exact I | lia_sep | split; [ lia_sep | exact I ] ].
+Local Ltac cell_eq ::=
+  first [ reflexivity
+        | f_equal; lia_rel
+        | apply Z_to_bv_eqm; rewrite ?wrap64_mod, ?wrap32_mod, ?Z.mod_mod by lia_rel; first [ reflexivity | Z.div_mod_to_equations; lia_rel ]
+        | apply le4_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap32_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia_rel
+        | apply le2_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap16_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia_rel
+        | f_equal; lia
+        | apply Z_to_bv_eqm; rewrite ?wrap64_mod, ?wrap32_mod, ?Z.mod_mod by lia; first [ reflexivity | Z.div_mod_to_equations; lia ]
+        | apply le4_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap32_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia
+        | apply le2_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap16_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia ].
+(* the callee's footprint lies inside the caller's: each range of the callee's footprint lies inside one range of the
+   caller's, shown range by range; then the same transport as the library's *)
+Local Ltac fp_one :=
+  let R := fresh "R" in intro R;
+  match goal with
+  | A : ~ _ |- False => apply A; first [ clear - R; lia | (repeat match goal with H : ~ _ |- _ => clear H end); lia_nd ]
+  end.
+Local Ltac fp_sub :=
+  let x := fresh "x" in let Hx := fresh "Hx" in
+  intros x Hx;
+  repeat match type of Hx with _ /\ _ => let A := fresh "Ho" in destruct Hx as [A Hx] end;
+  repeat split; first [ exact I | fp_one ].
+Local Ltac transport_after_call_with segs m m' MU WM ::=
+  let W := lazymatch type of MU with munch ?W _ _ => W end in
+  repeat match goal with
+  | H : bytes_at segs m ?A2 ?bs2 |- _ =>
+      first [ zh_call1 bytes_at bytes_at_transport_s zh_szB segs W m m' MU WM H A2 bs2
+            | apply (bytes_at_transport segs W m m' A2 bs2) in H; [ | exact MU | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : wr_at segs m ?A2 ?n2 |- _ => apply (wr_at_transport segs m m' A2 n2) in H; [ | exact WM ]
+  | H : rw_cells segs m ?A2 ?cs2 |- _ =>
+      first [ zh_call1 rw_cells rw_cells_transport_s zh_szC segs W m m' MU WM H A2 cs2
+            | apply (rw_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | exact WM | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : ro_cells segs m ?A2 ?cs2 |- _ =>
+      first [ zh_call1 ro_cells ro_cells_transport_s zh_szC segs W m m' MU WM H A2 cs2
+            | apply (ro_cells_transport segs W m m' A2 cs2) in H; [ | exact MU | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : u8arr segs m ?A2 ?xs |- _ =>
+      first [ zh_call1 u8arr u8arr_transport_s zh_szB segs W m m' MU WM H A2 xs
+            | apply (u8arr_transport segs W m m' A2 xs) in H; [ | exact MU | exact WM | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : u32arr segs m ?A2 ?xs |- _ =>
+      first [ zh_call1 u32arr u32arr_transport_s zh_sz4 segs W m m' MU WM H A2 xs
+            | apply (u32arr_transport segs W m m' A2 xs) in H; [ | exact MU | exact WM | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : u64arr segs m ?A2 ?xs |- _ =>
+      first [ zh_call1 u64arr u64arr_transport_s zh_sz8 segs W m m' MU WM H A2 xs
+            | apply (u64arr_transport segs W m m' A2 xs) in H; [ | exact MU | exact WM | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : u8ro segs m ?A2 ?xs |- _ =>
+      first [ zh_call1 u8ro u8ro_transport_s zh_szB segs W m m' MU WM H A2 xs
+            | apply (u8ro_transport segs W m m' A2 xs) in H; [ | exact MU | disjoint_goal ]
+            | idtac "note: dropping hypothesis (not provably disjoint from callee footprint):" H; clear H ]
+  | H : stk segs m ?loq ?hiq |- _ =>
+      first [ apply (stk_transport_disjoint segs W m m' loq hiq) in H; [ | exact MU | exact WM | disjoint_goal ]
+            | clear H ]
+  | H : munch ?Wq ?mq m |- _ =>
+      first [ apply (munch_trans Wq mq m m') in H;
+              [ | eapply (munch_weaken W Wq m m');
+                [ unfold sub_fp; cbn [outside];
+                  first [ fp_sub
+                        | intros; lia_sep
+                        | intros; Zify.zify; xlia zchecker
+                        | sf_unhide; zify_prune_plain; intros; Zify.zify; xlia zchecker
+                        | intros; tslia ]
+                | exact MU ] ]
+            | fail 100 "callee footprint not inside caller footprint" ]
+  | H : wmono segs ?mq m |- _ => apply (wmono_trans segs mq m m') in H; [ | exact WM ]
+  end.
 Ltac dsred_in H :=
   cbn [set_status set_pending_buf set_pending_buf_size set_pending_out set_pending set_wrap set_gzhead
        set_gzindex set_method set_last_flush set_w_size set_w_bits set_w_mask set_window set_window_size
@@ -140,14 +247,15 @@ Proof using AF LO LOS SPH LAY BEL IO LOW LV FW AI31.
   pose proof (la_Ss _ _ LAY) as SEP1. pose proof (la_zs _ _ LAY) as SEP4. pose proof (la_Sw _ _ LAY) as SEP2. pose proof (la_zw _ _ LAY) as SEP5. pose proof (la_zS _ _ LAY) as SEP9.
   pose proof (io_is0 _ _ _ _ _ _ IO) as SEPis. pose proof (io_iw0 _ _ _ _ _ _ IO) as SEPiw. pose proof (io_iS0 _ _ _ _ _ _ IO) as SEPiS.
   unfold apart, sh_apart in SEP1, SEP4, SEP2, SEP5, SEP9, SEPis, SEPiw, SEPiS.
+  sep_hide1 SEP1; sep_hide1 SEP4; sep_hide1 SEP2; sep_hide1 SEP5; sep_hide1 SEP9; sep_hide1 SEPis; sep_hide1 SEPiw; sep_hide1 SEPiS.
   pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
   pose proof RG_INs as INs. pose proof RG_INw as INw.
-  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; lia).
+  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; clear - LO LOS SPH; lia).
   pose proof (munch_refl (fw_W L lo sp) m) as MU. pose proof (wmono_refl asegs m) as WM. unfold fw_W in MU, AMb |- *.
   unfold zs_call_cells, zs_priv_cells in ZS |- *. cbn [app msg_ptr di_zcalloc di_zcfree haI] in ZS |- *. dsred.
   pose proof ST as ST0. open_DST ST. open_A GA.
   pose proof (munch_refl [(dl_S L, dl_S L + 112)] m) as MUf.
-  assert (Rm : 1 <= more <= 65536) by lia.
+  assert (Rm : 1 <= more <= 2 ^ 16) by (clear - M1 EM Wwsz Wlook Wins; lia).
   assert (Rn : 1 <= n <= more /\ n <= cs_avail_in (ds_strm X)) by (subst n; unfold P.Z_fw_model.rb_len; destruct (Z.ltb_spec more (cs_avail_in (ds_strm X))); lia).
 
   zstep. zstep. zstep. if_false. zstep. zstep. zstep. zstep. zstep. zstep. if_false. zs. zstep. brF.
@@ -167,13 +275,13 @@ Proof using AF LO LOS SPH LAY BEL IO LOW LV FW AI31.
   zstep. zs. zstep. if_false.
 
   zs. zstep. zs. zstep. zstep. zstep. if_false.
-  zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. rewrite ?Z.mod_small by lia.
+  zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. rewrite ?Z.mod_small by lia_nd.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
     assert (ST1 : DST haI asegs mm L X)
       by (apply (DST_agree haI asegs m mm L X ST0); eapply (ag_blocks_munch haI); [exact LAY| exact MUf| ..];
           pose proof (la_Sb _ _ LAY) as SEPb; pose proof (la_Sp _ _ LAY) as SEPp; pose proof (la_Sh _ _ LAY) as SEPh;
-          unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; lia) end.
+          unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; repeat split; first [ exact I | lia_sep ]) end.
   apply evt_done. do 4 eexists. split; [reflexivity|].
   split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [assumption|]. split; [exact ST1|]. split; [exact FRL|]. split; [exact ZS| exact ZSH].
 Qed.
@@ -221,7 +329,7 @@ Proof using LO LOS SPH LAY BEL IO FW.
   pose proof (io_is0 _ _ _ _ _ _ IO) as SEPis. pose proof (io_iw0 _ _ _ _ _ _ IO) as SEPiw. pose proof (io_iS0 _ _ _ _ _ _ IO) as SEPiS.
   unfold apart, sh_apart in SEP1, SEP4, SEP2, SEP5, SEP9, SEPis, SEPiw, SEPiS.
   pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
-  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; lia).
+  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; clear - LO LOS SPH; lia).
   unfold fw_W in MU |- *.
   pose proof ST as ST0. clear ST.
   pose proof (munch_refl [(dl_S L, dl_S L + 112)] mA) as MUf.
@@ -233,7 +341,7 @@ Proof using LO LOS SPH LAY BEL IO FW.
     assert (ST1 : DST haI asegs mm L (set_window X w'))
       by (apply (DST_agree haI asegs mA mm L _ ST0); eapply (ag_blocks_munch haI); [exact LAY| exact MUf| ..];
           pose proof (la_Sb _ _ LAY) as SEPb; pose proof (la_Sp _ _ LAY) as SEPp; pose proof (la_Sh _ _ LAY) as SEPh;
-          unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; lia) end.
+          unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; repeat split; first [ exact I | lia_sep ]) end.
   apply evt_done. do 19 eexists. split; [reflexivity|].
   split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [exact STK|]. split; [exact ST1|]. split; [exact FRL|]. split; [| exact ZSH].
   rewrite rbn_cellsA. close_cells ZS.
@@ -261,10 +369,11 @@ Proof using AF ADL LO LOS SPH LAY BEL IO LOW LV FW AI31.
   pose proof (la_Ss _ _ LAY) as SEP1. pose proof (la_zs _ _ LAY) as SEP4. pose proof (la_Sw _ _ LAY) as SEP2. pose proof (la_zw _ _ LAY) as SEP5. pose proof (la_zS _ _ LAY) as SEP9.
   pose proof (io_is0 _ _ _ _ _ _ IO) as SEPis. pose proof (io_iw0 _ _ _ _ _ _ IO) as SEPiw. pose proof (io_iS0 _ _ _ _ _ _ IO) as SEPiS.
   unfold apart, sh_apart in SEP1, SEP4, SEP2, SEP5, SEP9, SEPis, SEPiw, SEPiS.
+  sep_hide1 SEP1; sep_hide1 SEP4; sep_hide1 SEP2; sep_hide1 SEP5; sep_hide1 SEP9; sep_hide1 SEPis; sep_hide1 SEPiw; sep_hide1 SEPiS.
   pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
   pose proof RG_INs as INs. pose proof RG_INw as INw.
-  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; lia).
-  assert (LBZ : Z.of_nat (length (zb8 l)) = n) by (rewrite zb8_length, Ll; lia).
+  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; clear - LO LOS SPH; lia).
+  assert (LBZ : Z.of_nat (length (zb8 l)) = n) by (rewrite zb8_length, Ll; clear - Rn; lia).
   pose proof (munch_refl (fw_W L lo sp) m) as MU. pose proof (wmono_refl asegs m) as WM. unfold fw_W in MU, AM |- *.
   unfold zs_call_cells, zs_priv_cells in ZS. cbn [app msg_ptr di_zcalloc di_zcfree haI] in ZS. dsred_in ZS.
   pose proof ST as ST0. open_DST ST. open_A GA. dsred_in GA.
@@ -273,31 +382,32 @@ Proof using AF ADL LO LOS SPH LAY BEL IO LOW LV FW AI31.
   zstep. zstep. zstep. zstep. zstep. if_false. zstep. zstep. zstep. zstep. zstep. zstep. if_false. zs. zstep. zstep. zstep.
   zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
   - (* gzio c2: read_buf's wrap-2 arm (0x8c774): strm->adler = crc32(strm->adler, buf, len) *)
-    assert (EU2 : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; lia).
+    assert (EU2 : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; clear - LO LOS SPH; lia).
     zstep. zstep. zstep. zstep. zstep. if_false. zstep. zstep. zstep.
     zstep.
     call (CrcA_wrap.crc32_specA RT AF Σ lo (cs_adler (ds_strm X)) (dl_Aw L + ds_strstart X + ds_lookahead X) (zb8 l)).
     1:{ assumption. } 1:{ apply (af_client_consts RT AF Σ). apply AM; assumption. } 1:{ apply AM; assumption. } 1:{ exact LOW. }
     1:{ rewrite EU2. exact STK. } 1:{ rewrite EU2. unfold CrcA_kit.ZA_CRC32_STACK. lia. } 1:{ rewrite EU2. unfold USTACK_TOP. lia. }
-    1:{ apply Wad2. lia. } 1:{ lia. } 1:{ rewrite LBZ. lia. } 1:{ rewrite LBZ. lia. } 1:{ left. rewrite LBZ. lia. }
+    1:{ apply Wad2. exact K2. } 1:{ clear - Rw Wins Wlook; lia. } 1:{ rewrite LBZ. clear - DL Bw LO SPH; lia. } 1:{ rewrite LBZ. clear - Rn Wai; lia. } 1:{ left. rewrite LBZ. clear - DL Bw; lia. }
     1:{ exact BY. } 1:{ rewrite LBZ. exact ACC. } 1:{ reflexivity. } 1:{ reflexivity. } 1:{ rewrite LBZ. reflexivity. }
     rewrite ?EU2 in *.
+    sep_hide1 SEP1; sep_hide1 SEP4; sep_hide1 SEP2; sep_hide1 SEP5; sep_hide1 SEP9; sep_hide1 SEPis; sep_hide1 SEPiw; sep_hide1 SEPiS.
     replace (map (fun b : byte => bv_unsigned b) (zb8 l)) with l by (symmetry; exact (P.Zg_sto_model.bZ_zb8 l Bl)).
     zstep. zstep. if_false. zs. zstep. zstep. zstep. zstep.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
       assert (ST2 : DST haI asegs mm L (set_window X w'))
         by (apply (DST_agree haI asegs m mm L _ ST0); eapply (ag_blocks_munch haI); [exact LAY| exact MUf| ..];
             pose proof (la_Sb _ _ LAY) as SEPb; pose proof (la_Sp _ _ LAY) as SEPp; pose proof (la_Sh _ _ LAY) as SEPh;
-            unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; lia) end.
+            unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; repeat split; first [ exact I | lia_sep ]) end.
     lazymatch goal with |- evt _ _ (MS _ ?F1 _ ?fc1 _ ?mm _) =>
       eapply (fwA_rcntg _ _ _ _ _ _ _ _ _ _ _ _ _ _ F1 fc1 m mm zp1 zp2 zp3 zresv w' l n);
-      [| exact FRL| exact ZSH| exact ST2| exact MU| exact WM| assumption| assumption| lia] end.
+      [| exact FRL| exact ZSH| exact ST2| exact MU| exact WM| assumption| assumption| clear - Rn Wai; lia] end.
     unfold P.Zg_fw_model.rbn_adler. rewrite K2. cbn [Z.eqb Pos.eqb]. exact ZS.
   -
     zstep. zstep. if_cases K4; zify_cond K4; rewrite ?unsigned_lit in K4 by lia.
     +
       apply (fwA_rcntg x5 x6 x7 (wz (ds_wrap X)) (wz 1) x12 x13 x14 x15 x16 x17 (wz 2) x28 x29 F fc m m zp1 zp2 zp3 zresv w' l n);
-        [| exact FRL| exact ZSH| exact ST0| exact MU| exact WM| exact MI| exact STK| lia].
+        [| exact FRL| exact ZSH| exact ST0| exact MU| exact WM| exact MI| exact STK| clear - Rn Wai; lia].
       unfold P.Zg_fw_model.rbn_adler. replace (ds_wrap X =? 1) with false by (symmetry; apply Z.eqb_neq; exact K4).
       replace (ds_wrap X =? 2) with false by (symmetry; apply Z.eqb_neq; exact K2). exact ZS.
     +
@@ -305,21 +415,22 @@ Proof using AF ADL LO LOS SPH LAY BEL IO LOW LV FW AI31.
       replace (wz n) with (wz (Z.of_nat (length (zb8 l)))) by (rewrite LBZ; reflexivity).
       zstep.
       call (ADL (sp + -320) lo (cs_adler (ds_strm X)) (dl_Aw L + ds_strstart X + ds_lookahead X) (zb8 l)).
-      1:{ exact STK. } 1:{ lia. } 1:{ exact LOS. } 1:{ lia. } 1:{ apply Wad1. lia. } 1:{ lia. }
-      1:{ rewrite LBZ. lia. } 1:{ rewrite LBZ. lia. } 1:{ left. rewrite LBZ. lia. }
+      1:{ exact STK. } 1:{ lia. } 1:{ exact LOS. } 1:{ lia. } 1:{ apply Wad1. exact K4. } 1:{ clear - Rw Wins Wlook; lia. }
+      1:{ rewrite LBZ. clear - DL Bw LO SPH; lia. } 1:{ rewrite LBZ. clear - Rn Wai; lia. } 1:{ left. rewrite LBZ. clear - DL Bw; lia. }
       1:{ exact BY. } 1:{ rewrite LBZ. exact ACC. } 1:{ apply (af_client_consts RT AF Σ). apply AM; assumption. } 1:{ assumption. }
-      rewrite (P.Zg_sto_model.adler32_upd_spec (cs_adler (ds_strm X)) (dl_Aw L + ds_strstart X + ds_lookahead X) l ltac:(pose proof (Wad1 ltac:(lia)); lia) ltac:(lia) Bl).
+      rewrite (P.Zg_sto_model.adler32_upd_spec (cs_adler (ds_strm X)) (dl_Aw L + ds_strstart X + ds_lookahead X) l (proj1 (Wad1 K4)) ltac:(clear - Rw Wins Wlook; lia) Bl).
       rewrite LBZ.
+      sep_hide1 SEP1; sep_hide1 SEP4; sep_hide1 SEP2; sep_hide1 SEP5; sep_hide1 SEP9; sep_hide1 SEPis; sep_hide1 SEPiw; sep_hide1 SEPiS.
 
       zstep. zstep. if_true. zs. zstep. zstep. zstep. zstep.
       lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
         assert (ST2 : DST haI asegs mm L (set_window X w'))
           by (apply (DST_agree haI asegs m mm L _ ST0); eapply (ag_blocks_munch haI); [exact LAY| exact MUf| ..];
               pose proof (la_Sb _ _ LAY) as SEPb; pose proof (la_Sp _ _ LAY) as SEPp; pose proof (la_Sh _ _ LAY) as SEPh;
-              unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; lia) end.
+              unfold apart in SEPb, SEPp, SEPh; cbn [disjoint_from]; repeat split; first [ exact I | lia_sep ]) end.
       lazymatch goal with |- evt _ _ (MS _ ?F1 _ ?fc1 _ ?mm _) =>
         eapply (fwA_rcntg _ _ _ _ _ _ _ _ _ _ _ _ _ _ F1 fc1 m mm zp1 zp2 zp3 zresv w' l n);
-        [| exact FRL| exact ZSH| exact ST2| exact MU| exact WM| assumption| assumption| lia] end.
+        [| exact FRL| exact ZSH| exact ST2| exact MU| exact WM| assumption| assumption| clear - Rn Wai; lia] end.
       unfold P.Zg_fw_model.rbn_adler. rewrite K4. cbn [Z.eqb Pos.eqb]. exact ZS.
 Qed.
 End RD.

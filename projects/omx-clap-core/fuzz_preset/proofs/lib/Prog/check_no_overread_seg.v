@@ -8,6 +8,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import LedgerCells fuzz_alloc_ran_out_c.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 (* The straight-line runs of check_no_overread in the plain build of #102 (symbol check_no_overread FUNC LOCAL 0x13778
@@ -31,7 +37,7 @@ Ltac fin_post :=
   | |- _ = _ /\ _ => split; [ reflexivity | ]
   | |- _ = _ => reflexivity
   end;
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.AndN.and_splits;
+  OSSVerify.Common.Lib.AndN.and_splits;
   try assumption.
 
 Lemma cno_rw_cut : forall m A (n k : Z) junk, 0 <= n -> 0 <= k ->

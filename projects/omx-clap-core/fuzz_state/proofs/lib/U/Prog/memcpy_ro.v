@@ -4,10 +4,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm RoAdapt.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memcpy_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memcpy_ro_c memcpy.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import RoAdapt.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import RoAdapt.
 Import ListNotations.
 Open Scope bv_scope.
 

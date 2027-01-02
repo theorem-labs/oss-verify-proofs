@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths and module names changed; 303 of its 358 lines of code are new or changed and 1252 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_readHead.v, with its module names changed; 662 of its 702 lines of code are new or changed and 318 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* remember (image A, fuzz_link.asan 0x89db4; listing (internal path) (internal record, sha256 e02062b286f1)):
    THE STRCMP LOOP +0x5c .. +0x7c of the walk of lib/A/Prog/remember_c.v `remember_acontract`, by induction on the
    number of slots left, d = n - i, from the call config of turn i (pc = the strcmp trampoline, the call +0x64).
@@ -300,6 +302,8 @@ Ltac rem_kk HFr U8 :=
 (* ==========================================================================
    2. The loop
    ========================================================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rem_loop : forall G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc (W : world pa_segs) memc mdc k
     (regs : bvmap 5 word) gbs nm,
   ajournal_gx pa_segs B G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k ->

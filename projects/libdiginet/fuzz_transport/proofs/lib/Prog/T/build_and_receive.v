@@ -19,6 +19,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require KindB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require Import TImgP WMem TContract receive_c
   build_and_receive_c TSRGlue.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 
@@ -169,6 +170,8 @@ Definition bar_hdr (len send ack retry cmd : Z) (body : list byte) : list byte :
   put16 34911 ++ put16 (16 + len) ++ put16 (spec_sum body) ++ put32 send ++ put32 ack ++ put16 retry
   ++ [b8 cmd; b8 1].
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma bar_frame_shape : forall (d0 d1 d2 d3 d4 d5 : byte) (src body : list byte) (send ack retry cmd : Z),
   length src = 6%nat -> Z.of_nat (length body) <= 1484 ->
   fst (spec_build_frame [d0;d1;d2;d3;d4;d5] src send ack retry cmd 1 body 0) =
@@ -186,11 +189,14 @@ Proof.
   rewrite !repeat_app.
   replace ((16 + L) mod 2 ^ 32) with (16 + L) by (symmetry; apply Z.mod_small; unfold L; lia).
   change (if 0 =? 0 then spec_sum body else 0) with (spec_sum body).
-  unfold upd, bar_hdr.
-  change (Z.to_nat 0) with 0%nat. change (Z.to_nat 6) with 6%nat. change (Z.to_nat 12) with 12%nat.
-  change (Z.to_nat 14) with 14%nat. change (Z.to_nat 16) with 16%nat. change (Z.to_nat 18) with 18%nat.
-  change (Z.to_nat 22) with 22%nat. change (Z.to_nat 26) with 26%nat. change (Z.to_nat 28) with 28%nat.
-  change (Z.to_nat 29) with 29%nat. change (Z.to_nat 30) with 30%nat.
+  unfold bar_hdr.
+  (* one write after the other, the innermost first: unfolded all at once, the frame under a write stands twice *)
+  repeat match goal with |- context [upd ?l ?k ?v] =>
+    lazymatch l with context [upd] => fail | _ => idtac end;
+    let n := eval compute in (Z.to_nat k) in
+    let r := eval cbn [repeat firstn skipn app length Nat.add put16 put32] in
+    (firstn n l ++ v ++ skipn (n + length v) l) in
+    change (upd l k v) with r end.
   cbn [repeat firstn skipn app length Nat.add put16 put32].
   assert (ER : skipn (length body) (repeat (b8 0) (Z.to_nat L) ++ repeat (b8 0) (Z.to_nat (Z.max 30 L - L)))
              = repeat (b8 0) (Z.to_nat (Z.max 30 L - L))).

@@ -22,7 +22,7 @@
    - concrete stepping: cgif_file lib/A/AE2x.v:83-115 (fw_mid3): SRr_step over the step_* lemmas, each fed a fetch fact
      and a decode fact, the restrict / unrestrict of mkst, same_but_materialized chained; the store's munrestrict /
      wbytes bookkeeping from cgif_file lib/A/AFep.v:87-125.
-   - the return post: FSW_K.v:449-462 (fsw_ret): ajournal_materialize of the journal, AR_laws_ok, fs_segs_low, fs_wx.
+   - the return post: FSW_K.v:450-463 (fsw_ret): ajournal_materialize of the journal, AR_laws_ok, fs_segs_low, fs_wx.
    No rename. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

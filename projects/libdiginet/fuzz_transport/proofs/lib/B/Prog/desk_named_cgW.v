@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* desk_named_cgW: the caller-journal walk of desk_named in image B (fuzz_transport.asan-ubsan, 0x85100 =
    transportb_sigma TB_desk_named, 53 words), and the theorem of lib/B/Prog/desk_named_cg.v.
 
@@ -51,21 +54,21 @@ Open Scope Z_scope.
 (* ======== the machine runs ======== *)
 
 Module DNRun.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.PropExec.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Exec.
+Import OSSVerify.Common.Lib.PropExec.
+Import OSSVerify.Common.Lib.MState.
+Import OSSVerify.Common.Lib.Mem.
+Import OSSVerify.Common.Lib.Exec.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Frame.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Import OSSVerify.Common.Lib.Cells.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Bytes.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.
+Import OSSVerify.Common.Lib.Bytes.
+Import OSSVerify.Common.Lib.ZBridge.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKAProof.
-Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ExecF.
+Import OSSVerify.Common.Lib.ExecF.
 Import OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.StepF.
 Local Open Scope Z_scope.
 

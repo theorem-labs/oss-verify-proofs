@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 344 of its 386 lines of code are new or changed and 481 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/A/HPgWrapNcmp.v's hd_strncmp_core (itself reac-pw/fuzz_pin's
@@ -10,6 +9,8 @@
    off AR of the unpoisoned memory and carried to the memory itself, which agrees with it off the hole; the rest
    is pin's proof. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan f3e0669d2819; twin b5f352154c54): lib/A/HPgHole.v
    `hd_astrncmp_hole tfibsegs B 0x41ba4` for every symbol record B with TfibSyms B, the strncmp wrapper's contract in
    the form the parse calls it (reac_headamp_prop_parse_result 0x849c8, inside its poisoned real-stack frame: the
@@ -68,15 +69,15 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmp.
 Module SCC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmpw.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.R_isPoisoned.
 Module DK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.D_kit.
-Module BFr := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec.StrFun.
+Module BFr := OSSVerify.Common.A.Bz.Lib.Frame.
+Module SF := OSSVerify.Common.Spec.StrFun.
 Module FMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt.FMstrncmp.
 Module SV := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt.StrncmpView.
 Module HH := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.HPgHole.

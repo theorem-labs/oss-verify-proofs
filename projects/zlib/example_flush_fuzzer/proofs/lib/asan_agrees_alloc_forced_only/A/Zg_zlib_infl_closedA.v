@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma inflate_closedG, which no proof uses, is taken out; comments are
+   brought up to date. *)
 
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Adler Require Asan.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -10,7 +12,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
   Zg_infl_defsA Zg_infl_t_kitA Zg_infl_ifaceA Zg_adler32_ifaceA Zg_infl_a_storedA Zg_infl_armsA Zg_infl_arms_haveA Zg_inflate_topA
   Zg_infl_arms_codeA Zg_infl_a_codelensA Zg_infl_a_copyA Zg_updwA3 Z_iimgA Zg_inffastA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_irep.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Zg_infl_a_lenA504 Zg_infl_a_lenfastA504 Zg_infl_a_distA504 Zg_infl_a_matchA504.   (* [c69] the K504 chain *)
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Zg_infl_a_lenA504 Zg_infl_a_lenfastA504 Zg_infl_a_distA504 Zg_infl_a_matchA504.   (* the K504 chain *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface InflateFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -30,7 +32,7 @@ Let UPDW : updatewindow_cpsG RT := updatewindow_proofG RT AF (rc_malloc RT RC) (
 Let ITAB : inflate_table_cpsA RT := inflate_table_proofA RT AF (rc_stack_malloc_2 RT RC) (rc_asan_memset RT RC).
 Let INFFAST504 := inflate_fast_proofA504 RT AF.
 Let CLCORE : codelens_coreG RT 0 :=
-  codelensG_core RT AF 0 ltac:(lia) ITAB (lenG__core504 RT AF (distG_core504 RT AF (matchG_core504 RT AF)) (lenfastG504 RT AF INFFAST504)).   (* [c69] K504 *)
+  codelensG_core RT AF 0 ltac:(lia) ITAB (lenG__core504 RT AF (distG_core504 RT AF (matchG_core504 RT AF)) (lenfastG504 RT AF INFFAST504)).
 
 Lemma arms_okG_closed : arms_okG RT 0.
 Proof.
@@ -39,6 +41,4 @@ Proof.
            (aG_DIST_ok RT AF 0) (aG_DISTEXT_ok RT AF 0) (aG_MATCH_ok RT AF 0)).
 Qed.
 
-Theorem inflate_closedG : forall R : zrepsA, Zlib_iface.zr_iA R = Z_zriA.zr_iA -> inflate_cpsG RT R.
-Proof. exact (inflate_proofG RT AF (rc_stack_malloc_0 RT RC) UPDW Asan.adler32_gA arms_okG_closed). Qed.
 End WithRT.

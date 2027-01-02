@@ -7,10 +7,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Prog/CF/SRCF.v, with its module paths changed; 143 of its 161 lines of code are new or changed and 164 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the allocation mode the allocator record carries (a refused munmap leaves a leaked map)). *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YL0i and 3 other modules in place of removed files with the
+   same code. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0i YI14. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI16. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL01.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import Contract.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import Contract.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Lib Require Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import Img0.

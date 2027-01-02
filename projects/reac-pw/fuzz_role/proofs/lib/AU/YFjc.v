@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjc.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFjc.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFjc.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFjc.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; five sentences of the form `pose proof .. as _` keep the arguments of lemmas as
+   they were. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -250,10 +253,13 @@ Proof. clean.
 pose proof case0_sizes as (_ & _ & _ & _ & FP & _).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G & _). rewrite <- Hcl_class in G. exact G.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cls_geom :
 0 < class_size cl /\ class_size cl mod 32 = 0 /\ class_size cl <= kMaxSize /\ 2 <= max_cached cl <= 16 /\
 RZ + NPv <= class_size cl /\ RZ + R8v <= class_size cl.
 Proof. clean.
+pose proof cl_range as _. (* so that the lemma keeps the arguments that it had *)
 pose proof case0_sizes as (_ & RS & R8 & NP & FP & NS & RQ).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G1 & G2 & G3 & G4 & G5). rewrite <- Hcl_class in *.
 pose proof (class_ok cl ltac:(zlia)) as (K1 & K2 & K3 & K4 & K5 & K6).
@@ -267,6 +273,7 @@ rg_alloc_user (reg S cl) <= rg_mapped_user (reg S cl) <= 2 ^ 31 /\
 ~ In off ((fa_elems (class_size cl) (rg_free (reg S cl)) ++ l) ++ (chunk_offs S cl ++ batch_offs S cl)) /\
 1 <= cnt <= 16 /\ cnt = Z.of_nat (length l) + 1 /\ pc_max (cache S cl) = max_cached cl.
 Proof. clean.
+pose proof Hv2 as _. (* so that the lemma keeps the arguments that it had *)
 pose proof cls_wf as CL. pose proof cls_geom as (K1 & K2 & K3 & K4 & K5 & K6). pose proof cl_range as CR.
 pose proof (wr_elems _ _ _ _ _ _ CL) as EL. pose proof (wr_nodup _ _ _ _ _ _ CL) as ND. pose proof (wr_alloc _ _ _ _ _ _ CL) as AL.
 pose proof (wr_alloc_al _ _ _ _ _ _ CL) as AA. pose proof (wr_cache _ _ _ _ _ _ CL) as WC. rewrite Hinited in WC. destruct WC as [WM WL].
@@ -293,12 +300,14 @@ Proof. clean. unfold Kv, SB, region_base. pose proof cl_range. rewrite region_of
 Lemma Kv_geom : kHighMemBeg <= Kv /\ Kv + class_size cl <= ASAN_CEIL /\ Kv mod 16 = 0 /\
 ly_prim ly <= Kv /\ Kv + class_size cl <= ly_prim ly + kPrimResvSize.
 Proof. clean.
+pose proof Hcsz_def as _. (* so that the lemma keeps the arguments that it had *)
 pose proof off_facts as (O1 & O2 & O3 & O4 & O5 & _). pose proof (region_in_prim ly cl LY ltac:(pose proof cl_range; zlia)) as (R1 & R2 & R3 & R4 & R5).
 rewrite Kv_base. repeat split; zlia.
 Qed.
 Lemma Hcl' : 1 <= cl <= 31. Proof. clean. pose proof cl_range. zlia. Qed.
 Lemma cl_k0 : 1 <= cl <= 2.
 Proof. clean.
+pose proof (ly, regs0, mem0, v, DPOST, l, off) as _. (* so that the lemma keeps the arguments that it had *)
 rewrite Hcl_def. unfold class_id. replace (R8v + RZ <=? 512) with true by (symmetry; apply Z.leb_le; zlia).
 pose proof (Z.div_le_lower_bound (R8v + RZ + 31) 32 1 ltac:(zlia) ltac:(zlia)). pose proof (Z.div_lt_upper_bound (R8v + RZ + 31) 32 3 ltac:(zlia) ltac:(zlia)). zlia.
 Qed.
@@ -415,6 +424,7 @@ Lemma in_thread_junk : forall r, In r thread_junk -> In r (ajunk B ly S).
 Proof. clean2. intros r Hr. unfold ajunk. right. right. do 5 (apply in_or_app; right). apply in_or_app. left. exact Hr. Qed.
 Lemma junk_word : forall a, T + t_cache_stats <= a -> a + 8 <= T + t_unwinding -> exists w, val_mem tfibsegs (mrestrict (w_H W) mem0) a 8 w.
 Proof. clean2.
+pose proof LY as _. (* so that the lemma keeps the arguments that it had *)
 intros a H1 H2. pose proof high_facts as (F1 & F2 & _).
 assert (BY : forall k, (k < 8)%nat -> exists b, mbyte tfibsegs (mrestrict (w_H W) mem0) (a + Z.of_nat k) = Some b).
 { intros k Hk. set (i := Z.of_nat k). assert (Hi : 0 <= i < 8) by zlia. clearbody i. destruct (Z_lt_le_dec (a + i) (T + t_stats)).

@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the side conditions are computed in one pass, the cast of a reduced hypothesis
+   is checked by the kernel alone (new lemma symex_recast_eq), and the search for variables in the arguments is taken
+   out; the lemmas symex_reg_eq, symex_read_sub and symex_sok_defined, which no proof uses, are taken out, and so are
+   13 sections in which nothing else is left. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -292,12 +296,6 @@ Proof.
   apply andb_prop in Hi as [H1 H2]. rewrite (IH H2 Hr), (reg_in_true_eq r x l2 H1 Hr). reflexivity.
 Qed.
 
-
-Lemma symex_reg_eq : forall E sr R (r : reg) v,
-  regs_ok E sr R -> zw (ed E (sr_get sr r)) = v -> getr R r = v.
-Proof. intros E sr R r v HR <-. apply HR. Qed.
-
-
 Theorem symex_sound :
   forall segs C fuel dirs rds pins vbx decl regs pvals rvals F1 F2 (pc : Z) (pcw : word) mem rom ss' scs,
   run segs C fuel true dirs rds (entry_state pc pins vbx (length pvals) decl) [] = (ss', scs) ->
@@ -350,18 +348,6 @@ Proof.
   - apply SymExec.bytes_le_to_Z_1.
 Qed.
 
-Lemma symex_read_sub : forall segs mem P (d : list byte) (k n : nat) a v,
-  rdn segs mem (Z_to_bv 64 P) (length d) = Some d ->
-  (k + n <= length d)%nat ->
-  a = P + Z.of_nat k ->
-  v = bytes_le_to_Z (firstn n (skipn k d)) ->
-  exists bs, rdn segs mem (zw a) n = Some bs /\ bytes_le_to_Z bs = v.
-Proof.
-  intros segs mem P d k n a v Hd Hk -> ->.
-  exists (firstn n (skipn k d)). split; [|reflexivity].
-  rewrite zw_add_nat. exact (rdn_sub segs k (length d) (Z_to_bv 64 P) mem d n Hd Hk).
-Qed.
-
 Lemma symex_read_le : forall segs mem (a : Z) (n : nat) z v,
   rdn segs mem (zw a) n = Some (Z_to_le_bytes n z) ->
   v = z mod 2 ^ (8 * Z.of_nat n) ->
@@ -378,18 +364,6 @@ Lemma symex_read_w8 : forall segs mem (a : Z) (w : word) v,
 Proof.
   intros segs mem a w v H ->. exists (word_to_le_bytes 8 w). split; [exact H|].
   apply SeqExec.bytes_le_to_Z_8.
-Qed.
-
-Lemma symex_sok_defined : forall segs mem E s lo hi,
-  0 <= ed E s + lo -> ed E s + hi <= 2 ^ 64 -> lo < hi ->
-  (forall a : word, ed E s + lo <= bv_unsigned a < ed E s + hi -> mem a <> None) ->
-  sok_ok segs mem E (RG s lo hi).
-Proof.
-  intros segs mem E s lo hi H0 H1 Hle Hdef. unfold sok_ok, flat_ok; cbn [r_s r_lo r_hi].
-  split; [lia|]. split; [lia|].
-  apply store_ok_of_all; rewrite u_zw_small by lia; [lia|].
-  intros x Hx. unfold wview. destruct (mem x) as [b|] eqn:Hm; [discriminate|].
-  exfalso. apply (Hdef x); [lia | exact Hm].
 Qed.
 
 Lemma symex_store_ok : forall segs mem (a : Z) (n : nat),
@@ -415,25 +389,20 @@ Ltac symex_len l :=
   | cons _ ?t => let n := symex_len t in constr:(S n)
   | @cons _ _ ?t => let n := symex_len t in constr:(S n)
   end.
-Ltac symex_closed t :=
-  first [ StepTac.check_closed_term t
-        | fail 100 "symex: argument" t "must be CLOSED syntax (use EVar/vals for symbolic values)" ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
+(** A hypothesis at a type that it is equal to by computation.  The kernel compares the new type with the old one, in this order;
+    the other order, and the comparison by the unifier, can take many seconds. *)
+Lemma symex_recast_eq : forall T T' : Prop, T' = T -> T -> T'.
+Proof. intros T T' ->. exact (fun x => x). Qed.
 Ltac symex_cbn :=
-  cbv beta iota delta [sc_denot br_ok flat_ok dj_ok sok_ok r_s r_lo r_hi];
-  cbn [r_s r_lo r_hi e_s e_k e_w e_v
+  cbv beta iota delta [sc_denot br_ok flat_ok dj_ok sok_ok r_s r_lo r_hi e_s e_k e_w e_v
        ed vv vf1 vf2 mkE reg_of_nat F0 F0'
        Nat.ltb Nat.leb Nat.sub nth app
        mem_denot msize_bytes];
   rewrite ?Z.add_0_r.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac symex_recast H T' :=
   let T := type of H in
   let H' := fresh "__rc" in
-  pose proof (((fun x : T' => x) : T -> T') H) as H';
+  assert (H' : T') by (refine (symex_recast_eq T T' _ H); exact_no_check (@eq_refl Prop T'));
   clear H; rename H' into H.
 Ltac symex_cbn_in H :=
   let T := type of H in
@@ -444,9 +413,6 @@ Ltac symex_cbn_in H :=
        mem_denot msize_bytes] in T1 in
   symex_recast H T2;
   rewrite ?Z.add_0_r in H.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_pc_lit_in H :=
   repeat match type of H with
   | context [mkst _ (zw ?z) _ _] =>
@@ -458,9 +424,6 @@ Ltac symex_pc_lit_in H :=
       end
   end;
   rewrite ?zw_u in H.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_pc_lit :=
   repeat match goal with
   | |- context [mkst _ (zw ?z) _ _] =>
@@ -471,9 +434,6 @@ Ltac symex_pc_lit :=
               replace (zw z) with l by (apply bv_eq; vm_compute; reflexivity)
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_store_auto :=
   apply symex_store_ok;
   [ lia | lia | lia
@@ -483,9 +443,6 @@ Ltac symex_store_auto :=
     | W : forall y : word, _ -> ?m y <> None |- ?m' x <> None => apply W; lia
     | W : _ |- _ => apply W; lia
     end ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_ret_auto :=
   lazymatch goal with
   | |- zw (Z.land (bv_unsigned ?g) (-2)) = zw (bv_unsigned ?g) =>
@@ -496,13 +453,7 @@ Ltac symex_ret_auto :=
                   progress (change g with (reg_get rs r)); rewrite H; apply symex_ret; exact Hr
               end ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_read_hook := fail.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_read_auto :=
   lazymatch goal with
   | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = ?v =>
@@ -523,9 +474,6 @@ Ltac symex_read_auto :=
       | _ => symex_read_hook
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_sok_auto :=
   split; [lia|]; split; [lia|];
   repeat match goal with
@@ -533,9 +481,6 @@ Ltac symex_sok_auto :=
              let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
          end;
   symex_store_auto.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_arith_prop P :=
   lazymatch P with
   | ?A /\ ?B => symex_arith_prop A; symex_arith_prop B
@@ -555,9 +500,6 @@ Ltac symex_auto :=
             | symex_sok_auto
             | lia
             | split; lia ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac symex_decl2 segs C fuel dirs rds pins vbx decl nv pcz :=
   let ss1 := eval vm_compute in
      (fst (run segs C fuel true dirs rds (entry_state pcz pins vbx nv decl) [])) in
@@ -575,8 +517,6 @@ Ltac symex_dbg segs C fuel dirs rds pins vbx decl pvals ms :=
     idtac res
   end.
 Ltac symex segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 ms R HR Hfr Hms :=
-  symex_closed C; symex_closed dirs; symex_closed rds; symex_closed pins; symex_closed vbx;
-  symex_closed decl;
   lazymatch ms with
   | mkst ?regs ?pcw ?mem ?rom =>
     let pcz := lazymatch pcw with
@@ -645,9 +585,6 @@ Ltac symex segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 ms R HR Hfr Hms 
             ] ] ] ] ]
     end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Tactic Notation "symex_reg" constr(HR) constr(r) "as" ident(H) :=
   lazymatch type of HR with
   | regs_ok ?E ?sr ?R =>
@@ -658,9 +595,6 @@ Tactic Notation "symex_reg" constr(HR) constr(r) "as" ident(H) :=
                     (HR r) (@eq_refl word (zw z)));
       rewrite ?Z.add_0_r in H; rewrite ?zw_u in H
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Tactic Notation "symex_frame" constr(Hfr) constr(r) "as" ident(H) :=
   lazymatch type of Hfr with
   | forall x : reg, reg_in x ?l = false -> getr ?R x = getr ?regs x =>

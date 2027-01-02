@@ -1,15 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* reloc-zl14c *)
 (* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+(* Modified by Theorem Labs, 2027-01: a file that nothing here uses is no longer loaded; the faster step tactics of
+   Lib/WalkFast.v are loaded; a comment that says nothing about the proof is taken out. *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_infl_pure2 Zh_kit Z_ukit Z_infl_iface Z_infl_c_pure Z_infl_c_tab Z_infl_t_iface Z_itab_kit Z_infl_a_dist1 Z_infl_a_dist Zg_infl_t_iface Zg_infl_c_kit Z_infl_a_lenlens1 Z_infl_a_lenlens Z_infl_a_codelens1 Zg_infl_a_codelens1 Z_infl_a_codelens2 Zg_infl_a_codelens2.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_ikit Z_infl_defs
+  Zg_infl_defs Z_infl_pure Z_infl_pure2 Zh_kit Z_ukit Z_infl_iface Z_infl_c_pure Z_infl_c_tab Z_infl_t_iface Z_itab_kit
+  Z_infl_a_dist1 Z_infl_a_dist Zg_infl_t_iface Zg_infl_c_kit Z_infl_a_lenlens1 Z_infl_a_lenlens Z_infl_a_codelens1
+  Zg_infl_a_codelens1 Zg_infl_a_codelens2.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate Inftrees ItableModel InffastMem RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_DIST1 RefInflateA_LENLENS1 RefInflateA_CODELENS1 RefInflateA_CODELENS11 RefInflateSafeA5 RefInflateSafeOK RefInflateSafeOK2 RefInflateSafeOK3 RefInflateSafeH.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

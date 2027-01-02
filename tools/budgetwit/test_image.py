@@ -7,6 +7,22 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "__main__.py",
+    "about_check.py",
+    "carriers.py",
+    "census.py",
+    "gen_v.py",
+    "groups.py",
+    "images.py",
+    "pairs.py",
+    "retarget.py",
+    "rocqparse.py",
+    "roots.py",
+    "units.py",
+)
+
 
 REPO = Path(__file__).resolve().parents[2]
 LIB = "T.Proofs.p.h.lib"

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma segs_ok_psegs, which no proof uses, is taken out; comments are brought
+   up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -552,7 +554,7 @@ Lemma raw_free_LGI_R : forall X p, mspecR (LGI (p :: X)) (raw_free p) (fun _ => 
 Proof. apply (lown_freeR GI GI_perm). exact raw_free_GI_R. Qed.
 
 (** The target is safe on the runs with no -ENOMEM given that the harness's checks never fail
-    ([TargetSafeR.target_run_mspecR]): with harness patch 02 gone a failed check is an unreachable leaf. *)
+    ([TargetSafeR.target_run_mspecR]): a failed check is an unreachable leaf. *)
 Lemma run_GI : NoCkFail -> forall X cfg payload, mspecR (LGI X) (run cfg payload) (fun _ => LGI X).
 Proof.
   intros NoCk X cfg payload. unfold run. apply (target_run_mspecR raw_malloc raw_free ps_so set_so_ps LGI NoCk).
@@ -663,9 +665,6 @@ Definition segs_ok (segs : list Segment) : Prop :=
   /\ reserved_top (segments_reserved segs) + brk_aslr_max + 4 * PGSZ <= 0x7fff7f800000
   /\ reserved_top (segments_reserved segs) + brk_aslr_max <= 2 ^ 33.
 
-Lemma segs_ok_psegs : segs_ok psegs.
-Proof. unfold segs_ok. split; [vm_compute; reflexivity|]. split; vm_compute; discriminate. Qed.
-
 Lemma segs_ok_ceil : forall segs, segs_ok segs -> reserved_top (segments_reserved segs) + brk_aslr_max + 4 * PGSZ <= alloc_ceiling.
 Proof. intros segs (_ & H & _). etransitivity; [exact H| apply alloc_ceiling_ge]. Qed.
 
@@ -694,4 +693,3 @@ Proof.
 Qed.
 
 End WithCeiling.
-

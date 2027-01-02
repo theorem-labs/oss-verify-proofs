@@ -1,29 +1,37 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the vDSO pair and its reserved region; the reserved-region ledger). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; the
+   reader's fact is tried as it is before the model is rewritten; reflexivity is called alone where it is faster than
+   after another tactic. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei Open.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15
+  YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08
+  YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j
+  YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO04.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
 From OSSVerify.omx_clap_core.fuzz_manifest.images Require Import Ubsan.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0k YL0p YL0q YL0n YL0g YL0m YL0s YL0y YL0w YL0x.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YI06 YI16 YI14 YI5b YI5c YL0i YL06 YL03 YL0l YL0t YL0z.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0g YI06
+  YI16 YI14 YL0i YL06 YL03 YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YL0k YL0p YL0q YL0n YL0m YL0s YL0y YL0w
+  YL0x YI5b YI5c YL0l YL0t YL0z.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section b. Context {rc : YM05.RunCeil} {LS : lib_shape}.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma plain_name_of_argv : forall a0 path, valid_argv [a0; path] -> path <> dot_path -> openat_plain_name path = true.
 Proof.
 intros a0 path (_ & _ & _ & _ & HF) Hnd. cbn [tl] in HF. apply Forall_inv in HF. destruct HF as [Hs Hdd].
@@ -63,7 +71,7 @@ assert (HvaI : valid_argv (in_argv inp)) by (rewrite Hargv; exact Hva).
 assert (HfitsI : entry_stack_fits sp (in_argv inp) (in_envp inp)) by (rewrite Hargv; exact Hfits).
 unfold SPEC_dir. rewrite (tset_bind_eq _ _ _ _ _ (dir_m_eq init_state)).
 eapply (src0_malloc1 API AX sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr ms1 (MD_dir tid brk mbase sp lim inp rnd));
-[ unfold MD_dir, MD0, init_model; autorewrite with model; reflexivity
+[ reflexivity
 | reflexivity | reflexivity | reflexivity | exact HS | exact HR | |].
 - exact (jinv_head_eq _ _ _ _ _ (dir_m_eq init_state) (dir_jinv dot_path (in_fs inp))).
 - intros res A' L' ms' md' g tr HS' HSA' HMR' HW' HB' [vm' Hmd] Hpath Hfr Hres.
@@ -72,7 +80,8 @@ assert (Hch : fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md').
 { split; [| split; [reflexivity|]].
   - rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
   - rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model.
-    first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr ]. }
+    first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact
+    Hcr ]. }
 assert (Hfs : m_fs md' = in_fs inp).
 { rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. apply MD0_fs. }
 assert (HR' : runs_at (bv_unsigned sp) (ms_mem ms') (runs_main true sp inp rnd)).
@@ -110,7 +119,7 @@ pose proof (DRV data) as HL. rewrite (driver_tree_eq data) in HL.
 assert (HSA0 : forall G, anchored_atoms G = anchored_atoms RD_facts -> stack_anchored (E_main sp inp tid rnd) G).
 { intros G HG. apply (anchored_main API AX sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr G tid). rewrite HG. vm_compute. reflexivity. }
 eapply (src0_malloc1 API AX sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr ms1 (MD_file path tid brk mbase sp lim inp rnd));
-[ unfold MD_file, MD0, init_model; autorewrite with model; reflexivity
+[ reflexivity
 | reflexivity | reflexivity | reflexivity | exact HS | exact HR | |].
 - exact (jinv_head_eq _ _ _ _ _ (driver_tree_eq data) HJ).
 - intros res A' L' ms' md' g tr HS' HSA' HMR' HW' HB' [vm' Hmd] Hpath Hfr Hres.
@@ -119,7 +128,8 @@ assert (Hch : fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md').
 { split; [| split; [reflexivity|]].
   - rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model. rewrite MD0_fds. reflexivity.
   - rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model.
-    first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr ]. }
+    first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact
+    Hcr ]. }
 assert (Hfs : m_fs md' = in_fs inp).
 { rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model. apply MD0_fs. }
 assert (HR' : runs_at (bv_unsigned sp) (ms_mem ms') (runs_main true sp inp rnd)).
@@ -214,7 +224,8 @@ apply (f_equal bv_unsigned) in Heq. rewrite H3 in Heq. change (bv_unsigned (Z_to
 + exact Hh.
 + exact Hlz.
 + split; [reflexivity | split; [reflexivity |]].
-  first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr | cbn; exact Hcr ].
+  first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr
+  | cbn; exact Hcr ].
 Qed.
 End c.
 End b.

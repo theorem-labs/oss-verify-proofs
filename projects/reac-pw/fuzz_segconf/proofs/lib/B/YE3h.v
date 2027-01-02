@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3h.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AE3h.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AE3h.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,6 +72,8 @@ img_ro_region ].
 Definition vf_sr (fmt : Z) : list sv := sr_set (sr_set sr_atoms (10%bv : bv 5) (SLit F_STDERR)) (11%bv : bv 5) (SLit fmt).
 Definition vf_facts : facts := mkFacts [ (2%nat, mkAF (2 ^ 44) (2 ^ 47) 4); (12%nat, mkAF (2 ^ 44) (2 ^ 47) 3); (32%nat, mkAF 1 (2 ^ 47) 0) ] [] [].
 Definition ss_vf (fmt : Z) (apv : sv) : sstate := mkSS A_vfprintf (vf_sr fmt) (vf_regions apv) None vf_facts.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma vf_entry : forall (W : world tfibsegs) regs mem fmt apv ap argw cval,
 2 ^ 44 <= spZ regs -> spZ regs <= 2 ^ 47 -> spZ regs mod 16 = 0 ->
 (forall a, spZ regs - VF_STK <= a < spZ regs -> apresent (w_H W) mem a) ->
@@ -1726,6 +1730,7 @@ Lemma tbl_fp_ok : table_ok tfibsegs tbl_fp.
 Proof. rewrite tbl_fp_eq. apply build_ranges_ok; [unfold fp_ranges; repeat constructor; cbn; discriminate | exact tbl_icpt_ok]. Qed.
 Definition x2_ranges : list (Z * nat) := [(0x87de4, 12%nat); (0x41a40, 26%nat); (0x41408, 371%nat); (0x57d88, 5%nat); (0x57d9c, 319%nat); (0x5cef8, 6%nat); (0x9afd4, 62%nat)].
 Definition x13_ranges : list (Z * nat) := [(0x74380, 13%nat); (0x3201c, 36%nat)].
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition tbl_x213 : ctable := Eval vm_compute in build_ranges (x2_ranges ++ x13_ranges) tfibmusl_tbl.
 Lemma tbl_x213_eq : tbl_x213 = build_ranges (x2_ranges ++ x13_ranges) tfibmusl_tbl. Proof. vm_cast_no_check (eq_refl tbl_x213). Qed.
 Lemma tbl_x213_ok : table_ok tfibsegs tbl_x213.

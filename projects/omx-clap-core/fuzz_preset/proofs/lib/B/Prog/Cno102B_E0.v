@@ -21,6 +21,7 @@
    YGcallx.v original VERBATIM (the _mR forms are proved by it), under its own name for the walks that apply it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallMxmn.v, with its module paths and module names changed; 948 of its 1094 lines of code are new or changed and 2183 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b):
    SEGMENT CB0 Entry of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201 of the whole-program
    listing), from the function's entry to the cut CNB_FRAME (B' 0x81a94, entry + 164). Row R7-4 of
@@ -402,7 +403,7 @@ rewrite E0, (Hk 1), (Hk 2), (Hk 3), (Hk 4), (Hk 5), (Hk 6), (Hk 7) by lia. refle
 Qed.
 End mem.
 
-(* ==== THE FRAME CALL WITH ITS VIEW KEEP: YGcallMxmn.v 3c08bbab8292 aj_stack_malloc_at_xm (:629-693), statement
+(* ==== THE FRAME CALL WITH ITS VIEW KEEP: YGcallMxmn.v 3c08bbab8292 aj_stack_malloc_at_xm (:630-694), statement
    and proof copied (the journal read through ajx_*, call_effect_journal_x at the empty budget WS = []), with one more
    conclusion conjunct: the text's own view keep (astack_malloc_realizes_xm's
    `~ aowned .. -> ~ aowned .. -> ~ window -> aview' a = aview a`, which the engine's rule folds into acall_kept_x).

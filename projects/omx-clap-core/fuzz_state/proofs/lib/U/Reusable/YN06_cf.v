@@ -3,23 +3,26 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN06.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ledger's new region-free field); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/U/Reusable/YN06_cf.v). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 22 other modules in place of removed files with the same code; Reusable.YK0h and 34 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06 YK0s YM02 YK1j YK0v YK1a.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0a YO0b YO0c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06
+  YK0s YM02 YK1j YK0v YK1a YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YO0a YO0b YO0c YO0i YO0f YO0g YO0w YO0s
+  YO0u YO15 YO10 YO14 YO0t YO0x YO0e YO0d YO0z YO0v YO0q YN03 YN02_cf YN2b YN31 YN25_cf YN26_cf YN29_cf YN28_cf YN2a_cf
+  YN27.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO14 YO0t YO0x YO0e YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0z YO0v YO0q.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN03 YN02_cf YN2b YN31 YN25_cf YN26_cf YN29_cf YN28_cf YN2a_cf YN27 YN0b_cf YN07_cf YN09 YN0a_cf YN08_cf YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YN0b_cf
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YN07_cf
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YN09
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YN0a_cf
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YN08_cf
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YV00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

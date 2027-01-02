@@ -3,10 +3,12 @@
 (* Modified by Theorem Labs: made for reac-repacer/fuzz_uci's ASan image from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/A/DecodeClose.v (the closing form: one named Section hypothesis per open part, the parts proved elsewhere applied as Lemmas of the hypotheses' names and statements, the program contract LIB_CONTRACT from the entry walk and its callees, the two statements from AsanTop; its About / Print Assumptions commands are left out, because on this image's core those commands for the three tops take about 13 minutes per build) and libreac/fuzz_grant proofs/libreac/fuzz_grant/lib/A/AGrantT.v (the driver step: the core arguments of tfib_srealizesX, the run ceiling and TFIB_T), with the sink guard of fuzz_grant's lib/A/GrantTop.v; names GrantB -> UciB, the library shape fuzz_uci's checksum_shape, fuzz_uci's own program statements and rows; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw). *)
 (* Modified by Theorem Labs, 2026-11: line 3 describes fuzz_uci's lib/A/UciClose.v; this file was made from that file's parts that are not program walks, for reac-repacer/fuzz_wire's ASan image, with, among other changes, names UciB -> WireB and UciB_syms -> WireB_syms (lib/A/AD2l.v), UciSyms -> WireSyms (lib/A/AF0m.v) and ucisegs0 -> wiresegs0 (lib/A/WireTFIB.v), the library shape this unit's checksum_shape (lib/ZTraceSpec.v), the read-only range WIRE_RLO and WIRE_RHI of lib/A/WireAFacts.v, the runtime contracts of __asan_memset, __asan_memmove, the bcmp interceptor and the class-0 fake stack added and the memchr interceptor's left out, and the driver step as wire_TFIB_T_of_lib, which takes the program contract that lib/A/WireClose.v proves; of the sections 2-6 of fuzz_uci's file that the head comment names as its form, this file holds sections 2, 3 and 5 and the driver step of section 6. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* WireCloseParts: every part of the composition of fuzz_wire's two ASan statements that is not a program walk, each a
    Lemma of the relocated core, the relocated runtime contracts or the kit, at B := WireB (lib/A/AD2l.v:17) and
    segs := wiresegs0 (lib/A/WireTFIB.v): the runtime contracts the program calls, the facts about B and the meter the
-   walks take, the leaf-kit facts, and the driver step (wire_TFIB_T_of_lib): the core's lib/A/AD1q.v:172
+   walks take, the leaf-kit facts, and the driver step (wire_TFIB_T_of_lib): the core's lib/A/AD1q.v:197
    tfib_srealizesX over the program contract of the entry function, which lib/A/WireClose.v gives from the walks.
    The form is fuzz_uci's lib/A/UciClose.v sections 2-6 at fuzz_wire's names. This file proves no program function
    and takes no hypothesis. *)
@@ -163,7 +165,7 @@ Proof.
   - split; [|exact Himg]. unfold app_addr, in_app, ASAN_CEIL in *. lia.
   - split; [exact H4096|]. split; [|exact Hceil]. unfold zone2, off_img, kLowShadowBeg, kHighMemBeg in *. lia.
 Qed.
-(* The core's sink record laws, lib/A/AD1u.v:45 tfib_AIL, and Reusable/YE01.v asink_none_kept / ameta_inv_kept
+(* The core's sink record laws, lib/A/AD1u.v:53 tfib_AIL, and Reusable/YE01.v asink_none_kept / ameta_inv_kept
    specialised to one journal step. *)
 Lemma HB_SINK_IMG_LAWS : @asink_img_laws SK segs B KS.
 Proof. apply AD1u.tfib_AIL; first [exact WireB_syms | apply AR_laws_ok]. Qed.

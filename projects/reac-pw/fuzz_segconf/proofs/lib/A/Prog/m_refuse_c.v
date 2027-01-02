@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* m_refuse (fuzz_segconf.c:101-111; fuzz_segconf.asan 0x877d0, 308 bytes, 77 instructions; frame 48 bytes, no
    side-stack frame): the contract of the ASan build's code, in plugin-hostd/fuzz_command's lib/A/Prog form
    (afn_pre at the entry, SRr of apost_baseF at the return: it reaches snprintf).
@@ -61,7 +64,7 @@
    The WALK takes these runtime entries as Section hypotheses (the interceptor lane's interface
    provenance/evidence/interceptors/INTERFACE-A-interceptors.md, row 4):
      RtPFSeg.seg_asnprintf_realizes (img_lo img_hi cr pc gotw guard) over the extended piece grammar (row 4,
-      RtPFSeg.v:229), at the snprintf trampoline (image A 0x43a64,
+      RtPFSeg.v:230), at the snprintf trampoline (image A 0x43a64,
      interceptor 0x49054), for both formats.
    They are NOT premises of this contract: the statement does not mention them. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

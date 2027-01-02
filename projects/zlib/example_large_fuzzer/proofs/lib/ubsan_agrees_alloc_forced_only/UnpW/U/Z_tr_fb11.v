@@ -1,6 +1,10 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_tr_fb11.v,
+   SHA-256 d082cce3a8ee9052002f1bcc1f799a37a97729f2c45f561dfdb5cdcbeab51492, with the same code but for load lines; the
+   faster lia of WalkLia.v is loaded; comments that say nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
@@ -8,14 +12,12 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.P Require Import Z_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_tr_bt_iface Z_tr_kit Z_tr_rod Z_tr_emit Z_ukit Z_tr_stored Z_tr_fb1 Z_tr_fb8 Z_tr_fb10.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees SendModel TreeModel GenBitlenModel FlushBlockModel. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefFlushBlk12 RefFlushBlk13.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Definition fb_ubsan (s : deflate_state) (buf : option Z) (len last : Z) : Prop :=
   0 < ds_level s ->
   let X0 := tfb_X0 s in
@@ -41,7 +43,6 @@ Definition tr_flush_block_stmtU : Prop :=
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (wz Z_TR_FLUSH_BLOCK) fc None m (seg_rom usegs)).
 
-(* [comment removed for export] *)
 Lemma tr_flush_block_of_ubsan :
   (forall s buf len last, fb_safe s buf len last -> BINV DS_PEND s -> fb_ubsan s buf len last) ->
   tr_flush_block_stmtU -> tr_flush_block_stmt.
@@ -50,7 +51,6 @@ Proof.
   apply (SU L s buf len last lo); try assumption. apply HU; assumption.
 Qed.
 
-(* [comment removed for export] *)
 Lemma tfb_pre_hi : forall s buf len last, 0 < ds_level s ->
   exists X0 X1 X2 X3 X4 X5 X6 mb d,
     X0 = tfb_X0 s /\ X1 = build_tree X0 TL /\ X2 = build_tree X1 TD /\ X3 = scan_tree X2 TL (ds_l_max_code X2) /\ X4 = scan_tree X3 TD (ds_d_max_code X3)
@@ -94,8 +94,7 @@ Proof.
   assert (ST : DST m1 L s) by (constructor; assumption).
   clear GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend.
   zstep. br_cases K.
-  - (* [comment removed for export] *)
-    rewrite (proj2 (Z.ltb_ge _ _)) in HILO by lia. unfold tfb_pre in POK |- *. rewrite (proj2 (Z.ltb_ge 0 (ds_level s))) in POK |- * by lia.
+  - rewrite (proj2 (Z.ltb_ge _ _)) in HILO by lia. unfold tfb_pre in POK |- *. rewrite (proj2 (Z.ltb_ge 0 (ds_level s))) in POK |- * by lia.
     do 4 zs2.
     replace (wz (len + 5)) with (wz (wrap64 (len + 5))) by (apply Z_to_bv_eqm; rewrite wrap64_mod, Z.mod_mod by lia; reflexivity).
     unfold utfR in *.
@@ -106,8 +105,7 @@ Proof.
     unfold RefFlushBlk13.lo_ok in HILO. destruct buf as [off|]; cbn [is_some].
     + destruct BOK as [Ro1 Ro2]. rewrite !wrap64_id by lia. rewrite (proj2 (Z.leb_le _ _)) by lia. cbn [andb]. exact HILO.
     + rewrite Bool.andb_false_r. exact HILO.
-  - (* [comment removed for export] *)
-    assert (Hlev : 0 < ds_level s) by lia.
+  - assert (Hlev : 0 < ds_level s) by lia.
     rewrite (proj2 (Z.ltb_lt _ _) Hlev) in HILO.
     destruct (tfb_pre_hi s buf len last Hlev) as (X0 & X1 & X2 & X3 & X4 & X5 & X6 & mb & d & E0 & E1 & E2 & E3 & E4 & E5 & Emb & E6 & Ed & EPRE & HIB & UBI & B6).
     rewrite EPRE in POK |- *.

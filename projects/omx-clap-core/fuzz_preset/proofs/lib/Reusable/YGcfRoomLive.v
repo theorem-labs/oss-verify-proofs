@@ -40,6 +40,8 @@
    (QSEC_MAX + 6 < cf_sec_live_max) holds for preset (16,000) and reply (8,192). The live-set premises are stated
    over L := map snd (blocks S), the form PresetLiveSec.v's live_sec_state / live_c24_state conclude. The preset
    statements under a Theorem Labs lane's names are in lib/A/CfRoomLivePreset.v. ROOM_cf_k, RK_* and K_INIT are not changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YK11 YM05 YG0f.
@@ -56,6 +58,8 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 Local Open Scope am_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------- *)
 (* 0. Constants.                                                                  *)
 Definition ERRB_MAX_cf : Z := 6000.

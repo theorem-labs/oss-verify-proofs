@@ -323,7 +323,7 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
     cbv beta in B1, B2.
     pose proof (owned_sep_hz addr dblocks iblocks g iv Hdisj Hiv) as B3. unfold hz_iv in B3.
     cbn [disjoint_from] in B3 |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in B3. destruct B3 as [B3 _].
-    split; [lia| split; [lia| split; [lia| split; [lia| exact I]]]]. }
+    split; [clear - B1 LO128; lia| split; [clear - B1 LO128 HH1; lia| split; [clear - B3; lia| split; [clear - B2; lia| exact I]]]]. }
   assert (Hmem1 : gz_mem bsegs addr dblocks iblocks m1 g inp outp ni).
   { eapply gld_gzm_o; [exact Hfields0| exact Hmem| exact Er_ain| exact MU1| exact WM1| exact HWo]. }
   assert (HWin : wr_at bsegs m1 Bf (Z.min len 1073741824)).
@@ -377,7 +377,7 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
   assert (Hz1' : gz_zstate bsegs zrd zri d_tin d_tout i_tin i_tout m1 (addr (g_self g) + GZ_OFF_STRM) g ti to).
   { eapply gld_gzz_o; [exact Hz| exact MU1| exact WM1| | exact HWo].
     unfold GZ_OFF_STRM, ZSTREAM_PUB, ZSTREAM_SIZE. cbn [disjoint_from].
-    unfold GZ_STATE_SIZE in *. split; [lia| split; [lia| split; [lia| split; [lia| exact I]]]]. }
+    unfold GZ_STATE_SIZE in *. split; [clear - HAlo LO128; lia| split; [clear - HAlo LO128 HH1; lia| split; [clear - HAp0; lia| split; [clear - TP3; lia| exact I]]]]. }
   assert (Hz2 : gz_zstate bsegs zrd zri d_tin d_tout i_tin i_tout m2 (addr (g_self g) + GZ_OFF_STRM) g ti to).
   { eapply gzz_keeps; [exact Hzrd| exact Hzri| exact Hz1'| exact Hk2]. }
   (* gz_load after the read: eof = 1, return 0 *)
@@ -399,14 +399,14 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
   assert (MU3' : munch ((lo, bv_unsigned (wz (usp + -128))) :: fp_of addr (owned (Some g))) m2 m3).
   { eapply munch_weaken; [|exact MU3]. intros xq Hxq. cbn [outside] in Hxq |- *. destruct Hxq as [_ Hxq].
     split; [|exact I]. change (fp_of addr (owned (Some g))) with (gz_fp addr dblocks iblocks g) in Hxq.
-    pose proof (outside_in _ _ _ _ Hxq (in_gzfp_self addr dblocks iblocks g)) as Hn. unfold GZ_STATE_SIZE in Hn. lia. }
+    pose proof (outside_in _ _ _ _ Hxq (in_gzfp_self addr dblocks iblocks g)) as Hn. unfold GZ_STATE_SIZE in Hn. clear - Hn; lia. }
   destruct (Lown c s' m2 m3 _ _ tp lo Henv2a MU3' WM3 MI3) as [Henv3 Hfr3].
   (* m3 against m between gz_load's sp and the caller's: only [have] changed *)
   assert (KEEP : forall xq : word, usp <= bv_unsigned xq < bv_unsigned spo ->
                    outside [(H, H + 4)] (bv_unsigned xq) -> m3 xq = m xq).
   { intros xq Hx Ho. rewrite MU3 by (cbn [outside]; split; [lia| exact I]).
     rewrite ABOVE by lia. apply MU1. cbn [outside] in Ho |- *. destruct Ho as [Ho _].
-    split; [lia| split; [lia| split; [lia| split; [unfold TP_A in *; lia| exact I]]]]. }
+    split; [clear - Hx; lia| split; [clear - Ho; lia| split; [clear - Hx HAlo LO128; lia| split; [clear - Hx TP2 LO128; lia| exact I]]]]. }
   assert (HC3 : rw_cells bsegs m3 H [C4 (wz 0)]).
   { apply (rw_cells_agree_nw bsegs m2 m3 _ _ HC2). intros xq Hxq. apply MU3. cbn [outside]. split; [|exact I].
     cbn [cells_size csize] in Hxq. lia. }
@@ -429,7 +429,7 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
   assert (ZP1 : rw_cells bsegs m1 (addr (g_self g) + GZ_OFF_STRM) (zs_head ni (s_ain (g_strm g)) ti no ao to p1 p2)).
   { eapply rw_cells_transport; [exact Hzs| exact MU1| exact WM1|]. rewrite zs_head_size. cbn [disjoint_from].
     unfold GZ_OFF_STRM, ZSTREAM_PUB, GZ_STATE_SIZE in *.
-    split; [lia| split; [lia| split; [lia| split; [unfold TP_A in *; lia| exact I]]]]. }
+    split; [clear - HAlo LO128; lia| split; [clear - HAlo LO128 HH1; lia| split; [clear - HAp0; lia| split; [clear - TP3; lia| exact I]]]]. }
   pose proof (gld_keeps_cells _ _ _ _ _ _ _ ZP1 Hk2 (in_gzfp_self addr dblocks iblocks g)) as ZP2.
   rewrite zs_head_size in ZP2. unfold GZ_STATE_SIZE, GZ_OFF_STRM, ZSTREAM_PUB in ZP2.
   specialize (ZP2 ltac:(lia) ltac:(lia)).
@@ -442,7 +442,7 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
   { eapply rw_cells_transport; [exact Hc0| exact MU1| exact WM1|].
     change (Z.of_nat (cells_size [C8 (wz no'); C4 (wz ao')])) with 12. cbn [disjoint_from].
     unfold GZ_OFF_STRM, GZ_STATE_SIZE in *.
-    split; [lia| split; [lia| split; [lia| split; [unfold TP_A in *; lia| exact I]]]]. }
+    split; [clear - HAlo LO128; lia| split; [clear - HAlo LO128 HH1; lia| split; [clear - HAp0; lia| split; [clear - TP3; lia| exact I]]]]. }
   pose proof (gld_keeps_cells _ _ _ _ _ _ _ Hc1 Hk2 (in_gzfp_self addr dblocks iblocks g)) as Hc2.
   change (Z.of_nat (cells_size [C8 (wz no'); C4 (wz ao')])) with 12 in Hc2.
   unfold GZ_STATE_SIZE, GZ_OFF_STRM in Hc2. specialize (Hc2 ltac:(lia) ltac:(lia)).
@@ -465,7 +465,7 @@ Proof using READA Hheap Halign Hnobs AF zri_frame zrd_frame Hzri Hzrd Hlaws clie
                 (gld_fields_eof g inp outp nxt start skip ni no how eof past rst ao Hfields0 Hmd)
                 Er_ain eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl).
       eapply munch_weaken; [|exact MU3]. intros xq Hxq. unfold hz_iv, GZ_OFF_STRM, ZSTREAM_PUB in Hxq.
-      cbn [outside] in Hxq |- *. destruct Hxq as [Hxq _]. split; [lia| exact I].
+      cbn [outside] in Hxq |- *. destruct Hxq as [Hxq _]. split; [clear - Hxq; lia| exact I].
     + intros g0 E. injection E as <-. split; [exact (gld_ok_eof g Hgok)| split; assumption].
   - split; [exact HC3|]. split; [exact Hc3|].
     cbn [ms_mem]. split; [exact ART3| split; [exact MI3| exact STK3]].

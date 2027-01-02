@@ -5,6 +5,9 @@
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:110-141, 221-225, 227-235, 264-270 [Apache-2.0 OR MIT], for
    libreac/fuzz_identity's ASan build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths, module names and numbers changed; 4559 of its 4627 lines of code are new or changed and 1012 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none. *)
 (* preset_base64_decode (fuzz_state.asan-ubsan, image B, 0x84c4c .. 0x84e70): the walk of decode_spec, ported from image
    A's closed walk (lib/A/FSW_dec_*.v) over B's kit (lib/B FSW_K / FSW_K3 / FSW_ret / FSW_rres / FSW_writer_tbl).
    B's code differs from A's by the 128-byte frame (lenp spilled at b + 8, ~q at b + 16, the 13 saved words at
@@ -48,6 +51,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpecFacts.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the shared definitions (port of lib/A/FSW_dec_defs.v) ================= *)
 Definition DEC_F : Z := 128.
 Definition DEC_RA_STRLEN : Z := 0x84c9c.
@@ -399,7 +404,9 @@ assert (HPD0 : pairwise_disjoint (Ereg regs4 (fs_extraT ++ [])) (fsT_ret_regions
 destruct (fsw_after_callFPU_args B (d_STKJ d) (d_ot d) (d_FP d) [] (d_ly d) (d_S d) (d_U d) W3 (d_mem d) (d_md d) (d_W d)
   ly3 S3 U3 mem3 md3 1 STK_fuzz_free (FS_PSTAT_FP ++ ablocks_fp [(q - HEAD, d_n d + HEAD)]) (d_ot d - spZ regs3) regs3
   ly4 S4 (d_U d) W4 regs4 mem4 md4 1 [] [] [] [] DEC_RA_FREE HGOT HCELL HJ HARU3 HJc FPSUB OK4 PO4 HP4
-  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) HWF0 ltac:(constructor) ltac:(constructor) ltac:(constructor) HPD0
+  ltac:((clear; lia)) ltac:((clear - HD19 HD20 Rsp HDECF Hdsp; lia)) ltac:((clear - HSTKf; lia))
+  ltac:((clear - Rsp HDECF HSTKd HSTKf Hdsp HSTKJ; lia)) ltac:((clear - HD21 Rsp HDECF Hdsp Hsp16; lia)) HWF0
+  ltac:(constructor) ltac:(constructor) ltac:(constructor) HPD0
   ltac:(first [exact I | constructor | cbn; exact I]))
   as (HJ4 & HARU4 & _).
 pose proof (ajournal_sub_init tfibsegs B (d_STKJ d) (d_ot d) (d_FP d) (d_ly d) (d_S d) (d_W d) (unpoison (d_U d) (d_mem d))
@@ -489,12 +496,14 @@ fsw_aj_runU fsw_wr_tbl_ok HS HJ4 HARU4.
       | |- sv_denot _ ?e = _ => let e' := eval vm_compute in e in change e with e'
       end;
       first
-      [ apply fsw_sp_back; rewrite HE2a, Esp4; lia
+      [ apply fsw_sp_back; rewrite HE2a, Esp4; (clear - Rsp HDECF Hdsp; lia)
       | rewrite fsw_SOff0, (ew_Ereg_nat regs4 _ 3 3%bv eq_refl),
-          (fsw_pres regs3 regs4 3%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 3%bv) with 3; lia)), R3;
+          (fsw_pres regs3 regs4 3%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 3%bv) with 3; (clear; lia))),
+          R3;
         reflexivity
       | rewrite fsw_SOff0, (ew_Ereg_nat regs4 _ 4 4%bv eq_refl),
-          (fsw_pres regs3 regs4 4%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 4%bv) with 4; lia)), R4;
+          (fsw_pres regs3 regs4 4%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 4%bv) with 4; (clear; lia))),
+          R4;
         reflexivity
       | rewrite fsw_SOff0;
         lazymatch goal with
@@ -952,7 +961,7 @@ assert (MAIN : SRr tfibsegs W' (mkCfg (YK11.mkst regs' (Z_to_bv 64 DEC_RA_MALLOC
       | |- sv_denot _ ?e = _ => let e' := eval vm_compute in e in change e with e'
       end;
       first
-      [ apply fsw_sp_back; rewrite E2; lia
+      [ apply fsw_sp_back; rewrite E2; (clear - Esp HF128; lia)
       | rewrite fsw_SOff0;
         first
         [ lazymatch goal with |- ew _ ?n = getr _ ?q => rewrite (ew_Ereg_nat regs' _ n q eq_refl) end;
@@ -1830,7 +1839,7 @@ assert (AFTER : forall W' ly' S' U' regs' mem' md' kc,
     rewrite (ew_Ereg_nat regs' _ 2 2%bv eq_refl). change (bv_unsigned (getr regs' 2)) with (spZ regs'). rewrite Hspr.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia]. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; (clear; lia)]. }
   assert (Hf1 : 0 < 128) by lia. assert (Hf2 : 0 <= STK_fuzz_malloc) by (rewrite FM; lia).
   assert (Hf3 : STK_fuzz_malloc + 128 <= STK_preset_base64_decode) by (rewrite FS, FM; lia).
   assert (Hf4 : 128 mod 16 = 0) by reflexivity.
@@ -2492,13 +2501,13 @@ split; [|split].
     lazymatch goal with |- val_mem _ _ (?b + 24 + 8 * Z.of_nat ?jj) _ _ =>
       let off := eval vm_compute in (24 + 8 * Z.of_nat jj) in
       let n := eval vm_compute in (35 + jj)%nat in
-      replace (b + 24 + 8 * Z.of_nat jj) with (b + off) by (cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; lia);
+      replace (b + 24 + 8 * Z.of_nat jj) with (b + off) by (cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; (clear; lia));
       apply (fsw_field Ex _ 2 b decL_cs 0 DEC_F 0 DEC_F off 8 (SOff n 0) _ HR E2);
-      [ cbv [decL_cs In]; tauto
-      | rewrite fsw_SOff0, (HEx n ltac:(lia)); unfold decL_E;
+      [ cbv [decL_cs In]; (clear; tauto)
+      | rewrite fsw_SOff0, (HEx n ltac:((clear; lia))); unfold decL_E;
         replace n with (32 + (n - 32))%nat by reflexivity; rewrite ew_Ereg_extra; cbn;
         rewrite Z_to_bv_bv_unsigned; reflexivity
-      | apply u64_range | cbn; lia ]
+      | apply u64_range | cbn; (clear; lia) ]
     end|]).
   destruct j; cbn [nth_error] in Hj; discriminate Hj.
 - unfold dec_lenp_slot.
@@ -3154,7 +3163,7 @@ split.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, DEC_F, d_sp in *.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
     destruct G1 as [G1|G1]; destruct G2 as [G2|G2];
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; (clear - G1 G2; lia)].
   + fold E. unfold decL_hgf. cbn [atoms_ok]. split.
     * unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E48, (wz c) by lia. rewrite Z.pow_0_r, Z.mod_1_r. lia.
     * apply (decL_atoms_k d q i six pad acc Wc lyc Sc Uc regsc memc mdc k regsc [Z_to_bv 64 c] 0 (2 ^ 28) 0 6 HE HH0
@@ -3915,8 +3924,9 @@ eapply SRr_sym_branch with (c := BC_NE) (a := SOff 24 0) (b := SLit 0); [exact H
     * rewrite length_app. cbn [length]. lia.
     * apply Forall_app. split; [exact Hsix64 | constructor; [lia | constructor]].
     * rewrite last_last.
-      replace (U Ex4 decLO_acc_e mod 64) with ((U Ex4 decLO_acc_e mod 4096) mod 64) by (Z.div_mod_to_equations; lia).
-      rewrite HA. pose proof (Z.mod_pos_bound acc 64 ltac:(lia)). Z.div_mod_to_equations; lia.
+      replace (U Ex4 decLO_acc_e mod 64) with ((U Ex4 decLO_acc_e mod 4096) mod 64) by
+      (Z.div_mod_to_equations; (clear - H H0 H4 H5 H9; lia)).
+      rewrite HA. pose proof (Z.mod_pos_bound acc 64 ltac:(lia)). Z.div_mod_to_equations; (clear - Hv64 H0 H1; lia).
     * exact HSK.
   + (* bits in [2, 6]: the byte q + n is stored *)
     assert (B26 : 2 <= 6 * Z.of_nat (length six) mod 8) by lia.
@@ -3976,8 +3986,9 @@ eapply SRr_sym_branch with (c := BC_NE) (a := SOff 24 0) (b := SLit 0); [exact H
     * rewrite length_app. cbn [length]. lia.
     * apply Forall_app. split; [exact Hsix64 | constructor; [lia | constructor]].
     * rewrite last_last.
-      replace (U Ex4 decLO_acc_e mod 64) with ((U Ex4 decLO_acc_e mod 4096) mod 64) by (Z.div_mod_to_equations; lia).
-      rewrite HA. pose proof (Z.mod_pos_bound acc 64 ltac:(lia)). Z.div_mod_to_equations; lia.
+      replace (U Ex4 decLO_acc_e mod 64) with ((U Ex4 decLO_acc_e mod 4096) mod 64) by
+      (Z.div_mod_to_equations; (clear - H H0 H4 H5 H9; lia)).
+      rewrite HA. pose proof (Z.mod_pos_bound acc 64 ltac:(lia)). Z.div_mod_to_equations; (clear - Hv64 H0 H1; lia).
     * exact HSK.
 Qed.
 
@@ -4477,7 +4488,7 @@ destruct HB as [HB|HB].
 - (* bits <= 4: run 3 to the acc test 0x84e2c *)
   pose proof (decLN_add_atom _ _ _ 23%nat (mkAF 0 4 1) HS3
     (decLN_af1 _ 23%nat (6 * Z.of_nat (length six) mod 8) 0 4
-       ltac:(rewrite ?ew_ewset_other by lia; exact E23) ltac:(lia) ltac:(lia) Hbits2)) as HS4.
+       ltac:(rewrite ?ew_ewset_other by lia; exact E23) ltac:((clear; lia)) ltac:((clear - HB; lia)) Hbits2)) as HS4.
   clear HS3.
   fsw_aj_run_tokU fsw_wr_tbl_ok HS4 HJ HARU SHOK fs_Bspan.
   { decLN_awrt E2. }
@@ -4545,7 +4556,7 @@ destruct HB as [HB|HB].
 - (* bits = 6: the tail refuses at 0x84dcc *)
   pose proof (decLN_add_atom _ _ _ 23%nat (mkAF 6 6 1) HS3
     (decLN_af1 _ 23%nat (6 * Z.of_nat (length six) mod 8) 6 6
-       ltac:(rewrite ?ew_ewset_other by lia; exact E23) ltac:(lia) ltac:(lia) Hbits2)) as HS4.
+       ltac:(rewrite ?ew_ewset_other by lia; exact E23) ltac:((clear; lia)) ltac:((clear - HB; lia)) Hbits2)) as HS4.
   assert (HNONE : WriterSpec.b64_dec (d_tb d) = None).
   { rewrite HDEC, HTAIL, HB. replace (6 <=? 5) with false by reflexivity.
     rewrite andb_false_l, andb_false_r. reflexivity. }
@@ -4618,7 +4629,7 @@ assert (HS : st_ok tfibsegs E (decLN_addf decL_lss 10 (mkAF 2 2 0))
     cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite E2, E33u.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, DEC_F in *.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; (clear - LP1 LP4; lia)].
   - unfold decL_lgf. cbn [atoms_ok]. split; [|exact HGF].
     unfold afact_ok. cbn [af_lo af_hi af_al2]. fold E. rewrite E33u.
     change (2 ^ 3) with 8. split; [lia | split; [exact LP3 | lia]]. }
@@ -4672,15 +4683,16 @@ fsw_aj_run_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan.
     end; cbv beta;
     lazymatch goal with |- sv_denot _ ?e = _ => let e' := eval vm_compute in e in change e with e' end;
     first
-    [ rewrite (decL_soff E 2 128 (d_sp d - DEC_F) E2w ltac:(unfold DEC_F in *; lia) ltac:(unfold DEC_F in *; lia));
-      replace (d_sp d - DEC_F + 128) with (d_sp d) by (unfold DEC_F; lia);
+    [ rewrite (decL_soff E 2 128 (d_sp d - DEC_F) E2w ltac:(unfold DEC_F in *; (clear - C1 SP1 LP1 LP6; lia))
+    ltac:(unfold DEC_F in *; (clear - C1 SP1 LP1 LP6; lia)));
+      replace (d_sp d - DEC_F + 128) with (d_sp d) by (unfold DEC_F; (clear; lia));
       unfold w64, d_sp, spZ; apply Z_to_bv_bv_unsigned
     | rewrite fsw_SOff0; unfold E; rewrite (decL_E_reg d q regs2 [] 3 3%bv eq_refl); exact R3
     | rewrite fsw_SOff0; unfold E; rewrite (decL_E_reg d q regs2 [] 4 4%bv eq_refl); exact R4
     | rewrite fsw_SOff0; unfold E;
       lazymatch goal with |- ew _ ?n = _ =>
         let j := eval vm_compute in (n - 35)%nat in change n with (35 + j)%nat;
-        rewrite (decLN_E_sav d q regs2 [] j ltac:(lia)); reflexivity end ]. }
+        rewrite (decLN_E_sav d q regs2 [] j ltac:((clear; lia))); reflexivity end ]. }
   assert (VL : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms)) (d_lenp d) 8
                  (Z.of_nat (length (WriterSpec.six_bytes six)))).
   { lazymatch type of HS with

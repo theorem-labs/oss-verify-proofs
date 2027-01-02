@@ -20,6 +20,9 @@
    AD2h.v ...) name no allocator invariant and are used as they are.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 10 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 11 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -106,7 +109,7 @@ exact (ARD ly S [] W regs mem md n ptr (ecall_pre_cf_of_drv _ _ _ _ _ _ HPRE) R1
 Qed.
 
 (* ---------------------------------------------------------------------- *)
-(* 4. The diagnostic leaves. Donor: AD27.v:100-877 (Section f). *)
+(* 4. The diagnostic leaves. Donor: AD27.v:101-878 (Section f). *)
 Section R.
 Hypothesis HB : TfibSyms B.
 Let ARL : AR_laws_cf tfibsegs B := AR_laws_ok_cf tfibsegs B.
@@ -116,7 +119,7 @@ Hypothesis XFR : xst_frame_tfa xst.
 Hypothesis ESTF : est_frame_tfa est.
 Hypothesis EXS : exit_site_cf B est xst.
 
-(* AD27.v:137-145. *)
+(* AD27.v:139-147. *)
 Lemma se_not_owned_cf : forall ly S Hp W mem md a, ARcf tfibsegs B ly S Hp W mem md -> STDERR_MUT a -> ~ aowned B ly S a.
 Proof.
 intros ly S Hp W mem md a HAR Ha X.
@@ -127,7 +130,7 @@ unfold Tfib_owned_static in Hin. unfold STDERR_MUT, F_STDERR_LO, F_STDERR_HI in 
 repeat (destruct Hin as [Hin|Hin]; [injection Hin as <- <-; lia|]). destruct Hin.
 Qed.
 
-(* AD27.v:146-167. *)
+(* AD27.v:148-169. *)
 Lemma site_keep_free_cf : forall ly S W mem md ly' S' W' regs regs' mem' md' (Eb : Z -> Prop) usp k,
 acall_post_cf tfibsegs B ASTACK ly S [] W regs mem md Eb ly' S' W' regs' mem' md' -> ARcf tfibsegs B ly S [] W mem md ->
 (forall a, Eb a -> a < alloc_ceiling /\ ~ in_img tfibsegs a) -> spZ regs = usp - 128 -> sp_window_lo <= usp ->
@@ -178,7 +181,7 @@ split.
 - apply (so_state_keep xst XFR k (w_H W) (w_H W') mem mem'); [| exact HSO]. intros a Ha. apply KEEP. right. exact Ha.
 Qed.
 
-(* AD27.v:310-348. *)
+(* AD27.v:312-350. *)
 Lemma exit2_tail_cf : forall (b : bool) E (W : world tfibsegs) regs mem md ly S (usp : Z) (fs : Fs),
 bv_unsigned (ew E 0) = usp -> sp_window_lo <= usp <= sp_window_hi -> usp mod 16 = 0 -> 1 <= bv_unsigned (ew E 8) <= 4194303 ->
 spZ regs = usp - 128 -> getr regs 3%bv = w64 TFIB_GP -> getr regs 4%bv = w64 TFIB_TP ->
@@ -220,7 +223,7 @@ destruct b; cbn [nth XSTS]; [rewrite M7; exact (j7_run E2 W _ md HS') | rewrite 
 - exact Hfs.
 Qed.
 
-(* AD27.v:353-404. *)
+(* AD27.v:355-406. *)
 Lemma fpr_leaf_cf : forall (fmt : Z) (lit1 : list byte), fprintf_s_site_tfa_cf B est fmt lit1 nlB ->
 forall E (W : world tfibsegs) regs mem md ly S (usp : Z) (p : list byte) (zp : Z) (fs : Fs),
 bv_unsigned (ew E 0) = usp -> sp_window_lo <= usp <= sp_window_hi -> usp mod 16 = 0 -> 1 <= bv_unsigned (ew E 8) <= 4194303 ->
@@ -274,7 +277,7 @@ apply (exit2_tail_cf false E W regs' mem' md' ly S usp fs E0 (conj Ulo Uhi) U16 
 + rewrite (sbm_fs_eq md md' Hsbm). exact Hfs.
 Qed.
 
-(* AD27.v:405-410. *)
+(* AD27.v:407-412. *)
 Lemma tfib_rderr_leaf_cf_sec : fprintf_s_site_tfa_cf B est 0x1d85a (strB "cli: read error on "%string) nlB -> rderr_leaf_tfa_cf B.
 Proof.
 intros FPR E W regs mem md ly S usp p zp fs E0 U U16 Htid R10 R11 R12 R1 Hsp R3 R4 Hzp1 Hzp2 Hnn Hlen HBr Htl HM Hwin HAI HAR HTOP Hfd2 Hcr Hfs.
@@ -282,7 +285,7 @@ unfold diag, msg_read_error.
 exact (fpr_leaf_cf 0x1d85a _ FPR E W regs mem md ly S usp p zp fs E0 U U16 Htid R10 R11 R12 R1 Hsp R3 R4 Hzp1 Hzp2 Hnn Hlen HBr Htl HM Hwin HAI HAR HTOP Hfd2 Hcr Hfs).
 Qed.
 
-(* AD27.v:411-444. *)
+(* AD27.v:413-446. *)
 Lemma tfib_refused_leaf_cf_sec : refused_site_tfa_cf B est -> refused_leaf_tfa_cf B.
 Proof.
 intros RFS E W regs mem md ly S usp fs E0 [Ulo Uhi] U16 Htid R10 R11 R12 R1 Hsp R3 R4 HM Hwin HAI HAR HTOP Hfd2 Hcr Hfs.
@@ -318,7 +321,7 @@ apply (exit2_tail_cf false E W regs' mem' md' ly S usp fs E0 (conj Ulo Uhi) U16 
 + rewrite (sbm_fs_eq md md' Hsbm). exact Hfs.
 Qed.
 
-(* AD27.v:465-591 (tfib_cannot_open, launch-indexed at 727298f3: [brk mbase rnd] and the three launch premises
+(* AD27.v:471-597 (tfib_cannot_open, launch-indexed at 727298f3: [brk mbase rnd] and the three launch premises
    replace entry_stack_fits; the strings block is TOP-anchored, its bounds from YP08.str_bounds / z_argv_bounds). *)
 Lemma tfib_cannot_open_cf_sec : fprintf_s_site_tfa_cf B est 0x1d845 (strB "cli: cannot open "%string) nlB -> cannot_open_tfa_cf B.
 Proof.
@@ -447,7 +450,7 @@ rewrite E1_0. intros a Ha. exact (apresent_some' _ _ _ (Hwin1 a Ha)).
 - rewrite !wvb_fs'. exact Hfs.
 Qed.
 
-(* AD27.v:628-713 (tfib_usage, launch-indexed as tfib_cannot_open above). *)
+(* AD27.v:634-719 (tfib_usage, launch-indexed as tfib_cannot_open above). *)
 Lemma tfib_usage_cf_sec : fprintf_s_site_tfa_cf B est 0x158b3 (strB "usage: "%string) (strB " INPUT"%string ++ nlB) -> usage_tfa_cf B.
 Proof.
 intros FPU sp brk mbase inp rnd xw xd W ms md ly Hsp Hva Hve Hvl Hlau Hvi Hlen HS HR HAI HAR HTOP Hfs Hfds Hcr.
@@ -564,7 +567,7 @@ rewrite (Hfr a); [exact (HSO a Ha) | unfold STDOUT_LO, STDOUT_HI in Ha; lia | re
 + rewrite (sbm_fs_eq _ md' Hsbm), wvb_fs'. exact Hfs.
 Qed.
 
-(* AD27.v:714-861. The tail: fwrite the diagnostic, free the read buffer (CwSites' free_site_cf B NP: its drv_pre_cf
+(* AD27.v:716-863. The tail: fwrite the diagnostic, free the read buffer (CwSites' free_site_cf B NP: its drv_pre_cf
    takes NP S from the tail and qtight from drv_minv_cf, its live bound from blocks S = [(pb, cap)]), then exit 2.
    cgif's ml_free served only its event bound and is gone; no headroom number occurs. *)
 Lemma fw_leaf_cf : fwrite_site_tfa_cf B est -> free_site_nomn_cf B NP ->
@@ -724,7 +727,7 @@ apply (run_to_exit_cf B HB xst est XFR ESTF EXS 4%nat S_JFr E6 W2 _ md6 ly6 S6 u
 + rewrite Efs6. subst md1. rewrite wvb_fs', (sbm_fs_eq _ md' Hsbm). exact Hfs.
 Qed.
 
-(* AD27.v:947-958 (launch-indexed: binders [sp brk mbase] .. [rnd], premises Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs). *)
+(* AD27.v:949-960 (launch-indexed: binders [sp brk mbase] .. [rnd], premises Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs). *)
 Lemma tfib_short_leaf_cf_sec : fwrite_site_tfa_cf B est -> free_site_nomn_cf B NP -> short_leaf_tfa_cf B NP.
 Proof.
 intros FWS FREE sp brk mbase inp xw xd ws W ms md ly S a0 p data pb cap rnd

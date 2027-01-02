@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma round_up_pg_mod, which no proof uses, is taken out, and so is what is
+   left of the sections PEXT and DROPREGION. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -19,17 +21,6 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Section CANSEC1. Context {rc : runConstT}.
-Section PEXT.
-Variables (st st' : mstate) (P : N -> Prop).
-Hypothesis HP : ptrs_in P st.
-Hypothesis Hconc : forall q, P (fst q) -> conc st' q = conc st q.
-Hypothesis Hctx : ctx st' = ctx st.
-Hypothesis Hmetas : s_metas st' = s_metas st.
-
-
-
-End PEXT.
-
 
 Definition agree_on (m m' : mem) (A n : Z) : Prop :=
   forall a, A <= a < A + n -> m' (wa a) = m (wa a).
@@ -40,9 +31,6 @@ Proof. intros AG H1 H2 a Ha. apply AG. lia. Qed.
 
 Lemma mmap_len_round_up l : mmap_len l = round_up_pg l.
 Proof. unfold mmap_len. symmetry. apply KStep.round_up_pg_eq. Qed.
-
-Lemma round_up_pg_mod x : round_up_pg x mod 4096 = 0.
-Proof. unfold round_up_pg, PGSZ. change (4096 - 1) with (Z.ones 12). rewrite Z.land_ones by lia. Z.div_mod_to_equations. lia. Qed.
 
 Lemma cell_read_shadow0 o : cell_read shadow0 o = Known 0.
 Proof. unfold cell_read, shadow0. cbn. rewrite !lookup_empty. reflexivity. Qed.
@@ -78,18 +66,6 @@ Proof. intros. unfold conc, get_region. rewrite nr_lookup_old by assumption. ref
 Lemma ptrs_in_new_region (P : N -> Prop) : ptrs_in P st -> ptrs_in P st'.
 Proof. intros H. exact H. Qed.
 End NEWREGION.
-
-Section DROPREGION.
-Variables (st : mstate) (m m' : mem) (rid : N) (r : region).
-Let st' := drop_region rid st.
-Hypothesis Hr : (s_regions st) !! rid = Some r.
-Hypothesis PT : ptrs_in (fun q => q <> rid) st.
-Hypothesis AG : forall a, 0 <= a < 2^64 -> (a < lr_lo r \/ r_base r + round_up_pg (r_len r) <= a) ->
-  (MLOCK <= a < MLOCK + 4 \/ LIBC <= a < LIBC + 0x408 \/ exists q rq, (s_regions st) !! q = Some rq /\ lr_lo rq <= a < r_base rq + round_up_pg (r_len rq)) ->
-  m' (wa a) = m (wa a).
-
-
-End DROPREGION.
 
 Lemma ptrs_in_upd_ctx_scalar P st f :
   (forall c, c_free_meta_head (f c) = c_free_meta_head c) -> (forall c, c_avail_meta (f c) = c_avail_meta c) ->

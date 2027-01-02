@@ -1,6 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 6 other modules in place of removed files with the same code; AllocGS and 15 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Satisfiability of the premises of calloc_contract_big (U/CallocBigC.v) at reac-pw/fuzz_segconf's first calloc call
    (UBSan): a concrete state at the frame's REAL instance (B = src0_msyms, API = @zlib_API rc, the real allocator
-   relation aa_MR (@zlib_API rc) = U/Reusable/YN2b.MRx src0_msyms) satisfies every premise of calloc_contract_big
+   relation aa_MR (@zlib_API rc) = Reusable/YN2b.MRx src0_msyms) satisfies every premise of calloc_contract_big
    at LLVMFuzzerTestOneInput 0x13980 (jal ra, calloc 0x172a0): call_pre_k at CALLOC_STACK, ro_agree, a0 = 1,
    a1 = 9236, the cap 1 * 9236 <= CALLOC_BIG_CAP, res_ok_slots and room_slots at the site's meter; and the same at
    the other two calls (0x13e7c: calloc(cap + 1, 18); 0x13e8c: calloc(cap + 1, 20)) at cap = 39.
@@ -10,7 +13,7 @@
 
    The witness: the witness part of reac-pw/fuzz_pin's U/Prog/SlotInvSat.v, relocated to segconf by
    alreloc a5c53bb2bed4 (every changed numeral an address of segconf's UBSan image), without its Inv_ENTRY part.
-   - rc: the RunCeil the frame's own run takes (U/ZComplete.v:78: RunCeilOf (bv_unsigned sp) _ lim_source) at the
+   - rc: the RunCeil the frame's own run takes (U/ZComplete.v:79: RunCeilOf (bv_unsigned sp) _ lim_source) at the
      process entry sp W_SP0 = 0x7fffffff0000, so alloc_ceiling = run_ceil W_SP0 = 0x7fffff7f0000, rc_lim =
      lim_source; fx is YK11.fx0, the start-up FP state.
    - model: U/Reusable/YL0k.MD0, the frame's own at-main model (init_model at the entry sp, brk = the image's
@@ -38,14 +41,25 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import
-  YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s YH00 YH02 YN03 YN2b YN2h YN2m YN31 YL00 YL0g YL0s YL0k YI14 YI16
-  YI5b YI5c YM0b YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YN2h YN2m.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL0s YL0k YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM0b YP09.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require YN0i.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import
-  ZAllocator AllocSlots AllocRoom AllocSI AllocGS AllocMB FrameAPI Contract MemNorm Img0.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import ZAllocator.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocSlots AllocRoom AllocSI AllocGS AllocMB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import FrameAPI Contract.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require YK0s.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import CallocBigC.
 Import ListNotations.
 Open Scope Z_scope.

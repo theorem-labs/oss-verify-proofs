@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out, and so is what is left of the section
+   DKIT; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -98,78 +99,7 @@ Ltac join_x19 v pcj :=
       eapply (evt_cut psegs (fun ms' => ms' = MS (TNode (TNode (TNode A x3 (TNode (TNode TEmpty (Some v) TEmpty) x11 B)) x1 C) None D) F (wz pcj) fc None m rom))
   end.
 
-Section DKIT.
-Variables (L : dlay) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
-Hypothesis CTX : defl_ctx L inp rest0 lo r me.
-
-Lemma defl_din : forall m, munch (defl_W L rest0 lo r) me m -> din m L inp.
-Proof.
-  intros m MU. destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp. unfold din in *.
-  eapply bytes_at_transport; [exact DIN| exact MU|]. unfold defl_W. cbn [disjoint_from]. rewrite zb8_length.
-  below_open BEL. pose proof IO as I0. io_open I0. unfold zlength in *.
-  pose proof (io_is _ _ _ _ IO) as J1. pose proof (io_iw _ _ _ _ IO) as J2. pose proof (io_ip _ _ _ _ IO) as J3.
-  pose proof (io_ih _ _ _ _ IO) as J4. pose proof (io_ib _ _ _ _ IO) as J5. pose proof (io_io _ _ _ _ IO) as J6.
-  unfold apart, zlength in *. repeat split; lia.
-Qed.
-
-Lemma defl_relro : forall m, munch (defl_W L rest0 lo r) me m -> relro_clean m.
-Proof.
-  intros m MU. destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp.
-  eapply relro_clean_munch; [exact RELRO| exact MU|]. unfold defl_W, RELRO_LO, RELRO_HI. cbn [disjoint_from].
-  below_open BEL. pose proof IO as I0. io_open I0.
-  pose proof (lo_s L LAY) as (_ & _ & _ & Is). pose proof (lo_w L LAY) as (_ & _ & _ & Iw). pose proof (lo_p L LAY) as (_ & _ & _ & Ip).
-  pose proof (lo_h L LAY) as (_ & _ & _ & Ih). pose proof (lo_b L LAY) as (_ & _ & _ & Ib). pose proof (io_img _ _ _ _ IO) as Io.
-  repeat split; lia.
-Qed.
-
-Lemma defl_epi : forall (dF : deflate_state) (w12 : word)
-    (y1 y5 y6 y7 y8 y9 y10 y11 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y28 y29 y30 y31 : word) (m' : mem),
-  DINV L rest0 lo r me dF m' ->
-  evt psegs (defl_post_gen r F fc L dF w12 inp rest0 lo me)
-    (MS (mkR y1 (wz (bv_unsigned (r_sp r) + -64)) (r_gp r) (r_tp r) y5 y6 y7 y8 y9 y10 y11 w12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 (r_s7 r) (r_s8 r) (r_s9 r) (r_s10 r) (r_s11 r) y28 y29 y30 y31)
-        F (wz Z_DEFL_EPI) fc None m' (seg_rom psegs)).
-Proof.
-  intros until m'. intros (DR & DOUT & _ & FR & STK & MU & WM & MI). unfold defl_frame in FR. unfold Z_DEFL_EPI.
-  pose proof (defl_din m' MU) as DIN.
-  pose proof (dc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp.
-  do 9 zs. release_frame FR STK (bv_unsigned (r_sp r)).
-  zs. zs.
-  apply evt_done. unfold defl_post_gen. do 14 eexists. exists m'.
-  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact STK|].
-  split; [exact DR|]. split; [exact DIN| exact DOUT].
-Qed.
-End DKIT.
-
 Definition Z_GOT_ERRMSG : Z := 0x29540.
 Definition Z_ERRMSG : Z := 0x29428.
 
-Lemma errmsg_cells : forall m, relro_clean m ->
-  rw_cells psegs m Z_GOT_ERRMSG [C8 (wz Z_ERRMSG)]
-  /\ rw_cells psegs m Z_ERRMSG (map (fun p => C8 (wz p)) Z_ERRMSG_PTRS).
-Proof.
-  intros m RC. unfold relro_clean, RELRO_LO, RELRO_HI in RC. unfold Z_GOT_ERRMSG, Z_ERRMSG, Z_ERRMSG_PTRS. cbn [map].
-  split.
-  - pose (cs := [C8 (wz 0x29428)]).
-    apply (InitMem.rw_cells_recast psegs m 0x29540 [CB 8 (cells_bytes cs)] cs).
-    + apply (InitMem.rw_cells_image0 psegs m 0x29540 (cells_bytes cs)).
-      * intros a Ha. apply RC. change (Z.of_nat (length (cells_bytes cs))) with 8 in Ha. lia.
-      * vm_compute. reflexivity.
-      * lia.
-      * change (Z.of_nat (length (cells_bytes cs))) with 8. lia.
-    + cbn. repeat split; exact I.
-    + vm_compute. reflexivity.
-    + reflexivity.
-  - pose (cs := [C8 (wz 66553); C8 (wz 67121); C8 (wz 66392); C8 (wz 66719); C8 (wz 66497); C8 (wz 66287); C8 (wz 66838); C8 (wz 66825); C8 (wz 67016); C8 (wz 66392)]).
-    apply (InitMem.rw_cells_recast psegs m 0x29428 [CB 80 (cells_bytes cs)] cs).
-    + apply (InitMem.rw_cells_image0 psegs m 0x29428 (cells_bytes cs)).
-      * intros a Ha. apply RC. change (Z.of_nat (length (cells_bytes cs))) with 80 in Ha. lia.
-      * vm_compute. reflexivity.
-      * lia.
-      * change (Z.of_nat (length (cells_bytes cs))) with 80. lia.
-    + cbn. repeat split; exact I.
-    + vm_compute. reflexivity.
-    + reflexivity.
-Qed.
-
 Definition Z_CFG6_FUNC : Z := 0x293f0.
-

@@ -2,23 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0l.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 22 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia and tauto get only the facts that they need. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06 YK0s YM02 YK1j YK0v YK1a.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0u YO15 YO10 YO12 YO14 YO0t YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN03 YN02 YN2b YN25 YN26
-YN2a YN2q YN2o YN0b YN07 YN0a YN08
-YN0t YN2u YN2t YN0k YN0p YN2r YN0u YN0r.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06
+  YK0s YM02 YK1j YK0v YK1a YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YO0a YO0b YO0c YO0i YO0f YO0g YO0h YO0w
+  YO0s YO0u YO15 YO10 YO12 YO14 YO0t YO0d YN03 YN02 YN2b YN25 YN26 YN2a YN2q YN2o YN2u YN2t YN2r YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH03 YH02 YN0b YN07 YN0a YN08 YN0t
+  YN0k YN0p YN0u YN0r.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -214,7 +210,8 @@ assert (HSCL : 0 <= scl_of (am_sc am) < 2 ^ 64) by (unfold scl_of; destruct (am_
 assert (HTQ : 0 <= (if am_sc am <? 48 then TBL + 2 * am_sc am else TBL) < 2 ^ 64) by (unfold TBL, src0_D_size_classes; destruct (am_sc am <? 48); lia).
 assert (HAI : 0 <= aidxb < 2 ^ 64) by (unfold aidxb; rewrite Eb; pose proof (u8_range b); lia).
 unfold CTX, src0_D_malloc_context.
-do 64 (destruct k as [|k]; [first [apply M64 | apply M256 | assumption | lia] |]). lia.
+do 64 (destruct k as [|k]; [first [apply M64 | apply M256 | assumption |
+(clear - Hav Hfr Hsc Hlast HCV P1 P2 N1 N2 M1 M2 Nfr; lia)] |]). lia.
 Qed.
 Lemma sp_facts :
 SP0 mod 16 = 0 /\ alloc_ceiling + 96 + 96 * Z.of_nat fuel <= SP0 /\ SP0 < 2 ^ 63 /\
@@ -266,9 +263,10 @@ unfold G, SP0 in *. repeat split; lia.
 - destruct q; cbn [q_atoms atoms_ok]; [exact I| | | | | | | | | |]; cbn [toMq] in SQ;
 unfold afact_ok; cbn [af_lo af_hi af_al2]; rewrite !(ew_EV xvA XR0); unfold aACT, aTQ2, aSCL, aMP; unfold xvA; cbn [Nat.ltb Nat.leb];
 unfold TBL, src0_D_size_classes, CTX, src0_D_malloc_context; change (2 ^ 3) with 8; change (2 ^ 1) with 2; change (2 ^ 0) with 1; change (2 ^ 12) with 4096; rewrite ?Z.mod_1_r;
-(replace (am_sc am <? 48) with true by (symmetry; apply Z.ltb_lt; lia));
-(assert (HSCL : 1 <= scl_of (am_sc am) <= 8191) by (unfold scl_of; replace (am_sc am <? 48) with true by (symmetry; apply Z.ltb_lt; lia); apply scl_range; lia));
-(rewrite (Z.mod_small (am_maplen am * 4096) (2 ^ 64)) by lia);
+(replace (am_sc am <? 48) with true by (symmetry; apply Z.ltb_lt; (clear - SQ; lia)));
+(assert (HSCL : 1 <= scl_of (am_sc am) <= 8191) by (unfold scl_of; replace (am_sc am <? 48) with true by
+(symmetry; apply Z.ltb_lt; (clear - SQ; lia)); apply scl_range; (clear - SQ; lia)));
+(rewrite (Z.mod_small (am_maplen am * 4096) (2 ^ 64)) by (clear - Hml; lia));
 (repeat split; try lia; first
 [ apply ctx_al8 | apply tbl_al2 | apply Z_mod_mult ]).
 - cbn [d_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite !(ew_EV xvA XR0). unfold aP, aN, aNMEM, aNAIDX, aNFR, aHD. unfold xvA. cbn [Nat.ltb Nat.leb].
@@ -350,7 +348,8 @@ rewrite alu64_add, U_lit. change (0 mod 2 ^ 64) with 0. pose proof (u64_range (s
 - destruct q; cbn [toMq] in SQ, L0; [exact I| | | | | | | | | |]; cbn [alias_ok];
 (split; [|split; [|split; [|split; [|split; [|exact I]]]]]); weq; denA;
 unfold TBL, src0_D_size_classes, CTX, src0_D_malloc_context; rewrite ?(lit64_unsigned (-4096)); rewrite ?lit64_small by lia; rewrite ?Ebits;
-(replace (am_sc am <? 48) with true by (symmetry; apply Z.ltb_lt; lia)); rewrite ?lit64_small by lia.
+(replace (am_sc am <? 48) with true by (symmetry; apply Z.ltb_lt; (clear - SQ; lia))); rewrite ?lit64_small by
+(clear - SQ; lia).
 all: try (change (3 mod 64) with 3; unfold sll64; rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 3) with 8; rewrite Z.mod_small by lia; lia).
 all: try (change (5 mod 64) with 5; rewrite bits_2sc by lia; lia).
 all: try (change (1 mod 64) with 1; unfold sll64; rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 1) with 2; rewrite Z.mod_small by lia; lia).
@@ -644,7 +643,8 @@ first [ (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; t
 | (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; try clear VN; try clear NA'; try clear PA1; try clear PA2; lia)
 | (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; try clear VN; try clear VP; try clear PA1; try clear PA2; lia)
 | (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; try clear VN; try clear VP; try clear NA'; try clear PA2; lia)
-| (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; try clear VN; try clear VP; try clear NA'; try clear PA1; lia) ].
+| (try clear GI; try clear NI; try clear PI; try clear MI; try clear VG; try clear VN; try clear VP; try clear NA'; try
+clear PA1; (clear - PA2; lia)) ].
 Qed.
 Theorem memA_ok : mem_ok src0segs (EV xvA) mem (a1_mem q d).
 Proof.
@@ -753,7 +753,7 @@ assert (RG : forall k, (1 <= k <= 31)%nat -> bv_unsigned (sv_denot (EV xvA) (SOf
 { intros k Hk. rewrite (U_off0 _ XR0). unfold xvA. replace (k <? 32)%nat with true by (symmetry; apply Nat.ltb_lt; lia). symmetry. apply Z.mod_small. apply u64_range. }
 repeat match goal with |- _ /\ _ => split end.
 - replace (SP0 - 48) with (SP0 + -48) by lia. eapply RB; [eassumption | rewrite (U_off0 _ XR0); reflexivity].
-- replace (SP0 - 40) with (SP0 + -40) by lia. eapply RB; [eassumption | apply RG; lia].
+- replace (SP0 - 40) with (SP0 + -40) by lia. eapply RB; [eassumption | apply RG; (clear; lia)].
 - replace (SP0 - 32) with (SP0 + -32) by lia. eapply RB; [eassumption | apply RG; lia].
 - replace (SP0 - 24) with (SP0 + -24) by lia. eapply RB; [eassumption | apply RG; lia].
 - replace (SP0 - 16) with (SP0 + -16) by lia. eapply RB; [eassumption | apply RG; lia].
@@ -1155,8 +1155,8 @@ unfold in_winA. destruct d;
 repeat match goal with |- context [?x <= a < ?y] =>
 lazymatch goal with
 | H : (x <= a < y) \/ ~ (x <= a < y) |- _ => fail
-| _ => assert ((x <= a < y) \/ ~ (x <= a < y)) by lia
-end end; tauto.
+| _ => assert ((x <= a < y) \/ ~ (x <= a < y)) by (clear; lia)
+end end; (clear; tauto).
 Qed.
 Theorem memrep1A : memrepX B1 (g :: X) L A1s mem1.
 Proof.
@@ -1216,7 +1216,7 @@ split.
 - exact R9.
 - exact R18.
 - exact R2.
-- intros r Hr. apply RK. cbn in Hr |- *. tauto.
+- intros r Hr. apply RK. cbn in Hr |- *. clear - Hr; tauto.
 - exact (conj F48 (conj F40 (conj F32 (conj F24 (conj F16 F8))))).
 - exact guard1A.
 - exact Hret.

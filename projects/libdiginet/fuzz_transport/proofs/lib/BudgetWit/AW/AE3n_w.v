@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the decimal addresses inside the format string, FMT_usage + 7 and + 9, are fuzz_grant.asan's 88332 and 88334. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AE3n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AE3n.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
@@ -33,6 +35,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AE20.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.BudgetWit.AW Require Import AE2y_w AE7f_w.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -148,6 +151,8 @@ Hypothesis ASTRNLEN : astrnlen_realizesM B (pc_wrap_strnlen (as_code B)).
 Let HBcode := ts_code B TL.
 Lemma lit_usage1_range : Forall (fun z => 0 <= z < 256) lit_usage1. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
 Lemma lit_usage2_range : Forall (fun z => 0 <= z < 256) lit_usage2. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem tfib_vfprintf_usage_A1 : forall ly S (W : world tfibsegs) regs mem md ch ap s (str : list byte) L cval T,
 ecall_pre tfibsegs B ly S W regs mem md ->
 2 ^ 44 <= spZ regs -> ly_stk_lo ly + VF_STK <= spZ regs ->

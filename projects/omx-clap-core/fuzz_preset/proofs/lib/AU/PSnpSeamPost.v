@@ -1,15 +1,15 @@
 (* Step 3 of the evt -> SRr seam at musl vfprintf: GXA's post read as the harness's post, every
    piece of it except the final assembly (GxSeam does that).
 
-   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:203 vfprintf_snf_post)
+   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:209 vfprintf_snf_post)
      munch Wn m m'       every byte outside the window list Wn is the old one
                          (Wn = [(lo, sp); (Fp, Fp + 232); (CK, CK + 16); (D, D + dn)], each (lo, hi))
      wmono img_segs m m' every byte the old store could write is still writable
    and the bridge (FMgxa_bridge.v srr_of_cj_evt) hands the harness the store
-   `munrestrict (w_H W) mem m'` (lib/Reusable/YK04.v:20).  This file reads those two facts as
+   `munrestrict (w_H W) mem m'` (lib/Reusable/YK04.v:22).  This file reads those two facts as
    the harness's frame (win_view_out), its presence post (win_present), the destination bytes
    (view_of_bytes_at) and ARU (aru_of_window, by FMupoison.ARU_frame, the U form of the harness's
-   frame law AR_frame_law, lib/Reusable/YG0d.v:439).  The machine-state shapes the assembly needs
+   frame law AR_frame_law, lib/Reusable/YG0d.v:451).  The machine-state shapes the assembly needs
    are frm0_mkFP and cfg_of_ms.
 
    Two facts about fm.asan's four segments (tfibsegs) are checked by vm_compute: a writable segment
@@ -35,10 +35,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the CJ tree's modules, named by their full paths (lib/Lib has modules of the same short names) *)
-Module CJM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Frame.
-Module CJMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
-Module CJFP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.FP.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
 
 (* ---- preset B's segments ---- *)
 (* GXA's GLOBALS_TOP on preset B *)

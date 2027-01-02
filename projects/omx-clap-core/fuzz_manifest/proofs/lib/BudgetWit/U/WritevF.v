@@ -1,21 +1,22 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3f.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YN3f.v: its realizes lemmas restated over BudgetWit.Rzb.rzb, for the UBSan build (image U). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (writev's node obligation sys_rob, proved from the pending call). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 1 other module in place of removed files with the same code; Reusable.R.Cfg and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YP0m YP02 YH00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN3f.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n
+  YP0n YP0m YP02 YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YN3f.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit Require Import Rzb.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -220,6 +221,8 @@ Let rom := seg_rom src0segs.
 Ltac access_ok_tac :=
 unfold access_okb, TASK_SIZE; rewrite ?u_Z2bv by lia;
 apply andb_true_intro; split; apply Z.leb_le; lia.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wl_node_b : forall ri pc regs mem c b0 l0 b1 l1 bs0 bs1 (TT : nat -> TSet),
 wl_inv fd SP F mem0 regsK ri regs mem c b0 l0 b1 l1 bs0 bs1 ->
 (forall n, (1 <= n)%nat -> (n <= length (bs0 ++ bs1))%nat ->

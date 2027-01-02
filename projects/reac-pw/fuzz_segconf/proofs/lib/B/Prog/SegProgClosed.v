@@ -542,6 +542,8 @@ eapply (@LLVMFuzzerTestOneInput.pb_LLVMFuzzerTestOneInput fx0 rc YE2k.tfib_sink_
 Qed.
 
 (* ---- the entry, at SegInstB's A_LLVMFuzzerTestOneInput_A (SegTopB.v's HLTOI) ------------------------------- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem seg_ltoi_all : forall fx0 : YK11.FPState,
   @LLVMFuzzerTestOneInput_c.LLVMFuzzerTestOneInput_contract fx0 rc YE2k.tfib_sink_head tfibsegs B YCbp.ameter_triv
     A_LLVMFuzzerTestOneInput_A STK_LLVMFuzzerTestOneInput emptyA RLO_A RHI_A longlA mod40A catA wordsA rolesA gotwA
@@ -551,4 +553,3 @@ End closed.
 
 (* the open parts are seg_ltoi_all's arguments after B (its Section hypotheses), not axioms *)
 About seg_ltoi_all.
-Print Assumptions seg_ltoi_all.

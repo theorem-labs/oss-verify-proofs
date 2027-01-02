@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB05.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: regenerated for fuzz_manifest.asan-ubsan: the donor plan relocated to this image, itab ranges = this image's .text whole (itabranges.py --rule text), tail = the donor's 4 pairs + the 13 the probe measured *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of YB01rb.v now. *)
 (* Read from: fuzz_manifest.asan-ubsan (omx-clap-core/fuzz_manifest asan-ubsan) sha256 ca61e5c9eabc00501d5cebab7618d8c03e73419f52c9f0b9be51c8bedff96e5e; unstripped twin sha256 b9568e38145a50214b3744e4f26bfc2ec9f670eca737d4da9be2dca6a0cfc2de *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -3543,4 +3545,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x30464, 106662%nat)]%Z.

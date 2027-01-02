@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjq.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the post-Put layout ly' (LY' / IMG' / DZ'), DPOST over the layout, world and model after the Put, the NB / SB apartness hypothesis Hmap_apart and the depot zone as KnBlockExt.DZONE_at. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFjq.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactics zlia, numconst, off_by, addr_tac and ladder_arith, and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFjq.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -597,6 +599,8 @@ unfold R8v, N8D in *. pose proof (Z.div_mod n 8 ltac:(zlia)) as D1. pose proof (
 pose proof (Z.div_mod (n + 7) 8 ltac:(zlia)) as D2. pose proof (Z.mod_pos_bound (n + 7) 8 ltac:(zlia)) as B2.
 repeat split; try zlia; intros H8; nia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma SH56_ok : Forall run_ok SH5 /\ Forall run_ok SH6.
 Proof using rc ly regs0 n idx res mb Nrange Hidx Hres Hmap sp0 T SB Qb.
 clear - rc ly regs0 n idx res mb Nrange Hidx Hres Hmap sp0 T SB Qb.

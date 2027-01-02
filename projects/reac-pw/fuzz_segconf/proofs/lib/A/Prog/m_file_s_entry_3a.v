@@ -38,6 +38,8 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 553 of its 607 lines of code are new or changed and 399 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* S_MF_ENTRY, part 3a: m_file on fuzz_segconf.asan (image A, m_file at 0x85ebc) after snprintf returns at 0x86018:
    c->gen++ (0x86018-0x86048, the checked load 0x86028), the *text test (0x8604c-0x86060, the checked load 0x86054,
    `beqz` to the release 0x86e70), the set-up of the spill slots (0x86064-0x860cc) and the hand-offs to MF_EXIT
@@ -343,6 +345,8 @@ Proof. intros [|x s] Hn Hb; [reflexivity|]. exfalso. cbn in Hb. apply Hn. left. 
 Lemma ent_b0_cons : forall s, mf_b0 s <> 0 -> s <> [].
 Proof. intros s Hb ->. apply Hb. reflexivity. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ent_post : (forall n, MF_HEAD_F B n) -> MF_EXIT_F B ->
 forall v lyc Sc (Wc : world SEGS) memc (regs2 : bvmap 5 word) mem2 md2 pos,
 mf_cx B v -> sa_frm0 -> lyc = mv_ly v -> (exists f, Sc = set_fs f (mv_S v)) -> In (1, pos) (frames Sc) ->

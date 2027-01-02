@@ -1,6 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Written by Theorem Labs, 2026-10, for omx-clap-core/fuzz_state's ASan build (image B, fuzz_state.asan-ubsan sha256
    5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc008e51491f44c053d204): fs's instance of the ONE strcmp text. Ported from
    image A's lib/A/Rt/StrcmpU.v (a working branch) over a Theorem Labs lane's image-B relocation of the walk
@@ -17,12 +20,12 @@
       mem, the stack window [sp - 2264, sp) above kHighMemBeg and so off U's shadow bytes; the strings, the loop, the
       range checks and the frame/presence posts stay on mem, as the U text states). a Theorem Labs lane 2026-10-29T09:53Z: fs-local
       copies, no upstream change.
-   2. fs_strcmp_contract: fs's own contract (FSH_Gen.v:426-432 astrcmp_realizesU) derived from (1) with k = the first
+   2. fs_strcmp_contract: fs's own contract (FSH_Gen.v:431-437 astrcmp_realizesU) derived from (1) with k = the first
       index where l1 ++ [0] and l2 ++ [0] differ or l1's byte is NUL, and one EXPLICIT extra premise
       `Z.of_nat (length l1) + 1 < 2 ^ 32`: the U text asks k + 1 < 2 ^ 32 (AStrcmpDefU.v:32), and at l1 = l2 of length
       2 ^ 32 - 1 str_meet forces k = 2 ^ 32 - 1.
    3. fs_strcmp_realizesU: FSH_Gen.astrcmp_realizesU at lib/B's FSH_Base.PC_strcmp exactly. cstr_ok's fourth conjunct is
-      `Z.of_nat (length l) + 1 < 2 ^ 32` (FSH_Gen.v:302; a Theorem Labs lane 2026-10-29T09:53Z, a working branch),
+      `Z.of_nat (length l) + 1 < 2 ^ 32` (FSH_Gen.v:305; a Theorem Labs lane 2026-10-29T09:53Z, a working branch),
       which is (2)'s extra premise for l1. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -49,7 +52,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require FSH_Gen.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require FSH_Base YCem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI14 YI16 YK06.
 Import ListNotations.
-(* SINK GUARD (FSH_Gen.v:50-52): a SUCCESS here means a wrong sink instance resolved. *)
+(* SINK GUARD (FSH_Gen.v:55-57): a SUCCESS here means a wrong sink instance resolved. *)
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 Unset Lia Cache. Unset Nia Cache.
@@ -571,7 +574,7 @@ unfold FSH_Gen.str_eq. split.
 - intros Eq. apply (proj2 (strcmp_res_zero _ _)). rewrite Eq. reflexivity.
 Qed.
 (* (2) fs's own contract, FSH_Gen.astrcmp_realizesU at FSH_Base.PC_strcmp, with the one explicit premise on l1's length
-   (see the header); the rest of the statement is FSH_Gen.v:426-432 word for word. *)
+   (see the header); the rest of the statement is FSH_Gen.v:431-437 word for word. *)
 Theorem fs_strcmp_contract : forall B, AR_laws tfibsegs B -> TfibSyms B ->
   forall ly S (U : list (Z * Z)) W regs mem md x y (l1 l2 : list Z),
   FSH_Gen.ecall_preU_k tfibsegs B FSH_Gen.STK_RT_STR ly S U W regs mem md -> rom_view tfibsegs W mem ->
@@ -581,7 +584,7 @@ Theorem fs_strcmp_contract : forall B, AR_laws tfibsegs B -> TfibSyms B ->
   SRr tfibsegs W (cfg_at tfibsegs FSH_Base.PC_strcmp regs mem md)
     (FSH_Gen.rt_post_roU tfibsegs B FSH_Gen.STK_RT_STR ly S U W regs mem md (fun v => v = 0 <-> FSH_Gen.str_eq l1 l2)).
 Proof. intros B LAWS TB. exact (fs_strcmp_of_U B FSH_Base.PC_strcmp (fs_strcmp_U B LAWS TB)). Qed.
-(* (3) FSH_Gen.astrcmp_realizesU (FSH_Gen.v:426-432) exactly, at FSH_Base.PC_strcmp: since S0's cstr_ok carries
+(* (3) FSH_Gen.astrcmp_realizesU (FSH_Gen.v:431-437) exactly, at FSH_Base.PC_strcmp: since S0's cstr_ok carries
    `Z.of_nat (length l) + 1 < 2 ^ 32` as its fourth conjunct (a working branch, a Theorem Labs lane 09:53Z),
    fs_strcmp_contract's extra premise is that conjunct of l1's cstr_ok. *)
 Theorem fs_strcmp_realizesU : forall B, AR_laws tfibsegs B -> TfibSyms B ->

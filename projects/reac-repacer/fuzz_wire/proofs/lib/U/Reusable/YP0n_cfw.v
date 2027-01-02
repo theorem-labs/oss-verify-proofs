@@ -5,14 +5,18 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments robustness facts of the syscall nodes). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 10 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15
-  YM00 YO0d RomBase.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK0p YP0n YK15_cfw.
+  YM00 YO0d RomBase YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YK15_cfw.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.R Require Import Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import SlotAgree.
@@ -23,6 +27,8 @@ Context {fx : FPState}.
 Variable B : malloc_syms.
 Let segs := ms_segs B.
 (* Successful/too-long pathname reads and their copy-in ledger survive backing extension. *)
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 Lemma openat_rob_pend : forall regs pc mem rom model,
 bv_unsigned (getr regs 17) = 56%Z ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) (getr regs 11) <> CstrFault ->

@@ -68,6 +68,8 @@
    Image numbers: the entry BASE + AF_fold and STK_fold = 16 (lib/B/Prog/SegInstB.v, image B's frame; the error
    path is dead, so no callee window is added). *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -566,6 +568,8 @@ Qed.
 
 (* ---------- the tail: 0x87d70 .. 0x87d90, the NUL at out + k, a0 := k, ret ---------- *)
 Definition fo_t_extra : list word := [w64 SB; w64 (out + KK); w64 KK; getr regs 1].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma fo_tail_seed : forall regs1 mem1 md1,
   fo_cut (length FO) regs1 mem1 md1 ->
   getr regs1 10 = w64 (out + KK) -> getr regs1 11 = w64 KK -> getr regs1 15 = w64 SB ->
@@ -1322,6 +1326,7 @@ Qed.
 End w.
 
 (* ---------- the contract ---------- *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem fold_walkB : fold_contract SEGS B (BASE + AF_fold) SegInstB.STK_fold.
 Proof.
 unfold fold_contract.

@@ -37,6 +37,7 @@
    (lane StackDrv: the loop's invariant, carried by every prefix leaf, seeded at main by the start-up lane's
    stack_up_main_W1_A over the kit's argH0; lib/A/PresetD1pAPfC.v H_stackup_main_A_holds). No premise remains for it. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: two commands that only wrote text are taken out. *)
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
@@ -397,8 +398,6 @@ exact (TFIB_T_room_all_A_of_slot tfib_startup_T1_A_at_HS
   PresetD1sitesAIPf.tfib_exit_site_cf_A_holds univ_closure_TfibB_A
   np_live_A np_live_init_A np_live_step_A np_live_tail_A sm' XM' XN' PR' SLOT).
 Qed.
-Print Assumptions TFIB_T_closed_A_holds.
-Print Assumptions TFIB_T_room_all_A_closed_slot.
 End closed.
 
 (* the elaborated statement of the closed top: its Section names are now its binders (rule 17:10Z: printed with

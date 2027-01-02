@@ -24,7 +24,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB1v ACfn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import FSupoison FSH_YC20 FSH_Gen FSH_Base FSH_Rt.
 Import ListNotations.
 Local Open Scope Z_scope.
-(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:13Z): A/AE2k.v:45 `#[export] Instance tfib_sink_head` carries IMAGE A's musl ofl_head
+(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:13Z): A/AE2k.v's `#[export] Instance tfib_sink_head` carries IMAGE A's musl ofl_head
    (0x5fb628) and this file's closure reaches AE2k (through ACfn). A site that leaves SK to inference would get A's cell
    (wrong for build B) or the plain one (removed in FSH_Gen.v). Removed here, #[global] so it holds wherever this file
    is loaded; AE2k is RELOC's and is not edited. Caveat: an explicit `Import AE2k` AFTER this file re-activates its

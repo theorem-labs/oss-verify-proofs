@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v;
    the same text at fuzz_egress's module path, over this unit's
    lib/U/Prog/LLVMFuzzerTestOneInput_c.v and _fr.v. *)
@@ -9,7 +8,7 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0i YK15 YM06 YM06_cf YO0d YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0i YK15 YM06 YM06_cf YO0d YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract KindBGlue.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require MState Exec Regs6ss RegisterBridge.
 Import ListNotations.

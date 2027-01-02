@@ -51,6 +51,8 @@ Open Scope Z_scope.
 
 Module CRTL := check_round_trip_loops.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the pure step of the encoding ================= *)
 Lemma crt5_firstn_add : forall {A} n m (l : list A), firstn (n + m) l = firstn n l ++ firstn m (skipn n l).
 Proof.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas zext32_eq, zext32_small and lxor1_b2z, which no proof uses, are taken
+   out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -78,15 +80,6 @@ Proof.
   change (2^64) with (4294967296 * 4294967296). rewrite Z.rem_mul_r by lia.
   rewrite Z.mul_comm, Z.mod_add by lia. apply Z.mod_mod. lia.
 Qed.
-
-
-
-Lemma zext32_eq : forall z, zext32 z = z mod 4294967296.
-Proof. intros z. unfold zext32, M32. change 4294967295 with (2^32 - 1). rewrite zb_land_mask by lia. reflexivity. Qed.
-
-Lemma zext32_small : forall z, 0 <= z < 4294967296 -> zext32 z = z.
-Proof. intros z Hz. rewrite zext32_eq. apply Z.mod_small. lia. Qed.
-
 
 Lemma srliw_pos : forall x k, 0 < k -> srliw x k = Z.shiftr (x mod 4294967296) k.
 Proof.
@@ -235,26 +228,3 @@ Ltac reg_rewrite n lem :=
       remember e as e' eqn:E in |- *;
       rewrite lem in E; subst e'
   end.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Lemma lxor1_b2z : forall b, Z.lxor (Z.b2z b) 1 = Z.b2z (negb b).
-Proof. intros [|]; reflexivity. Qed.
-
-
-
-
-
-

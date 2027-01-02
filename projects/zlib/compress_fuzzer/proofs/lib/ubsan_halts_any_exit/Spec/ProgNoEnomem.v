@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas prog_no_enomem_P_lim and prog_no_enomem_P_2G, which no proof uses,
+   are taken out. *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -26,12 +28,3 @@ Proof.
   intros segs rstage pc ph lim Hsegs Hlim en inp Hve Hvi.
   apply tsafe_noerr_no_enomem. exact (prog_noerr segs rstage pc ph lim Hsegs Hlim en inp Hve Hvi).
 Qed.
-
-Theorem prog_no_enomem_P_lim : forall lim, KLIM + SMALLREQ <= lim ->
-  prog_no_enomem_stmt psegs pstage Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs lim.
-Proof. intros lim Hlim. apply prog_no_enomem_any; [exact segs_ok_psegs| exact Hlim]. Qed.
-
-Theorem prog_no_enomem_P_2G :
-  prog_no_enomem_stmt psegs pstage Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs 0x80000000.
-Proof. apply prog_no_enomem_P_lim. unfold KLIM, SMALLREQ. lia. Qed.
-

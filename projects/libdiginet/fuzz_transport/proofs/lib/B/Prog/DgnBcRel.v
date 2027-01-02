@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 277 of its 318 lines of code are new or changed and 1883 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: reac-repacer/fuzz_uci's lib/A/Prog/UciCcRel.v (cc_rel, the release-and-return piece of check_clamp) ported to libdiginet/fuzz_frame's diginet_body_check at image A: the class-2 frame of 256 bytes, its 32 shadow bytes, the slot that holds the frame, the 13 saved words, and the walk's own journal ending at a later layout. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's image-A lib/A/Prog/DgnBcRel.v: module paths lib/B (the image-B core's YB1v / YE2k / YCbq / YC5d / AsanCells, lib/B/Prog/PaJournal.v, the listing files lib/B/Prog/FrameBSyms.v / FrameBList.v / FrameBAddr.v / FrameBPa.v / FrameBImg.v / FrameBPaLib.v / FrameBCJ.v, CanKit.v, DgnFrameCg.v, diginet_body_check_cg.v and DgnBcCut.v), the listing names (fbsym, frameb_listing, frameb_tpi, PI_frameb, PL_frameb, frameb_segs_low for dfsym, dgnframe_listing, dgnframe_tpi, PI_dgnframe, PL_dgnframe, dgnframe_segs_low), and image B's offsets (the cut at +0x2d0, the ret at +0x438: the same 91 instruction words as image A's +0x298 .. +0x400, two pc-relative targets moved). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* DgnBcRel (image B): Lemma bc_rel : bc_rel_stmt (lib/B/Prog/DgnBcCut.v), the release piece of diginet_body_check,
    offsets +0x2d0 .. +0x438 of the listing lib/B/Prog/DgnDecodeBList.v (fuzz_decode.asan-ubsan 0x82c40 .. 0x82da8).
 
@@ -64,7 +66,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

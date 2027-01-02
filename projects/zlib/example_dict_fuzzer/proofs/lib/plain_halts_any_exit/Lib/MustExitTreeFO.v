@@ -1,17 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: Lib/MustExitTree.v restated over the filtered step relation, module paths changed for zlib/example_dict_fuzzer. *)
-(** * Lib.MustExitTreeFO — [Lib.MustExitTree] over the filtered step relation
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; comments are brought up to date. *)
+(** * Lib.MustExitTreeFO: a node tree halts over the filtered step relation
 
-    [MustExitTree.tree_at_must_exit_in] turns a node tree's facts into [MustExit.must_exit_in_at] through
-    the unfiltered [ITree.node_sound].  Here the same induction, step for step, over
-    [ITreeFO.node_sound_cfg cfg], ending in [MustExit.must_exit_in_at_cfg cfg]. *)
+    An induction over the tree turns its facts into [MustExit.must_exit_in_at_cfg cfg], through
+    [ITreeFO.node_sound_cfg cfg].  The exit predicate [exits_ok] is the one of [Lib.MustExitTree]. *)
 
 From Stdlib Require Import List ZArith Lia.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import Exec ITree MustExitTree ITreeFO.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Exec
+  asan_agrees_alloc_forced_only.Lib.ITree plain_halts_any_exit.Lib.MustExitTree
+  asan_agrees_alloc_forced_only.Lib.ITreeFO.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 

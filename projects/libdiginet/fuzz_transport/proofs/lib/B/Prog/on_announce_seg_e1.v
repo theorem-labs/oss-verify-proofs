@@ -6,6 +6,8 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 697 of its 763 lines of code are new or changed and 1858 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/on_announce_seg_tail.v; 548 of its 637 lines of code are new or changed and 674 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* on_announce_seg_e1: Lemma onann_e1_piece : onann_e1_stmt (lib/B/Prog/OnannCutB.v), the e1 arm of the walk of
    on_announce on fuzz_transport.asan-ubsan (cmd 0xe1 after the desk notice, diginet_session.c:209-214), offsets
    +0x4a0 .. +0x4e0 of the listing lib/B/Prog/DgnTransportBList.v (AF_on_announce = 0x6a28; 0x88168 .. 0x881a8). It ends
@@ -83,7 +85,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -165,7 +167,7 @@ Ltac oe1_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -185,7 +187,7 @@ Ltac oe1_region HS i HR :=
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (let HS' := fresh in pose proof HS as HS'; unfold st_ok_pi in HS';
             eapply (can_region_nth Ex _ (restrict Hh msx) i r0 HS'); vm_compute; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
       let r0 := eval vm_compute in (nth i (ss_mem ssx) got_regionP) in
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (apply (can_region_nth Ex ssx (restrict Hh msx) i r0 HS); vm_compute; reflexivity)
@@ -211,7 +213,7 @@ Ltac oe1_lo HS E0 Hlo m :=
   | st_ok_pi _ _ ?EF _ (restrict _ ?mf) =>
       assert (Hlo : forall n, (n < 1024)%nat -> ew EF n = ew E0 n)
         by (intros n Hn; rewrite ?ew_ewset_other by lia; reflexivity); rename mf into m
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?EF _ (restrict _ ?mf) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?EF _ (restrict _ ?mf) =>
       assert (Hlo : forall n, (n < 1024)%nat -> ew EF n = ew E0 n)
         by (intros n Hn; rewrite ?ew_ewset_other by lia; reflexivity); rename mf into m
   end.

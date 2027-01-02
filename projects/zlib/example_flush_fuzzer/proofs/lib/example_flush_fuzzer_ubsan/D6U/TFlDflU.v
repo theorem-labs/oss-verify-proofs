@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; the faster lia of WalkLia.v is loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -13,6 +14,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D6U Require Import Segs6u DS6u Callee6u CalleeKits6u TreesRod6u DeflBlkApi6u Defl6u_5 Defl6uApi DeflInst6u.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require InflMem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ZlibStmtBase ExSmallIface FlLibStmtU FlLibIfaceU.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -176,7 +178,7 @@ Proof.
   unfold zs_cells, izs_cells in ZS. fold strm in ZS.
   destruct ZS as ((Zni & Zai & Zti & Zno & Zao & Zto & Zmsg & Zst & Zza & Zzf & Zop & Zad) & Zdt).
   assert (MS : mapped mem strm 112).
-  { apply store_ok_offimg_mapped; [lia | lia | lia | | exact SOs]. apply (IMG strm 112). cbn. tauto. }
+  { apply store_ok_offimg_mapped; [lia | lia | lia | | exact SOs]. apply (IMG strm 112). clear. cbn. tauto. }
   destruct (mapped_cell8_ex mem (strm + 104) ltac:(lia) ltac:(lia) ltac:(intros x Hx; apply MS; lia)) as (resv & RESV & Zrs).
   set (zp := ZSP inp outp fa ff 0 resv FL_MSGA).
   assert (HZI : zsl_input s6u_segs mem zp (ds_strm ds)).
@@ -195,15 +197,15 @@ Proof.
   assert (Eout : Z.of_nat (length (cs_out_rev (ds_strm ds))) + cs_avail_out (ds_strm ds) = zc_avail_out zc) by (rewrite Ecs; subst cs; reflexivity).
   pose proof (zlength_nonneg (zc_input zc)) as LI0.
   pose proof (dsafe_avail_out s zc f (proj1 SAFE)) as AO0.
-  assert (MF : mapped mem (sp - 1024) 1024) by (apply store_ok_offimg_mapped; [lia | lia | lia | apply (IMG (sp - 1024) 1024); cbn; tauto | exact SOf]).
-  assert (MO : mapped mem outp (zc_avail_out zc)) by (apply store_ok_offimg_mapped; [lia | lia | lia | apply (IMG outp (zc_avail_out zc)); cbn; tauto | exact SOo]).
+  assert (MF : mapped mem (sp - 1024) 1024) by (apply store_ok_offimg_mapped; [lia | lia | lia | apply (IMG (sp - 1024) 1024); clear; cbn; tauto | exact SOf]).
+  assert (MO : mapped mem outp (zc_avail_out zc)) by (apply store_ok_offimg_mapped; [lia | lia | lia | apply (IMG outp (zc_avail_out zc)); clear; cbn; tauto | exact SOo]).
   assert (MSB : mapped mem S 5968) by (apply store_ok_offimg_mapped; [lia | lia | lia | unfold FL_RO_LO, FL_IMG_TOP; exact SIM | exact SOS]).
   assert (MW : mapped mem (dp_wnd q) 65536) by (apply store_ok_offimg_mapped; [lia | lia | lia | unfold FL_RO_LO, FL_IMG_TOP; exact WIM | exact SOW]).
   assert (MP : mapped mem (dp_prv q) 65536) by (apply store_ok_offimg_mapped; [lia | lia | lia | unfold FL_RO_LO, FL_IMG_TOP; exact PIM | exact SOP]).
   assert (MH : mapped mem (dp_hd q) 65536) by (apply store_ok_offimg_mapped; [lia | lia | lia | unfold FL_RO_LO, FL_IMG_TOP; exact HIM | exact SOH]).
   assert (MB : mapped mem (dp_pb q) 65536) by (apply store_ok_offimg_mapped; [lia | lia | lia | unfold FL_RO_LO, FL_IMG_TOP; exact BIM | exact SOB]).
-  pose proof (IMG (sp - 1024) 1024 ltac:(cbn; tauto)) as J1. pose proof (IMG strm 112 ltac:(cbn; tauto)) as J2.
-  pose proof (IMG outp (zc_avail_out zc) ltac:(cbn; tauto)) as J3.
+  pose proof (IMG (sp - 1024) 1024 ltac:(clear; cbn; tauto)) as J1. pose proof (IMG strm 112 ltac:(clear; cbn; tauto)) as J2.
+  pose proof (IMG outp (zc_avail_out zc) ltac:(clear; cbn; tauto)) as J3.
   clear SOf SOo SOS SOW SOP SOH SOB.
   assert (HZRH : ZRH6u DEFL_K6u mem S sp p zp ds).
   { constructor.

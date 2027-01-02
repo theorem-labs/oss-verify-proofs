@@ -31,9 +31,9 @@
    entries of PwPstUnownedB.v section 2 at B := YD2l.TfibB.
    THE RECORD ROUTE (a Theorem Labs lane approved): the walks are at ARx := ARcf /\ xs_placed_cf (PwAllocSurfB.v ARc, like
    FuzzMallocB / FuzzFreeB / FuzzStrdupB), afn_spec_cf at ARcf alone. ARx is POSITIVE in afn_pre_x and in ajournal_x
-   (YCbqG.v :192, :202), so the adapter needs only `XP ly S` at entry and returns `XP ly' S'` at exit; it carries them
+   (YCbqG.v :194, :204), so the adapter needs only `XP ly S` at entry and returns `XP ly' S'` at exit; it carries them
    in the record, as fi_pre's FIRST conjunct and fi_post's FIRST conjunct, and the interface is unchanged. The caller
-   supplies XP = xs_placed_cf from its own invariant (preset_lib_pre_x / _post_x carry it, PresetCfnB.v :817, :875).
+   supplies XP = xs_placed_cf from its own invariant (preset_lib_pre_x / _post_x carry it, PresetCfnB.v :818, :876).
    The #102 record's iface_ARx IS ARc (ARcf /\ xs_placed_cf at pa_segs), so section 6 needs no adapter.
    THE SCHEMA: a text at entry pc with frame bound STK and footprint FP is `prw_text pc STK FP X P Q`: for every tuple
    x : X of its logical variables, the kit's fpre (its five conjuncts) and its own premises P x give SRr to
@@ -98,7 +98,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import PwAllo
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* the interface's fi_fp / fi_pre / fi_post types (PresetCfnB.v :690-693; fi_fp reads the callee's entry memory) *)
+(* the interface's fi_fp / fi_pre / fi_post types (PresetCfnB.v :691-694; fi_fp reads the callee's entry memory) *)
 Definition prw_fp_t : Type := bvmap 5 word -> (word -> option byte) -> alayout -> astate -> list (Z * Z).
 Definition prw_pre_t : Type :=
   alayout -> astate -> list Z -> world tfibsegs -> bvmap 5 word -> (word -> option byte) -> Model -> Prop.
@@ -318,7 +318,7 @@ End q.
 
 (* ==== 4. the instances at image B': PA := PI_prog_B, PI := prh_img_B (= the interface's preset_prh_img), preset's
    CfParams, the interface's sink head, XP := xs_placed_cf. Each record entry is the bridge applied to the walk's
-   Qed theorem; the entry address is the interface's (PresetCfnB.v :731-747), equal to the listing's by computation
+   Qed theorem; the entry address is the interface's (PresetCfnB.v :732-748), equal to the listing's by computation
    (a wrong-image constant would fail here, not pass). ---- *)
 Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive}.
 #[local] Abbreviation CP := CfParams_preset.
@@ -451,7 +451,7 @@ Qed.
 
 (* ==== 5. pcc_stack_malloc in the CF form, from a Theorem Labs lane's FCapiCfB.preset_aa_stack_malloc_cf_B: the allocator laws
    are a8's AR_laws_ok_cf (YG0lawscf.v), the class set is [0; 1; 3] by computation; TfibSyms B (the image's symbol
-   facts of B) stays a premise, as in FCapiCfB. NOT the #102 record's field (PresetCfnB.v :989-990, the memnorm-keeping
+   facts of B) stays a premise, as in FCapiCfB. NOT the #102 record's field (PresetCfnB.v :990-991, the memnorm-keeping
    astack_malloc_realizes_cfm; astack_malloc_realizes_cfm_cf goes only from cfm to cf) ---- *)
 Theorem pcc_stack_malloc_of_fcapi : YF0m.TfibSyms B ->
   forall cid, In cid (@cf_fs_classes CP) ->
@@ -464,8 +464,8 @@ exact (FCapiCfB.preset_aa_stack_malloc_cf_B (cp := CP) B (AR_laws_ok_cf (cp := C
 Qed.
 
 (* ==== 6. THE #102 CALLEE RECORD's fields for the four accessors this file's walks discharge (PresetCfnB.v
-   preset_callee_contracts :976-983, D1): the kit's texts themselves at every float state fy, at the record's
-   PI := preset_prh_img (= prh_img_B), RL := prh_room_live_a8, ARx := iface_ARx (:942-945, = ARc by conversion),
+   preset_callee_contracts :977-984, D1): the kit's texts themselves at every float state fy, at the record's
+   PI := preset_prh_img (= prh_img_B), RL := prh_room_live_a8, ARx := iface_ARx (:943-946, = ARc by conversion),
    SK := preset_sink_head. Each is PwAllocSurfB.v's top at fx := fy; peak_reset takes PST_unowned (closed at
    B := YD2l.TfibB in PwPstUnownedB.v). ==== *)
 Theorem pcc102_fuzz_alloc_live_of_walk : forall fy : YK11.FPState,

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PutStringB.v, with its module paths and module names changed; 1139 of its 1188 lines of code are new or changed and 209 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: three commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, slice S5b, image A' (asan 1be0f53d96cb, the #102 pins): THE TWO TOP THEOREMS of the reader's recursive
    unit, parse_value and parse_items, against the texts tparse_value_specX / tparse_items_specX of lib/A/PRH_FnParse.v,
    with the reader texts of lib/A/PRH_FnReader.v, the allocator texts of lib/A/PRH_FnAlloc.v and the kit of
@@ -85,7 +87,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YG0ncf YG0s
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require AD2l PALibA CfParamsPreset AImgShadowVis PRH_Img
   VrdArmLCWit CfPoison102 PRowSet CfImgA CfAroPresetA.
 (* S8aNumberW.v (an earlier source of the number arm's image witnesses) is NOT Required: its closure
-   S8aNumber.v -> S8aNumA.v does not compile on the kit's cut (S8aNumA.v:391, "No applicable tactic"); vt_num_arm cites
+   S8aNumber.v -> S8aNumA.v does not compile on the kit's cut (S8aNumA.v:392, "No applicable tactic"); vt_num_arm cites
    the facts those witnesses are made of directly (a Theorem Labs lane's strtod_row_sat, AE22.canary_cell_in, vt_pst) *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require S1ImgA S1ImgCheck CrsWitAp strtod_row_sat.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require AE22.
@@ -1482,7 +1484,3 @@ exists (AD1g.ly0 ch E model), W'. unfold vt_ARA. split; [exact HARcf|].
 exact (YG0ncf.xs_placed_of_ARcf _ _ _ _ _ _ _ _ HARcf).
 Qed.
 End init.
-
-Print Assumptions vrd_parse_value_holds.
-Print Assumptions vrd_parse_items_holds.
-Print Assumptions vt_ARA_init.

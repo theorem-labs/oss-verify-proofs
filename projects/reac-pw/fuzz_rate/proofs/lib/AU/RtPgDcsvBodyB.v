@@ -1,4 +1,6 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgDcsvBody.v for image B (fuzz_rate.asan-ubsan): image B's pcs, cells, registers and block boundaries against lib/AU/RtPgDcsvDefsB.v; the B-only steps (s4 := ~tmp, a2 from s9, the two pointer-overflow trap branches 0x84508 and 0x84520, decided by the engine from atom range facts) added to blocks C1, C2 and C3. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_rate image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14; every address below is measured on its
    unstripped twin sha256 a1e5fa55ae27e657ea2719297ec4c037110f10fa9047c3ea7bb6ea7fcb358cb1, whose loaded bytes are
@@ -379,6 +381,8 @@ Hypothesis LAWS : AR_laws rsegs B.
 Hypothesis IMG : rate_B_img_facts rsegs B.
 (* dc_core holds again after a pass that keeps the state, the world and the registers the tail reads, writes only
    tmp, cell and the stack below R, and leaves in tmp the prefix of i' passes *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dc_carry : forall (c : dcx) (i i' : nat) pos (fq fq' : YK11.FPState) S1 W1 regs1 mem1 md1 regs2 mem2 md2,
   @dc_pre fx rc SK B c -> @dc_core fx rc SK B c i pos fq S1 W1 regs1 mem1 md1 ->
   (i' <= 3)%nat -> rt_fxk [10] fx fq' ->
@@ -1291,6 +1295,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 Hypothesis RT : dc_rt B MT.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem dc_body : dc_body_stmt B.
 Proof using RT.
   unfold dc_body_stmt.

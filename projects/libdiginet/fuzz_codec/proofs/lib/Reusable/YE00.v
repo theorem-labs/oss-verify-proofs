@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YE00.v, with its module paths changed; asink_syms has the field ak_owned (the sink's own static cells), aenv_addr is those cells and the 8-byte ofl head, aenv_core names the four cells astdio_env reads and the frame lemmas frame over aenv_core, and astdio_env no longer states the path, mode, "rwa" and trailer strings: asink_strs states them, only for a harness that writes a file (astdio_env_trailer becomes asink_strs_trailer) (the text, for fuzz_knock: module paths fuzz_knock). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YE00.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise of fdchan); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State.
@@ -63,7 +64,7 @@ m_proc md' = mkProcState (procst_halted (m_proc md)) (procst_tid (m_proc md)) (p
 (procst_sigmask (m_proc md)) (procst_children (m_proc md)) (procst_utsname (m_proc md)) (procst_sigaltstack_installed (m_proc md))
 (procst_killed (m_proc md)) (procst_sigabrt_pending (m_proc md)) (procst_abort_terminal (m_proc md)) (m_statpins md')
 (* 75d69e00: ProcState gained four trailing fields (State.v, 12 -> 16); this tree's own
-   YI16.v:27-28 already copies them this way in a file that compiles. *)
+   common/Reusable/YI16.v's [os_upd] already copies them this way in a file that compiles. *)
 (procst_sigpipe_pending (m_proc md)) (procst_channel_reader (m_proc md))
 (procst_sigpipe_action (m_proc md)) (procst_sigpipe_terminal (m_proc md)).
 Lemma os_kept_refl : forall md, os_kept md md.

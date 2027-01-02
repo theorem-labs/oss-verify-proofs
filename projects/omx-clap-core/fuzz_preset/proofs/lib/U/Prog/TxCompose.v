@@ -1,16 +1,17 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YL01 YO0x YO0u.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YL01 YO0x YO0u.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import tx_put_c TxRet TxGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import TxCalls.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import TxCalls.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -19,8 +20,8 @@ Local Abbreviation alloc_ceiling := OSSVerify.Proofs.omx_clap_core.fuzz_preset.l
 Lemma ub_region : forall s p n, WF s -> In (p, n) (user_blocks s) -> (prid p < length (st_regions s))%nat.
 Proof.
   intros s p n HW Hin.
-  destruct (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YO0x.user_blocks_frame s p n HW Hin) as (g & am & idx & fr & Hu & _ & _ & _ & _ & ->).
-  pose proof (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YO0u.used_group_prid_lt [] None U0 s g am HW Hu) as H.
+  destruct (OSSVerify.Common.Reusable.YO0x.user_blocks_frame s p n HW Hin) as (g & am & idx & fr & Hu & _ & _ & _ & _ & ->).
+  pose proof (OSSVerify.Common.Reusable.YO0u.used_group_prid_lt [] None U0 s g am HW Hu) as H.
   assert (E : forall q d, prid (padd q d) = prid q) by (intros [r o] d; reflexivity).
   unfold frame_ptr, slot_start. rewrite !E. exact H.
 Qed.
@@ -33,7 +34,7 @@ Proof.
 Qed.
 
 Lemma spZ_range : forall regs, 0 <= spZ regs < 2 ^ 64.
-Proof. intros regs. unfold spZ. exact (bv_unsigned_in_range 64 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 2)). Qed.
+Proof. intros regs. unfold spZ. exact (bv_unsigned_in_range 64 (OSSVerify.Common.Reusable.YK11.getr regs 2)). Qed.
 
 Lemma not_outside1 : forall lo hi a, ~ outside [(lo, hi)] a -> lo <= a < hi.
 Proof.
@@ -43,12 +44,12 @@ Proof.
 Qed.
 
 Section C.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Hypothesis SEGS : ms_segs B = rsegs.
 Hypothesis ERRB : errno_addr B + 4 <= alloc_ceiling.
-Hypothesis AX : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.YL01.AllocExtra B (aa_MR API).
+Hypothesis AX : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YL01.AllocExtra B (aa_MR API).
 Hypothesis CTX : ctx_owned B API.
 #[local] Set Default Proof Using "All".
 
@@ -63,7 +64,7 @@ Proof.
   destruct Ha as [Ha|Ha].
   - pose proof (owned_low _ _ _ _ _ M1 O). lia.
   - destruct O as [O|O].
-    + apply N2. apply (CTX L2 A2 m2 md2 a M2). exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.YL01.ax_img AX L1 A1 m1 md1 a M1 Ha O).
+    + apply N2. apply (CTX L2 A2 m2 md2 a M2). exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YL01.ax_img AX L1 A1 m1 md1 a M1 Ha O).
     + apply N2. right. exact O.
 Qed.
 
@@ -240,15 +241,15 @@ Lemma tx_call : forall stk regs t b0 len0 cap0 txt acc bnd L A mem md L1 A1 mem1
   (forall a, scratch_k B stk regs a -> writable_at (ms_segs B) mem a) ->
   tx_relx B API F stk regs t b0 len0 cap0 txt acc bnd L A mem md L1 A1 mem1 md1 b1 cap1 j1 ->
   alloc_ceiling <= spZ regs1 -> (forall a, scratch_k B stk1 regs1 a -> scratch_k B stk regs a) ->
-  SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs1 pc1 mem1 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md1)
+  SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs1 pc1 mem1 (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md1)
     (tx_ret B API F stk1 L1 A1 regs1 mem1 md1 t b1 (len0 + Z.of_nat (length acc)) cap1 (txt ++ acc) add ks2 (tx_fold F bnd len0 cap0 j1) Q) ->
   (forall L2 A2 regs2 mem2 md2, regs_preserved regs1 regs2 ->
      tx_rel B API F stk regs t b0 len0 cap0 txt (acc ++ add) (j1 ++ ks2) bnd L A mem md L2 A2 mem2 md2 -> Q L2 A2 mem2 ->
      (forall a, spZ regs1 <= a < 2 ^ 64 -> ~ (t <= a < t + 24) ->
         mbyte (ms_segs B) mem2 a = mbyte (ms_segs B) mem1 a /\
         (writable_at (ms_segs B) mem1 a <-> writable_at (ms_segs B) mem2 a)) ->
-     SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs2 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 1) mem2 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md2) P) ->
-  SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs1 pc1 mem1 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md1) P.
+     SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs2 (OSSVerify.Common.Reusable.YK11.getr regs1 1) mem2 (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md2) P) ->
+  SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs1 pc1 mem1 (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md1) P.
 Proof.
   intros stk regs t b0 len0 cap0 txt acc bnd L A mem md L1 A1 mem1 md1 b1 cap1 j1 stk1 regs1 pc1 add ks2 Q P
     M0 INV0 SPK SPT WIN R1 SP1 SUB HS K.
@@ -268,7 +269,7 @@ Qed.
 Lemma tx_put_ret : tx_put_contract B API F ->
   forall L A regs mem md (t s n b0 len0 cap0 : Z) (txt src : list byte) (bnd : rf_R F),
     call_pre_k B (aa_MR API) TX_STACK L A regs mem md -> st_init_done A = true -> ro_agree (ms_segs B) mem ->
-    OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 10 = Z_to_bv 64 t -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 11 = Z_to_bv 64 s -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 12 = Z_to_bv 64 n ->
+    OSSVerify.Common.Reusable.YK11.getr regs 10 = Z_to_bv 64 t -> OSSVerify.Common.Reusable.YK11.getr regs 11 = Z_to_bv 64 s -> OSSVerify.Common.Reusable.YK11.getr regs 12 = Z_to_bv 64 n ->
     spZ regs <= t -> t + 24 <= 2 ^ 64 -> t mod 8 = 0 ->
     (forall i, 0 <= i < 24 -> writable_at (ms_segs B) mem (t + i)) ->
     0 <= b0 < 2 ^ 64 -> 0 <= len0 < 2 ^ 64 -> 0 <= cap0 < 2 ^ 64 ->
@@ -282,7 +283,7 @@ Lemma tx_put_ret : tx_put_contract B API F ->
         exists a k, In (a, k) (blocks L A) /\ a <> b0 /\ a <= s + i < a + k)) ->
     len0 + n + 1 <= 2 ^ 28 ->
     rf_ok F A bnd -> (cap0 < len0 + n + 1 -> rf_room F bnd (2 * (len0 + n + 1))) ->
-    SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs (Z_to_bv 64 TX_PUT) mem (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md)
+    SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs (Z_to_bv 64 TX_PUT) mem (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md)
       (tx_ret B API F TX_STACK L A regs mem md t b0 len0 cap0 txt src [n] bnd (fun _ _ _ => True)).
 Proof.
   intros TXP L A regs mem md t s n b0 len0 cap0 txt src bnd PRE INIT RA R10 R11 R12 Tlo Thi Tal TW Rb Rl Rc REC INV
@@ -426,7 +427,7 @@ Lemma tx_start_next : forall stk L A regs mem md t b0 len0 cap0 txt bnd ns need 
   tx_relx B API F stk regs t b0 len0 cap0 txt acc bnd L A mem md L1 A1 mem1 md1 b1 cap1 j1 ->
   ns = j1 ++ ns2 ++ rest ->
   spZ regs - stk <= spZ regs2 - stk2 -> spZ regs2 <= spZ regs -> spZ regs2 mod 16 = 0 ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs2 1) -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs2 4 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs2 10 = Z_to_bv 64 t ->
+  OSSVerify.Common.Reusable.YK0s.ret_ok (OSSVerify.Common.Reusable.YK11.getr regs2 1) -> OSSVerify.Common.Reusable.YK11.getr regs2 4 = OSSVerify.Common.Reusable.YK11.getr regs 4 -> OSSVerify.Common.Reusable.YK11.getr regs2 10 = Z_to_bv 64 t ->
   0 <= need2 <= need ->
   tx_start B API F stk2 L1 A1 regs2 mem1 md1 t b1 (len0 + Z.of_nat (length acc)) cap1 (txt ++ acc)
     (tx_fold F bnd len0 cap0 j1) ns2 need2.
@@ -457,8 +458,8 @@ Lemma tx_put_call : tx_put_contract B API F ->
   tx_relx B API F stk regs t b0 len0 cap0 txt acc bnd L A mem md L1 A1 mem1 md1 b1 cap1 j1 ->
   ns = j1 ++ [n] ++ rest ->
   spZ regs - stk <= spZ regs1 - TX_STACK -> spZ regs1 <= spZ regs -> spZ regs1 mod 16 = 0 ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 1) -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 4 = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 10 = Z_to_bv 64 t ->
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 11 = Z_to_bv 64 s -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 12 = Z_to_bv 64 n ->
+  OSSVerify.Common.Reusable.YK0s.ret_ok (OSSVerify.Common.Reusable.YK11.getr regs1 1) -> OSSVerify.Common.Reusable.YK11.getr regs1 4 = OSSVerify.Common.Reusable.YK11.getr regs 4 -> OSSVerify.Common.Reusable.YK11.getr regs1 10 = Z_to_bv 64 t ->
+  OSSVerify.Common.Reusable.YK11.getr regs1 11 = Z_to_bv 64 s -> OSSVerify.Common.Reusable.YK11.getr regs1 12 = Z_to_bv 64 n ->
   0 <= s < 2 ^ 64 -> 0 <= n -> s + n <= 2 ^ 64 -> mbytes B mem1 s src -> Z.of_nat (length src) = n ->
   (forall i, 0 <= i < n ->
      ~ (t <= s + i < t + 24) /\ ~ (spZ regs1 - TX_STACK <= s + i < spZ regs1) /\ ~ (b1 <= s + i < b1 + cap1) /\
@@ -471,8 +472,8 @@ Lemma tx_put_call : tx_put_contract B API F ->
      (forall a, spZ regs1 <= a < 2 ^ 64 -> ~ (t <= a < t + 24) ->
         mbyte (ms_segs B) mem2 a = mbyte (ms_segs B) mem1 a /\
         (writable_at (ms_segs B) mem1 a <-> writable_at (ms_segs B) mem2 a)) ->
-     SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs2 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs1 1) mem2 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md2) P) ->
-  SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs1 (Z_to_bv 64 TX_PUT) mem1 (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md1) P.
+     SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs2 (OSSVerify.Common.Reusable.YK11.getr regs1 1) mem2 (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md2) P) ->
+  SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs1 (Z_to_bv 64 TX_PUT) mem1 (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md1) P.
 Proof.
   intros TXP stk L A regs mem md t b0 len0 cap0 txt bnd ns need acc L1 A1 mem1 md1 b1 cap1 j1 regs1 s n src rest P
     ST R ENS S1 S2 AL RET TP R10 R11 R12 Sr Sn Shi SRC SL SP HN K.
@@ -498,7 +499,7 @@ Lemma tx_ret_end : forall stk L A regs mem md t b0 len0 cap0 txt add ks bnd
   tx_rel B API F stk regs t b0 len0 cap0 txt add ks bnd L A mem md L' A' mem' md' -> regs_preserved regs regs' ->
   Q L' A' mem' ->
   tx_ret B API F stk L A regs mem md t b0 len0 cap0 txt add ks bnd Q
-    (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs' (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 1) mem' (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md').
+    (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs' (OSSVerify.Common.Reusable.YK11.getr regs 1) mem' (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md').
 Proof.
   intros stk L A regs mem md t b0 len0 cap0 txt add ks bnd Q L' A' regs' mem' md' R RP HQ.
   exists L', A', regs', mem', md'. split; [reflexivity|]. split; [exact RP|]. split; [exact R | exact HQ].

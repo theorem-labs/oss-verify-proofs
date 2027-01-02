@@ -17,7 +17,7 @@ Import ListNotations.
 Open Scope Z_scope.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 
 (* the side conditions of the TWorldLemmas store lemmas: every offset is a literal of TWorld.v *)
 Ltac cls_lia :=

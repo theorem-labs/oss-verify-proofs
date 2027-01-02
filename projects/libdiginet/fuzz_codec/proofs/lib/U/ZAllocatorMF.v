@@ -1,12 +1,7 @@
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL01 YL0g YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0s YN33 YN0i YN10 YN0x YN23.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN2b YN25.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN0w YN0e YN06 YN09.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d YN03 YL01 YL0g YL0i YN2b YN25.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02 YI5b YI5c YL0s YN33 YN0i YN10 YN0x YN23
+  YN0w YN0e YN06 YN09.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import ZTraceSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import ZComplete ZCompleteMF ZAllocator CallocCert.

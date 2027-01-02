@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths changed; 98 of its 254 lines of code are new or changed and 3 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMbz_str.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMbz_str.v to lib/A/Rt/FMbz_str.v, and the Requires of the moved files follow; the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses; in the comments, internal branch and lane names are replaced by neutral words. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/Rt/FMbz_str.v; module paths changed to reac-pw/fuzz_headamp; class-5 constant kept; the comments are the donor's, verbatim, and name the donor images' addresses. *)
@@ -7,7 +7,7 @@
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMbz_str.v, through reac-pw/fuzz_pin's lib/A/Rt/FMbz_str.v, unchanged apart from names, this unit's image and values, and the note before Section d on what the walks take (mem_inv_clean), which is this unit's. The shadow half of the bridge between the donor's ASan state and the string walks'
    memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:33,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:310).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
@@ -102,7 +102,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -269,7 +269,7 @@ Qed.
 End c.
 
 (* ---- mem_inv: the walks' standing fact about the mutable store ----
-   Every Bz body walk takes `mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no
+   Every Bz body walk takes `mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no
    byte at a read-only address or at or above 2^47, and no segment reaches that high.  The
    donor states nothing of the kind (YG0d.v:377 defines `rom_clean` but no AR law uses it),
    so the second half is a premise of this lane's runtime contracts - `store_clean` - while

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE31.v, with its module paths changed and its addresses moved to libreac/fuzz_disco's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/AE31.v, with its module paths changed; 120 of its 150 lines of code are new or changed and 130 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_state's memcpy / memset interceptor walks under the ARU invariant (lib/A/FSupoison.v), any U (POISON-U lane;
    the statements are lib/A/FSupoisonU.v aintrin_realizesU): the per-walk REGION CONDITION, one named lemma per walk,
    plus the two transfers the walks need between the two readings of memory.
@@ -56,7 +57,7 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* A byte of the image's read-only cells the walks read (AE2y.v:67 icpt_rodata, one region each). *)
+(* A byte of the image's read-only cells the walks read (AE2y.v:68 icpt_rodata, one region each). *)
 Definition icpt_ro_byte (a : Z) : Prop := exists e, In e icpt_rodata /\ fst (fst e) <= a < fst (fst e) + snd (fst e).
 (* A shadow byte of a granule of [p, p + n): the bytes AE30.v:32-37 / AE79.v:32-37 (shreg1 / shregs2) fix, and the
    mem_is_zero range inside them. *)

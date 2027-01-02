@@ -46,6 +46,10 @@
    2 ^ 31 - 1 (WORD: the text's bound), 0 / 1 (the shadow cell's width and the zero shadow value); in the ported
    generic step only, 0x7fff8000 (the ASan shadow offset SHADOW_OFF, unfolded: a runtime constant, not an image value)
    and 0xffff000 (= SHADOW_OFF / 8). No image ADDRESS is typed. *)
+(* Modified by Theorem Labs, 2026-12: the address of the literal is a variable, not a name with a value, and wvw_lit_b
+   is unfolded first, so that the kernel does not compute the address; eleven commands that only wrote text are taken
+   out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -310,7 +314,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}.
 #[local] Abbreviation BASE := (@pa_val _ B_prog_listing PI_prog_B A_TEXT).
 #[local] Abbreviation RLO := (@pa_relro_lo _ B_prog_listing PI_prog_B).
 #[local] Abbreviation RHI := (@pa_relro_hi _ B_prog_listing PI_prog_B).
-(* the allocator relation of the walk at the instance (FuzzFree.v:379 / FuzzFreeB.v:296's ARcfx) *)
+(* the allocator relation of the walk at the instance (FuzzFree.v:379 / FuzzFreeB.v:320's ARcfx) *)
 #[local] Abbreviation ARcfx := (fun ly S Hp (W : world SEGS) mem md =>
   YG0ncf.ARcf (cp := CP) SEGS TB ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S).
 
@@ -427,6 +431,9 @@ Definition wvw_lit_b (k : nat) (bs : list Z) : bool :=
 Lemma wvw_lits_all : forallb (fun e => wvw_lit_b (fst e) (snd e)) WriteValueB_Base.wv_lits = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* wvw_lit_b is unfolded first when two terms are compared: without this the kernel computes the address of the literal.
+   *)
+Local Strategy expand [wvw_lit_b].
 Lemma wvw_lit_sound : forall k bs, wvw_lit_b k bs = true ->
   forall ly S Hp (W : world SEGS) mem md, ARcfx ly S Hp W mem md ->
   arodata_okP SEGS RLO RHI TB (aview SEGS (w_H W) mem) ->
@@ -435,7 +442,7 @@ Lemma wvw_lit_sound : forall k bs, wvw_lit_b k bs = true ->
   (forall i, 0 <= i < Z.of_nat (length bs) -> in_img SEGS (WriteValueB_Base.WV_STR (PA := PI_prog_B) k + i)).
 Proof.
 intros k bs H ly S Hp W mem md HAR HRO. unfold wvw_lit_b in H.
-set (p := WriteValueB_Base.WV_STR (PA := PI_prog_B) k) in *.
+revert H. generalize (WriteValueB_Base.WV_STR (PA := PI_prog_B) k). intros p H.
 apply andb_prop in H as [H HCV]. apply andb_prop in H as [H HROM].
 apply andb_prop in H as [H HBY]. apply andb_prop in H as [HLO HHI].
 apply Z.leb_le in HLO. apply Z.leb_le in HHI.
@@ -498,15 +505,15 @@ exact I.
 Qed.
 End w.
 
-(* each Locate names the lemma whose assumptions the next line prints *)
-Locate wvw_laws. Print Assumptions wvw_laws.
-Locate wvw_tl. Print Assumptions wvw_tl.
-Locate wvw_hw. Print Assumptions wvw_hw.
-Locate wvw_hent. Print Assumptions wvw_hent.
-Locate wvw_hobj. Print Assumptions wvw_hobj.
-Locate wvw_hjt. Print Assumptions wvw_hjt.
-Locate wvw_hpstro. Print Assumptions wvw_hpstro.
-Locate wvw_hlit. Print Assumptions wvw_hlit.
-Locate wvw_strlen. Print Assumptions wvw_strlen.
-Locate wvw_fit_base. Print Assumptions wvw_fit_base.
-Locate wvw_fit_leaf. Print Assumptions wvw_fit_leaf.
+(* each Locate names one lemma of this file *)
+Locate wvw_laws.
+Locate wvw_tl.
+Locate wvw_hw.
+Locate wvw_hent.
+Locate wvw_hobj.
+Locate wvw_hjt.
+Locate wvw_hpstro.
+Locate wvw_hlit.
+Locate wvw_strlen.
+Locate wvw_fit_base.
+Locate wvw_fit_leaf.

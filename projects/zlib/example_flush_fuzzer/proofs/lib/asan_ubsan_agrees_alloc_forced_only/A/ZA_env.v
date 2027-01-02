@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -57,64 +58,6 @@ Proof using AF.
   split; [apply G; do 4 right; left; reflexivity|]. split; [apply G; do 3 right; left; reflexivity|].
   split; [apply G; do 2 right; left; reflexivity|]. split; [apply G; right; left; reflexivity|].
   split; [apply G; left; reflexivity| lia].
-Qed.
-
-Lemma denvA_ret : forall Σ Σ' (m m' : mem) L sp lo cost W,
-  denvA Σ m L sp lo -> dl_S L mod 8 = 0 -> rt_after RT Σ' sp lo m m' -> za_same RT Σ Σ' cost ->
-  rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) sp W m m' -> (forall x, shad (dl_S L) <= x < shad (dl_S L) + 14 -> outside W x) ->
-  (forall x, in_ranges LIB_FP x -> outside W x) ->
-  denvA Σ' m' L sp lo.
-Proof using AF.
-  intros Σ Σ' m m' L sp lo cost W EN S8 (HA' & MI' & WM & ST') (LV' & FR' & SP' & CR') PR HW HL.
-  destruct EN as [HA MI ST LOW TOP AL SP0 LV (f & k & INf & F1 & F2) ZS FR LB].
-  pose proof (af_frames_range RT AF Σ m f k HA INf) as (F0 & FR1 & _). pose proof (af_sp0_range RT AF Σ m HA) as SPR.
-  pose proof (shad_range (dl_S L) ltac:(unfold USTACK_TOP, STACK_WIN in *; lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
-  constructor; try assumption.
-  - rewrite SP'. exact LOW.
-  - rewrite SP'. exact SP0.
-  - intros c Hc. rewrite LV'. apply LV. exact Hc.
-  - exists f, k. rewrite FR'. split; [exact INf| split; [exact F1| exact F2]].
-  - apply (zsh_agree asegs m m' (dl_S L) 14 ZS). intros a Ha. apply PR.
-    + unfold wa. change (Z.of_nat 14) with 14 in Ha. rewrite unsigned_lit by lia. right; right; right; right. exists f, k. split; [exact INf|].
-      pose proof (shad_mono f (dl_S L) F1). pose proof (shad_mono (dl_S L + 8 * 14) (f + fs_size k) ltac:(lia)) as M2.
-      rewrite (shad_add8 (dl_S L) 14 S8) in M2. lia.
-    + unfold wa. change (Z.of_nat 14) with 14 in Ha. rewrite unsigned_lit by lia. apply HW. lia.
-  - rewrite FR'. exact FR.
-  - apply (LIB_A_loc m m' LB). intros a Ha. apply PR; [| apply HL; exact Ha].
-    right; left. exact (proj1 (LIB_img _ Ha)).
-Qed.
-
-Lemma LIB_FP_range : forall x, in_ranges LIB_FP x -> 0x10000 <= x < SEGTOP_A.
-Proof. intros x Hx. exact (client_static_range _ (proj1 (LIB_img _ Hx))). Qed.
-
-Lemma LIB_A_of_munch : forall (m m' : mem) W, LIB_A m -> munch W m m' -> (forall x, in_ranges LIB_FP x -> outside W x) -> LIB_A m'.
-Proof. intros m m' W LB MU HW. apply (LIB_A_loc m m' LB). intros a Ha. apply MU. apply HW. exact Ha. Qed.
-
-Lemma LIB_A_pres_ex : forall live frames sp d n (m m' : mem), LIB_A m -> rt_pres_ex live frames sp d n m m' ->
-  (forall x, in_ranges LIB_FP x -> ~ (d <= x < d + n)) -> LIB_A m'.
-Proof.
-  intros live frames sp d n m m' LB PR HD. apply (LIB_A_loc m m' LB). intros a Ha.
-  apply PR; [right; left; exact (proj1 (LIB_img _ Ha))| apply HD; exact Ha].
-Qed.
-
-Lemma denvA_icpt : forall Σ (m m' : mem) L sp lo d n,
-  denvA Σ m L sp lo -> dl_S L mod 8 = 0 -> rt_after RT Σ sp lo m m' ->
-  rt_pres_ex (rt_live RT Σ) (rt_frames RT Σ) sp d n m m' -> (forall x, shad (dl_S L) <= x < shad (dl_S L) + 14 -> ~ (d <= x < d + n)) ->
-  (forall x, in_ranges LIB_FP x -> ~ (d <= x < d + n)) ->
-  denvA Σ m' L sp lo.
-Proof using AF.
-  intros Σ m m' L sp lo d n EN S8 (HA' & MI' & WM & ST') PR HW HL.
-  destruct EN as [HA MI ST LOW TOP AL SP0 LV (f & k & INf & F1 & F2) ZS FR LB].
-  pose proof (af_frames_range RT AF Σ m f k HA INf) as (F0 & FR1 & _). pose proof (af_sp0_range RT AF Σ m HA) as SPR.
-  pose proof (shad_range (dl_S L) ltac:(unfold USTACK_TOP, STACK_WIN in *; lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
-  constructor; try assumption.
-  - exists f, k. split; [exact INf| split; [exact F1| exact F2]].
-  - apply (zsh_agree asegs m m' (dl_S L) 14 ZS). intros a Ha. apply PR.
-    + unfold wa. change (Z.of_nat 14) with 14 in Ha. rewrite unsigned_lit by lia. right; right; right; right. exists f, k. split; [exact INf|].
-      pose proof (shad_mono f (dl_S L) F1). pose proof (shad_mono (dl_S L + 8 * 14) (f + fs_size k) ltac:(lia)) as M2.
-      rewrite (shad_add8 (dl_S L) 14 S8) in M2. lia.
-    + unfold wa. change (Z.of_nat 14) with 14 in Ha. rewrite unsigned_lit by lia. apply HW. lia.
-  - exact (LIB_A_pres_ex _ _ _ _ _ m m' LB PR HL).
 Qed.
 
 End Env.

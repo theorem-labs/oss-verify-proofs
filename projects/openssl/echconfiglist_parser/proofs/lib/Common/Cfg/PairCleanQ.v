@@ -102,6 +102,16 @@ Section PairCleanQ.
     unfold pc_nm; cbn [eff_writes eff_zeros eff_copies];
     refine (conj _ (conj eq_refl (conj eq_refl _))); [apply Forall_nil | pcq_kern].
 
+  (* A checker that reads a pathname ends in [check_copyins_after] over the one range
+     [(pathp, cstr_access_len_aux (in_mem i) pathp path_max)].  An accepted call is an accepted
+     body ([check_copyins_after_ok_iff]), so [pcq_body] drops the range before the walk, and
+     [pcq_name] makes the answer of [read_cstr] a variable for the walk to split.  Both hold a
+     recursion on [path_max] = 4096; left in [H], they make [Qed] slow. *)
+  Ltac pcq_body H :=
+    cbv zeta in H; apply (proj1 (check_copyins_after_ok_iff _ _ _ _ _)) in H; destruct H as [_ H].
+  Ltac pcq_name H i pathp :=
+    revert H; generalize (read_cstr (in_mem i) pathp); intros ? H.
+
   (** * The arms, checker by checker *)
 
   Lemma pcq_eventfd2 : forall i flags eff m m' evs,
@@ -172,8 +182,10 @@ Section PairCleanQ.
   Lemma pcq_unlinkat : forall i dirfd pathp flags eff m m' evs,
     check_unlinkat i dirfd pathp flags eff m = CheckOk m' evs -> pc_nm i m eff m'.
   Proof.
-    intros i dirfd pathp flags [ret ws zs us cs ci] m m' evs H.
-    cbv beta iota zeta delta [check_unlinkat Namei.check_unlinkat_body Namei.check_unlinkat_tmp
+    intros i dirfd pathp flags [ret ws zs us cs ci] m m' evs H. unfold check_unlinkat in H.
+    destruct (negb (modeled_unlink_flags flags)); [pcq_unfold H; pcq_walk H; pcq_leaf H |].
+    pcq_body H. unfold Namei.check_unlinkat_body in H. pcq_name H i pathp.
+    cbv beta iota zeta delta [Namei.check_unlinkat_tmp
       Namei.check_unlink_found check_unlink_result Namei.check_unlink_open_tmp
       check_unlink_open_result check_unlink_type_result] in H.
     pcq_unfold H. pcq_walk H.
@@ -191,22 +203,39 @@ Section PairCleanQ.
 
   (* The body is [Local] to Checks/Sys/Fs/Open.v ([VmMapsDisjoint.check_faccessat_frame],
      VmMapsDisjoint.v:2268). *)
+  (* The body that faccessat and faccessat2 share. *)
+  Lemma pcq_faccessat_body : forall i dirfd pathp eff m m' evs,
+    Open.check_faccessat_body i dirfd pathp (clear_copyins eff) m = CheckOk m' evs ->
+    pc_nm i m eff m'.
+  Proof.
+    intros i dirfd pathp [ret ws zs us cs ci] m m' evs H.
+    unfold Open.check_faccessat_body in H. pcq_name H i pathp.
+    cbv beta iota zeta delta [check_access_exists] in H.
+    pcq_unfold H. pcq_walk H.
+    all: pcq_leaf H.
+  Qed.
+
   Lemma pcq_faccessat : forall i dirfd pathp mode eff m m' evs,
     check_faccessat i dirfd pathp mode eff m = CheckOk m' evs -> pc_nm i m eff m'.
   Proof.
-    intros i dirfd pathp mode [ret ws zs us cs ci] m m' evs H.
-    cbv beta iota zeta delta [check_faccessat Open.check_faccessat_body check_access_exists] in H.
-    pcq_unfold H. pcq_walk H.
-    all: pcq_leaf H.
+    intros i dirfd pathp mode eff m m' evs H. unfold check_faccessat in H.
+    destruct (negb (modeled_access_mode mode));
+      [destruct eff; pcq_unfold H; pcq_walk H; pcq_leaf H |].
+    destruct (negb (access_mode_f_ok mode)); [discriminate H |].
+    pcq_body H. exact (pcq_faccessat_body _ _ _ _ _ _ _ H).
   Qed.
 
   Lemma pcq_faccessat2 : forall i dirfd pathp mode flags eff m m' evs,
     check_faccessat2 i dirfd pathp mode flags eff m = CheckOk m' evs -> pc_nm i m eff m'.
   Proof.
-    intros i dirfd pathp mode flags [ret ws zs us cs ci] m m' evs H.
-    cbv beta iota zeta delta [check_faccessat2 Open.check_faccessat_body check_access_exists] in H.
-    pcq_unfold H. pcq_walk H.
-    all: pcq_leaf H.
+    intros i dirfd pathp mode flags eff m m' evs H. unfold check_faccessat2 in H.
+    destruct (negb (modeled_access_mode mode));
+      [destruct eff; pcq_unfold H; pcq_walk H; pcq_leaf H |].
+    destruct (negb (valid_access_flags flags));
+      [destruct eff; pcq_unfold H; pcq_walk H; pcq_leaf H |].
+    destruct (negb (modeled_access_flags flags)); [discriminate H |].
+    destruct (negb (access_mode_f_ok mode)); [discriminate H |].
+    pcq_body H. exact (pcq_faccessat_body _ _ _ _ _ _ _ H).
   Qed.
 
   Lemma pcq_lseek : forall i fd off whence eff m m' evs,

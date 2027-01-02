@@ -52,9 +52,6 @@ Proof. intros w sl. unfold zb8. rewrite map_app. reflexivity. Qed.
 
 Definition ZF_L2 : list Z := [101; 114; 114; 111; 114; 58; 32].
 
-Lemma zf_fmt_split : FMT_err = ([] ++ [37; 115] ++ (32 :: ZF_L2) ++ [37; 100] ++ [10]) ++ [0].
-Proof. reflexivity. Qed.
-
 Lemma zf_fmt_img : ro_bytes_b bsegs ZHF_FMT_ERR (zb8 FMT_err) = true.
 Proof. vm_compute. reflexivity. Qed.
 

@@ -6,16 +6,18 @@
    aj_strcmp_at_xR are the call rules over a journal at a reflexive and transitive R (binders first; each call keeps
    the world, so no law of R is read); the old names keep their statements and are the instances at wle. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the memcpy / memset, strlen, bcmp and strcmp CALL-SITE RULES, GENERIC over the allocator
    invariant ARx of YCbqG.v (Section Variables segs B PST ARx). No allocator instance, no image class, no address and
    no ledger is named here.
 
-   1. THE TEXTS (over FCiface.v's ecall_pre_x, the one definition (frame-class lane, frozen): YG0d.v:278-284 ecall_pre
-      with AR segs B -> ARx, = YG0dcf.v:64 ecall_pre_cf at ARx := ARcf):
+   1. THE TEXTS (over FCiface.v's ecall_pre_x, the one definition (frame-class lane, frozen): YG0d.v:290-296 ecall_pre
+      with AR segs B -> ARx, = YG0dcf.v:265 ecall_pre_cf at ARx := ARcf):
       aintrin_realizes_x  = cgif's YG0d.v:318-336 aintrin_realizes with AR segs B -> ARx and the ghost set Hp threaded
                             unchanged (Hp right after the state, as in YG0dcf.v). dest_ok, src_ok, amem_range,
                             shadow_hull_vis, first_byte, rom_view, cfg_at are reused as they stand (they name no AR).
-      astrlen_realizes_x  = a marked STAND-IN for a Theorem Labs lane's strlen row: YG0dcf.v:140-159 astrnlen_realizes_cf
+      astrlen_realizes_x  = a marked STAND-IN for a Theorem Labs lane's strlen row: YG0dcf.v:461-480 astrnlen_realizes_cf
                             without the bound n (no a1 premise, no `k + 8 <= n`), the string NUL-terminated at x + k
                             (first_byte at n := k + 1), the 2 * ESTACK window, a0 = k at the return.
       abcmp_realizes_x    = cgif's YG0d.v:353-372 abcmp_realizes, the same substitution.
@@ -27,15 +29,15 @@
       awr_byte_present_x  = YCbq.v:1927 awr_byte_present,
       aj_intrin_at_x      = YCbq.v:1955 aj_intrin_at,
       aj_strlen_at_x      = YCbq.v:2062 aj_bcmp_at's shape (2 * ESTACK window, one string) at astrlen_realizes_x,
-      aj_bcmp_at_x        = YCbq.v:2062 aj_bcmp_at,
+      aj_bcmp_at_x        = YCbq.v:2079 aj_bcmp_at,
       aj_strcmp_at_x      = aj_bcmp_at's shape at astrcmp_realizes_x (two strings).
-      The ecall_pre_x of a call is proved inline from the journal as YCbq.v:1913 ecall_pre_at proves cgif's.
+      The ecall_pre_x of a call is proved inline from the journal as YCbq.v:1930 ecall_pre_at proves cgif's.
       Each rule keeps the caller's journal at the call's state (ly, S, Hp, W unchanged; the runtime writes only the
       destination and its own stack window) and returns the register and memory facts of the text.
 
    Numerals: 1, 3, 4, 10, 11, 12 are RISC-V register numbers (WORD); 0 is the NUL byte (WORD); 16 (stack alignment),
    8 (shadow granule), 2 (the factor of the 2 * ESTACK window), 256 (byte modulus), 2 ^ 32, 2 ^ 63, 2 ^ 64 are
-   LENGTH / DERIVED constants of cgif's texts; 4096 (= ESTACK, YG0d.v:19) is DERIVED. No ADDRESS. *)
+   LENGTH / DERIVED constants of cgif's texts; 4096 (= ESTACK, YG0d.v:24) is DERIVED. No ADDRESS. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -105,7 +107,7 @@ match op with OCpy => aview segs (w_H W) mem (x + i) | OSet => Some (x mod 256) 
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
 (* STAND-IN for a Theorem Labs lane's strlen row (the strlen text over ecall_pre_x): swap by citation.
-   YG0dcf.v:140-159 astrnlen_realizes_cf without the bound n; the string is NUL-terminated at x + k. *)
+   YG0dcf.v:461-480 astrnlen_realizes_cf without the bound n; the string is NUL-terminated at x + k. *)
 Definition astrlen_realizes_x (pc : Z) : Prop :=
 forall ly S Hp W regs mem md x k,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -451,7 +453,7 @@ apply (ajournal_x_frame_writeR (SK := SK) segs B PST ARx LAWS segs_low R STK sp0
 - apply same_but_materialized_refl.
 Qed.
 
-(* YGcallMx.v:187 aj_intrin_at_x with the destination widened: each byte is a byte awr_byte admits OR a byte of a
+(* YGcallMx.v:309 aj_intrin_at_x with the destination widened: each byte is a byte awr_byte admits OR a byte of a
    frame of the caller's entry frames S that the footprint names (wr_fp_frame, YCbqG.v). Same conclusion. *)
 Lemma aj_intrin_at_x_fr : forall op pc, aintrin_realizes_x op pc ->
 forall W regsT memT STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k d x n (o : Z) raw,

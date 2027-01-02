@@ -1,11 +1,36 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/LB_Bound.v, SHA-256
+   7f36206f66f99831b712c7f89f727cad11eaa8a4003f1de9c70b260781a22dae; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc KInv MI_Inv MI_Kit MI_Geom MI_Cnt MI_Pres1 MI_WKill MI_WFree2 KStep KLink KEv LB_Tables LB_Inv LB_Sum LB_Kernel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MI_Inv_general.
+Import MI_Inv_general.MI_Inv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  KInv MI_Inv MI_KitAnd2More.
+Import STree MallocAnd3More.Malloc KInv
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.MI_Inv MI_KitAnd2More.MI_Kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MallocngInvariant_MGeom. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.MallocngInvariant_MGeom.MI_Geom.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MI_Cnt_general.
+Import MI_Cnt_general.MI_Cnt.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MI_CntAnd2More.
+Import MI_CntAnd2More.MI_Cnt.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MallocngInvariant_MGeom. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.MallocngInvariant_MGeom.MI_Pres1.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MallocngSteps. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.MallocngSteps.MI_WKill.
+
+Import MI_CntAnd2More.LB_Tables_data.LB_Tables.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require CRSimAnd7More.
+Import CRSimAnd7More.LB_Inv_data.LB_Inv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require MI_WFree2And2More
+  KStepAnd2More RSimAnd8More KEv LB_Inv RSimProgAnd5More LB_KernelAndEKPlace.
+Import MI_WFree2And2More.MI_WFree2 KStepAnd2More.KStep RSimAnd8More.KLink KEv MallocAnd3More.LB_Tables
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.LB_Inv RSimProgAnd5More.LB_Sum
+  LB_KernelAndEKPlace.LB_Kernel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

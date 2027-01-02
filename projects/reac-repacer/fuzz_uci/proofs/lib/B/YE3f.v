@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE3f.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/YE3f.v (donor image sha256 fde52226dc48), with its module paths changed and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the iovec accesses of LPS 727298f3; as libreac/fuzz_decode's port). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,6 +18,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK04 YA0
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YN3v. From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v YE3e.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -482,6 +485,8 @@ eapply (srz_writev2_wall tfibsegs (w_H W) (w_A W) regs pc mem rom model fd ch (Z
 + exact Hc.
 Qed.
 Let INVR := wl_invR.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_loop2_r : forall k regs mem model c b0 l0 b1 l1 bs0 bs1,
 (length (bs0 ++ bs1) <= k)%nat ->
 AIW model -> same_but_materialized model0 model ->

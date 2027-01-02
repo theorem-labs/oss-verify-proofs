@@ -5,6 +5,10 @@
    twin c90d4fa54d43160b): the halts top Statements.asan_ubsan_halts, made from the halting theorem of
    proofs/cgif/cgif_file_fuzzer/lib/Halts_tfib.v by way of lib/AU/HaltsTop.v. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: checks by computation run once, as a VM cast in the kernel, not twice; 27 commands
+   that only wrote text are taken out; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* rule 24: no function proved (kind: composition).
    BASE: the kit cut preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record) (the kit's texts lib/A/PRH_*, the no-DW interface
    lib/AU/PresetCfnB.v), with the kit's first post-batch change merged: prh_univ_closure's fifth clause
@@ -18,13 +22,13 @@
    lib/AU/PresetDrvTopBStmt.v TFIB_T_room_all_B_closed_stmt), whose program SLOT section C proves.
    THE INSTANCE (the driver's and the seam's, cited, not chosen here):
    - PAYLOAD_ROOM := fun _ => True: the composed B' top lib/AU/Prog/Ent102DrvTopB.v
-     and its A' twin lib/A/Prog/Ent102DrvTopA.v:8; the interface's own
-     expectation, lib/AU/PresetCfnB.v:725-728. PAYLOAD_ROOM occurs in the slot only in its PRE (PresetCfnB.v:833,
+     and its A' twin lib/A/Prog/Ent102DrvTopA.v:11; the interface's own
+     expectation, lib/AU/PresetCfnB.v:726-729. PAYLOAD_ROOM occurs in the slot only in its PRE (PresetCfnB.v:888,
      `PAYLOAD_ROOM pl`), so at True the slot assumes no room; the seam proves the slot for every PAYLOAD_ROOM, so it holds
      at True. In the export's conclusion the room premise is then I. PAYLOAD_ROOM_dec and the no-room arm are LEMMAS
      (PAYLOAD_ROOM_dec_B, payload_refusal_B: left I; the no-room premise ~ True is absurd).
    - sm := ReaderRes.jr_strtod, iface_room_np := np_live_B, A_MOD_AT / A_STAMP := Ent102InstB.ia_mod_at /
-     ia_stamp: the B' seam's values (lib/AU/Prog/Ent102SeamB.v:7-10).
+     ia_stamp: the B' seam's values (lib/AU/Prog/Ent102SeamB.v:9-12).
    - XM_LIB / XN_LIB: NOT fixed by the driver or the seam (the seam quantifies them; Ent102DrvTopB keeps them as Section
      variables). The top's type does not mention them and ameter_triv reads neither, so they are INSTANTIATED here as
      fun _ => 0 (XLIB0), not left as binders.
@@ -98,7 +102,7 @@
    - start-up, driver walk, interceptor and printf / exit sites, the non-primary room and the universe closure: inside
      the export.
    NOT CITED: check_round_trip. The crt102_topB_TfibB this file was written against (the version Crt102TopB.v (sha256 0e8e2bd9b046; internal record) of
-   lib/B/Prog/Crt102TopB.v:796) ends in Abort: it is not a theorem. The closed form there is crt102_topB_open_TfibB with
+   lib/B/Prog/Crt102TopB.v:797) ends in Abort: it is not a theorem. The closed form there is crt102_topB_open_TfibB with
    the antecedent CRT_B_SEAM_OPEN and 20 Section hypotheses; H_text_check_round_trip_B stays.
    THE PROOF of the top: split on argv's shape and on the file system's lookup; the room arm is the export, the no-room
    arm payload_refusal_B; the SPECX arm closes with HaltsTFIB.v's presetAU_SPECX_shape_ok (exits 0 / 2), and
@@ -207,7 +211,7 @@ intros rc fy.
 pose proof (PRowCmp.pr_bcmp_xm_B_pc (fx := fy) (rc := rc) TfibB (ARi rc) _ (laws_iface_B rc) YD2l.TfibB_syms) as H.
 match type of H with YGcallMxmn.abcmp_realizes_xm _ _ _ ?p =>
   replace (@pa_sigma rc B_prog_listing (PAB rc) AS___wrap_bcmp) with p;
-    [exact H | apply Z.eqb_eq; vm_compute; reflexivity] end.
+    [exact H | apply Z.eqb_eq; vm_cast_no_check (eq_refl true)] end.
 Qed.
 
 (* __asan_memset at iface_ARx (pj_free's premise): PRowSet.prow_asan_memset_xm_B, pc by vm_compute *)
@@ -671,12 +675,10 @@ destruct (PAYLOAD_ROOM_dec_B (payload data)) as [HPR | HNPR].
   exact (payload_refusal_B sp brk mbase rnd inp a0 p data Hsp Hbrk Hmb Hfit Hinp Hlau Hargv Hlook HNPR).
 Qed.
 
-Print Assumptions TFIB_T_AU_H_closed_B.
 
 Theorem preset_asan_ubsan_halts_closed : Statements.asan_ubsan_halts.
 Proof. exact (preset_asan_ubsan_halts_of_tfib TFIB_T_AU_H_closed_B). Qed.
 
-Print Assumptions preset_asan_ubsan_halts_closed.
 End closed.
 
 (* the elaborated statements: the Section names are now the binders (implicit arguments shown, notations off) *)
@@ -686,32 +688,7 @@ About pcc_all_B.
 About preset_lib_contract_x_all_B.
 About TFIB_T_AU_H_closed_B.
 Check preset_asan_ubsan_halts_closed.
-Print Assumptions preset_asan_ubsan_halts_closed.
 (* the cited results alone *)
-Print Assumptions bcmp_B.
-Print Assumptions asan_memset_iface_B.
-Print Assumptions asan_memcpy_iface_B.
-Print Assumptions FuzzPickB.fuzz_pick_holds_B.
-Print Assumptions Padded102B_Inst.padded_B_at_PI_prog_B.
-Print Assumptions aunpoison_B.
-Print Assumptions apoison_B.
-Print Assumptions own_B.
-Print Assumptions fuzz_malloc_B.
-Print Assumptions OwnB_p102.own_holds_B.
-Print Assumptions FuzzMallocB_p102_holds.fuzz_malloc_holds_B.
-Print Assumptions fuzz_realloc_B.
-Print Assumptions FuzzReallocB_p102.fuzz_realloc_holds_B'.
-Print Assumptions fuzz_free_B.
-Print Assumptions put_B.
-Print Assumptions snprintf_B.
-Print Assumptions put_string_B.
-Print Assumptions write_value_B.
-Print Assumptions pj_write_B.
-Print Assumptions aintrin_cpy_B.
-Print Assumptions aintrin_set_B.
-Print Assumptions stack_malloc_B.
-Print Assumptions Ent102SeamB.preset_lib_x_stmt_B_holds.
-Print Assumptions preset_asan_ubsan_halts_of_tfib.
 About PresetD2pBPf.TFIB_T_room_all_B_closed_stmt_holds.
 Locate preset_asan_ubsan_halts_closed.
 Print OSSVerify.omx_clap_core.fuzz_preset.Statements.asan_ubsan_halts.

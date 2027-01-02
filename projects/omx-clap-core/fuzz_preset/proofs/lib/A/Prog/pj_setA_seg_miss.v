@@ -58,6 +58,8 @@
    Numerals: 48 / 56 (LENGTH: pj_set's frame and the struct pj); 24 / 32 / 40 / 48 (LENGTH: field offsets); 80 (LENGTH:
    grow's frame, prh_img_A's pi_frame F_grow); 4096 (the unwinder's return-address floor, YG00.v fpchain); 4 / 8
    (DERIVED: pc offsets); register numbers 0, 1, 8, 9, 10, 18, 20 (WORD). No ADDRESS literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -122,6 +124,8 @@ Local Ltac pjsmA_nd H :=
   first [exact H | apply NoDup_ListNoDup; exact H | apply pjmA_nd'; exact H | apply pjmA_nd in H; exact H |
          apply NoDup_ListNoDup in H; exact H].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem pjsA_seg_miss_holds : forall CTX0 dd,
   pjsA_texts B ARx CTX0 dd -> pjsA_frame_kept_stmtR B ARx WR dd -> pjsA_seg_dup B ARx CTX0 dd ->
   pjsA_seg_fail B ARx CTX0 dd -> pjsA_seg_miss B ARx CTX0 dd.

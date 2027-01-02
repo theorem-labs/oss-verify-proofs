@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* reloc-zl14c *)
 (* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas le8_flags_dmax and le8_00, which no proof uses, are taken out; some
+   files that nothing here uses are no longer loaded; the faster step tactics of Lib/WalkMem.v are loaded; a comment
+   that says nothing about the proof is taken out. *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private Buffers.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -14,9 +16,12 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.MallocU Require Import RMalloc_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Monad.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd Z_kit Startup_glue.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Layout Drv_kit F_fwrite Zlib_iface Zh_kit Z_img.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_dinit_kit Z_irep Z_ikit Z_iinit_kit Z_ukit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Layout Drv_kit
+  F_fwrite Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_dinit_kit Z_irep
+  Z_ikit Z_ukit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState RefInflateSafeTY RefInflateInit1 RefInflateInit_run ZApiInst ZTaintI.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -252,10 +257,6 @@ Qed.
 Lemma le8_mode_last : le8 (wz 16180) = le4 (wz 16180) ++ le4 (wz 0).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
 Lemma le8_hd_flags : le8 (wz (-4294967296)) = le4 (wz 0) ++ le4 (wz (-1)).
-Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
-Lemma le8_flags_dmax : le8 (wz 140741783322623) = le4 (wz (-1)) ++ le4 (wz 32768).
-Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
-Lemma le8_00 : le8 (wz 0) = le4 (wz 0) ++ le4 (wz 0).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
 Lemma le8_sane_back : le8 (wz 18446744069414584321) = le4 (wz 1) ++ le4 (wz (-1)).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.

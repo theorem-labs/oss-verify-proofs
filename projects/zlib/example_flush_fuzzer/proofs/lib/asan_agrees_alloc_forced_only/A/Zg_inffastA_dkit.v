@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma FSTAT_munch, which no proof uses, is taken out; the faster step
+   tactics of Lib/WalkMem.v are loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -12,6 +14,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -156,28 +159,6 @@ Proof.
 Qed.
 Lemma munch_Wl_WbA : forall X (m m' : mem), munch (ffWl X) m m' -> munch (ffWbA X) m m'.
 Proof. intros X m m' MU. eapply munch_weaken; [apply ffWl_sub_WbA| exact MU]. Qed.
-
-Lemma FSTAT_munch : forall X Σ s r (m m' : mem), ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> FSTAT X s r m -> munch (ffWbA X) m m' -> wmono asegs m m' -> FSTAT X s r m'.
-Proof.
-  intros X Σ s r m m' XO HSg HA (FRK & SAV & FAK & STK & Gl & Gw) MU WM.
-  pose proof (ix_fr_apart RT AF X Σ m XO HSg HA) as (FA1 & FA2 & FA3 & FA4). ix_open XO.
-  destruct XSt as (XS1 & XS2 & XS3 & XS4 & XS5 & XS6 & XS7 & XS8). destruct XLay as (S0 & S8 & SLO & STOP & SA & _). unfold apart in SA.
-  destruct (xo_noch _ XO) as (q & l & INq & Q1 & Q2 & _). pose proof (FA3 q l INq) as FA3q. pose proof (FA4 q l INq) as FA4q. clear FA3 FA4.
-  pose proof (shad_range (ix_Fr X) ltac:(lia)) as SRF. unfold SHB, K_HIGH_SHADOW_hi in SRF.
-  unfold ffWbA, ff_spA in MU. unfold FSTAT.
-  split.
-  {
-    destruct FRK as (r0 & j0 & j112 & j512 & j520 & EQS & FRK). exists r0, j0, j112, j512, j520. split; [exact EQS|].
-    eapply rw_cells_transport; [exact FRK| exact MU| exact WM|]. unfold iframe_cells, islots.
-    cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ app length disjoint_from]. repeat split; try exact I; lia. }
-  split; [eapply isaved_munch; [exact SAV| exact MU| exact WM| intros lo hi [E|[E|[E|[E|[]]]]]; injection E as <- <-; left; lia| lia]|].
-  split.
-  { eapply ifake_munch; [exact FAK| exact MU| exact WM|]. destruct XFr as (F0 & F32 & FLO & _ & FAs & FS & _). unfold apart in FAs, FS.
-    intros lo hi [E|[E|[E|[E|[]]]]]; injection E as <- <-; split; lia. }
-  split; [eapply stk_transport_disjoint; [exact STK| exact MU| exact WM| unfold ff_spA; cbn [disjoint_from]; lia]|].
-  clear FA1 FA2 FA3q FA4q XFr SRF FRK SAV FAK STK INq Q1 Q2. zhide.
-  itr_groupsA MU WM. split; [exact Gl| exact Gw].
-Qed.
 
 Section TP.
 Variables (X : ictx) (s : inflate_state) (c : icall) (r : iregs) (sv : ffsave) (F : bvmap 5 word) (fc : bv 32).

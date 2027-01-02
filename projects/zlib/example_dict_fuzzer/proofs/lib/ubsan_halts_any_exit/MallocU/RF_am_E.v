@@ -1,16 +1,26 @@
-(* reloc-zl14c a769220ec74f4463d33c222abaee4481 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the faster step tactics of
+   asan_agrees_alloc_forced_only/Lib/WalkMem.v are loaded; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep SFModel Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.SysStep asan_agrees_alloc_forced_only.Lib.SFModel
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_example_dict_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import F_memcpy.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import F_malloc_free MallocTree MallocModel_B F_ntf_B MallocKit_B MallocKit_B3 F_am_A F_am_K F_am_E.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Malloc.F_malloc_free
+  asan_agrees_alloc_forced_only.Malloc.MallocTree asan_agrees_alloc_forced_only.Malloc.MallocModel_B
+  asan_agrees_alloc_forced_only.Malloc.F_ntf_B asan_agrees_alloc_forced_only.Malloc.MallocKit_B
+  asan_agrees_alloc_forced_only.Malloc.MallocKit_B3 asan_agrees_alloc_forced_only.Malloc.F_am_A
+  asan_agrees_alloc_forced_only.Malloc.F_am_K asan_agrees_alloc_forced_only.Malloc.F_am_E.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B3 RF_ntf_A RF_am_A.
 Import ListNotations.
@@ -19,9 +29,10 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Rnd.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.StoreFast.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
 Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
@@ -32,9 +43,9 @@ Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_lia__].
 Local Ltac std_nia__ := nia.
 Local Ltac nia := first [std_nia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_nia__].
-Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.flia ::= first [ assumption | OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.slim; lia | lia ].
-Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib.ZBridge.mlia ::= Z.div_mod_to_equations; lia.
-Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.slia ::= first [ exact I | lia | split; [lia|exact I] ].
+Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.ZBridge.flia ::= first [ assumption | OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.ZBridge.slim; lia | lia ].
+Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.ZBridge.mlia ::= Z.div_mod_to_equations; lia.
+Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Step.slia ::= first [ exact I | lia | split; [lia|exact I] ].
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 Lemma rmemcpy_callZ3 : forall ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     (F : bvmap 5 word) fc (m : word -> option byte) (D S n : Z) (src junk : list byte),
@@ -163,7 +174,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   rewrite I0. change (negb (bv_eqb (wz 0) (Z_to_bv 64 0))) with false. cbv iota.
 
   st1. st1. st1. st1. st1. st1. st1. st1. st1.
-    (* [comment removed for export] *)
     skip_iter 0 33 AVL.
 
   skip_iter 2 40 AVL. skip_iter 4 41 AVL. skip_iter 6 42 AVL. skip_iter 8 43 AVL.
@@ -198,7 +208,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     lazymatch goal with H : rw_cells usegs ?mX (bv_unsigned sp + -64) [CB _ (le8 rr_secret)] |- _ => rename H into DST end.
 
   st1. st1.
-    (* [comment removed for export] *)
     (* AT_EXECFN and the CONFIG_RSEQ pair follow AT_RANDOM. *)
     skip_iter 50 31 AVL. skip_iter 52 27 AVL. skip_iter 54 28 AVL.
 
@@ -208,20 +217,17 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     st1. try clear RD.
     st1. change (bv_eqb (wz 0) (Z_to_bv 64 25)) with false. cbv iota.
     st1. change (negb (bv_eqb (wz 0) (Z_to_bv 64 0))) with false. cbv iota.
-    (* [comment removed for export] *)
     lazymatch type of DST with rw_cells _ ?mX _ _ =>
       assert (DST8 : rw_cells usegs mX (bv_unsigned sp + -64) [C8 rr_secret])
         by (destruct DST as [[_ B] W]; cbn [cells_bytes cbytes app] in B; rewrite app_nil_r in B;
             split; [split; [cbn; tauto| cbn [cells_bytes cbytes app]; rewrite app_nil_r; exact B]| exact W]);
       clear DST end.
     st1.
-    (* [comment removed for export] *)
     st1.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
       assert (MRX : rmrep st mX) by (eapply rmrep_transport_high; [exact MR| exact MUh| exact WM|]; intros l h [E|[]]; inversion E; subst; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia);
       pose proof (munch_refl [(RCTX, RCTX + 16)]%Z mX) as MUc; pose proof (wmono_refl usegs mX) as WMc end.
     clear MUh. unfold RCTX in MUc.
-    (* [comment removed for export] *)
     st1. st1.
     set (stI := upd_ctx (fun c => set_init_done 1 (set_secret 0 c)) st).
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) => assert (MRI : rmrep stI mX) end.
@@ -239,9 +245,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
       - right. split; [reflexivity|]. intros lo' hi' [E|[]]; inversion E; subst; unfold RCTX; lia.
       - right. split; [reflexivity|]. intros lo' hi' [E|[]]; inversion E; subst; unfold RCTX; lia. }
     clear MUc WMc MRX.
-    (* [comment removed for export] *)
     st1. st1. st1. change (bv_ltu (Z_to_bv 64 4096) (wz 4096)) with false. cbv iota. st1.
-    (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
       lazymatch goal with Hm : rw_cells usegs mX (bv_unsigned sp + -64) ?csm, Hc : rw_cells usegs mX (bv_unsigned sp + -56) ?csc |- _ =>
         pose proof (rrw_cells_app_join mX _ csm csc Hm ltac:(cbn [cells_size csize Nat.add]; replace (bv_unsigned sp + -64 + Z.of_nat 8) with (bv_unsigned sp + -56) by lia; exact Hc)) as J2;
@@ -254,28 +258,21 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     unfold am_init_st. rewrite I0, SEC0. cbn [Z.eqb]. exact MRI.
   - try (unfold rauxv_list in AVH; rewrite length_map in AVH; cbn [length app] in AVH).
     unfold RAUXV_CELL in AVC.
-    (* [comment removed for export] *)
     st1. carve_frame 64%nat ST. st1. st1. st1. st1. st1. st1.
-    (* [comment removed for export] *)
     st1. st1. st1. st1. st1. st1.
-    (* [comment removed for export] *)
     st1. rewrite sx32_wz by lia. st1. st1.
-    (* [comment removed for export] *)
     st1.
     lazymatch goal with H : rw_cells usegs _ (bv_unsigned sp + -64) (CB 8 ?j :: _) |- _ => set (junk8 := j) in H; clearbody junk8 end.
     destruct INIT as [I0|I1].
-    2:{ (* [comment removed for export] *)
+    2:{
         rewrite I1. change (negb (bv_eqb (wz 1) (Z_to_bv 64 0))) with true. cbv iota.
         st1. st1. st1. change (bv_ltu (Z_to_bv 64 4096) (wz 4096)) with false. cbv iota. st1.
         apply evt_done. unfold ram_entry_post, RCTX, RSSP_GUARD, RMLOCK. do 20 eexists. split; [reflexivity|].
         split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [exact FR|]. split; [exact ST|].
         unfold am_init_st. rewrite I1. cbn [Z.eqb Pos.eqb].
         eapply rmrep_transport_high; [exact MR| exact MUh| exact WM|]. intros l h [E|[]]; inversion E; subst; unfold OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia. }
-    (* [comment removed for export] *)
     rewrite I0. change (negb (bv_eqb (wz 0) (Z_to_bv 64 0))) with false. cbv iota.
-    (* [comment removed for export] *)
     st1. st1. st1. st1. st1. st1. st1. st1. st1.
-    (* [comment removed for export] *)
     skip_iter 0 33 AVL.
     skip_iter 2 40 AVL. skip_iter 4 41 AVL. skip_iter 6 42 AVL. skip_iter 8 43 AVL.
     skip_iter 10 44 AVL. skip_iter 12 45 AVL. skip_iter 14 46 AVL. skip_iter 16 47 AVL.
@@ -283,17 +280,14 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     skip_iter 26 3 AVL. skip_iter 28 4 AVL. skip_iter 30 5 AVL. skip_iter 32 7 AVL.
     skip_iter 34 8 AVL. skip_iter 36 9 AVL. skip_iter 38 11 AVL. skip_iter 40 12 AVL.
     skip_iter 42 13 AVL. skip_iter 44 14 AVL. skip_iter 46 23 AVL.
-    (* [comment removed for export] *)
     st1.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
       pose proof (ru64s_read mX _ _ 48 (wz 25) (wa (_ + 8 * 48)) AVL eq_refl ltac:(lia) eq_refl) as RD end.
     st1. try clear RD.
     st1. change (bv_eqb (wz 25) (Z_to_bv 64 25)) with true. cbv iota.
-    (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
       pose proof (ru64s_read mX _ _ 49 (wz rnd) (wa (_ + 8 * 49)) AVL eq_refl ltac:(lia) eq_refl) as RD end.
     st1. try clear RD. st1. st1. st1.
-    (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
       lazymatch type of FR with rw_cells _ _ _ (?c1 :: ?rest) =>
         destruct (rrw_cells_app_split mX _ [c1] rest FR) as [FRm FRc];
@@ -302,15 +296,12 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
         apply (rw_cells_merge usegs mX _ [] [c1] []) in FRm; cbn [cells_size csize Nat.add cells_bytes cbytes app] in FRm;
         rewrite app_nil_r in FRm; clear FR
       end end.
-    (* [comment removed for export] *)
     st1.
     call rmemcpy_callZ3.
     1:{ exact RND. } 1:{ reflexivity. } 1:{ exact FRm. } 1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ lia. }
     1:{ lazymatch goal with H : mem_inv usegs ?mX |- mem_inv usegs ?mX => exact H end. }
     lazymatch goal with H : rw_cells usegs ?mX (bv_unsigned sp + -64) [CB _ (le8 rr_secret)] |- _ => rename H into DST end.
-    (* [comment removed for export] *)
     st1. st1.
-    (* [comment removed for export] *)
     (* AT_EXECFN follows AT_RANDOM; this kernel lays no CONFIG_RSEQ pair. *)
     skip_iter 50 31 AVL.
     st1.

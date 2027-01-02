@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Ent102DrvTopA3.v, with its module paths and module names changed; 405 of its 495 lines of code are new or changed and 40 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 6 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102 pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4): THE THIRD
    COMPOSED TOP of the A' driver. The second composed top Ent102DrvTopA2.TFIB_T_closed_A_walked2
@@ -27,7 +31,7 @@
                                       PAL PALibA.palib_A, AFREE the shared drv3_afree_A, HRANOUT the driver's
                                       ran_out citation; AMALLOC and HEXV below;
      H_txt_check_reject_clean_starved_A
-                                      a Theorem Labs lane's CrsTopAp.crs_holds_Ap (lib/A/Prog/CrsTopAp.v:500; its files taken BY PATH
+                                      a Theorem Labs lane's CrsTopAp.crs_holds_Ap (lib/A/Prog/CrsTopAp.v:501; its files taken BY PATH
                                       from a working branch) at CTX0 := iface_ctx0: check_reject_clean
                                       and fuzz_alloc_live by walked2's citations, ran_out by the driver's, fuzz_alloc_count
                                       / fail by
@@ -37,7 +41,7 @@
                                       drv3_asmr1_A below (FCm01xm.stack_malloc1_contract_xm kept by xs_placed_cf, as
                                       lib/AU/FCxmCfxB.v:69 does at B'), pj_write drv3_pj_write_A, fuzz_free
                                       drv3_fuzz_free_A and fuzz_free_null drv3_fuzz_free_null_A below;
-     H_txt_pj_free_A                  a Theorem Labs lane's S6PjFreeTop.pj_free_holds (lib/A/Prog/S6PjFreeTop.v:162; S6PjFree*.v
+     H_txt_pj_free_A                  a Theorem Labs lane's S6PjFreeTop.pj_free_holds (lib/A/Prog/S6PjFreeTop.v:163; S6PjFree*.v
                                       taken BY PATH from a working branch) at
                                       ARx := iface_ARx: LAWS YGcallcf.AR_laws_x_xs, TL PALibA.palib_A, VISF drv3_pjf_visf_A
                                       below (YGcfFsVis.ARx_frame_hull_vis_cf_ok through the first conjunct), the image
@@ -86,7 +90,7 @@
    drv3_fuzz_malloc_A is a Theorem Labs lane's FuzzMalloc.fuzz_malloc_holds (lib/A/Prog/FuzzMalloc.v, taken BY PATH from
    a working branch, the kit's batch text with the outcome conjunct): PAL PALibA.palib_A,
    pal_pst_ok FuzzAllocAccInst102.acc_pal_pst_ok_A, AMALLOC the shared drv3_amalloc_A, APOISON drv3_apoison_A.
-   drv3_parse_value_A (pj_parse_holds_A's TPV) is VrdTop.vrd_parse_value_holds (lib/A/VrdTop.v:1356) at
+   drv3_parse_value_A (pj_parse_holds_A's TPV) is VrdTop.vrd_parse_value_holds (lib/A/VrdTop.v:1363) at
    CTX0 := iface_ctx0, depth 0: its Section top names the three allocator rows in their keep forms, so AREAL_cf is the
    row drv3_arealloc_A and AMALLOC / AFREE the shared keep rows, each as it is (the realloc text is VrdTop's
    own citation of FuzzReallocAp). VrdTop.v and its closure (lib/A/Vrd*.v, the callee walks lib/A/Prog/S4_Ps*.v,
@@ -228,7 +232,7 @@ exact (YGcallMxmn.astack_malloc_realizes_xm_conj (fx := fx) AB1v.tfibsegs TA (YG
 Qed.
 
 (* the image's shadow bytes are mapped (S7a_put's and PRW_put_string's HIMGSH) at iface_ARx: a Theorem Labs lane's
-   AImgShadowVisCf.tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:33) through the first conjunct, at CfImg_A's bounds
+   AImgShadowVisCf.tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:35) through the first conjunct, at CfImg_A's bounds
    (YImgTop's IMG_LO / IMG_TOP by conversion), as Cno102A_TopA.v cn_imgsh_A does at ARcf *)
 Lemma drv3_imgsh_A : forall rc : YM05.RunCeil,
   PRW_HShadow.ARx_img_shadow_vis (@YC4aP.pa_segs rc Listing_prog.A_prog_listing (PAr rc)) (ARi rc).
@@ -254,7 +258,7 @@ match type of H with YGcallMxmn.astrlen_realizes_xrom _ _ _ _ _ ?p =>
   [exact H | apply Z.eqb_eq; vm_compute; reflexivity] end.
 Qed.
 
-(* write_value_holds' HJT (lib/A/Prog/PRW_write_value.v:1229-1241): the seven table words of the tag switch, one
+(* write_value_holds' HJT (lib/A/Prog/PRW_write_value.v:1264-1276): the seven table words of the tag switch, one
    closed boolean each, by the B' twin's route (lib/B/Prog/WriteValueB_Wit.v wvw_jt_b / wvw_jt_all / wvw_hjt, its
    image-free checkers wvw_vm_b / wvw_ro_byte_b and their soundness lemmas cited), at PI_prog_A / TfibB *)
 Section jt. Context {rc : YM05.RunCeil}.
@@ -514,7 +518,7 @@ all: first
 Qed.
 
 (* pjw_holds_lc's HPUT, indent_holds' HPUT, put_string_holds' PUT and write_value_holds' PUT: a Theorem Labs lane's
-   S7a_put.put_holds (lib/A/Prog/S7a_put.v:3061; S7a_put.v, S7a_put_wit.v taken BY PATH from
+   S7a_put.put_holds (lib/A/Prog/S7a_put.v:3154; S7a_put.v, S7a_put_wit.v taken BY PATH from
    a working branch) at ARx := iface_ARx, CTX0 := iface_ctx0: LAWS YGcallcf.AR_laws_x_xs,
    TL PALibA.palib_A, the image facts S7a_put_wit.s7p_*, AMC Cno102A_TopA.cn_memcpy_A_inst (PRowCpy's A' row),
    HIMGSH drv3_imgsh_A, HFRSH drv3_pjf_visf_A; HREAL drv3_fuzz_realloc_A *)
@@ -534,7 +538,7 @@ all: first
   | exact S7a_put_wit.s7p_pab_A | exact (conj (Z.le_refl _) (Z.le_refl _)) ].
 Qed.
 
-(* write_value_holds' INDENT: a Theorem Labs lane's S7a_indent.indent_holds (lib/A/Prog/S7a_indent.v:2101; S7a_indent.v,
+(* write_value_holds' INDENT: a Theorem Labs lane's S7a_indent.indent_holds (lib/A/Prog/S7a_indent.v:2155; S7a_indent.v,
    S7a_indent_wit.v taken BY PATH from a working branch), its HPUT drv3_put_A, the
    image facts S7a_indent_wit.s7w_ent_A / s7w_hlit_A / s7w_pstro_A *)
 Lemma drv3_indent_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
@@ -548,7 +552,7 @@ exact (S7a_indent.indent_holds (fx := fx) (rc := rc) (ci := CfImgA.CfImg_A) (cp 
   (S7a_indent_wit.s7w_hlit_A (ARi rc) _ LAWSx) S7a_indent_wit.s7w_pstro_A).
 Qed.
 
-(* write_value_holds' PUTSTR: a Theorem Labs lane's PRW_put_string.put_string_holds (lib/A/Prog/PRW_put_string.v:131;
+(* write_value_holds' PUTSTR: a Theorem Labs lane's PRW_put_string.put_string_holds (lib/A/Prog/PRW_put_string.v:136;
    PRW_put_string.v, _a.v, _l.v, _t.v taken BY PATH from a working branch, the rest of
    its closure already on this line from there) at ARx := iface_ARx, CTX0 := iface_ctx0: the image facts
    PRW_S7bWit.s7bw_* / PRW_S7bLitWit.s7bl_ps_hlit*, errno_low PALibA.palib_errno_A, the frame laws OWNLOW / SMX / ASFX /
@@ -721,10 +725,6 @@ Proof.
 intros sp brk mbase rnd inp en_p Hsp Hbrk Hmb Hfit Hinp Hlau _.
 exact (TFIB_T_room_all_A_walked3 sp brk mbase rnd inp Hsp Hbrk Hmb Hfit Hinp Hlau (fun _ _ _ _ _ => I)).
 Qed.
-
-(* inside the Section: the remaining hypotheses by name, and the allowed axioms *)
-Print Assumptions TFIB_T_room_all_A_walked3.
-Print Assumptions TFIB_T_closed_A_walked3.
 End walked3.
 
 Set Printing Implicit.

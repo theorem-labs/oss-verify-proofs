@@ -42,6 +42,8 @@
    0x10007fff8000, 2 ^ 44 (DERIVED: SHADOW_OFF and the shadow span); 4096, 2 ^ 32, 2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64, 255,
    65535 (LENGTH / DERIVED: address-space and value bounds). No ADDRESS: entry, GOT word and shadow cell are
    B_prog_sigma / B_prog_val terms. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -67,6 +69,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition EXH_PC : Z := B_prog_sigma AS_ex_hex4.
 Definition EXH_GOT : Z := B_prog_val (A_OBJ 0).
 Definition EXH_CELL : Z := B_prog_val (A_OBJ 12).

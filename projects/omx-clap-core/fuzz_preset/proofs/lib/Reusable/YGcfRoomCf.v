@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfRoomCf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfRoomCf.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30: the cf room (the room half of the abudget restatement, Main's decisions of record
    2026-10-30, room choice (a), and the kit form of the allowance, Main 05:0xZ from a Theorem Labs lane's measurement). The
    definitions it reads are YG0ncf.v's (eager_cf, abudget_cf, ALedger_cf) and YGcfAbudget.v's (CF_HEAD); the hull term
@@ -105,7 +106,7 @@ Proof. pose proof room_cf_margin. lia. Qed.
 (* The drain cut's pending allowance (AbudgetRestate, for a Theorem Labs lane's drain relation ARcfR). At a cut of the recycle walk
    the pending items have left the queues but are still quarantined, so quar_n exceeds queued_n by their bytes; a Theorem Labs lane's
    DRq_cf (YGcfInstDrainR.v) bounds them by 2 ^ 31 (its conjuncts unq_cf S <= items_n its and items_n its <= 2 ^ 31,
-   the latter from QB_cf's first conjunct). qloose_cut is qloose (YG01.v:340) with that allowance added to its third
+   the latter from QB_cf's first conjunct). qloose_cut is qloose (YG01.v:341) with that allowance added to its third
    conjunct. Each pending byte is at most one more byte of sec_live_bytes, which eager_cf and abudget_kit_cf each count
    once: ROOM_CF_CUT_EXTRA = 2 ^ 31 + 2 ^ 31. The live hulls grow by at most one eighth of it, to
    (SEC_LIVE_MAX + CUT_PEND_MAX) / 8 + 8192 * kPtrArrayEntriesPerCommit = 3,087,007,744 (live_hulls_cut_val), which is
@@ -545,7 +546,7 @@ Qed.
 (*    outgrow the canonical residue: that case needs ifs_room_w over the canonical  *)
 (*    allowance (an AGif4 / kit item, not this file's).                             *)
 
-(* The CfInstSec premise without the double count (room_gen_cf's shape, YGcfInstSec.v:530-532): eager by eager_cf,
+(* The CfInstSec premise without the double count (room_gen_cf's shape, YGcfInstSec.v:531-533): eager by eager_cf,
    the allowance by abudget_kit_cf, each once, from live state alone, at any head R <= CF_HEAD. *)
 Lemma room_live_canon_cf : forall U segs ly S md A R,
 Wf_cf U S -> qloose S -> cf_hull_ok S -> ALedger_cf segs ly S md -> A <= abudget_kit_cf S -> R <= CF_HEAD ->
@@ -566,7 +567,7 @@ assert (D : (m + 4 * 4096) / 8 <= 134217728) by (change 134217728 with (10737418
 unfold CF_HEAD. change (2 ^ 33) with 8589934592. change (2 ^ 19) with 524288. lia.
 Qed.
 
-(* YGcfNilInit's band premise (cls1_band_expose_cf's, YGcfNilInit.v:62, and ARcf_nil_init's ROOM, :92) from the same
+(* YGcfNilInit's band premise (cls1_band_expose_cf's, YGcfNilInit.v:63, and ARcf_nil_init's ROOM, :93) from the same
    room: at init the room holds (room_rec_cf_init), the band is 469,766,144 bytes <= CF_HEAD, and the allowance is at
    most abudget_kit_cf init_state. *)
 Lemma room_init_band_cf : forall segs ly md A,

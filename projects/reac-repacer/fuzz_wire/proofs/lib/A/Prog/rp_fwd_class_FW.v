@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/B/Prog/is_tagged_reac_F.v, with its module paths, module names and numbers changed; 151 of its 178 lines of code are new or changed and 165 lines of the source are left out. *)
 (* Modified by Theorem Labs: the footprint walk of reac-repacer/fuzz_wire's rp_fwd_class in image A, against the frozen lib/A/Prog/rp_fwd_class_F_c.v rp_fwd_class_contract_F. It is proofs/libreac/fuzz_decode/lib/A/Prog/reac_frame_is_reac_F.v (decode's released guarded, non-writing leaf walk: StepF's step, one rng fact per access, the shadow byte test of each byte load closed from addressable; its is_reac_shadow_byte_rng is fwd_shadow_byte_rng here) with the branch structure and the model closing of this unit's plain walk lib/Prog/rp_fwd_class.v (its zc / bfacts / fin tactics and its tail16 split, carried to the footprint run). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* rp_fwd_class of fuzz_wire.asan (entry 0x80ec4, 0x11c bytes): `addi sp, sp, -0x10`, `sd ra, 8(sp)`, `li a3, 18`,
    `bltu a1, a3` to the exit 0x80f40 (a0 = 0); past it the shadow base through the GOT word 0x987e8 and the cell
    0xa0778, then the byte loads f[12] (0x80ef4), f[13] (0x80f14), f[0] (0x80f34, only when a2 <> 0: `beqz a2` at
@@ -21,6 +23,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A Require Import Img0 AsanCells
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require Import AsanKA AsanKAProof rp_fwd_class_F_c.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YM05.
 Open Scope Z_scope.
 
 (* The shadow byte of a + i, 0 <= i < n, lies in the shadow range of the buffer [a, a + n)
@@ -87,6 +90,8 @@ Local Ltac shck SK k x tu :=
   | rewrite sxb_eq0, (proj2 (Z.eqb_neq (bv_signed k) 0) ltac:(lia)); cbn [negb]; step; step;
     rewrite land7; tu; rewrite (lts_low (x mod 8) k MB), (proj2 (Z.ltb_lt _ _) C); cbn [negb] ].
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem rp_fwd_class_holds_F : rp_fwd_class_contract_F.
 Proof.
   unfold rp_fwd_class_contract_F, RP_FWD_CLASS, RP_FWD_CLASS_FRAME, RP_FWD_CLASS_SPAN.

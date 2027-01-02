@@ -1,4 +1,5 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Lib/DecodeCallocKit.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib to lib/B: this is the image-B copy of a lib/Lib file) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* libreac/fuzz_decode: the image-independent half of lib/A/DecodeCalloc.v, lib/A/DecodeCallocRt.v and
    lib/A/DecodeCallocTbl.v, moved verbatim (owner ruling r-decbox 01:47Z).  The three source headers follow; the image
    tables they describe stay in lib/A/DecodeCalloc{,Rt,Tbl}.v (image A) and lib/B/DecodeCalloc{,Rt,Tbl}.v (image B).
@@ -36,7 +37,7 @@
    lib/A/DecodeTFIB.v's [decodesegs0] / [decodesegsB0], and the Allocate contract the walk consumes is a Theorem Labs lane's
    M1 (lib/Reusable/YGAlloc.v, the by-path copy of AllocG.v) at this image's Allocate pc, allocator instance and
    out-of-memory byte, with the call site's a2 = 8, a4 = 1 and a5 = 0.  The call
-   rule is instantiated at this unit's own walk layer: YCbq.v:349 ajournal and YCbq.v:823 acall_kept, with the
+   rule is instantiated at this unit's own walk layer: YCbq.v:349 ajournal and YCbq.v:1177 acall_kept, with the
    meter YC5d.v:17-20 ameter_ops left as the parameter [MT] that cgif's own rule carries (cgif instantiates it at
    ameter_triv, YCbp.v:17).
 
@@ -69,7 +70,7 @@
    HOW THE WALK DISCHARGES REFUSAL.  As cgif discharges malloc's (A/AD1n.v:24-34 tfib_malloc_site): the room
    premises 0 <= n < MALLOC_MAX and blocks_bytes S + n <= LIVE_MAX at n = nm * sz = 3 * a3 * a2 feed
    YG0d.v:526-527 ml_malloc_ns (fst r = PNull -> ns = false), whose ns is forced true by the granted flag of
-   YG0d.v:184 amreal_SRr04 (YG0d.v:173 last_flag_true, :175 atok_apath_flag); a kernel answer of 0 ends the path
+   YG0d.v:184 amreal_SRr04 (YG0d.v:180 last_flag_true, :175 atok_apath_flag); a kernel answer of 0 ends the path
    as a refusal, not as a NULL return.  [decode_acalloc04_A] is that in call-rule form, with 4096 <= res. *)
 (* The header of lib/A/DecodeCallocRt.v: *)
 (* libreac/fuzz_decode: the runtime-entry contracts the calloc walk consumes, at the addresses measured in this
@@ -398,7 +399,7 @@ End s.
 (* ============================================================================================================
    The facts the image settles.  [img_cell segs a n v]: the image's own bytes at [a, a + n) are v, little-endian
    ([mbyte] of the empty memory is [seg_rom], the loaded segment's byte).  Each is decided by [vm_compute] against the
-   image module, through YCbq.v:2452 val_mem_of_rdword.  The four cells are the static ones the contracts and the
+   image module, through YCbq.v:2853 val_mem_of_rdword.  The four cells are the static ones the contracts and the
    walk read through: the GOT slot UnwindFast loads PageSizeCached's address from (premise [got_ps] of
    [unwind_specP]), the GOT slot and the variable asan_calloc loads the fill's target from (the pc of
    [zero_fill_specP]), and the GOT slot the interceptor loads common_flags_dont_use's address from (the byte at

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_infl_a_type.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 195 of its 248 lines of code are new or changed and 147 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +20,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Zg_infl_a_typeA Zg_infl_defsA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -125,7 +128,7 @@ Proof.
   apply (id : _ -> hide _) in POW. apply (id : _ -> hide _) in POB.
   clear RH HCORE HMF HWF HWB Rin Pfl PL HR1 HM EN RBy HREGS Pisr Pgz PHW MFB.
 
-  destruct q1 as [y1 y5 x6 x7 y10 y11 y12 x13 x14 y15 x16 y17 y19 x20 x22 y23 x25 y26 x28 y29 x30 x31 F fc].   (* [B14] by the 1.4 field order *)
+  destruct q1 as [y1 y5 x6 x7 y10 y11 y12 x13 x14 y15 x16 y17 y19 x20 x22 y23 x25 y26 x28 y29 x30 x31 F fc].   (* by the 1.4 field order *)
   unfold hhome in HH. cbn [h1 h5 h6 h7 h10 h11 h12 h13 h14 h15 h16 h17 h19 h20 h26 h25 h23 h22 h28 h29 h30 h31] in *.
   destruct HH as (E1 & E15 & E5 & E17 & E23). subst y1 y15 y5 y17 y23 y19 y11 y10.
   assert (HJ' : ILOOPk RT X (mkW s c r1) Σ PC_TYPEDO_J (mkSH (wz (ix_Fr X)) (wz (ir_bits r1)) x6 x7 (wz (il_As (ix_L X) + 12)) (wz (Z.shiftr (il_As (ix_L X) + 12) 3 + SHB)) y12 x13 x14
@@ -146,7 +149,7 @@ Proof.
   zhide. unfold PC_TYPEDO_J.
 
   (* lb, beq, andi, slli, srli, li 1, sw, blt. 1.3.1 had one more instruction
-     (0x9e91c, GONE in               ) between `li 1` and the `sw`, so one step fewer here. *)
+     (0x9e91c, gone in 1.4) between `li 1` and the `sw`, so one step fewer here. *)
   zs. zs. if_true. zs. zs. zs. rewrite land1_mod, type_bits by lia. rewrite <- Ev, <- Et. zs.
   pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs. clear XOS XSEP.
   zs. br_cases K1; rewrite ?signed_wz in K1 by lia.

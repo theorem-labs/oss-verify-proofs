@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumE.v, with its module paths and module names changed; 2503 of its 2694 lines of code are new or changed and 1724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, pin 1be0f53d, unstripped twin bff8519b): sub-lane S8aP7a of piece 7
    (ev_item_step) of the walk of ex_value (A' 0x832a4), in the srealizes / SRr form, against the cut interface of
    lib/A/Prog/S8aItems.v (S8aP7). Hand: a Theorem Labs lane's S8aP7a.
@@ -82,7 +84,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 Lemma WS : ev_ws_loop_spec_FIX (fx := fx) (L := A_prog_listing) (PA := PA) B ARx SK.
 Proof. exact (S8aWs.ev_ws_loop B ARx SK LAWS). Qed.
 (* HSH is DERIVED (a Theorem Labs lane 10:43Z): ev_hshadow_law is AR_laws_x's field alx_hshadow at hl := cf_head (journal
-   83da015952be, YCbqG.v:164); S8aItems.v ev_hshadow_of_laws *)
+   83da015952be, YCbqG.v:165); S8aItems.v ev_hshadow_of_laws *)
 Lemma HSH : ev_hshadow_law (L := A_prog_listing) (PA := PA) B ARx.
 Proof. exact (ev_hshadow_of_laws B ARx LAWS). Qed.
 (* STAND-IN: a Theorem Labs lane, the image binding of PrhImg: alloc.c's statics (prh_pst) are image bytes (true at prh_img_A: PRH_Img.v,
@@ -124,7 +126,7 @@ Hypothesis BLKAM8 : forall ly S Hp W mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> YGcallMx.amem_range8 p (req_size n).
 
 (* ======== p7a TRANSPORT KIT ========
-   ev_mid (S8aIface.v:169) across what piece 7's segment 2 does between its cuts:
+   ev_mid (S8aIface.v:190) across what piece 7's segment 2 does between its cuts:
    - p7a_mid_frame: a stretch at one allocator state whose changed bytes Wr lie in [S1 - 2 ESTACK, S1 + 152) or in
      the written cells of `struct ex`. It is lane FRAME's ev_mid_frame (S8aItemsWalk.v, :304-436)
      with two changes: the stack part of Wr is widened from [S1, S1 + 152) to [S1 - 2 ESTACK, S1 + 152) (the strcmp
@@ -2440,7 +2442,7 @@ apply (pa_entry_st_ok_full (fx := fxc) (PI := PA)).
     rewrite (zcanon_id (nn * 8)) by (unfold M64; lia). rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
 
-(* ---- the strcmp call's premises (after S8aNumE.v :383-498, eve_* and evE_rom, restated) ---- *)
+(* ---- the strcmp call's premises (after S8aNumE.v :385-500, eve_* and evE_rom, restated) ---- *)
 Lemma p7a_garr8_aview : forall (H : word -> bool) m p l j, garr8 SEGS (mrestrict H m) p l -> (j < length l)%nat ->
   aview SEGS H m (p + Z.of_nat j) = Some (nth j l 0).
 Proof.

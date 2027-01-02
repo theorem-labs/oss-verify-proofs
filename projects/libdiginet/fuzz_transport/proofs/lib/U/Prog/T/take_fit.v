@@ -12,6 +12,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memcpy
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem TContract TSessC.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import take_tail take_turn.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 Ltac solve_load ::= first [ tk_solve_load_world | wk_solve_load_world | solve_load_base | solve_load_image ].
@@ -57,6 +58,8 @@ Local Abbreviation NOTFIT := (tku_notfit sp gp tp F fc m0 lo bp blp hdp allow JL
   rs0 rs1 rs2 rs3 rs4 rs5 rs6 rs7 rs8 rs9 rs10 rs11 rra
   HAL BP0 BP1 BP2 BP3 BL0 BL1 BL2 BL3 BH0 BH1 BH2 BH3 S1 S2 S3 LO WO Rsp Hlo SPm HA4 HA8 Ew Ew0 Ew1).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* 0x17a90 .. 0x17af4: the command fits the counters and the pacing (:360-361), so the memcpy of :365 and
    diginet_body_check of :366 run (taken parked in the frame slot 32, s7 / s10 shuffled through s1); then either
    the update of :368-371 or the keep of :372-376. diginet_body_check gets the stack from sp - 304, which lies

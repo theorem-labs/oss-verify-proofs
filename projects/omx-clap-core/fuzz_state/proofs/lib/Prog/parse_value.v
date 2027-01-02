@@ -16,9 +16,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require PvDisp PvItems PvLit PvStr PvNumB literal_c strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
 
 Lemma disp_shape : forall ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m q text len p d tb v lo ms,
   pv_disp_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m q text len p d tb v lo ms ->

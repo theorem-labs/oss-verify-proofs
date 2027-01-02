@@ -13,6 +13,7 @@
    FSH_Fn_reader and the other lib/B FSW files); the image-agnostic FSupoison, FSupoisonU, FSH_YC20, FSH_Gen stay lib/A's.
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The walk kit for fs's ASan program part over fs.asan-ubsan (image tfibsegs): the image facts the donor engine (YCbq.v
    aj_run / SRr_run_AJ) asks for, the entry symbolic state of a function with a stack frame, the frame transfers below
    alloc_ceiling, register and frame reads of the symbolic state, the state after one program call, and the run / return
@@ -186,7 +187,7 @@ Qed.
    state: the GOT word B/YB1w.v tfib_D_GOT_asan_shadow_memory_dynamic_address (0x9fc10) holds
    B/YB1w.v tfib_D_asan_shadow_memory_dynamic_address (0xa8438), which holds SHADOW_OFF. fss0T is fss0 with the two
    cells as regions and the shadow base as the extra atom 32 (the donor's shape, cgif A/ACeg.v:134-137 got_region /
-   bcell_region, A/ACes.v:38-41 ss_rd / rd_extra); both cells come from AR (AR_const_law, Reusable/YG0d.v:460-466) at
+   bcell_region, A/ACes.v:38-41 ss_rd / rd_extra); both cells come from AR (AR_const_law, Reusable/YG0d.v:469-475) at
    B's own cells, so the two cell equations of B are premises (the donor's TfibLib gives them: tl_got_shadow /
    tl_shadow_cell; fs's A/ACeg.v cannot be imported here, A/ACej.v does not compile). ---- *)
 Definition fs_got_region : YP09.region :=

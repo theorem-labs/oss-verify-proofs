@@ -1,0 +1,115 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_py_check", "ossv_py_paths", "ossv_py_test")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_test(
+    name = "test_lean",
+    test = "tools/budgetwit/lean/test_lean.py",
+    files = [
+        "tools/budgetwit/__init__.py",
+        "tools/budgetwit/carriers.py",
+        "tools/budgetwit/lean/TypeCheck.lean.in",
+        "tools/budgetwit/lean/__main__.py",
+        "tools/budgetwit/lean/about_check.py",
+        "tools/budgetwit/lean/emitter.py",
+        "tools/budgetwit/lean/test_lean.py",
+        "tools/budgetwit/lean/units.py",
+        "tools/budgetwit/rocqparse.py",
+        "tools/budgetwit/units.py",
+    ],
+    modules = [
+        "tools/budgetwit/__init__.py",
+        "tools/budgetwit/carriers.py",
+        "tools/budgetwit/lean/about_check.py",
+        "tools/budgetwit/lean/emitter.py",
+        "tools/budgetwit/lean/test_lean.py",
+        "tools/budgetwit/lean/units.py",
+        "tools/budgetwit/rocqparse.py",
+        "tools/budgetwit/units.py",
+    ],
+    programs = [
+        "tools/budgetwit/lean/__main__.py",
+    ],
+    folders = [],
+    exports = [
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["."],
+    options = ["-o", "python_functions=ossv_never_a_name", "-o", "python_classes=ossv_never_a_name", "-n", "4", "--dist", "loadscope"],
+)
+
+ossv_py_check(
+    name = "check",
+    tests = [
+        ":test_lean",
+    ],
+    paths = [
+        "//buck2/python/checker_tests:py.paths",
+        "//buck2/python/proofgen:py.paths",
+        "//buck2/python/root_tests:py.paths",
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:exports-projects",
+        "//buck2/python:paths-buck2.gen",
+        "//buck2/python:paths-buck2.platforms",
+        "//buck2/python:paths-buck2.rules.rocq",
+        "//buck2/python:paths-buck2.toolchains.rocq",
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+        "//dev/licence:py.paths",
+        "//tests/zlib:py.paths",
+        "//tests/zlib_controls:py.paths",
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+        "//tools/oft/tests:py.paths",
+        "//workflow_steps/tests:py.paths",
+    ],
+    roots = [
+        "tools/budgetwit/lean",
+    ],
+    walked = [
+        ".",
+        "tools",
+        "tools/budgetwit",
+        "tools/budgetwit/carriers",
+        "tools/budgetwit/carriers/PROFILES",
+        "tools/budgetwit/carriers/substitute",
+        "tools/budgetwit/rocqparse",
+        "tools/budgetwit/rocqparse/QID",
+        "tools/budgetwit/rocqparse/REF_RE",
+        "tools/budgetwit/rocqparse/TOKEN_AFTER",
+        "tools/budgetwit/rocqparse/TOKEN_BEFORE",
+        "tools/budgetwit/rocqparse/_top_level_split",
+        "tools/budgetwit/rocqparse/blank_text",
+        "tools/budgetwit/rocqparse/header_blocks",
+        "tools/budgetwit/rocqparse/parse_file",
+        "tools/budgetwit/units",
+        "tools/budgetwit/units/Statement",
+        "tools/budgetwit/units/Unit",
+    ],
+)

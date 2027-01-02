@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** U/Prog/HeadCheck/KeyCut.v's [val_stmt] from Cut.v's [near_stmt]: the walk 0x14554 -> 0x144f4 / 0x146fc of the
     UBSan LLVMFuzzerTestOneInput (fuzz_headamp.c:94-107 and :140-141). The &ent[v] checks (traps 0x14558 / 0x1455c
     not taken: v < 32 and pp + OFF_ENT + 104 v is below the stack), the type dispatch, pod_bool / pod_int / pod_float
@@ -14,7 +16,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Accessors Nearest Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.HeadCheck Require Import Facts KeyFacts.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import SlotInv LLVMFuzzerTestOneInput_c.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog.HeadCheck Require Import Cut KeyCut.
 Import ListNotations.

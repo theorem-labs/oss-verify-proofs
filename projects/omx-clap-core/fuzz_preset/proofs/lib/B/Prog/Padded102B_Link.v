@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 479 of its 545 lines of code are new or changed and 448 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B_S1.v, with its module names changed; 21 of its 68 lines of code are new or changed and 498 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): THE LINK of the walk of padded (B' 0x830a8,
    148 bytes, 37 instructions). It composes the six segments by citation and states the walk's theorem:
      S1 Padded102B_S1.v pd_s1 (entry seat, prologue, the raw malloc wrapper by aj_malloc_x_m_keep, the step to PD_TEST),
@@ -17,7 +19,7 @@
    beyond the text. The wrapper's call trace through the caller's chain comes from the text's own prh_univ_closure and
    prh_ctx by the closure's fifth clause (lib/A/PRH_Witness.v c5_padded_trace_B, Padded102B_S1.v).
    THE OPEN PREMISES, every one a named Section hypothesis or the image record, with its owner or its home file:
-     AMALLOC     amalloc_realizes_cf_keep (the raw malloc wrapper's text YG0dcf.v:335 amalloc_realizes_cf with the
+     AMALLOC     amalloc_realizes_cf_keep (the raw malloc wrapper's text YG0dcf.v:338 amalloc_realizes_cf with the
                  memnorm keep at the leaf's end)                             lib/Reusable/YGcfMallocComposeKeep.v
      AI_cpy      aintrin_realizes_xm .. OCpy at __asan_memcpy               (runtime row)
      AI_set      aintrin_realizes_xm .. OSet at __asan_memset               (runtime row)

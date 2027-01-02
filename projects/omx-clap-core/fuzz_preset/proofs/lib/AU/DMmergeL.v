@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMmergeL.v (Quarantine::Drain walk set; file sha256 15bdb0d91019) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 15 image addresses moved by code-verified function pairs (15 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 1 code pcs the tool read as sizes, by the internal file funcpair.py), and 10 pcs named in comments; 1 hand maps (the internal file resolve-drain.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMmergeL.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (26 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need; one
+   command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1 slice H1 of a Theorem Labs lane's walk lanes, brief
    a Theorem Labs lane's internal working note, not in this delivery; interface DMwalkIF.v, FROZEN):
    QuarantineCache::MergeBatches (0x34640, fuzz_reply's asan-ubsan image B) against the shared model's
@@ -40,6 +44,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 1. The model: merge_batches_cf at any fuel, then MB (exact fuel, DMwalkIF.MB).                                   *)
 Definition mergeb (c n : batch) : batch := mkBatch (b_self c) (b_items c ++ b_items n).
@@ -117,7 +123,7 @@ induction f as [|f IH]; intros l s; [cbn; rewrite app_nil_r; tauto|].
 destruct l as [|c [|n t]]; [cbn; tauto | cbn; tauto|].
 rewrite mbcf_fst_cons2, mbcf_snd_cons2. destruct (can_merge c n).
 - rewrite in_app_iff in *. pose proof (IH (mergeb c n :: t) s) as H. rewrite in_app_iff in H.
-  cbn [map In] in *. unfold mergeb, emptyb in *. cbn [b_self] in *. tauto.
+  cbn [map In] in *. unfold mergeb, emptyb in *. cbn [b_self] in *. clear - H; tauto.
 - pose proof (IH (n :: t) s) as H. rewrite in_app_iff in *. cbn [map In] in *. tauto.
 Qed.
 Lemma mbcf_length : forall f l,
@@ -239,7 +245,7 @@ Lemma ent_b : forall b, In b L0 ->
   (addrb ly b + kBatchBytes <= spr - 16 \/ spr + 32 <= addrb ly b).
 Proof. intros b Hb. exact (mb_bfacts _ _ _ _ _ _ HP b Hb). Qed.
 
-(* the atoms' facts: a value in range, aligned (DMdeq.v:358's AF) *)
+(* the atoms' facts: a value in range, aligned (DMdeq.v:359's AF) *)
 Lemma ent_AF : forall (E : env) k0 Xv lo hi al, ew E k0 = w64 Xv -> 0 <= Xv < 2 ^ 64 -> lo <= Xv <= hi ->
   Xv mod 2 ^ al = 0 -> 0 <= al <= 64 -> afact_ok E k0 (mkAF lo hi al).
 Proof.
@@ -1038,7 +1044,7 @@ destruct (addrb ly nx + 24 + 8 * Z.of_nat j + 8 =? addrb ly nx + 24 + 8 * zl (b_
     - rewrite Ek in Hk'. injection Hk' as <-. exact VW.
     - apply (vm_keepP (DMseg_mbc.WIN (addrb ly cur + 24 + 8 * (zl (b_items cur) + Z.of_nat j))) memC memN _ 8 (iw k') MQ);
         [| rewrite ZC; unfold kBatchBytes in *; numconst; lia | rewrite ZC; unfold kBatchBytes in *; numconst; lia |].
-      + intros i0 Hi0 Hw. unfold DMseg_mbc.WIN in Hw. cbn in Hi0. lia.
+      + intros i0 Hi0 Hw. unfold DMseg_mbc.WIN in Hw. cbn in Hi0. clear - Hij Hi0 Hw; lia.
       + apply CPd; [lia | exact Hk']. }
   apply (PRES_keep _ memC memN HdW PRc MQ). intros a Ha Hh. unfold DMseg_mbc.WIN in Ha.
   apply (vm_pres memN _ 8 (iw k) a VW); [cbn; lia | numconst; lia].
@@ -1410,7 +1416,7 @@ assert (EXT : zl ex <> 0 -> exists bl, In bl ex /\ la ly ex = addrb ly bl).
 { intros Hz. apply la_in. intros E. rewrite E in Hz. apply Hz. reflexivity. }
 assert (EXl : 0 <= la ly ex < ASAN_CEIL /\ la ly ex mod 8192 = 0).
 { destruct (Z.eq_dec (zl ex) 0) as [Hz|Hz].
-  - destruct ex as [|e0 ex0]; [cbn; numconst; lia|]. unfold zl in Hz. cbn [length] in Hz. lia.
+  - destruct ex as [|e0 ex0]; [cbn; numconst; (clear - CR; lia)|]. unfold zl in Hz. cbn [length] in Hz. lia.
   - destruct (EXT Hz) as (bl & Hbl & E). destruct (HE bl Hbl) as [Ibl _].
     destruct (g_self W ly regs0 mem0 iw L0 HP bl Ibl) as (E1 & E2 & E3 & _). rewrite E. split; [numconst; lia | exact E3]. }
 destruct EXl as (EXl1 & EXl2).
@@ -1469,7 +1475,7 @@ assert (AW : forall b a, In b ((done ++ cur :: nx :: t) ++ ex) -> b_self b <> b_
   pose proof (g_apart W ly regs0 mem0 iw L0 HP b cur Ib Icur N1) as A1.
   pose proof (g_apart W ly regs0 mem0 iw L0 HP b nx Ib Inx N2) as A2.
   assert (A3 : zl ex = 0 \/ la ly ex + 8 <= addrb ly b \/ addrb ly b + 8192 <= la ly ex).
-  { destruct (Z.eq_dec (zl ex) 0) as [Hz|Hz]; [left; exact Hz|right]. specialize (N3 Hz). lia. }
+  { destruct (Z.eq_dec (zl ex) 0) as [Hz|Hz]; [left; exact Hz|right]. specialize (N3 Hz). clear - EXl2 N3 B3; lia. }
   unfold WALL, DMseg_mbh.WIN, CWw, DMseg_mbt.WIN, DMseg_mbt.WINF, DMseg_mbt.WINA in HW. rewrite Usp4 in HW.
   clear - HW GC B1 B2 B4 A1 A2 A3 Lcn. unfold zl, kBatchBytes in *. numconst. lia. }
 assert (InT : forall b, In b t -> In b ((done ++ cur :: nx :: t) ++ ex))
@@ -1479,7 +1485,8 @@ assert (DD : forall b, In b done -> b_self b <> b_self cur /\ b_self b <> b_self
   - apply (DS done (cur :: nx :: t ++ ex)); [rewrite <- app_assoc; reflexivity | exact Hb | left; reflexivity].
   - apply (DS done (cur :: nx :: t ++ ex)); [rewrite <- app_assoc; reflexivity | exact Hb | right; left; reflexivity].
   - intros Hz. destruct (EXT Hz) as (bl & Hbl & E). rewrite E. unfold addrb. intros X.
-    apply (DS done (cur :: nx :: t ++ ex) b bl); [rewrite <- app_assoc; reflexivity | exact Hb | right; right; apply in_or_app; right; exact Hbl | lia]. }
+    apply (DS done (cur :: nx :: t ++ ex) b bl); [rewrite <- app_assoc; reflexivity | exact Hb | right; right; apply
+    in_or_app; right; exact Hbl | (clear - X; lia)]. }
 assert (DT : forall b, In b t -> b_self b <> b_self cur /\ b_self b <> b_self nx /\ (zl ex <> 0 -> addrb ly b <> la ly ex)).
 { intros b Hb. split; [|split].
   - intros X. apply (DS (done ++ [cur]) (nx :: t ++ ex) cur b); [rewrite <- !app_assoc; reflexivity | apply in_or_app; right; left; reflexivity | right; apply in_or_app; left; exact Hb | symmetry; exact X].
@@ -1651,7 +1658,7 @@ destruct (fa ly t 0 =? 0) eqn:Ent.
   split; [exact U1|].
   split.
   { intros r Hr. rewrite (USX r Hr).
-    rewrite (RS4 r) by (unfold SREGSX in Hr; unfold DMseg_mbc.SREGS; cbn [In] in Hr |- *; tauto).
+    rewrite (RS4 r) by (unfold SREGSX in Hr; unfold DMseg_mbc.SREGS; cbn [In] in Hr |- *; (clear - Hr; tauto)).
     rewrite (QS r) by (unfold SREGSX in Hr; unfold DMseg_mbh.SREGS; cbn [In] in Hr |- *; tauto). exact (RS r Hr). }
   split; [exact F5|]. split; [exact P5|].
   split; [exact W160|]. split; [exact W168|]. split; [exact W176|].
@@ -1682,7 +1689,7 @@ destruct (fa ly t 0 =? 0) eqn:Ent.
     split.
     { intros r Hr.
       rewrite (US r) by (unfold SREGSX in Hr; unfold DMseg_mbt.SREGS; cbn [In] in Hr |- *; tauto).
-      rewrite (RS4 r) by (unfold SREGSX in Hr; unfold DMseg_mbc.SREGS; cbn [In] in Hr |- *; tauto).
+      rewrite (RS4 r) by (unfold SREGSX in Hr; unfold DMseg_mbc.SREGS; cbn [In] in Hr |- *; (clear - Hr; tauto)).
       rewrite (QS r) by (unfold SREGSX in Hr; unfold DMseg_mbh.SREGS; cbn [In] in Hr |- *; tauto). exact (RS r Hr). }
     split; [exact U10|].
     split. { rewrite U11, Usp4. unfold w64. f_equal. lia. }
@@ -1727,4 +1734,3 @@ Theorem mb_ok {fx : YK11.FPState} {rc : YM05.RunCeil} : forall W ly regs0 mem0 m
 Proof.
 intros W ly regs0 mem0 md0 mat0 iw L0 HP. exact (l_main W ly regs0 mem0 md0 iw L0 HP mat0).
 Qed.
-Print Assumptions mb_ok.

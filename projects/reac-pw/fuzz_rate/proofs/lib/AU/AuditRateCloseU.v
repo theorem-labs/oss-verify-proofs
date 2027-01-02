@@ -28,29 +28,22 @@
    (one top per file: each walks the whole closure, and the three in this one file took 2741 s); names role_* ->
    rate_*, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the nine Print Assumptions sentences are taken out, so this file shows types
+   only. *)
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require AgreeRate.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require YD2o YRateAllocClose.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A Require RateAsanTop RateClose.
 Local Open Scope Z_scope.
 Check (AgreeRate.plain_slot_ag : RateAsanTop.PLAIN_SLOT_AG).
-Print Assumptions AgreeRate.plain_slot_ag.
 About YD2o.ASAN_UBSAN_T_closed.
 About YD2o.rate_asan_ubsan_agrees_closed.
 About YD2o.rate_asan_ubsan_halts_closed.
 Check YRateAllocClose.rate_amalloc_closed_U.
-Print Assumptions YRateAllocClose.rate_amalloc_closed_U.
 Check YRateAllocClose.rate_afree_closed_U.
-Print Assumptions YRateAllocClose.rate_afree_closed_U.
 Check YRateAllocClose.rate_aicpy_closed_U.
-Print Assumptions YRateAllocClose.rate_aicpy_closed_U.
 About RateAsanTop.asan_ubsan_agrees_of_asan_side.
-Print Assumptions RateAsanTop.asan_ubsan_agrees_of_asan_side.
 About RateAsanTop.asan_ubsan_halts_of_asan_side.
-Print Assumptions RateAsanTop.asan_ubsan_halts_of_asan_side.
 About RateClose.ASAN_UBSAN_T_of_parts.
-Print Assumptions RateClose.ASAN_UBSAN_T_of_parts.
 About RateClose.rate_asan_ubsan_agrees_of_parts.
-Print Assumptions RateClose.rate_asan_ubsan_agrees_of_parts.
 About RateClose.rate_asan_ubsan_halts_of_parts.
-Print Assumptions RateClose.rate_asan_ubsan_halts_of_parts.

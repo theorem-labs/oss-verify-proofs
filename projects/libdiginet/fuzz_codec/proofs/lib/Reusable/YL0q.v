@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the channel-reader premise of fdchan; the section variables its proofs use; addresses relocated). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -41,7 +43,7 @@ Hypothesis HCO : cannot_open_hyp.
    434-437, because [State.read_cstr_aux] now tests [access_okb a 1] at every byte
    (75d69e00:FileSim.v:378-397).  Every call below is to the argv[1] string, so the bound is
    proved once here.  The strings are TOP-anchored now, so it comes from [YP08.z_argv_fits]
-   against [SP_HI] (0x800000000000 = 2^47, YP08.v:311), not from the old sp-relative form. *)
+   against [SP_HI] (0x800000000000 = 2^47, YP08.v:307), not from the old sp-relative form. *)
 Lemma argv1_bound :
 0 <= z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1
 /\ z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1 + Z.of_nat (length path) + 1 <= 2 ^ 47 - 9.
@@ -262,7 +264,7 @@ assert (Hlenf : length (firstn 4096 path) = 4096%nat) by (rewrite length_firstn;
 apply (read_cstr_toolong_of_rdn src0segs mem _ (firstn 4096 path) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 path). apply in_app_iff. left. exact Hin.
 + (* [read_cstr_toolong_of_rdn]'s own TASK_SIZE premise, the [<= 4096] form
-     (YK0p.v:338-342); [argv1_cstr_bound] is the [+ length path] form and
+     (YK0p.v); [argv1_cstr_bound] is the [+ length path] form and
      [4096 <= length path] here, so it is the weaker of the two. *)
 pose proof argv1_cstr_bound as HB. lia.
 + pose proof (rdn_firstn src0segs mem (length (path ++ [NUL])) _ (path ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Theorem Labs, 2026-10-28 (PresetStr, a Theorem Labs lane): the strcmp and strlen interceptor contracts of the
    SECOND allocator instance, the text of record for AsanAPI_cf's strcmp and strlen fields. rule 24: no function
    is proved in this file; nothing is proved here at all.
@@ -39,7 +40,7 @@
      own proof (fuzz_grant's symbolic walk) tracks each read, so it never needs rom_view. Our proof is a PORT of
      fuzz_state's kit composition (FSstrcmp.v), whose normalisation MemNorm.evt_normalize_cj needs ro_agree of the
      whole store (lib/MemNorm.v:861-862): the kit's mem_inv forbids stored bytes at read-only addresses
-     (lib/K5/Lib/Mem.v:107, :128-131) while data loads read the store first (Mem.v:57). ARcf has no read-only value
+     (lib/K5/Lib/Mem.v:107, :128-131) while data loads read the store first (mrd there). ARcf has no read-only value
      clause, so it cannot supply that. The per-call rom_view is what the donor's astrcmp_realizesU, our
      astrlen_realizes_cf and a Theorem Labs lane's astrcmp_realizes_x all take, so the two contracts here are uniform with
      each other and with their consumer.

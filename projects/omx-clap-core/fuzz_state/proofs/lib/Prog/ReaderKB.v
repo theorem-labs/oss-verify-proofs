@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (auxv_pre's CONFIG_RSEQ flag witness and its auxv type table). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -539,7 +541,7 @@ Lemma rk_stk_norm : forall m lo hi, (forall a, lo <= a < hi -> find_segment rseg
 Proof.
   intros m lo hi NF (H1 & H2 & H). split; [exact H1|]. split; [exact H2|]. intros a Ha.
   assert (E : MemNorm.normalize rsegs m (wa a) = m (wa a)).
-  { unfold MemNorm.normalize. cbv beta. unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.ro_addr.
+  { unfold MemNorm.normalize. cbv beta. unfold OSSVerify.Common.Lib.Mem.ro_addr.
     rewrite wa_unsigned by lia. rewrite (NF a Ha). reflexivity. }
   destruct (H a Ha) as [W (b0 & Hb)]. unfold wview in *. unfold mrd in *. rewrite E. split; [exact W | exists b0; exact Hb].
 Qed.

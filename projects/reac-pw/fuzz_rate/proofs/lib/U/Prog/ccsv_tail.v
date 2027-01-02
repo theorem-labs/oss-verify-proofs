@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (** The tail of check_csv in the UBSan image (0x14994 .. 0x14a14), after the loop: want's first |L| bytes hold
     csv_bytes L with L = csv_list mask, t6 = |L|.
       0x14994 `bne s1,t6` (len = |L|: not taken); `beqz a1`:
@@ -11,7 +13,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac Bytes ZBridge Image.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require Import RateCfg RateCsv.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import bcmp_c ccsv_lemmas.
 Import ListNotations.

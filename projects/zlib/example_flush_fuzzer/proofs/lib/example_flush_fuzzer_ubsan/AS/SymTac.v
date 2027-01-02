@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.AS Require Import
-  ExitSim PropExec CatExec CatSim SeqExec StreamExec MmapSim WallSim StreamSim
-  DrainSim StoreOk Footprint SymExec StepTac ShapeAlg.
+  ExitSim PropExec CatExec CatSim SeqExec MmapSim WallSim StreamSim
+  DrainSim StoreOk SymExec StepTac ShapeAlg.
 Unset Lia Cache.
 Import ListNotations.
 Open Scope bv_scope.

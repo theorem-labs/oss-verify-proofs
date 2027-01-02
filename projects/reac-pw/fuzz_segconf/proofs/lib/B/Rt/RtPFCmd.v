@@ -15,14 +15,14 @@
      say that RtPFPf's parser and renderer are printf_facts_c's on every piece. Since 2026-10-29 it has the shape of
      FF_fm (this image's copy, lib/B/FMsnprintfFmI.v), the family the
      GXA route is proved for: the format is a nonempty literal of the image below the GOT word CMD_GOTW (GXA reads it
-     as image data, lib/CJ/RL/GXA/G_vfprintf_snf.v:216), and each string argument has its slack word and 8 bytes past
+     as image data, lib/CJ/RL/GXA/G_vfprintf_snf.v:218), and each string argument has its slack word and 8 bytes past
      its NUL in application memory (cmd_args_slack / cmd_args_amem,
      local copies of the route's pf_args_slack and
      pf_args_amem).
    - asnprintf_sh: our snprintf text cmd_asnprintf_realizes at FR_cmd, with the window CMD_SNP_K, the image range
      0x10000 .. 0x602000 for dest_off_globals, and the read-only list CMD_SNP_CR, whose body is CMD_CR's: every
      read-only byte of the image (its two non-writable segments), as the route's seam asks (ro_covered, the
-     seam, this unit's copy FMgxaSeam.v:356). cmd_asnprintf_realizes is the shared sh_asnprintf_realizes (the U = [] form, RtPFShared.v)
+     seam, this unit's copy FMgxaSeam.v:357). cmd_asnprintf_realizes is the shared sh_asnprintf_realizes (the U = [] form, RtPFShared.v)
      with one premise changed: consts_view over cr becomes RtDefs.rt_rom_view, the UNOWNED read-only bytes (a call
      site carries no AR for the runtime-owned ones; a proof gets those from AR, RtPFCv.v).
    - sh_asprintf_realizes(U): the sprintf text in the same shape, with no size (the ASan wrapper reaches musl's
@@ -47,6 +47,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the header gives this image's numbers where it gave fuzz_command.asan-ubsan's: the range 0x10000 .. 0x602000 for dest_off_globals (CMD_IMG_HI is kImgEnd of B/YG0f.v), the snprintf trampoline 0x43af0, the GOT word 0xa3e98 that musl vfprintf loads at 0x97408 and __stack_chk_guard 0x5ff838; CMD_SPRINTF_PC is 0 here, so the sprintf window chain is marked as fuzz_command's. The comment on the read-only list gives this image's read-only PT_LOADs, [0x10000, 0x31000) and [0x31000, 0xa1000) (the (base, size) pairs of CMD_SNP_CR), in place of fuzz_command.asan-ubsan's; RtPFDog.v, which this unit does not carry, is named as fuzz_command's. Its references to FMsnprintfFmI.v, FMsnprintfCr.v and FMgxaSeam.v now say that they cite this unit's copies of those files, the lib/B copies of this image, no longer call FF_fm, fm_cr or the seam fuzz_manifest's, name FF_fm and fm_cr, where they gave line numbers, and point at the seam's ro_covered premise there, where they gave another line; its references to lib/Prog/printf_facts_c.v, GXA's G_vfprintf_snf.v and GXA's VfprintfCall.v point at the printf pieces through pf_text, at the format-bound premise of vfprintf_snf_a_stmt and at the frm0 premise, where they named other lines; the comment on cmd_asnprintf_realizes no longer says how its other lines compare with the shared text's or calls that text fuzz_manifest's; the head comment names RtPFShared.v, RtPFPf.v, RtPFupoison.v and RtPFSx.v, where it gave them as copies of fuzz_manifest files, three of which fuzz_manifest does not have at main, no longer gives fuzz_command's call-site measurement and names lib/Prog/printf_facts_c.v as this unit's; it, the headings of the constants and of the two contracts and the comment on FR_cmd_intro no longer call the contracts, the constants and printf_facts_c's parse and text fuzz_command's. The 2026-10 line above on the copy from lib/A/Rt/RtPFCmd.v describes fuzz_command's lib/B/Rt/RtPFCmd.v, made for fuzz_command.asan-ubsan; this file's entry PCs, stack-guard cells, image hull and read-only segments are those of fuzz_segconf.asan-ubsan. The Modified by line above the made from line that names omx-clap-core/fuzz_preset's lib/Reusable/YGcallSnp.v is that file's own line, carried with it, and describes it. The comment on CMD_SNP_K and CMD_SP_K calls them the windows of the two contracts and gives 8,160 as the snprintf entry's route and 10,304 as fuzz_command's sprintf route, where it called them the windows at two entries, which this image, with no sprintf entry, does not have; the comment on cmd_args_slack and cmd_args_amem names pf_args_slack and pf_args_amem as this image's, of lib/B/FMgxaSeamDef.v and lib/B/RT_pf_sh.v, where it called them fuzz_manifest's, which at main has neither. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -195,7 +196,7 @@ Qed.
 (* Every read-only byte of the image the proofs run on: the non-writable segments of its loaded image (tfibsegs,
    lib/B/YB1v.v = images.AsanUbsan's loaded_segments: the R-- and R-X PT_LOADs of fuzz_segconf.asan-ubsan c3796c0b
    rounded out to whole pages, [0x10000, 0x31000) and [0x31000, 0xa1000); lib/B/Rt/RtPFCv.v cmd_cr_segs pins it by
-   computation), the list the GXA route's seam asks of a contract (ro_covered, this unit's copy FMgxaSeam.v:356;
+   computation), the list the GXA route's seam asks of a contract (ro_covered, this unit's copy FMgxaSeam.v:357;
    fm_cr, this image's copy FMsnprintfCr.v, is the same expression). The lists of the two contracts, CMD_SNP_CR and CMD_SP_CR, have
    the same literal body (each is CMD_CR by reflexivity), so a call site's premise unfolds to the two ranges; before
    2026-10-29 they were the word lists each chain named. *)

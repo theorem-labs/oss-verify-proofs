@@ -1,23 +1,37 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/UnpW/I7Z/S_It0.v, SHA-256
+   a0b66d04a46c17bf24f3ce6f77b1f2bf48667df37ae61654cfb54daeba1fc157; stated over the image's own segments in place of
+   one run's; loads ITableAddrs.v for the tables' addresses; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require Import ZIface InflateState Inftrees ModelRel InftreesCoverage ItableModel ItCovIface ItCovMain.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import ZStep ZTac.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import ISpecs.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees.
+Require
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ItCovMathAnd3More.
+Import ItCovMathAnd3More.ModelRel.
+Require
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateFastAnd2More.
+Import InflateFastAnd2More.InftreesCoverage.
+Import ItCovMathAnd3More.ItableModel.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ItCovIface.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ItCovMain.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZStepAnd3More.
+Import ZStepAnd3More.ZStep.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZTac.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IDefs
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ITableAddrs.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ISpecs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Definition lensA (lf : Z -> Z) : arr := arr_init N_LENS lf.
 Definition tblA (cf : Z -> Z) : arr := arr_init N_CODES cf.
@@ -26,7 +40,6 @@ Definition workA (wf : Z -> Z) : arr := arr_init N_WORK wf.
 Section Model.
   Variables (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z).
 
-  (* [comment removed for export] *)
   Definition cntK (k : Z) : arr := itm_count_k (lensA lf) lens_ofs k.
   Definition cntA : arr := itm_count (lensA lf) lens_ofs codes.
   Definition mxA : Z := itm_max cntA.
@@ -38,12 +51,8 @@ Section Model.
     inflate_table ty (lensA lf) lens_ofs codes (tblA cf) nx bits (workA wf).
 End Model.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
 Record itc (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z)
-           (p pb sp ret FR zc : Z) : Prop := ITC {   (* [comment removed for export] *)
+           (p pb sp ret FR zc : Z) : Prop := ITC {
   C_lf    : forall i, 0 <= i < N_LENS -> 0 <= lf i < 65536;
   C_cf    : forall i, 0 <= i < N_CODES -> 0 <= cf i < two32;
   C_wf    : forall i, 0 <= i < N_WORK -> 0 <= wf i < 65536;
@@ -63,14 +72,13 @@ Record itc (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z
   C_p0    : 0 < p;
   C_pceil : p + STATE_SIZE <= zc;
   C_sp    : zc + FR <= sp;
-  C_zrom  : DEXT_ADDR + 64 <= zc;   (* [comment removed for export] *)
+  C_zrom  : DEXT_ADDR + 64 <= zc;
   C_sp2   : sp <= 140737488355328;
   C_spal  : sp mod 16 = 0;
   C_prom  : p + STATE_SIZE <= ROM_LO_ALL \/ DEXT_ADDR + 64 <= p;
   C_ret   : Z.land ret (-2) = ret;
   C_ret2  : 0 <= ret < two64 }.
 
-(* [comment removed for export] *)
 Ltac open_itc C :=
   destruct C as [Hlf Hcf Hwf Hofs Hofs2 Hcodes Hcodes2 Hlens15 HtyC HtyD Hbits Hbits2 Hnx Hroom
                  Hpb Hpal Hp0 Hpceil Hsp Hzrom Hsp2 Hspal Hprom Hret Hret2];
@@ -78,10 +86,6 @@ Ltac open_itc C :=
     Hlf, Hcf, Hwf, Hofs2, Hcodes2, Hroom, Hpb, Hpceil, Hsp, Hzrom, Hprom;
   lazymatch type of Hpb with ?P => change (ZSEP P) in Hpb end;
   lazymatch type of Hprom with ?P => change (ZSEP P) in Hprom end.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Section Safe.
   Variables (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z) (p pb sp ret FR zc : Z).
@@ -107,14 +111,9 @@ Section Safe.
   Qed.
 End Safe.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
 Lemma wrap16_small : forall z, 0 <= z < 65536 -> wrap16 z = z.
 Proof. intros z Hz. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia. apply Z.mod_small. exact Hz. Qed.
 
-(* [comment removed for export] *)
 Lemma cntK_le : forall lf lens_ofs k i, 0 <= k -> k < 65536 -> 0 <= arr_get (cntK lf lens_ofs k) i <= k.
 Proof.
   intros lf lens_ofs k i Hk Hk2. unfold cntK.
@@ -134,7 +133,6 @@ Proof. intros. unfold cntK. apply itm_count_k_len. Qed.
 Lemma cntA_eq : forall lf lens_ofs codes, cntA lf lens_ofs codes = cntK lf lens_ofs codes.
 Proof. intros. unfold cntA, cntK. apply itm_count_eq. Qed.
 
-(* [comment removed for export] *)
 Lemma cntK_step : forall lf lens_ofs k, 0 <= k -> k < 65535 ->
   cntK lf lens_ofs (k + 1) = arr_set (cntK lf lens_ofs k) (lf (lens_ofs + k)) (arr_get (cntK lf lens_ofs k) (lf (lens_ofs + k)) + 1).
 Proof.
@@ -144,7 +142,6 @@ Proof.
   rewrite wrap16_small by lia. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma mx_range : forall c, 0 <= itm_max c <= 15.
 Proof. intros c. rewrite itm_max_rec. pose proof (find_max_rec_spec c 16 15 ltac:(lia) ltac:(cbn; lia)) as (A & _). exact A. Qed.
 
@@ -193,10 +190,6 @@ Proof.
   destruct B as [B | B]; [exact B|]. exfalso. apply B. apply Hz. lia.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Fixpoint lzk (c : arr) (k : nat) : Z :=
   match k with O => 1 | S k' => 2 * lzk c k' - arr_get c (Z.of_nat k) end.
 Definition LZ (c : arr) (k : Z) : Z := lzk c (Z.to_nat k).
@@ -247,7 +240,6 @@ Proof.
   destruct (Z.ltb_spec (LZ c k) 0); [reflexivity | lia].
 Qed.
 
-(* [comment removed for export] *)
 Lemma LZ_bound : forall c k N, 0 <= N -> (forall j, 0 <= arr_get c j <= N) -> 0 <= k <= 15 ->
   - 65536 * N <= LZ c k <= 32768.
 Proof.
@@ -263,8 +255,6 @@ Proof.
   pose proof (Z.pow_pos_nonneg 2 (Z.of_nat n) ltac:(lia) ltac:(lia)). nia.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Lemma zext32_x2 : forall c, 0 <= c < 2147483648 ->
   Z.shiftr ((Z.shiftl c 32) mod 18446744073709551616) 31 = 2 * c.
 Proof.
@@ -272,28 +262,18 @@ Proof.
   rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; lia).
   change (2 ^ 32) with (2 * 2 ^ 31). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma zext32_id : forall c, 0 <= c < 4294967296 ->
   Z.shiftr ((Z.shiftl c 32) mod 18446744073709551616) 32 = c.
 Proof.
   intros c Hc. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
   rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; lia). apply Z.div_mul. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma zext32_x4 : forall c, 0 <= c < 1073741824 ->
   Z.shiftr ((Z.shiftl c 32) mod 18446744073709551616) 30 = 4 * c.
 Proof.
   intros c Hc. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
   rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; lia).
   change (2 ^ 32) with (4 * 2 ^ 30). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
-Qed.
-
-(* [comment removed for export] *)
-Lemma zext16_id : forall c, 0 <= c < 65536 ->
-  Z.shiftr ((Z.shiftl c 48) mod 18446744073709551616) 48 = c.
-Proof.
-  intros c Hc. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
-  rewrite Z.mod_small by (change (2 ^ 48) with 281474976710656; lia). apply Z.div_mul. lia.
 Qed.
 
 Lemma LZ_0 : forall c, LZ c 0 = 1.
@@ -306,7 +286,6 @@ Proof.
   intros c k Hk. replace k with (k - 1 + 1) at 1 by lia. rewrite LZ_S by lia. f_equal. f_equal. lia.
 Qed.
 
-(* [comment removed for export] *)
 Fixpoint osk (c : arr) (n : nat) : Z :=
   match n with O => 0 | S n' => osk c n' + arr_get c (Z.of_nat n) end.
 Definition OZ (c : arr) (k : Z) : Z := osk c (Z.to_nat (k - 1)).
@@ -349,7 +328,6 @@ Proof.
   intros k Hk. change 15 with (1 + Z.of_nat 14). apply G; lia.
 Qed.
 
-(* [comment removed for export] *)
 Lemma sort_ok_at : forall lens lens_ofs codes offs work WN i,
   it_sort_ok lens lens_ofs codes offs WN = true -> 0 <= i < codes ->
   arr_get lens (lens_ofs + i) <> 0 ->
@@ -360,7 +338,6 @@ Proof.
   exact (proj2 (itm_sort_ok_k_inv lens lens_ofs offs work WN i ltac:(lia) H1) Hnz).
 Qed.
 
-(* [comment removed for export] *)
 Lemma sort_k_skip : forall lens lens_ofs i offs work, 0 <= i -> arr_get lens (lens_ofs + i) = 0 ->
   itm_sort_k lens lens_ofs (i + 1) offs work = itm_sort_k lens lens_ofs i offs work.
 Proof.
@@ -379,7 +356,6 @@ Proof.
   destruct (Z.eqb_spec (arr_get lens (lens_ofs + i)) 0); [lia|]. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma sort_k_work_range : forall lens lens_ofs k offs work n,
   (forall i, 0 <= i < n -> 0 <= arr_get work i < 65536) ->
   forall i, 0 <= i < n -> 0 <= arr_get (snd (itm_sort_k lens lens_ofs k offs work)) i < 65536.
@@ -401,9 +377,7 @@ Lemma offsA_len : forall lf lens_ofs codes, arr_len (offsA lf lens_ofs codes) = 
 Proof. intros. unfold offsA. rewrite itm_offs_eq. apply itm_offs_k_len. Qed.
 Lemma workA_len : forall wf, arr_len (workA wf) = 288.
 Proof. intros. unfold workA. apply arr_len_init. Qed.
-(* [comment removed for export] *)
 
-(* [comment removed for export] *)
 Fixpoint allr (f : Z -> Z) (lo hi : Z) (n : nat) : bool :=
   match n with O => true | S n' => (lo <=? f (Z.of_nat n')) && (f (Z.of_nat n') <? hi) && allr f lo hi n' end.
 Lemma allr_spec : forall f lo hi n, allr f lo hi n = true -> forall j, 0 <= j < Z.of_nat n -> lo <= f j < hi.
@@ -422,9 +396,6 @@ Proof. apply (allr_spec (arr_get dbase_a) 0 65536 32). vm_compute. reflexivity. 
 Lemma dext_range : forall j, 0 <= j < 32 -> 0 <= arr_get dext_a j < 65536.
 Proof. apply (allr_spec (arr_get dext_a) 0 65536 32). vm_compute. reflexivity. Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section Trip.
   Variables (x : ItCtx) (st : ItSt).
   Definition tr_hb : Z := t_len st - t_drop st.
@@ -477,12 +448,10 @@ End Trip.
 
 Ltac split_all := repeat match goal with |- _ /\ _ => split end.
 
-(* [comment removed for export] *)
 Definition BOX (P : Prop) : Prop := P.
 Ltac box H := lazymatch type of H with ?P => change (BOX P) in H end.
 Ltac unbox H := unfold BOX in H.
 
-(* [comment removed for export] *)
 Definition tr_hd (st : ItSt) : Z := Z.shiftr (t_huff st) (t_drop st).
 Definition fill_body (here incr hd next : Z) (ft : Z * arr) : bool * (Z * arr) :=
   let '(fill, tbl) := ft in
@@ -508,7 +477,6 @@ Lemma shl32_1 : forall k, 0 <= k <= 15 -> shl32 1 k = 2 ^ k.
 Proof. intros k Hk. exact (itm_used_pow2 k Hk). Qed.
 Lemma wrap32_small : forall z, 0 <= z < 4294967296 -> wrap32 z = z.
 Proof. intros z Hz. unfold wrap32. change 4294967295 with (Z.ones 32). rewrite Z.land_ones by lia. apply Z.mod_small. lia. Qed.
-(* [comment removed for export] *)
 
 Lemma land_le_l : forall a b, 0 <= a -> 0 <= b -> Z.land a b <= a.
 Proof.
@@ -533,7 +501,6 @@ Qed.
 Lemma wrap16_mod : forall z, wrap16 z = z mod 65536.
 Proof. intros z. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia. reflexivity. Qed.
 
-(* [comment removed for export] *)
 Lemma swrap16_cases : forall c, 0 <= c < 65536 ->
   (c < 32768 /\ bv_swrap 16 c = c) \/ (32768 <= c /\ bv_swrap 16 c = c - 65536).
 Proof.
@@ -542,7 +509,6 @@ Proof.
   - left. rewrite Z.mod_small by lia. lia.
   - right. replace (c + 32768) with ((c - 32768) + 1 * 65536) by lia. rewrite Z_mod_plus_full. rewrite Z.mod_small by lia. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma negshift48_mod : forall n, -32769 <= n <= -1 ->
   (n * 281474976710656) mod 18446744073709551616 = (n + 65536) * 281474976710656.
 Proof.
@@ -550,7 +516,6 @@ Proof.
   rewrite Z_mod_plus_full. apply Z.mod_small. lia.
 Qed.
 
-(* [comment removed for export] *)
 Definition incr_body (huff : Z) (incr : Z) : bool * Z :=
   if negb (Z.land huff incr =? 0) then (true, Z.shiftr incr 1) else (false, incr).
 Lemma it_incr_back_eq : forall huff len, it_incr_back huff len = loopZ 32 (incr_body huff) (shl32 1 (len - 1)).
@@ -577,7 +542,6 @@ Proof.
       specialize (IH (Z.shiftr c 1) ltac:(lia)). lia.
 Qed.
 
-(* [comment removed for export] *)
 Definition curr_body (count : arr) (drop max : Z) (cl : Z * Z) : bool * (Z * Z) :=
   let '(curr, lft) := cl in
   if wrap32 (curr + drop) <? max then
@@ -678,7 +642,6 @@ Proof.
   pose proof (wrap16_range (arr_get (t_count st) (t_len st) - 1)) as W. change (2 ^ 16) with 65536 in W. unfold tr_c. lia_std.
 Qed.
 
-(* [comment removed for export] *)
 Lemma trip_ok_facts : forall x WN LN TN st, it_trip_ok x WN LN TN st = true ->
   0 <= t_sym st < WN /\ 1 <= t_len st <= 15 /\ 0 <= t_drop st <= t_len st /\
   t_len st - t_drop st <= t_curr st <= 15 /\ 0 <= t_huff st < 65536 /\ 0 <= t_next st /\
@@ -721,9 +684,6 @@ Proof.
       end; lia.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section Res.
   Variables (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z).
   Let cnt := cntA lf lens_ofs codes.
@@ -751,10 +711,6 @@ Section Res.
   Qed.
 End Res.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
 Ltac destr_conj H :=
   lazymatch type of H with
   | _ /\ _ => let H1 := fresh "F" in destruct H as [H1 H]; destr_conj H1; destr_conj H
@@ -771,10 +727,8 @@ Ltac zkeys := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 k
                    ORDER_ADDR LENFIX_ADDR DISTFIX_ADDR LBASE_ADDR LEXT_ADDR DBASE_ADDR DEXT_ADDR JTAB_ADDR MOD31_ADDR
                    FRA ROM_LO_ALL] in *.
 
-(* [comment removed for export] *)
 Ltac zregv := cbv [zget_l kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 kA6 kA7
                   kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6];
              cbn [alookup Pos.eqb]; rewrite ?zget_zupd; cbv [zget_l]; cbn [alookup Pos.eqb];
              zrefold_getl; zbase.
 Ltac zreg := zregv; first [ reflexivity | assumption | lia ].
-Ltac hyp := lazymatch goal with |- ?G => match goal with Hh : G |- _ => exact Hh end end.

@@ -1,10 +1,10 @@
-(* reloc-zl14c 77cc702cb4dbe69bd2b475614bb2f350 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
 
 (* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -20,6 +20,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_ifaceA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_t_kitA Z_infl_a_tableA Z_infl_a_lenlens1A Z_infl_a_lenlensA Z_infl_a_codelens1A Z_infl_a_codelens2A Zg_infl_defsA Zg_infl_c_kitA Zg_infl_t_kitA Zg_infl_a_codelens1A Zg_infl_a_codelens2A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -102,7 +103,7 @@ Proof.
   destruct ZS as (p1 & p2 & dt & p3 & resv & ZS). unfold izs_call_cells, izs_priv_cells in ZS.
   cbn [app ii_zcalloc ii_zcfree haII Z_irep.il_As Z_irep.il_NI Z_irep.il_NO imsg_ptr] in ZS.
   pose proof Gl as Gl'. unfold ilens, u16arr in Gl'.
-  pose proof (u16arr_read bsegs m (il_As (ix_L X) + 168) (av16 (is_lens s) 320) 256 (wz (arr_get (is_lens s) 256)) (wa (il_As (ix_L X) + 680)) Gl' (* [B14] lens moved 152 -> 168 at 1.4 B, so lens[256] is st+680 (1.3.1 st+664) *)
+  pose proof (u16arr_read bsegs m (il_As (ix_L X) + 168) (av16 (is_lens s) 320) 256 (wz (arr_get (is_lens s) 256)) (wa (il_As (ix_L X) + 680)) Gl' (* lens moved 152 -> 168 at 1.4 B, so lens[256] is st+680 (1.3.1 st+664) *)
                 (av16_nth (is_lens s) 320 256 ltac:(lia)) ltac:(lia) ltac:(unfold wa; f_equal; lia)) as RD256. clear Gl'.
   zhide. unfold PC_CL_X.
 
@@ -116,7 +117,7 @@ Proof.
   zs. br_cases K.
   -
     replace (arr_get (is_lens s) 256 =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
-    (* [B14] 1.4 hoists the &strm->msg load (ld a0,224(s1)) above the lens[256] branch (0x9f6e0), so the 0xa00a4 path
+    (* 1.4 hoists the &strm->msg load (ld a0,224(s1)) above the lens[256] branch (0x9f6e0), so the 0xa00a4 path
        has 3 steps before its shadow test (1.3.1: 4) *)
     zs. zs. zs. zs. if_true.
     zs. zs. zs.
@@ -130,7 +131,7 @@ Proof.
     ma_close_imem_C RT AF m c.
   - replace (arr_get (is_lens s) 256 =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
 
-    (* [B14] 1.4 loads &lencode (slot 200) before the next shadow test and &lenbits (slot 192) after the lencode store *)
+    (* 1.4 loads &lencode (slot 200) before the next shadow test and &lenbits (slot 192) after the lencode store *)
     zs. zs. zs. zs. zs. zs. if_true. zs.
     pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs.
 
@@ -200,7 +201,7 @@ Proof.
     - cbn. lia.
     - cbn. lia.
     - cbn [it_bits_get is_lens is_codes is_next is_work is_lenbits cl_pre1 iset_lencode iset_next iset_lenbits]. exact SAFE.
-    - (* [B14] the 1.4 B iface's lext obligation (bks-r1 / ksfix-r3 Z_infl_ifaceA): a LENS table of nlen <= 286 lengths, lenbits 9 *)
+    - (* the 1.4 B iface's lext obligation (Z_infl_ifaceA): a LENS table of nlen <= 286 lengths, lenbits 9 *)
       split; [| split]; [intros _; lia | intros E; discriminate E | intros _];
         cbn [it_bits_get is_lenbits cl_pre1 iset_lencode iset_next iset_lenbits]; lia.
     - exact HAT.
@@ -263,7 +264,7 @@ Proof.
     assert (R0 : ret = 0) by (destruct RRET as [R|[R|R]]; rewrite R in K; [exact R| |]; exfalso; revert K; clear; intros K; cbv in K; lia).
     subst ret. cbn [Z.eqb negb]. specialize (RNX eq_refl).
 
-    (* [B14] 1.4 DISTS set-up (0xa03d8..): the &distcode / &next / slot-16 loads move behind the first branch, and
+    (* 1.4 DISTS set-up (0xa03d8..): the &distcode / &next / slot-16 loads move behind the first branch, and
        &distbits (slot 128) is loaded after the distcode store *)
     zs. zs. zs. if_true.
 

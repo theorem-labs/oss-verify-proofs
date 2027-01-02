@@ -1,11 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/ItCovLoop.v, SHA-256
+   3485b398fa9037a9fbec064b467ae6bfa5d5ad78a2ce988a3edb6f9b405e64d7; only the library's path; names of files that are
+   joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItCovBits ItCovPre ItCovMath ItCovStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Prog ZIface
+  InflateState Inftrees ItCovMathAnd3More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Prog ZIface
+  InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ModelRel.
+Import ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ItCovBits
+  ItCovStep.
+Import ItCovBits ItCovMathAnd3More.ItCovPre ItCovMathAnd3More.ItCovMath ItCovStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -82,8 +94,6 @@ Section Loop.
   Proof. intros. apply (pp_last Nn); try canon; assumption. Qed.
   Lemma Lkp_spec : forall p, mC <= kpq p <= Nn /\ (forall k, mC <= k < kpq p -> ppj k < p) /\ (forall k, kpq p <= k < Nn -> p <= ppj k).
   Proof. intros. apply kp_spec; canon. Qed.
-  Lemma Lkp_first : kpq (ppj mC) = mC.
-  Proof. apply kp_first; canon. Qed.
   Lemma Lkp_block : forall p, ppj mC <= p < 2 ^ root -> mC < Nn -> isblk (kpq p) (kpq (p + 1)).
   Proof. intros. apply kp_block; try canon; assumption. Qed.
   Lemma Lkp_of_pp : forall j, mC <= j < Nn -> kpq (ppj j) <= j < kpq (ppj j + 1).
@@ -98,8 +108,6 @@ Section Loop.
   Proof. intros. apply SB_nonneg. Qed.
   Lemma LSB_bound : forall p, ppj mC <= p <= 2 ^ root -> mC < Nn -> SBq p <= (p - ppj mC) * Bq.
   Proof. intros. apply SB_bound; try canon; assumption. Qed.
-  Lemma LD_range : forall a e, isblk a e -> 1 <= Dj e <= 15 - root.
-  Proof. intros. eapply (D_range Nn Lg root); try canon. eassumption. Qed.
   Lemma Ldsub_range : forall a e k, isblk a e -> a <= k < e -> 1 <= Lg k - root <= Dj e.
   Proof. intros. apply (dsub_range Nn Lg root CN CS CRm a e H k H0). Qed.
   Lemma Lsubsz : forall a e count, isblk a e -> (forall l, 1 <= l <= 15 -> arr_get count l = remj a l) ->
@@ -150,11 +158,6 @@ Section Loop.
   Definition newblk (k : Z) : bool := (mC <=? k) && ((k =? mC) || negb (ppj k =? ppj (k - 1))).
   Definition NF (k : Z) : bool := newblk k && it_not_enough ty (us k).
 
-  Lemma dr_eq : forall j, dr j = (if j <? mC then 0 else root).  Proof. reflexivity. Qed.
-  Lemma cu_eq : forall j, cu j = (if j <? mC then root else Dq (ppj j)).  Proof. reflexivity. Qed.
-  Lemma nx_eq : forall j, nx j = (if j <? mC then table else table + 2 ^ root + SBq (ppj j)).  Proof. reflexivity. Qed.
-  Lemma us_eq : forall j, us j = (if j <? mC then 2 ^ root else 2 ^ root + SBq (ppj j) + 2 ^ Dq (ppj j)).  Proof. reflexivity. Qed.
-  Lemma lo_eq : forall j, lo j = (if j <? mC then 4294967295 else brv (Z.to_nat root) (ppj j)).  Proof. reflexivity. Qed.
   Lemma newblk_eq : forall k, newblk k = (mC <=? k) && ((k =? mC) || negb (ppj k =? ppj (k - 1))).  Proof. reflexivity. Qed.
   Lemma NF_eq : forall k, NF k = newblk k && it_not_enough ty (us k).  Proof. reflexivity. Qed.
 
@@ -432,8 +435,6 @@ Section Loop.
     t_tbl st = t /\ t_work st = work /\ t_huff st = 0 /\ t_next st = nx (Nn - 1) /\ t_used st = us (Nn - 1)
     /\ t_drop st = dr (Nn - 1) /\ t_len st = Lg (Nn - 1) /\ t_curr st = cu (Nn - 1).
 
-  Lemma STEP_eq : forall j t, STEP j t = (if (j + 1 <? Nn) && newblk (j + 1) then arr_set (FILL j t) (table + lo (j + 1)) (LINK (j + 1)) else FILL j t).
-  Proof. reflexivity. Qed.
   Lemma UPD_S : forall n j t, UPD (S n) j t = UPD n (j + 1) (STEP j t).
   Proof. reflexivity. Qed.
 

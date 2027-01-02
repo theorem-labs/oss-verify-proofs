@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGif5.v (file sha256 079585b7ae98) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 24 image addresses moved by code-verified function pairs (53 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py; 25 the tool cannot place or places wrongly, read out of image B itself); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* The cgif_file instance of the SECONDARY interface AGif4.AIfaceS: ARX = ARX_cgif (inst = TFIB_INST /\ AR),
    AOX = aowned, rpre = aregime /\ qmeter, mt = malloc, lpost = qtight and AGif1's depot post dpost_cgif.  It is the
    secondary twin of AGif1.iface_cgif.  The fields come from the released secondary route:
@@ -1202,14 +1205,14 @@ intros TS HD1. constructor.
 Qed.
 
 (* The widened interface at cgif's own constants (NMAXW = MALLOC_MAX, NOBW = ImgBaseAGS.NOB, ROOMW = 2 ^ 30, the
-   model's VM_HEAD), the form AGioMB.alloc_sec_w_em takes as IFS (AGioMB.v:67). *)
+   model's VM_HEAD), the form AGioMB.alloc_sec_w_em takes as IFS (AGioMB.v:70). *)
 Theorem ifaceS_cgif_w (B : asyms) (cf : Z) : TfibSyms B -> tfib_depot_spec B ->
 AGif4.AIfaceSw B (fun tr _ => In tr (as_universe B)) malloc (ARX_cgif B) (aowned B) rpre_cgif MALLOC_MAX LIVE_MAX
   qtight (dpost_cgif B) 3 12 MALLOC_MAX ImgBaseAGS.NOB (2 ^ 30).
 Proof. intros TS HD1. exact (AGif4.AIfaceS_w _ _ _ _ _ _ _ _ _ _ _ _ (ifaceS_cgif B cf TS HD1)). Qed.
 End a.
 
-(* AGioMB.alloc_sec_w_em's three premises on the bounds (HNW / HNOB / HROOM, AGioMB.v:64-66: the walk's own cap, the instance's grant-existence bound NOBW
+(* AGioMB.alloc_sec_w_em's three premises on the bounds (HNW / HNOB / HROOM, AGioMB.v:67-69: the walk's own cap, the instance's grant-existence bound NOBW
    and its room ROOMW), at cgif_file's values (NMAXW = MALLOC_MAX, NOBW = ImgBaseAGS.NOB = 2 ^ 29, ROOMW = the
    model's VM_HEAD = 2 ^ 30) and at the shared preset instance's (NMAXW = 2 ^ 28 + 2 ^ 27, the same NOBW and
    ROOMW).  Arithmetic only: no instance's constant appears in a statement of the walk or of the interface. *)

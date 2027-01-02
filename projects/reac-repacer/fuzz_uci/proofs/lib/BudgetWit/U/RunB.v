@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YP0n.v, YP03.v, YP04.v, YN35.v and YN3v.v: their realizes lemmas and tactics that the driver's usage path uses, restated over BudgetWit.Rzb.rzb, for the UBSan build (image U). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's segment list with the vDSO pair and the ROM robustness (sys_rob); as reac-repacer/fuzz_egress's port). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 and 5 other modules in place of removed files with the same code; Reusable.R.Cfg and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 
 (** * The run, branch and exit lemmas of [YP0n], [YP03], [YP04] and [YN35] over [rzb]
 
@@ -63,7 +65,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK0p.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK02 YK15.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.Z Require Import Placement.

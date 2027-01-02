@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 214 of its 271 lines of code are new or changed and 721 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 (* fuzz_preset, slice S6 (BPjGet of a Theorem Labs lane, for WalkS6's image-A pj_get and image B's): the IMAGE-FREE pieces of
    pj_get's member loop, generic over the program listing {L}, its image facts {PA : PAImg L}, the generated image
    record {PI : PrhImg} and the allocator relation ARx with its laws at the harness head (LAWS : AR_laws_x .. cf_head).
@@ -9,7 +10,7 @@
        YGcallMxmn.v aj_strcmp_at_xrom, 3c08bbab8292 at the cut), bundled as pjs_str_pre: for the key k from cstr_ok
        (pjs_k_strcmp_pre) and for a member key in a live harness block (pjs_key_strcmp_pre);
    (2) the strcmp result as list equality (pjs_strcmp_iff);
-   (3) the tree facts: the i-th member's key word, key string and node (pjs_mems_nth, plain lib/Prog/pj_get.v:123
+   (3) the tree facts: the i-th member's key word, key string and node (pjs_mems_nth, plain lib/Prog/pj_get.v:129
        gp_mems_nth restated over pj_memsR), the harness block facts (pjs_lam_blk), and the two prhPj_get_res
        assemblies (pjs_res_found, pjs_res_none).
    Kit: the kit texts as the kit's cut carries them (first fitted at the walk kit
@@ -235,7 +236,7 @@ intros W m x nm k kname Hx Hk. split.
   reflexivity.
 Qed.
 
-(* (3) the i-th member: its key word in keys, its key string, its node in kids (plain lib/Prog/pj_get.v:123
+(* (3) the i-th member: its key word in keys, its key string, its node in kids (plain lib/Prog/pj_get.v:129
    gp_mems_nth, over pj_memsR); the key block and the node's blocks are blocks of the whole *)
 Lemma pjs_mems_nth : forall m lblk (P : Z -> jv -> list (Z * Z) -> Prop) l a ka D i nm u,
   pj_memsR SEGS m lblk P a ka l D -> nth_error l i = Some (nm, u) ->

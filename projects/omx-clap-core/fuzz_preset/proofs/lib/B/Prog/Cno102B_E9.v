@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 643 of its 673 lines of code are new or changed and 322 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): SEGMENT
    CB9 End of the re-walk of check_no_overread (cno, entry B' 0x819f0 = slot 201 of the whole-program listing), from
    CNB_END (offset 788, B' 0x81d04) to the `ret` at 1136 (0x81e60), into the top's interface cnbt_endP. Row R7-7's CB9
@@ -107,6 +109,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the call's return site (Cno102B_F.v's CNB_SSH_RET, DERIVED byte offset 900 inside check_no_overread) ---- *)
 Lemma cnb9_off_ss5r : CNB_OFF + CNB_SSH_RET = 1704.
 Proof. vm_compute. reflexivity. Qed.

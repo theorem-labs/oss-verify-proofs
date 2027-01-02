@@ -5,6 +5,9 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACes.v:193-195, for libreac/fuzz_identity's ASan build (lib/A). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg1.v, with its module paths, module names and numbers changed; 459 of its 550 lines of code are new or changed and 365 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/Y/Prog/SbDecSeg1.v, with its module paths, module names and numbers changed; 1841 of its 1900 lines of code are new or changed and 491 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia gets no hypothesis on goals of one form; other
+   line numbers in 2 comments. *)
 (* lv2_locate_manifest_readings: plain_local's loop at 0x81fc8 (lv2_locate.c:48-51, 139-145), the segment statement
    rd_seg_PL of lib/A/FMW_rd_cuts.v: rd_PL_holds (FMW_rd_top.v's SEG_PL).
    The walk, cut at four pcs, each with its own symbolic state built from Props:
@@ -19,7 +22,7 @@
      C 0x82070 (pl_from_C): has_prefixed's answer: a token -> RD_R (sc_tok), else read_again + 1 -> RD_L (sc_next).
    Memory across a step: pl_win / pl_same (only the callee's stack, the read_again slot and *readings change),
    pl_com_kept / pl_mid_kept / pl_PL_kept; across has_prefixed: pl_mid_hp (its journal, fm_img_facts for the
-   strings). The pure model steps are copies of lib/Prog/readings_scan.v:177-310 (that file imports lib/Lib). *)
+   strings). The pure model steps are copies of lib/Prog/readings_scan.v:189-322 (that file imports lib/Lib). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -44,9 +47,13 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ======== pure list and model helpers (lib/Prog/readings_scan.v:177-310, copied: that file imports lib/Lib, whose
+(* ======== pure list and model helpers (lib/Prog/readings_scan.v:189-322, copied: that file imports lib/Lib, whose
    getr / mkst / seg_rom shadow the core's) ======== *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* clear: without hypotheses *)
+  | |- Zpos _ <= Zpos _ => clear; YM05.lf_lia_div
+  | |- _ => YM05.lf_lia_fast end.
 Lemma pl_firstn_S : forall (l : list Z) k, (k < length l)%nat -> firstn (S k) l = firstn k l ++ [nth k l 0].
 Proof.
   induction l as [|x l IH]; intros [|k] Hk; cbn in *; try lia; [reflexivity|].

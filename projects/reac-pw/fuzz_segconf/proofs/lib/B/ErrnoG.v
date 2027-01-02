@@ -38,6 +38,7 @@
    AFSTACK, so the restated fields name them qualified, as the field they accompany reads them. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/ErrnoG.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -240,7 +241,7 @@ End a.
 (* Callee posts with a frame that does not conclude errno, each with its add-on:                                   *)
 (* - StackDepotPut (DIface.di_depot, DGif0.v:279-297): the post frames the raw memory only (DGif0.v:294-295), outside *)
 (*   the depot's stack window and [dg_dzone], which DImg does not keep apart from errno; one form, [de_depot_t];    *)
-(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:109), and so    *)
+(* - Enqueue / Drain / Recycle / CacheDealloc: acall_post_x's view frame excludes ascratch (DMspec.v:110), and so    *)
 (*   does DIfaceR's raw frame (DIfaceR.v:55); two forms each: the view form (DIface's contract, DGif0.v:302-325 /    *)
 (*   326 and DMiface.v:216-239, plus errno_kept_v) and the raw form (DIfaceR's contract, DIfaceR.v:140-175, plus      *)
 (*   errno_kept).  amreal has no conjunction rule (an IAsk node is an existential over the kernel's answers,         *)

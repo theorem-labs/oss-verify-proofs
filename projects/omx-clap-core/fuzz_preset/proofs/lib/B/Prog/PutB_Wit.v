@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (asan-ubsan #102 pin d663f82d7f48, twin c90d4fa54d43), the walk of put:
    the WITNESSES of the image premises of the walk's premise bundle putb_env
    (lib/B/Prog/PutB_Base.v :162-204), at the B' instance. Proves no function (rule 24 is PutB_Base.v's: put).
@@ -9,11 +12,11 @@
    __asan_memcpy), so the build checks that every statement here is the field's own type. The file ends with the
    Print Assumptions of each lemma.
    INSTANCE (the internal file bprime-pivot.md item 6):
-     PA  := PAImg_prog.PI_prog_B (the B' whole-program listing, lib/B/PAImg_prog.v :404-408),
+     PA  := PAImg_prog.PI_prog_B (the B' whole-program listing, lib/B/PAImg_prog.v :407-411),
      B   := YD2l.TfibB (lib/Reusable/YD2l.v :13-36),
      ARx := ARcfx = fun ly S Hp W mem md => ARcf SEGS B ly S Hp W mem md /\ xs_placed_cf ly S, the B' walks'
-            relation (lib/B/Prog/FuzzFreeB.v :296, OwnB.v :186; YGcallcf.v :214 ARxs, whose laws are
-            YGcallcf.AR_laws_x_xs :242). ARcfx, not ARcf: its laws lemma exists (AR_laws_x_xs), it is the relation
+            relation (lib/B/Prog/FuzzFreeB.v :296, OwnB.v :186; YGcallcf.v :216 ARxs, whose laws are
+            YGcallcf.AR_laws_x_xs :244). ARcfx, not ARcf: its laws lemma exists (AR_laws_x_xs), it is the relation
             the callee texts are proved at (fuzz_free / own / fuzz_realloc B'), and every field below holds at it
             (each ARcf fact is read through the first conjunct).
      cp  := CfParamsPreset.CfParams_preset, RL := PRH_Base.prh_room_live_a8, ci := CfImgB.CfImg_B (lib/AU/CfImgB.v);
@@ -94,7 +97,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}
 #[local] Abbreviation BASE := (@pa_val rc B_prog_listing PA A_TEXT).
 #[local] Abbreviation TB := YD2l.TfibB.
 #[local] Abbreviation CP := CfParamsPreset.CfParams_preset.
-(* the B' walks' allocator relation (FuzzFreeB.v :296; YGcallcf.v :214 ARxs) *)
+(* the B' walks' allocator relation (FuzzFreeB.v :296; YGcallcf.v :216 ARxs) *)
 #[local] Abbreviation ARcfx :=
   (fun ly S Hp (W : world SEGS) mem md => YG0ncf.ARcf (cp := CP) SEGS TB ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S).
 

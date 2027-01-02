@@ -2,12 +2,12 @@
    lib/A/DecodeClose.v, the three small runtime entries the calloc interceptor calls before the allocator.  Each
    lemma has the type of the DecodeClose.v hypothesis it names:
 
-     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:332)
-     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:333)
-     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:334)
+     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:136)
+     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:137)
+     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:138)
 
    Each proof runs the function's own words through the symbolic executor (lib/Reusable/YP0l.v sym_step, by the
-   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:355-411 exit_ok uses them) from a
+   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:363-419 exit_ok uses them) from a
    seed state built from the contract's premises, up to the function's `ret`.  The words are read out of the image
    ([tbl_rt_A], DecodeCallocTbl.v build_ranges over decodesegs0).  The window and frame lemmas are
    lib/A/DecodeCallocWrap.v's (st_ok_window_apresent_high, lit1) and lib/A/DecodeCallocSeed.v's (decode_wx).

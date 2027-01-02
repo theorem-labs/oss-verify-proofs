@@ -1,9 +1,10 @@
-(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* Part of the walks through zlib 1.4's inflate and inflate_table in the build with ASan. *)
                                                   
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -13,10 +14,11 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require I
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_pure3 Z_infl_a_head Zg_infl_defs.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_pure3 Zg_infl_defs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateA_TYPE RefInflateA_HDR RefInflateA_HEAD RefInflateSafeH AdlerModel DeflateLz.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_adler32 Z_infl_a_typeA Z_infl_a_type2A Zg_infl_defsA Zg_infl_a_head1A.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_adler32 Zg_infl_defsA Zg_infl_a_head1A.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -152,7 +154,7 @@ Proof.
       (* the state's shadow; ld, lw wbits, len, beqz wbits (8..15) *)
       zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia. zs. zs. br_false.
       zs. br_cases KW.   (* bgeu wbits len -> ok; the fall-through is BAD *)
-      2:{ (* [N4a] len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size *)
+      2:{ (* len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size *)
         replace (ix_wb X <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
         zs. zs. zs. zs. zs. if_true. zs. zs. zs.
         pose proof (proj2 (ix_strm_apart RT AF X Σ m XO HS HA)) as SEPNO. ix_sepS XO. zs. clear SEPNO.
@@ -162,7 +164,7 @@ Proof.
         apply evt_done. split.
         * cbn [IPOST]. do 4 eexists. unfold drop4. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)]. ma_close_imem RT AF m c.
         * cbn [wof]. eapply Zg_infl_defs.PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr]. }
-      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].   (* [N4a] *)
+      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
       zs. br_true.   (* bnez wbits -> wbits 8..15 stays *)
 
       zs. zs. zs. zs. zs. if_false. zs. zs. zs. zs. zs.
@@ -192,7 +194,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.   (* FLW *)
       *
         replace (Z.land (Z.shiftr (ir_hold r) 4) 512 =? 0) with false
           by (symmetry; apply Z.eqb_neq; intros E0; apply (proj2 (Z_infl_pure3.fdict_clang _ RH64)) in E0; lia). cbn [negb].
@@ -200,7 +202,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].   (* FLW *)
            ired. rewrite HPUT0. reflexivity.
 Qed.
 

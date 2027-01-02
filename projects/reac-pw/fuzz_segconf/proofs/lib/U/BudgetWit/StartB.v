@@ -5,17 +5,24 @@
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YN3e.v: its realizes lemmas (src0_start_gen, src0_start) and its tactics restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: the UBSan build's copy of lib/BudgetWit/StartB.v, over lib/U/Reusable; its module paths, image names and code addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv layout over the CONFIG_RSEQ flag; the vDSO pair and vDSO steps; the launch's ProcInput). *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN3u and 4 other modules in place of removed files with the same code; BudgetWit.Rzb and 12 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP08 YP04 YL02 YN3u.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1a YK1b YK15 YK0n.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YP06 YP03.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP08.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YP04 YL02.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3u.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH00 YH01 YN3h.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.R Require Import Cfg.
 From OSSVerify.reac_pw.fuzz_segconf.images Require Import Ubsan.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YN3e.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.BudgetWit Require Import Rzb RunB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.BudgetWit Require Import Rzb.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.BudgetWit Require Import RunB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.

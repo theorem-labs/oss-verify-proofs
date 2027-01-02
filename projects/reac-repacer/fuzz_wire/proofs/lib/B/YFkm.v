@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFkm.v (that path; donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan+UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/B/YFkm.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the proof steps of fuzz_knock's depot model (st_depot S <> [] premises and case splits on st_depot, the layout lemma layout_gle_refl, depot_ok_pre / depot_ok_post / depot_ok_mapped and the depot_same step of lib/Reusable/YG0n.v), taken from proofs/libreac/fuzz_knock/lib/AU/YFkm.v; Zify's Euclidean-division option is set locally. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: lia with only the facts that it needs runs before a slow assumption, and in two
+   bounds. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -571,7 +573,7 @@ G21 & G22 & G23 & G24 & G25 & G26 & G27 & G28 & G29 & G30 & G31 & G32 & G33 & _)
 pose proof derived_rangesR as DR. pose proof Hmu as ([U0 U1] & U2 & U3 & U4). pose proof Hmf as [[M0 M1] M2]. pose proof Hnf as [F0 F1].
 pose proof class_facts as (K1 & K2 & K3 & K4 & K5). pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & Q3 & Q4 & Q5). rewrite <- RBv_is in Q5.
 unfold AU, NF', NT in *. unfold kHighShadowBeg, kHighShadowEnd.
-repeat split; try assumption; try (clear - DR; tauto);
+repeat split; try (clear - G14 G30; lia); try assumption; try (clear - DR; tauto);
 try (clear - HMU HUQ U0 U1 U2 G15 HNC K4; unfold kUserMapSize in *; destruct HMU as [[EM X]|(EM & EQ & X)]; [|specialize (HUQ EQ)]; nia);
 try (clear - HMF HFQ M0 M1 G33; unfold kFreeArrayMapSize in *; destruct HMF as [EM|[EM EQ]]; [|specialize (HFQ EQ)]; zlia);
 try (clear - G14; zlia); try (clear - G30; zlia);
@@ -1405,8 +1407,10 @@ unfold w64. apply MEQ; rewrite unsigned_lit_small by (clear - SBg; unfold kLowSh
 * pose proof Hmu as (U0 & U1 & U2 & _). pose proof Hmf as [M0f M1f].
 destruct X as [[EM HWs]|[EM HWs]].
 --
-assert (UQ : mu2 <= kFreeArrayOffset) by (destruct HMU as [[E1 _]|(E1 & E2 & _)]; [rewrite EM in E1; rewrite Hmu2 in E1; unfold kUserMapSize in E1; zlia | exact (proj2 (HUQ E2))]).
-destruct (AP adr (adr + kUserMapSize) ltac:(rewrite Hadr; zlia) ltac:(rewrite Hadr; rewrite Hmu2 in UQ; clear - UQ U0 U1; unfold kUserMapSize, kFreeArrayOffset in *; zlia)) as [Y|Y];
+assert (UQ : mu2 <= kFreeArrayOffset) by (destruct HMU as [[E1 _]|(E1 & E2 & _)];
+[rewrite EM in E1; rewrite Hmu2 in E1; unfold kUserMapSize in E1; clear - E1; lia | exact (proj2 (HUQ E2))]).
+destruct (AP adr (adr + kUserMapSize) ltac:(rewrite Hadr; clear - U0; lia)
+ltac:(rewrite Hadr; rewrite Hmu2 in UQ; clear - UQ U0 U1; unfold kUserMapSize, kFreeArrayOffset in *; zlia)) as [Y|Y];
 unfold W_USH in HWs; rewrite Hsha in HWs; unfold SHBv in HWs; unfold shadow_addr, SHADOW_OFF in *; [clear - HWs Y; zlia|].
 assert (A8 : (adr + kUserMapSize) / 8 = adr / 8 + kUserMapSize / 8).
 { apply Z.mod_divide in U2 as [q Hq]; [|unfold kUserMapSize; zlia]. pose proof DR as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & RB16 & _).

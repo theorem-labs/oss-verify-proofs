@@ -10,6 +10,25 @@ from unittest import mock
 from oft import facts, generate, names, nsrename as ns, paths
 from oft.tests import helpers
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_FOLDERS = ("fixtures/tree",)
+# ToolFiles reads every tracked file of tools/ but those of two folders of tests. In an action it opens each path of the
+# list below, so a scan that leaves out one more ends in FileNotFoundError.
+TEST_SCANS = {"/tools": {"except": {"/tools/oft/tests": "tests, which ToolFiles leaves out"}}}
+TEST_PATHS = {"/tools": "tools.paths"}
+TEST_NAMED = (
+    "/CHANGELOG.md",
+    "/dev/licence/made_from.py",
+    "/docs/versioning.md",
+    "/dune-project",
+    "/oft",
+    "/release.yaml",
+    "/tests",
+    "/tests/check.sh",
+    "/theories/dune",
+)
+NO_ACTION_SKIP_REASONS = ("no git checkout beside tools/oft",)
+
 # Every blob below is copied out of the tree named above it, unchanged.
 
 # projects/boost-json/fuzz_parse/proofs/lib/As/AW_PoisonRemap1.v:17 (KReplay.lz_vm)
@@ -1057,9 +1076,9 @@ class Verify(unittest.TestCase):
 
 
 class ToolFiles(unittest.TestCase):
-    def test_only_the_four_tool_files_and_a_pinned_recipe_name_the_old_namespace(self):
-        """names.py (NAMESPACE_DEFAULT), facts.py (FINGERPRINT_NAMESPACE), nsrename.py (OLD_DEFAULT) and lint.py (the
-        finding's message): every other name the tools' code holds comes from release.yaml.
+    def test_only_the_three_tool_files_and_a_pinned_recipe_name_the_old_namespace(self):
+        """names.py (NAMESPACE_DEFAULT), facts.py (FINGERPRINT_NAMESPACE) and nsrename.py (OLD_DEFAULT): every other
+        name the tools' code holds comes from release.yaml.
 
         The four files of tools/budgetwit/lean/control/libreac/ are data, not code: the recorded Lean witness control
         against lean/libreac at its merge of pull request #2288 (2026-11-08), whose tree's root namespace is the old
@@ -1068,14 +1087,25 @@ class ToolFiles(unittest.TestCase):
         leave them alone, which `rename-namespace` does anyway, since it rewrites no file under tools/. The Lean
         emitter itself names no namespace: it reads the root from the tree it is pointed at (lean/emitter.py,
         lean/units.py), and git grep finds the old name in none of its code."""
-        if not os.path.isdir(os.path.join(helpers.REPO, ".git")) and not os.path.isfile(
-                os.path.join(helpers.REPO, ".git")):
-            self.skipTest("no git checkout beside tools/oft")
-        got = subprocess.run(["git", "-C", helpers.REPO, "grep", "-l", OLD, "--", "tools", ":!tools/oft/tests",
-                              ":!tools/enroll/tests"], capture_output=True, text=True).stdout.split()
+        if os.environ.get("OSSV_TEST_ACTION"):
+            # a test action holds no .git: the tracked paths of TEST_PATHS stand for git's, and its declared files
+            # for their blobs
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_PATHS["/tools"])) as f:
+                tracked = [p for p in f.read().splitlines()
+                           if not p.startswith(("tools/oft/tests/", "tools/enroll/tests/"))]
+            got = []
+            for rel in tracked:
+                with open(os.path.join(helpers.REPO, rel), "rb") as f:
+                    if OLD.encode() in f.read():
+                        got.append(rel)
+        else:
+            if not os.path.isdir(os.path.join(helpers.REPO, ".git")) and not os.path.isfile(
+                    os.path.join(helpers.REPO, ".git")):
+                self.skipTest("no git checkout beside tools/oft")
+            got = subprocess.run(["git", "-C", helpers.REPO, "grep", "-l", OLD, "--", "tools", ":!tools/oft/tests",
+                                  ":!tools/enroll/tests"], capture_output=True, text=True).stdout.split()
         pinned = "tools/budgetwit/lean/control/libreac/"
-        self.assertEqual(sorted(got), sorted(["tools/oft/facts.py", "tools/oft/lint.py", "tools/oft/names.py",
-                                              "tools/oft/nsrename.py"]
+        self.assertEqual(sorted(got), sorted(["tools/oft/facts.py", "tools/oft/names.py", "tools/oft/nsrename.py"]
                                              + [pinned + n for n in ("BudgetWitness.lean.in", "RESULTS.md",
                                                                      "StartB.tsv", "WritevG.tsv")]))
         self.assertEqual([p for p in got if p.startswith("tools/budgetwit/") and not p.startswith(pinned)], [])

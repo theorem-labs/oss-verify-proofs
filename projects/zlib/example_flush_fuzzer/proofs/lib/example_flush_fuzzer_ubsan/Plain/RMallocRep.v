@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma reservedZ_ref, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -43,13 +44,6 @@ Definition renframe_entry : Z := 0x2203c.
 Definition runlock_entry : Z := 0x28094.
 
 Definition ref_reserved : list (Z * Z) := [(0x10000, 0x5000); (0x15000, 0x14000); (0x29000, 0x1000); (0x2a000, 0x32000)].
-
-
-Lemma reservedZ_ref : reservedZ psegs = ref_reserved.
-Proof. vm_compute. reflexivity. Qed.
-
-
-
 
 Section MREP.
 Variable st : mstate.

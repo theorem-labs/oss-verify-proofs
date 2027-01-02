@@ -1,8 +1,8 @@
-(* reloc-zl14c 19872531fdbfef45285ff56f85c1229f *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the lemma sto_epiB, which no proof uses, is taken out; the faster step tactics
+   of Lib/WalkMem.v are loaded; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -19,6 +19,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_env Z_trees_iface Z_defl_iface Z_defl_kitA Zg_defl_ifaceA Zg_readbufA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -353,24 +354,6 @@ Proof using AF CTX.
   intros Σ Σ' c cost X m m' X' Wc DI0 RA ZS' PR' HWo HWf DR DO RM.
   destruct (sinv_call_rt Σ Σ' c cost X m m' Wc DI0 RA ZS' PR' HWo HWf) as (FR & ENV & PR & WM & ZS).
   split; [exact DR|]. split; [exact DO|]. split; [exact RM|]. split; [exact FR|]. split; [exact ENV|]. split; [exact PR|]. split; [exact WM| exact ZS].
-Qed.
-
-Lemma sto_epiB : forall Σ c (dF : deflate_state) (w : word), KEPI Σ c (sto_retB Σ c dF w) w dF.
-Proof using AF CTX.
-  intros Σ c dF w. unfold KEPI, KG. cbv delta [fbw]. intros until m'. intros DI0. unfold STB_EPI.
-  pose proof ctx_geomB as (LO & SPH & LOS & LAY & BEL & IO).
-  pose proof DI0 as (DR & DOUT & _ & FR & ENV & PR & WM & ZS).
-  destruct ENV as [HA MI STK LOW TOP AL SP0 LV FRM ZSH FRS LB].
-  pose proof (rw_cells_app_r' m' _ (stoB_spills L flush ai0 j0) _ FR) as FRS'. rewrite stoB_spills_size in FRS'. change (Z.of_nat 136) with 136 in FRS'. unfold deflA_saved in FRS'.
-  replace (bv_unsigned (r_sp r) + -240 + 136) with (bv_unsigned (r_sp r) + -104) in FRS' by lia.
-  assert (EU : bv_unsigned (wz (bv_unsigned (r_sp r) + -240)) = bv_unsigned (r_sp r) + -240) by (apply unsigned_lit; lia).
-  do 13 zstep.
-  eapply stk_release in FR; [| exact STK| lia]. rewrite cells_size_app, stoB_spills_size in FR. change (cells_size (deflA_saved r)) with 104%nat in FR.
-  replace (bv_unsigned (r_sp r) + -240 + Z.of_nat (136 + 104)) with (bv_unsigned (r_sp r)) in FR by lia.
-  zstep. zstep.
-  apply evt_done. unfold sto_retB. do 16 eexists. exists m'.
-  split; [reflexivity|]. split; [split; [exact HA| split; [exact MI| split; [exact WM| exact FR]]]|].
-  split; [exact PR|]. split; [exact ZS|]. split; [exact DR|]. split; [exact (sto_dinB m' PR)| exact DOUT].
 Qed.
 
 Definition KEPI2 (Σ : rts RT) (c : Z) (Q : machine_state -> Prop) (w : word) (X : deflate_state) : Prop :=

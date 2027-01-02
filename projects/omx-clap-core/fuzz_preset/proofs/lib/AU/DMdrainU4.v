@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainU4.v (Quarantine::Drain walk set; file sha256 63c4d7ab56c5) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainU4.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the drain's cut relation DMiface.dmem_q (DMiface.v:118-125) at
    the RECYCLE cut - Recycle's call of DoRecycle (0x345c8) - the twin of DMdrainTC.dmem_q_cut, which states the
    same relation at the return cut.  Two walk stages stand between the entry memory and this cut: Drain's entry
@@ -79,7 +80,7 @@ Variable F1 : Z -> Prop.
 Hypothesis HM1 : forall x : word, ~ F1 (bv_unsigned x) -> mem1 x = mem x.
 Hypothesis HF1 : forall a, F1 a -> dwin_q inst ly sp0 X S' P a.
 Hypothesis HPR1 : forall a, 0 <= a < 2 ^ 64 -> ~ qhdr inst ly a -> apresent (w_H W) mem a -> apresent (w_H W) mem1 a.
-(* stage 2: the dequeue loop (DMdeq.ATDR, DMdeq.v:199-200) *)
+(* stage 2: the dequeue loop (DMdeq.ATDR, DMdeq.v:200-201) *)
 Hypothesis HM2 : forall x : word,
   ~ (sp1 <= bv_unsigned x < sp1 + 32) ->
   ~ (A_QUAR + 152 <= bv_unsigned x < A_QUAR + 156) ->

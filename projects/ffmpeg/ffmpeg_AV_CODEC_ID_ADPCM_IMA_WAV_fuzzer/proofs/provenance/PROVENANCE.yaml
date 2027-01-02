@@ -147,13 +147,13 @@ proofs:
     themselves came from; the zlib record named final-anthropic-opensource-formal-verification-proofs-package-2026-10-21
     (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a) in OSS Verify proofs 2026.11.2 (tag
     v2026.11.2 of theorem-labs/oss-verify-proofs), the last public release whose zlib record names it, as the package
-    those cgif files came from. The model update of 2026-11-21 added lib/Reusable/RomWrite.v, which carries Anthropic's
-    copyright line and that tag, and lib/Reusable/RomBase.v, lib/Reusable/RomStable.v and lib/Reusable/RomWritev.v,
-    which are tagged MIT
+    those cgif files came from. The model update of 2026-11-21 added lib/Reusable/RomWrite.v, lib/Reusable/RomBase.v,
+    lib/Reusable/RomStable.v and lib/Reusable/RomWritev.v, which are tagged MIT. lib/Reusable/RomWrite.v carries Theorem
+    Labs' copyright line, and its only sentence loads the file of that name in the shared proof library `common/`
   licence: Apache-2.0 OR MIT for the files that carry Anthropic's copyright line and that tag; MIT, this repository's
     licence (LICENSE), for the other files, those tagged MIT and lib/TraceHalting.v, which carries no licence line. The
-    contributor wrote those files, except lib/Reusable/RomBase.v, lib/Reusable/RomStable.v and lib/Reusable/RomWritev.v,
-    which the model update of 2026-11-21 added
+    contributor wrote those files, except the ones that the model update of 2026-11-21 added and the ones that carry
+    Theorem Labs' copyright line
   texts:
   - LICENSES/anthropic-proofs-LICENSE
   - LICENSES/anthropic-proofs-LICENSE-MIT

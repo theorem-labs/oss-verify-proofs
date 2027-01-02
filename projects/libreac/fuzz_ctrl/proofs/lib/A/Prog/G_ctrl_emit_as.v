@@ -1673,7 +1673,3 @@ Qed.
 
 End m.
 End b.
-
-(* Rests on Rocq's primitive int / string / array declarations and the library's own axioms only (the compile
-   log shows the list); no axiom of this project. *)
-Print Assumptions pb_ctrl_emit_as.

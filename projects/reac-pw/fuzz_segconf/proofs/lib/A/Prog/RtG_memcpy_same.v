@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: taken from lib/A/Prog/memcpy_same.v of an earlier relocation for fuzz_command; module paths re-pointed (lib/A/Prog names prefixed RtG_, lib.A.Ox -> lib.Ox, lib.A.Strw kept). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/RtG_memcpy_same.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -14,8 +17,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Strw.STRW_tac.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Strw Require Import STRW_tac.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import RtG_memcpy_c RtG_memcpy_same_c.
 (* [comment removed for export] *)
@@ -40,7 +43,7 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Step.mem_after_store ::
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -163,7 +166,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

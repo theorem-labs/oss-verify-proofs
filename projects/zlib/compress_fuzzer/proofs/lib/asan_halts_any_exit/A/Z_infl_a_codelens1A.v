@@ -1,9 +1,10 @@
-(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* Part of the walks through zlib 1.4's inflate and inflate_table in the build with ASan. *)
                                                   
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas IMEMJ_of_IMEMc and ILOOPc_regs, which no proof uses, are taken out;
+   files that nothing here uses are no longer loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require I
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_a_dist Z_infl_a_lenlens1.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1 RefInflateA_DISTEXT RefInflateSafeOK2 RefInflateA_DIST1 RefInflateA_DIST2 RefInflateA_DIST RefInflateSafeOK InffastMem RefInflateA_LENEXT RefInflateA_LEN1 RefInflateA_LEN RefInflateA_TABLE RefInflateSafeOK3 RefInflateA_LENLENS1 RefInflateA_LENLENS2 RefInflateA_CODELENS1 RefInflateA_CODELENS11 RefInflateSafeA5.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1 RefInflateA_DISTEXT RefInflateSafeOK2 RefInflateA_DIST1 RefInflateA_DIST RefInflateSafeOK InffastMem RefInflateA_LENEXT RefInflateA_LEN1 RefInflateA_LEN RefInflateA_TABLE RefInflateSafeOK3 RefInflateA_LENLENS1 RefInflateA_LENLENS2 RefInflateA_CODELENS1 RefInflateA_CODELENS11 RefInflateSafeA5.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_env ZA_ienv Z_infl_ifaceA Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_a_matchA Z_infl_a_distextA Z_infl_a_dist1A Z_infl_a_distA Z_infl_a_lenextA Z_infl_t_kitA Z_infl_a_tableA Z_infl_a_lenlens1A Z_infl_a_lenlensA Z_infl_a_len1A Z_infl_a_lenA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -33,7 +34,7 @@ Local Notation wz := (Z_to_bv 64).
 Import Z_infl_c_pure Z_infl_c_tab.
 Local Opaque inflate_table.
 
-(*  the 1.4 CODELENS frame = the keystone's islots (Z_infl_defsA) with the two cells the arm
+(*  the 1.4 CODELENS frame = islots of Z_infl_defsA with the two cells the arm
    stores: left at +112 (sd t4,112(s1)) and the shadow of &nlen at +504 (sd s7,504(s1)).  1.3.1's arm
    used the junk slots 0 / 8 / 16 instead. *)
 Definition islotsC (L : ilay) (flush Fr : Z) (r : iregs) (retw v488 : word) (c112 c504 : cell) (j0 j512 j520 : list byte) : list cell :=
@@ -95,13 +96,6 @@ Proof.
   pose proof (islotsC_recast _ _ _ _ _ _ _ _ _ _ _ _ _ H) as H'. unfold islots in H' |- *. cbv zeta in H' |- *.
   rewrite E1, E2, E3, E4, E5 in H'. exact H'.
 Qed.
-Lemma IMEMJ_of_IMEMc : forall nl X s c r r' m, IMEMc nl (Some (ir_next r')) X (mkW s c r) m ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> ir_ret r' = ir_ret r -> IMEMJ X (mkW s c r') m.
-Proof.
-  intros nl X s c r r' m (HF & HR) G1 G2 G3 G4. unfold IMEMg in *. cbn [w_s w_c w_r] in *. split; [| rewrite G3; exact HR].
-  destruct HF as (r0 & j0 & j512 & j520 & ((F1 & F2 & F3 & F4) & F5) & HF). cbn [next_pin] in F5.
-  eapply (iframeJ_of_C X r' r0 _ _ j0 j512 j520 m); [congruence| congruence| congruence| congruence| exact F5| exact HF].
-Qed.
 Lemma IMEML_of_IMEMc : forall nl o X s c r r' m, IMEMc nl o X (mkW s c r) m ->
   ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> IMEML X (mkW s c r') m.
 Proof.
@@ -132,13 +126,6 @@ Lemma ILOOPc_intro : forall nl o240 X w Σ pc x22 x2 x3 x4 x5 x6 x1 x8 x9 x10 x1
              F (wz pc) fc None m (seg_rom asegs)).
 Proof. intros. subst. unfold ILOOPc. eexists. split; [reflexivity| split; assumption]. Qed.
 
-Lemma ILOOPc_regs : forall nl X s c r r' Σ pc q ms, ILOOPc nl None X (mkW s c r) Σ pc q ms ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> ir_left r' = ir_left r ->
-  ILOOPc nl None X (mkW s c r') Σ pc q ms.
-Proof.
-  intros nl X s c r r' Σ pc q ms (m & E & HM & HA) E22 E2 E3 E4 E5. exists m. split; [exact E|]. split; [| exact HA].
-  eapply IMEMc_regs; [exact HM| assumption..].
-Qed.
 End KC.
 
 Ltac iarm_openc HL :=

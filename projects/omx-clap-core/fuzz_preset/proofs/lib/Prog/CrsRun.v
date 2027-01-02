@@ -19,11 +19,17 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require WriterRet snpri
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require CrsSegA CrsSegB strtod_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require
   fuzz_alloc_live_c fuzz_alloc_count_c fuzz_alloc_fail_c check_reject_clean_c fuzz_alloc_ran_out_c LedgerCells.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module MState := OSSVerify.Common.Lib.MState.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
 Definition crs_cap (t : jv) (p : bool) : Z := grow_cap 0 0 (piece_lens (wdpieces t p)).
@@ -167,7 +173,7 @@ Lemma crs_glob : forall a, alloc_statics a -> in_globals omx_G a.
 Proof.
   intros a Ha. unfold alloc_statics in Ha.
   destruct Ha as [H|[H|[H|H]]]; [exists G_LIVE, 8 | exists G_PEAK, 8 | exists G_COUNT, 8 | exists G_FAIL, 8];
-    (split; [cbn; tauto | lia]).
+    (split; [cbn; repeat (first [left; reflexivity | right]) | lia]).
 Qed.
 
 Lemma crs_statics_range : forall a, alloc_statics a -> G_FAIL <= a < G_COUNT + 8.
@@ -255,7 +261,7 @@ Proof.
   { intros a Ha.
     assert (Hg : in_globals omx_G a).
     { destruct Ha as [-> | ->]; [exists LedgerCells.GL_OWN_RAN_OUT, 8 | exists LedgerCells.GL_RAN_OUT, 8];
-        (split; [cbn; tauto | lia]). }
+        (split; [cbn; repeat (first [left; reflexivity | right]) | lia]). }
     destruct (HG a Hg) as (Hi & Hr & _ & He & Ho).
     apply (IM a Hi).
     - intros L0 A0 m0 md0 HM. exact (proj1 (Ho L0 A0 m0 md0 HM)).

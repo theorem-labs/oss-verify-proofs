@@ -17,8 +17,11 @@
 # keys.NOT_THE_CHECKER leaves that folder out whole: no check opens it, and a change to it moves no unit's key.
 set -euo pipefail
 
+# A check reads these three as top-level assignments and holds the row crane of buck2/python/outside.bzl, the copy that
+# the tests run, equal to them.
 CRANE_VERSION=0.22.1
 CRANE_SHA256=0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+CRANE_URL=https://github.com/google/go-containerregistry/releases/download/v$CRANE_VERSION/go-containerregistry_Linux_x86_64.tar.gz
 
 usage() {
   echo "::error::usage: tests-image-copy.sh prepare DIR | copy IMAGE REPOSITORY TAG | read DIGEST REPOSITORY"
@@ -49,8 +52,7 @@ case $1 in
     dir=$2
     mkdir -p "$dir"
     archive="$dir/go-containerregistry_Linux_x86_64.tar.gz"
-    curl --fail --silent --show-error --location --retry 3 --output "$archive" \
-      "https://github.com/google/go-containerregistry/releases/download/v$CRANE_VERSION/go-containerregistry_Linux_x86_64.tar.gz"
+    curl --fail --silent --show-error --location --retry 3 --output "$archive" "$CRANE_URL"
     got=$(sha256sum < "$archive" | cut -d' ' -f1)
     [ "$got" = "$CRANE_SHA256" ] ||
       { echo "::error::the crane $CRANE_VERSION archive's sha256 is $got, not $CRANE_SHA256"; exit 1; }

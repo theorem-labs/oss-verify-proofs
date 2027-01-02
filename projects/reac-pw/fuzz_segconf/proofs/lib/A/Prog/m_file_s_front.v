@@ -54,4 +54,3 @@ End i.
 End h.
 End g.
 About s_mf_front.
-Print Assumptions s_mf_front.

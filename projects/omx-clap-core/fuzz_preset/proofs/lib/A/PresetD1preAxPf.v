@@ -15,6 +15,7 @@
    port of the released walks) at a8's AR_laws_ok_cf. The AR-free image facts are AD1k.v's / AD1l.v's, cited.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -106,7 +107,7 @@ unfold YImgTop.IMG_LO in *. lia.
 - intros s Hs. rewrite (rodata_hull_zero_cf ly S W mem md p n HAR Hp Hn Hn0 s Hs). discriminate.
 Qed.
 
-(* The stderr FILE is not allocator-owned: replaces AD1k.v:148-170 (tfib_img_not_owned over cgif's ALedger). *)
+(* The stderr FILE is not allocator-owned: replaces AD1k.v:150-172 (tfib_img_not_owned over cgif's ALedger). *)
 Lemma stderr_not_owned_cf : forall ly S W mem md a, ARcf tfibsegs B ly S [] W mem md ->
 F_STDERR <= a < F_STDERR + FILE_SZ -> ~ aowned B ly S a.
 Proof.

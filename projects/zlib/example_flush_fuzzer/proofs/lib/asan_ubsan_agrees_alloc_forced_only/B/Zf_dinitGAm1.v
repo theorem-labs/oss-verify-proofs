@@ -22,6 +22,7 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Zg_dinitGA3 Zf_dinitGAm1w.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 
 Section ApiGm1.
 Variable RT : rt_sig.
@@ -682,7 +683,7 @@ Proof.
     - rewrite HLV. exact Hlv.
     - exact HW.
     - exact HH.
-    - (* 1.4: deflateReset_proofG's gzhead premise (pkg-dr4b-r1); 0 in the dinit model, the zmemzero's zero at 1.4 *) subst sX. reflexivity.
+    - (* 1.4: deflateReset_proofG's gzhead premise; 0 in the dinit model, the zmemzero's zero at 1.4 *) subst sX. reflexivity.
     - exact ENV11.
     - rewrite EU. unfold ZA_DR_STACK, RT_STACK in *. lia. }
   { exact Hc11'. }

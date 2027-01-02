@@ -13,6 +13,7 @@
    trans_sstate_cells added; image A's trans_slost_cells has no image-B statement), the class-3 code row, image B's
    receive trace form (one free trace) and image B's RELRO range; the driver-hull row g_in_hull dropped (image B's
    lib/B/YD1q.v takes no hull premise); module paths and names changed. *)
+(* Modified by Theorem Labs, 2026-12: the ten Print Assumptions sentences are taken out. *)
 (* TransportBFacts: every fact about the record that lib/B/TransportCloseB.v gives to a program statement, stated with
    the type the statement gives it at B := TransportB (lib/B/YD2l.v) and proved by computation over the record:
    as_const := Tfib_const, as_owned_static := Tfib_owned_static, as_zero_shadow := Tfib_zero_shadow, as_errno :=
@@ -546,14 +547,3 @@ Proof.
     intros HG. pose proof (Himg a (trans_g_img a HG)) as Hlt. lia.
 Qed.
 End sink.
-
-Print Assumptions transport_cells_TB.
-Print Assumptions trans_llvmf_cells_TB.
-Print Assumptions trans_sinit_cells_TB.
-Print Assumptions trans_g_unowned_TB.
-Print Assumptions trans_rom_no_errno_TB.
-Print Assumptions ro_below_ofl_TB.
-Print Assumptions transport_llvmf_utraces_TB.
-Print Assumptions api_env_TB.
-Print Assumptions HSINK_KEPT_G.
-Print Assumptions HMETA_KEPT_G.

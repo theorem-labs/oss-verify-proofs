@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3m.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE3m.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -164,6 +166,8 @@ split; [intros a Ha; apply HpmB; apply Hpb; exact Ha|]. split.
 - intros a Hr Hf Hp. apply HpmB. apply Hpm; assumption.
 Qed.
 End VO.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma vo_shadow_xfer : forall B ly S (W : world tfibsegs) sp0 mem0 md0 blo bhi mem md x0 m x n,
 VO B ly S W sp0 mem0 md0 (vo_mut blo bhi) mem md -> bhi <= STDOUT_BUFA + STDOUT_BSZ -> ly_stk_lo ly + VF_STK <= sp0 ->
 range_addressable (aview tfibsegs (w_H W) mem0) SHADOW_OFF x0 m -> shadow_hull_vis (aview tfibsegs (w_H W) mem0) x0 m ->

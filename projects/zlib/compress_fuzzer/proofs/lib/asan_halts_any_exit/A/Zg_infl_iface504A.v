@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: code taken from A/Zg_infl_ifaceA.v and changed for the lemmas of this file. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas IMEMF504_of_IMEMF and inflate_fast_postA504_of_postA, which no proof
+   uses, are taken out. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -26,13 +28,6 @@ Definition iframeF504 (X : ictx) (r : iregs) (m : mem) : Prop :=
     /\ rw_cells asegs m (ix_spb X) (islots (ix_L X) (ix_flush X) (ix_Fr X) r0 (wz (ir_ret r0)) (wz (Z.shiftr (il_As (ix_L X) + 108) 3)) v504 j0 j112 j512 j520).
 Definition IMEMF504 := IMEMg iframeF504.
 Definition IMEMF504_intro := IMEMg_intro iframeF504.
-
-Lemma IMEMF504_of_IMEMF : forall X w m, IMEMF X w m -> IMEMF504 X w m.
-Proof.
-  intros X w m (HF & HR). split; [| exact HR].
-  destruct HF as (r0 & j0 & j112 & j512 & j520 & E & HF).
-  exists r0, (wz (Z.shiftr (il_As (ix_L X) + 56) 3)), j0, j112, j512, j520. split; [exact E| exact HF].
-Qed.
 
 Section Stmts504.
 Variable RT : rt_sig.
@@ -60,16 +55,5 @@ Definition inflate_fast_specA504 : Prop :=
       (MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 (wz (il_S (ix_L X))) (wz (ir_out r)) x12 x13 x14 x15 x16 x17
                x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
           F (wz ZA_INFFAST) fc None m (seg_rom asegs)).
-
-(** the K forms imply the 504 forms (for any caller holding the K frame) *)
-Lemma inflate_fast_postA504_of_postA : forall X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m ms,
-  inflate_fast_postA RT X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m ms ->
-  inflate_fast_postA504 X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m ms.
-Proof.
-  intros X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m ms
-    (x5 & x6 & x7 & x10 & x11 & x12 & x13 & x14 & x15 & x16 & x17 & x28 & x29 & x30 & x31 & F' & fc' & m' & E & HM & R).
-  exists x5, x6, x7, x10, x11, x12, x13, x14, x15, x16, x17, x28, x29, x30, x31, F', fc', m'.
-  split; [exact E|]. split; [exact (IMEMF504_of_IMEMF _ _ _ HM)| exact R].
-Qed.
 
 End Stmts504.

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: the first half of a round of the split loop of LLVMFuzzerTestOneInput's inlined words_of on the ASan+UBSan image B (plugin-hostd/fuzz_command, 0x868e4 .. 0x8698c: the *t test, the strspn wrapper call, its UBSan pointer-overflow test, the exit when only separators are left, w.n + 1 and &w.v[n] behind their UBSan tests, the 8-byte check and the store of the word's address, the strcspn wrapper call), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s45.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACbk.v (a symbolic seed at a point of the function and the runs from it) and A/ACh2.v:122-290 (a call and back, with the facts carried over it). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_s45.v, with its module paths and module names changed; 1255 of its 1366 lines of code are new or changed and 1010 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk
    of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0): segment S15, from the cut K85d04 (0x85d04,
    turn i of the inlined m_declared, v built) to K85b0c (i + 1) or K85e50. Its statement is lt_seg_S15_stmt of
@@ -354,6 +356,8 @@ Ltac s23n_keepW K s1 U :=
         | exact Ha | exact Hna ])
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s23_N : forall i, S23_J_stmt B MT i -> LTA_K85e50 B MT -> S23_N_stmt B MT i.
 Proof.
 intros i HJS HE50. unfold S23_N_stmt.
@@ -993,6 +997,7 @@ Qed.
 (* the facts of a point of the dup loop carried to a later state of the same turn: the journal at the new memory,
    the registers sp gp tp s0 s1 s4 s5 s6 s10 s11 kept, a6 the shadow base, and every byte outside the runtime's
    scratch below s1 kept *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s23l_carry : forall cx ly S W regs mem md k acc c m tab mt i par vid regs' mem' md',
   lt_base B MT cx ->
   s23_body B MT cx ly S W regs mem md k acc LFO_NV c m tab mt i par vid ->

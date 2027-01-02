@@ -18,6 +18,15 @@ from unittest import mock
 from . import groups, rocqparse
 from .__main__ import main
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("README.md",)
+TEST_NAMED = (
+    "/release.yaml",
+    "/theorem",
+    "/theories/Shapes.v",
+    ".",
+)
+
 
 INDEX_HEADER = "id\tkind\tbuilds\treading\texits\tstatus\tdetail\trevision\tfingerprint\tproof\n"
 STATEMENTS = "projects/p/h/Statements.v"

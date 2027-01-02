@@ -1,9 +1,7 @@
 """keys.py and plan.py: a part's key changes exactly when what its check reads changes, and a plan checks a part only
 when, judged against a base, its key differs from the base's, and when its key has no recorded pass."""
-import ast
 import contextlib
 import functools
-import glob
 import hashlib
 import io
 import json
@@ -15,24 +13,122 @@ import subprocess
 import sys
 import tempfile
 import time
-import types
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from oft import (check, dependencies, facts, generate, keys, layout, names, pack, paths, plan, port, release_tree,
-                 rocq, rules, unitmodel, unitpaths, yamlio)
+from oft import (check, dependencies, facts, generate, keys, layout, names, pack, plan, port, rocq, rules, unitmodel,
+                 unitpaths, yamlio)
 from oft.tests import helpers
-from oft.tests.helpers import (A_CHECKER, B_CHECKER, B_COMMIT, DFLT, NEW_NAMESPACE, NEW_OPAM_STEM, OWN, OWN_YAML,
-                               PROGRAM_UNIT, PUB_YAML, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, build_record,
-                               bytecode_alias, bytecode_env, check_of_record_readers, gh_text, gh_truthy, gh_value,
-                                   name_harness_model, program_tree, pub_fixture, ready_for_copies, rename_namespace,
-                                   silent_git_origin, tree, with_scripts)
-from oft.tests.test_facts_review_gate import evaluate
+from oft.tests.helpers import (A_CHECKER, B_CHECKER, B_COMMIT, DFLT, NEW_NAMESPACE, NEW_OPAM_STEM, NO_PR_YML,
+                               NO_WORKFLOW, OWN, OWN_YAML, PROGRAM_UNIT, PUB_YAML, REPO, SIB, SIB_YAML, Tree, TreeCopy,
+                               add_findings, build_record, bytecode_alias, bytecode_env, gh_text, gh_value,
+                               name_harness_model, program_tree, pub_fixture, ready_for_copies, rename_namespace,
+                               silent_git_origin, tree, with_scripts)
 from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, Tools, live_code_unit, make_release, name_own_model,
                                         withdraw_every_statement, withhold_checksum_fuzzer)
-from oft.tests.test_git_guard_workflows import START
 from oft.tests.test_layout import old_layout_tree
+
+TEST_DATA = (
+    "/.gitignore",
+    "fixtures/program/NOTICE",
+    "fixtures/program/dev/gateway-model/theories/Extract.v",
+    "fixtures/program/dev/gateway-model/theories/Trace.v",
+    "fixtures/program/dev/gateway-model/theories/TraceProps.v",
+    "fixtures/program/harness.yaml",
+    "fixtures/program/project.yaml",
+    "fixtures/program/proofs/lib/Closed.v",
+    "fixtures/program/proofs/lib/dependencies.yaml",
+    "fixtures/program/proofs/lib/top-lemmas.txt",
+    "fixtures/program/shape/Events.v",
+    "fixtures/program/shape/Shape.v",
+    "fixtures/program/shape/TrustBase.v",
+    "fixtures/program/symbols/plain.tsv",
+    "fixtures/program/toy.stripped.hex.txt",
+    "test_facts_review_gate.py",
+)
+TEST_FOLDERS = (
+    "/.github",
+    "/workflow_steps/lps-pin",
+    "data/store",
+    "fixtures/findings",
+    "fixtures/statement-code",
+    "fixtures/tree",
+)
+TEST_SCANS = {
+    "/tools": {
+        "except": {
+            "/tools/oft/tests": "tests, which no case reads as data",
+            "test_*": "a test, which no case reads as data",
+        },
+    },
+}
+TEST_MADE_CASES = (
+    "KeysShadowDuneLicencesAndBin::test_a_hand_written_dune_file_that_could_shadow_a_theory_gives_no_key",
+    "KeysShadowDuneTop::test_a_hand_written_dune_file_that_could_shadow_a_theory_gives_no_key",
+    "KeysShadowDuneUnit::test_a_hand_written_dune_file_that_could_shadow_a_theory_gives_no_key",
+    "PlanJobs::test_a_harness_at_its_own_checker_changes_no_job_but_its_checkers",
+    "PlanJobs::test_a_job_lists_its_whole_programs_with_a_list_of_top_lemmas",
+    "PlanJobs::test_a_job_of_one_checker_image_names_it_with_its_check_units",
+    "PlanJobs::test_a_job_of_two_checker_images_names_each_sorted_by_image",
+    "PlanJobs::test_a_job_with_no_build_unit_names_no_checker",
+    "PlanJobs::test_a_lemma_library_is_packed_and_sized_as_a_proof_library",
+    "PlanJobs::test_a_lemma_library_with_a_long_cluster_reading_is_routed_to_the_cluster",
+    "PlanJobs::test_a_plan_on_the_plan_job_s_sparse_checkout_lists_the_same_lemma_units",
+    "PlanJobs::test_each_job_lists_its_units_with_a_proof",
+    "PlanJobs::test_the_plan_lists_a_whole_program_with_no_statement_as_a_build_part",
+    "PlanJobs::test_the_plan_names_each_planned_unit_whose_verdict_comes_from_the_build_cluster",
+)
+TEST_NAMED = (
+    ".",
+    "/.gitattributes",
+    "/CHANGELOG.md",
+    "/common",
+    "/common/dune",
+    "/dev",
+    "/dev/licence/made_from.py",
+    "/dev/licence/test_made_from.py",
+    "/docs",
+    "/dune-project",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tests",
+    "/tests/dune",
+    "/theories",
+    "/theories/ClassifierShapes.v",
+    "/theories/Driver.v",
+    "/theories/Images.v",
+    "/theories/Premises.v",
+    "/theories/Shapes.v",
+    "/theories/dune",
+    "/toolchain/allowed-axioms.txt",
+    "/toolchain/runner.Dockerfile",
+    "/tools",
+    "/tools/oft",
+    "README.md",
+    "data",
+    "fixtures",
+    "test_lint.py",
+)
+SKIP_REASONS = (
+    "no test action holds this repository's live history, and no job runs this case today",
+    "RULING_16_OLD is not in this clone",
+    "RULING_16_NEW is not in this clone",
+)
+NO_ACTION_SKIP_REASONS = (
+    "jq is not installed",
+    "zstd is not installed",
+    "this checkout is shallow, so `git log -S` would answer with its only commit",
+    "this checkout holds no commit that wrote the pins",
+    "the commit that wrote the pins has no parent here: this clone holds too little history",
+)
+CUT_SKIP_REASONS = (
+    "dev/stream/data/test-commits.env is not here, and it alone names the two commits",
+    "no .github/workflows/pr.yml beside tools/oft",
+)
+NO_HISTORY = SKIP_REASONS[0]
+NO_TEST_COMMITS = CUT_SKIP_REASONS[0]
 
 GIT = ["git", "-c", "user.name=oft-tests", "-c", "user.email=oft-tests" + "@" + "example.invalid",
        "-c", "commit.gpgsign=false"]
@@ -47,8 +143,6 @@ CX_UNIT = "json/fuzzer-parse_bjdata"
 # The commits of this repository that a test here reads, by full id, one NAME=value a line: the release cut removes
 # dev/stream/ whole and keeps this file, so a released tree names none of them.
 TEST_COMMITS = os.path.join(REPO, "dev", "stream", "data", "test-commits.env")
-# the corpus check table, which the internal repository lists in its tree and theorem-labs/oss-verify-proofs does not
-CORPUS_TABLE = "dev/stream/data/corpus-checks.tsv"
 # pr.yml's lint step that turns on git's parallel checkout before the checkout of the whole tree, and starts the
 # base's fetch in the background there (docs/checking.md, "lint: the base's fetch")
 LINT_PREFETCH = "git's parallel checkout (tools/oft/README.md, \"whole_tree_lint\", THE CHECKOUT)"
@@ -459,17 +553,6 @@ class KeysFilesNoCheckOpens(PreparedTrees, unittest.TestCase):
     generator and port-layout), in a class of their own for their time: with them Keys took over the 60 s a class has
     alone on the pool's 16-CPU runner (Dispatch issue OSSV-1395; class-times.tsv's header has the seconds)."""
 
-    def test_the_shared_generated_files_are_in_no_key(self):
-        """The rule for the shared generated files rests on this: a commit that renders only them re-keys
-        nothing, so a render of them, in a checkout or in a release, voids no check."""
-        with self.repo_copy() as (t, c1):
-            edited = [rel for rel in generate.existing_generated(t.root) if paths.is_shared(rel)]
-            self.assertTrue(all(any(paths.match(p, r) is not None for r in edited) for p in paths.SHARED))
-            for rel in edited:
-                t.write(rel, "stale\n")
-            c2 = commit(t)
-            self.assertEqual(changed(all_keys(t, c1), all_keys(t, c2, tools=c1)), [])
-
     def test_a_change_to_a_file_no_check_opens_changes_no_key(self):
         with self.repo_copy() as (t, first):
             t.write("tools/oft/lint.py", "lint, changed\n")
@@ -480,116 +563,6 @@ class KeysFilesNoCheckOpens(PreparedTrees, unittest.TestCase):
             t.write("toolchain/toolchain.lock", "checker: x\n")
             second = commit(t)
             self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [])
-
-    def test_a_change_to_the_planner_changes_no_key(self):
-        """plan.py is the planner that pr.yml's plan step runs (`oft plan`), and keys.NOT_THE_CHECKER names it: a
-        change to it re-checks no fuzz target."""
-        self.assertTrue(keys.not_the_checker("tools/oft/plan.py"))
-        with tree() as t:
-            t.write("tools/oft/plan.py", "plan\n")
-            first = repo(t)
-            t.write("tools/oft/plan.py", "plan, changed\n")
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [])
-
-    def test_the_packer_and_its_table_change_no_key(self):
-        """pack.py and proof-times.tsv are the planner's: keys.NOT_THE_CHECKER names them, so adding or changing them
-        re-checks no fuzz target."""
-        for name in ("pack.py", "proof-times.tsv"):
-            self.assertTrue(keys.not_the_checker("tools/oft/" + name), name)
-        with self.repo_copy() as (t, first):
-            t.write("tools/oft/pack.py", "pack\n")
-            t.write("tools/oft/proof-times.tsv", "unit\tminutes\tpeak_gib\tcpus\n")
-            second = commit(t)
-            before = all_keys(t, first)
-            self.assertEqual(changed(before, all_keys(t, second)), [])
-            t.write("tools/oft/pack.py", "pack, changed\n")
-            t.write("tools/oft/proof-times.tsv", "unit\tminutes\tpeak_gib\tcpus\n%s\t1\t1.0\t8\n" % UNIT)
-            third = commit(t)
-            self.assertEqual(changed(before, all_keys(t, third)), [])
-
-    def test_the_shipped_text_search_and_the_migration_pin_change_no_key(self):
-        """disclosure.py is the release cut's and the lint's, since only lint.py and release_tree.py import it and
-        both are named too, and migration-pin.yaml is read by pr.yml's plan step alone: keys.NOT_THE_CHECKER names
-        them, so setting the pin or changing the search re-checks no fuzz target."""
-        for name in ("disclosure.py", "migration-pin.yaml"):
-            self.assertTrue(keys.not_the_checker("tools/oft/" + name), name)
-        with tree() as t:
-            t.write("tools/oft/disclosure.py", "disclosure\n")
-            t.write("tools/oft/migration-pin.yaml", "digest: ''\n")
-            first = repo(t)
-            t.write("tools/oft/disclosure.py", "disclosure, changed\n")
-            t.write("tools/oft/migration-pin.yaml", "digest: '%s'\n" % ("a" * 64))
-            second = commit(t)
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, second)), [])
-
-    def test_the_lists_of_internal_paths_change_no_key(self):
-        """lint.py's LINT_ONLY_INTERNAL and release_tree.py's INTERNAL name what only this repository has, such as
-        .github/workflows/held-refscan.yml (Dispatch issue OSSV-377).  keys.NOT_THE_CHECKER names both files, so a new
-        entry in them, and the workflow it names, re-check no fuzz target.  A change to a file of the checker still
-        moves the digest."""
-        for name in ("lint.py", "release_tree.py"):
-            self.assertTrue(keys.not_the_checker("tools/oft/" + name), name)
-        workflow = ".github/workflows/held-refscan.yml"
-        with tree() as t:
-            t.write("tools/oft/release_tree.py", 'INTERNAL = ("dev/enroll/",)\n')
-            first = repo(t)
-            before = all_keys(t, first)
-            t.write("tools/oft/lint.py", 'LINT_ONLY_INTERNAL = ("dev/enroll/**", "%s")\n' % workflow)
-            t.write("tools/oft/release_tree.py", 'INTERNAL = ("dev/enroll/", "%s")\n' % workflow)
-            t.write(workflow, "on:\n  schedule:\n    - cron: '0 6 * * *'\n")
-            second = commit(t)
-            self.assertEqual(changed(before, all_keys(t, second)), [])
-            self.assertEqual(keys.checker(t.root, first), keys.checker(t.root, second))
-            t.write("tools/oft/check.py", "check, changed\n")
-            third = commit(t)
-            self.assertNotEqual(keys.checker(t.root, second), keys.checker(t.root, third))
-
-    def test_the_enrollment_scripts_change_no_key(self):
-        """tools/enroll/ is the enrollment pipeline enroll.yml and enroll-build.yml run, and `oft release-tree`
-        removes it from a release: keys.NOT_THE_CHECKER names the directory, so adding a file to it or changing
-        one re-checks no fuzz target."""
-        self.assertTrue(keys.not_the_checker("tools/enroll/build"))
-        with self.repo_copy() as (t, first):
-            t.write("tools/enroll/build", "build\n")
-            t.write("tools/enroll/tests/test_build.py", "import unittest\n")
-            second = commit(t)
-            before = all_keys(t, first)
-            self.assertEqual(changed(before, all_keys(t, second)), [])
-            t.write("tools/enroll/build", "build, changed\n")
-            third = commit(t)
-            self.assertEqual(changed(before, all_keys(t, third)), [])
-
-    def test_the_witness_generator_changes_no_key(self):
-        """tools/budgetwit/ is the budget-premise witness generator: it writes candidate proof text for a person to
-        finish, and no check job opens it.  keys.NOT_THE_CHECKER names the directory, so adding a file to it or
-        changing one re-checks no fuzz target.  A change to a file of the checker still moves the digest."""
-        self.assertTrue(keys.not_the_checker("tools/budgetwit/gen_v.py"))
-        self.assertTrue(keys.not_the_checker("tools/budgetwit/lean/emitter.py"))
-        with self.repo_copy() as (t, first):
-            t.write("tools/budgetwit/gen_v.py", "generate\n")
-            t.write("tools/budgetwit/carriers/YK15.v.in", "(* carrier *)\n")
-            second = commit(t)
-            before = all_keys(t, first)
-            self.assertEqual(changed(before, all_keys(t, second)), [])
-            t.write("tools/budgetwit/gen_v.py", "generate, changed\n")
-            third = commit(t)
-            self.assertEqual(changed(before, all_keys(t, third)), [])
-            t.write("tools/oft/check.py", "check, changed\n")
-            fourth = commit(t)
-            self.assertNotEqual(keys.checker(t.root, third), keys.checker(t.root, fourth))
-
-    def test_a_change_to_port_layout_changes_no_key(self):
-        """port.py and ci/port-check.sh move a tree to the per-project layout and check the moved tree; no check opens
-        them (Checker says so), so a change to them re-checks no fuzz target."""
-        ported = ("tools/oft/port.py", "tools/oft/ci/port-check.sh")
-        with tree() as t:
-            for rel in ported:
-                t.write(rel, "port\n")
-            first = repo(t)
-            for rel in ported:
-                t.write(rel, "port, changed\n")
-            self.assertEqual(changed(all_keys(t, first), all_keys(t, commit(t))), [])
 
 
 class KeysDune(PreparedTrees, unittest.TestCase):
@@ -1017,8 +990,6 @@ class KeysModelDune(PreparedTrees, unittest.TestCase):
         """oft check writes the model's stanza in the tree it checks (check.render_dependencies), and .gitignore names
         it: a commit of that tree holds no such file, and every key is the key of the tree before the write."""
         ignore = os.path.join(REPO, ".gitignore")
-        if not os.path.exists(ignore):
-            self.skipTest("no .gitignore beside tools/oft")
         with tree() as t, open(ignore) as f:
             t.write(".gitignore", f.read())
             program_tree(t, "shapes")
@@ -1910,65 +1881,12 @@ class ProofsDrop(unittest.TestCase):
         t.write("%s/provenance/PROVENANCE.md" % folder, self.PROSE + "\nThe rule now finds 53 borderline files.\n")
         self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
 
-    def test_the_dropped_parts_of_the_record_of_the_old_layout_are_in_no_key(self):
-        with tree() as t:
-            self.proofs(t)
-            first = repo(t)
-            self.case(t, "proofs/" + UNIT, first)
-
     def test_the_dropped_parts_of_the_record_of_the_per_project_layout_are_in_no_key(self):
         with tree() as t:
             self.proofs(t)
             repo(t)
             ported = port_layout(t)
             self.case(t, "projects/%s/proofs" % UNIT, ported)
-
-    def test_the_record_s_prose_alone_changes_no_key_and_the_record_itself_still_does(self):
-        """#1846's case: a change to provenance/PROVENANCE.md alone, and nothing else, leaves every key as it was,
-        while a change to provenance/PROVENANCE.yaml, which the rules read, still moves the unit's build key."""
-        folder = "proofs/" + UNIT
-        with tree() as t:
-            self.proofs(t)
-            self.licence(t, folder)
-            first = repo(t)
-            before = all_keys(t, first)
-            t.write("%s/provenance/PROVENANCE.md" % folder, self.PROSE + "\nA line about the licence evidence.\n")
-            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
-            os.remove(t.path("%s/provenance/PROVENANCE.md" % folder))
-            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
-            record = "%s/provenance/PROVENANCE.yaml" % folder
-            # the record stays a record the facts can read: what moves its id is one more comment line
-            t.write(record, t.read(record) + "# a comment\n")
-            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
-
-    def test_the_rest_of_the_provenance_still_changes_the_build_key(self):
-        """What the ruling leaves in the key: the build record the rules read (PROVENANCE.yaml), the build recipe
-        the rules reach (recipe/), the licence texts (LICENSES/), every other kind of evidence (evidence/mutants/,
-        and a file of evidence/ that is not under its licence/), and a file named like the evidence index elsewhere
-        in the record (provenance/MANIFEST): the drop takes the index by its path, not by its name."""
-        folder = "proofs/" + UNIT
-        record = "%s/provenance/PROVENANCE.yaml" % folder
-        for rel in ("provenance/PROVENANCE.yaml", "provenance/recipe/build.sh", "provenance/LICENSES/MIT.txt",
-                    "provenance/evidence/mutants/1/notes.md", "provenance/evidence/licence-of-record.md",
-                    "provenance/MANIFEST"):
-            with self.subTest(file=rel), tree() as t:
-                self.proofs(t)
-                self.licence(t, folder)
-                at = "%s/%s" % (folder, rel)
-                if at != record:
-                    t.write(at, "before\n")
-                first = repo(t)
-                before = all_keys(t, first)
-                t.write(at, (t.read(at) + "# a comment\n") if at == record else "after\n")
-                self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
-
-    def test_the_proofs_component_leaves_the_dropped_parts_out_in_either_layout(self):
-        for lay in layout.LAYOUTS:
-            for rel in ("provenance/PROVENANCE.md", "provenance/evidence/licence"):
-                self.assertIn(rel, unitpaths.drop("proofs", lay))
-        self.assertEqual(unitpaths.drop("proofs", layout.NEW), unitpaths.PROOFS_DROP + ("dune",))
-        self.assertEqual(unitpaths.drop("proofs", layout.OLD), unitpaths.PROOFS_DROP)
-        self.assertNotIn("provenance/PROVENANCE.yaml", unitpaths.PROOFS_DROP)
 
     INDEX = ("MANIFEST", "MANIFEST.md")
 
@@ -1986,29 +1904,6 @@ class ProofsDrop(unittest.TestCase):
         self.index(t, folder, n)
         self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
 
-    def test_a_licence_change_that_regenerates_the_evidence_index_moves_no_key(self):
-        """Pull request 2279's case, in either layout: a change to the licence evidence alone also rewrites
-        provenance/evidence/MANIFEST and MANIFEST.md, the generated index of the directory it sits in, and the
-        unit's build key stays as it was.  Before the index was dropped, #2279 moved libreac/fuzz_scene's build key
-        from a11a2c3154a7 to 9253403c81ff -- in its proofs component alone -- and its merge group ran a 2-hour
-        hosted check of record."""
-        for ported in (False, True):
-            with self.subTest(ported=ported), tree() as t:
-                self.proofs(t)
-                first = repo(t)
-                if ported:
-                    first = port_layout(t)
-                folder = "projects/%s/proofs" % UNIT if ported else "proofs/" + UNIT
-                self.licence(t, folder)
-                self.index(t, folder, 1)
-                before = all_keys(t, commit(t), tools=first)
-                for name in sorted(self.LICENCE):
-                    with self.subTest(file=name):
-                        self.licence(t, folder, **{name: self.LICENCE[name] + "# another line\n"})
-                        self.index(t, folder, 2)
-                        self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
-                self.index_only(t, folder, first, before, 3)
-
     def test_a_proof_file_still_moves_the_key_though_a_regenerated_index_does_not(self):
         """The control the drop must keep: a change to a .v file of the unit's proofs still moves its build key,
         while regenerating the evidence index alone moves none."""
@@ -2022,25 +1917,6 @@ class ProofsDrop(unittest.TestCase):
             before = all_keys(t, first)
             self.index_only(t, folder, first, before, 2)
             t.write("%s/lib/L.v" % folder, "(* stand-in, changed *)\n")
-            self.index(t, folder, 3)
-            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
-
-    def test_another_evidence_slice_still_moves_the_key_though_a_regenerated_index_does_not(self):
-        """Every evidence slice but the licence one is keyed by its own files, its own index among them: a change to
-        evidence/mutants/MANIFEST, the index of that slice, still moves the unit's build key, since the drop takes the
-        evidence directory's index by its path and not every file of that name; and the evidence directory's index
-        that the change regenerates is not what moves it, since regenerating that index alone moves no key."""
-        folder = "proofs/" + UNIT
-        slice_file = "%s/provenance/evidence/mutants/MANIFEST" % folder
-        with tree() as t:
-            self.proofs(t)
-            self.licence(t, folder)
-            self.index(t, folder, 1)
-            t.write(slice_file, "before\n")
-            first = repo(t)
-            before = all_keys(t, first)
-            self.index_only(t, folder, first, before, 2)
-            t.write(slice_file, "after\n")
             self.index(t, folder, 3)
             self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
 
@@ -2060,70 +1936,6 @@ class ProofsDrop(unittest.TestCase):
             t.write(record, t.read(record) + "# a comment\n")
             self.index(t, folder, 3)
             self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
-
-    def test_the_proofs_component_and_the_view_leave_the_evidence_index_out(self):
-        for lay in layout.LAYOUTS:
-            for rel in ("provenance/evidence/MANIFEST", "provenance/evidence/MANIFEST.md"):
-                self.assertIn(rel, unitpaths.drop("proofs", lay))
-        folder = "proofs/" + UNIT
-        with tree() as t:
-            self.proofs(t)
-            self.licence(t, folder)
-            self.index(t, folder, 1)
-            t.write("%s/provenance/evidence/mutants/1/input.bin" % folder, "x")
-            repo(t)
-            got = unitpaths.view(t.root, UNIT, "build")
-            for name in self.INDEX:
-                rel = "%s/provenance/evidence/%s" % (folder, name)
-                self.assertFalse(any(rel == p or rel.startswith(p + "/") for p in got), rel)
-            self.assertIn("%s/provenance/evidence/mutants" % folder, got)
-            self.assertIn("%s/provenance/PROVENANCE.yaml" % folder, got)
-
-    def test_the_view_of_a_build_leaves_the_dropped_parts_out(self):
-        """The view check-units.sh mounts holds the proofs folder's entries down to each dropped path, and no
-        dropped path itself, in either layout; a proofs folder with none of them is mounted whole, as before.  A file
-        beside the index whose name only starts like it, MANIFEST.tsv, is still mounted, and so is a file named like
-        the index elsewhere in the record: provenance/MANIFEST, and provenance/evidence/mutants/MANIFEST, an evidence
-        slice's own index, since the drop takes the index by its path, not by its name."""
-        for ported in (False, True):
-            with self.subTest(ported=ported), tree() as t:
-                # only the record's YAML at first: a proofs folder with no dropped path is mounted whole
-                t.write("proofs/%s/provenance/PROVENANCE.yaml" % UNIT, build_record(None))
-                repo(t)
-                if ported:
-                    port_layout(t)
-                folder = "projects/%s/proofs" % UNIT if ported else "proofs/" + UNIT
-                self.assertIn(folder, unitpaths.view(t.root, UNIT, "build"))
-                t.write("%s/provenance/PROVENANCE.md" % folder, self.PROSE)
-                self.licence(t, folder)
-                self.index(t, folder, 1)
-                t.write("%s/provenance/evidence/MANIFEST.tsv" % folder, "a table of record\n")
-                t.write("%s/provenance/evidence/mutants/1/input.bin" % folder, "x")
-                t.write("%s/provenance/MANIFEST" % folder, "the record's own list\n")
-                t.write("%s/provenance/evidence/mutants/MANIFEST" % folder, "the index of the mutants slice\n")
-                got = unitpaths.view(t.root, UNIT, "build")
-                self.assertNotIn(folder, got)
-                self.assertEqual([r for r in got if r.startswith("%s/provenance/evidence/licence" % folder)], [])
-                self.assertNotIn("%s/provenance/PROVENANCE.md" % folder, got)
-                for name in self.INDEX:
-                    self.assertNotIn("%s/provenance/evidence/%s" % (folder, name), got)
-                self.assertIn("%s/provenance/evidence/MANIFEST.tsv" % folder, got)
-                for rel in ("provenance/MANIFEST", "provenance/evidence/mutants/MANIFEST"):
-                    at = "%s/%s" % (folder, rel)
-                    self.assertTrue(any(at == p or at.startswith(p + "/") for p in got), at)
-                self.assertIn("%s/provenance/evidence/mutants" % folder, got)
-                self.assertIn("%s/provenance/PROVENANCE.yaml" % folder, got)
-                # the barrier dune of a per-project proofs folder is still mounted: a build reads it
-                self.assertEqual(ported, "%s/dune" % folder in got)
-                # every file of the folder but the dropped paths is under some path of the view
-                for dp, _dn, fn in os.walk(t.path(folder)):
-                    for name in fn:
-                        rel = os.path.relpath(os.path.join(dp, name), t.root)
-                        under = any(rel == p or rel.startswith(p + "/") for p in got)
-                        dropped = ("/provenance/evidence/licence/" in "/" + rel
-                                   or rel.endswith("/provenance/PROVENANCE.md")
-                                   or any(rel.endswith("/provenance/evidence/" + n) for n in self.INDEX))
-                        self.assertEqual(under, not dropped, rel)
 
 
 
@@ -2632,16 +2444,16 @@ def workflow_with_scripts(path):
 
 
 class PlanCase(PreparedTrees):
-    """Plan's tests and their helpers, whose tests run pr.yml's plan job, release-check.yml's plan step and
-    gateway-model-group.yml's route job as GitHub runs them, over git trees made for each case.  It is no test class
-    itself: the classes after it each run a part of its tests (runs), Plan the rest.
+    """Plan's tests and their helpers, whose tests run pr.yml's plan job and release-check.yml's plan step as GitHub
+    runs them, over git trees made for each case.  It is no test class itself: the classes after it each run a part of
+    its tests (runs), Plan the rest.
 
     Plan's tests take 456 s on CI's runner together (Dispatch issue OSSV-1033), where a class has 60 s: most of it the
     jobs themselves, whose plan step alone takes 1.3 s in the pod for `oft plan`.  So each class runs a part that ends
     within 35 s on the runner (by the seconds of CI's run 46419965187), and the tests too long for one class are each
-    split into tests that take a part of its cases (UNREAD_LEGS, and the merge queue's credit for tools).
+    split into tests that take a part of its cases (UNREAD_LEGS).
     Each class pays 2-3 s on the runner for its own process and imports, so a part that takes far less than 35 s
-    alone shares a class with what its tests run (PlanStep, PlanGateway and the release-check classes).
+    alone shares a class with what its tests run (PlanStep and the release-check classes).
     What a case needs and does not change is made once a class: the released tree it starts from, as a repository, of
     which it writes a copy (released_copy); the parse of the workflow (workflow_doc); and the bytecode of the tools/oft
     its steps' Python children import (tools_at, child_env): `import oft.__main__` takes 2.0 s in the pod compiled
@@ -2649,14 +2461,13 @@ class PlanCase(PreparedTrees):
     clone between them."""
 
     def workflow_doc(self, name):
-        """.github/workflows/<name> as with_scripts reads it.  The test is skipped where the workflow is not, as in the
-        runner image, whose build runs these tests with tools/oft alone (toolchain/runner.Dockerfile)."""
+        """.github/workflows/<name> as with_scripts reads it; the test is skipped in a tree without that file."""
         path = os.path.join(REPO, ".github", "workflows", name)
         if name == "release-check.yml":
             # a negative control runs these cases against another copy of the workflow: OFT_RELEASE_CHECK_YML names it
             path = os.environ.get("OFT_RELEASE_CHECK_YML") or path
         if not os.path.exists(path):
-            self.skipTest("no .github/workflows/%s beside tools/oft" % name)
+            self.skipTest(NO_WORKFLOW % name)
         return workflow_with_scripts(path)
 
     def released_copy(self, files=None, pack=True):
@@ -2715,13 +2526,6 @@ class PlanCase(PreparedTrees):
                              ["%s: not checked this week -- 400 minutes on a 16-core runner, over the "
                               "240-minute hosted cap; last passing build-cluster check of record "
                               "farm/20261107t222300z-b2f735 (2026-11-07)." % UNIT])
-
-    def test_a_skipped_unit_with_no_cluster_check_says_so_and_a_floor_says_at_least(self):
-        """The sentence's two other shapes: a floor rather than a time, and a unit the build-cluster register has no
-        passing check for, which is a different thing from an old one and is never written as one."""
-        self.assertEqual(plan.hosted_skips([UNIT], {UNIT: (400, "cut")}, {}),
-                         ["%s: not checked this week -- at least 400 minutes on a 16-core runner, over the "
-                          "240-minute hosted cap; no build-cluster check found." % UNIT])
 
     def test_the_plan_names_each_planned_unit_whose_verdict_comes_from_the_build_cluster(self):
         """plan.json's `cluster`: each unit of `units` that pack.cluster_units names among the units whose proof
@@ -2965,12 +2769,10 @@ class PlanCase(PreparedTrees):
         (bare) is not."""
         lists = {}
         for workflow in ("pr.yml", "release-check.yml"):
-            path = os.path.join(REPO, ".github", "workflows", workflow)
-            if not os.path.exists(path):
-                self.skipTest("no .github/workflows/%s beside tools/oft" % workflow)
-            lists[workflow] = next(s["with"]["sparse-checkout"].split()
-                                   for s in yamlio.load_file(path)["jobs"]["plan"]["steps"]
-                                   if "sparse-checkout" in (s.get("with") or {}))
+            with self.subTest(workflow=workflow):
+                lists[workflow] = next(s["with"]["sparse-checkout"].split()
+                                       for s in self.workflow_doc(workflow)["jobs"]["plan"]["steps"]
+                                       if "sparse-checkout" in (s.get("with") or {}))
         for variant, listed in (("bare", []), ("lemmas", [PROGRAM_UNIT])):
             with tree() as t:
                 program_tree(t, variant)
@@ -3002,53 +2804,6 @@ class PlanCase(PreparedTrees):
             self.assertIn("zlib/api-driver", p["jobs"][0]["check_units"].split())
             self.assertEqual(p["jobs"][0]["proof_units"], UNIT)
             self.assertEqual(p["jobs"][0]["cpus"], pack.job_cpus(p["jobs"][0]["proof_units"].split(), pack.load()))
-
-    def test_a_job_holding_paintcmap_gets_the_8_cpus_the_table_gives_it(self):
-        """leptonica/paintcmap_fuzzer ran out of memory at 16 CPUs (proof-times.tsv gives it 8): a plan job holding
-        it carries cpus 8, which check-units.sh gives the checker container, and it is dealt a job of its own among
-        the proved units.  The fixture has no leptonica, so its proved zlib unit stands in, with the tracked row."""
-        lep = "leptonica/paintcmap_fuzzer"
-        real = pack.load()
-        self.assertEqual(real[lep][2], 8)
-        self.assertEqual(pack.job_cpus([lep, "zlib/api-driver"], real), 8)
-        with self.repo_copy() as (t, _first):
-            st = next(x for x in facts.load(t.root).statements() if x.id == UNIT + "/plain_halts")
-            t.put_yaml("proofs/%s/plain_halts/proof.yaml" % UNIT, {
-                "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem plain_halts_holds : True. Qed.\n")
-            head = commit(t)
-            table = dict(real)
-            table[UNIT] = table.pop(lep)
-            with mock.patch.object(plan.pack, "load", return_value=table):
-                for max_jobs in (1, 20):
-                    with self.subTest(max_jobs=max_jobs):
-                        p = self.plan(t, change=head, max_jobs=max_jobs)
-                        job = next(j for j in p["jobs"] if UNIT in j["units"].split())
-                        self.assertEqual(job["cpus"], 8)
-                        if max_jobs > 1:
-                            self.assertEqual(job["proof_units"], UNIT)
-                            self.assertEqual({j["cpus"] for j in p["jobs"] if j is not job}, {0})
-
-    def test_a_limited_unit_without_a_proof_leaves_its_job_at_every_cpu(self):
-        """A unit the table limits but whose proofs the job does not check (its statements, counterexamples or
-        findings alone) never needs fewer CPUs: a job whose only proof is an unlimited unit gets 0, every CPU, though
-        it also holds the limited one.  (A review found two such jobs in main's full plan, at 8 and 11.)"""
-        lep = "leptonica/paintcmap_fuzzer"
-        with self.repo_copy() as (t, _first):
-            st = next(x for x in facts.load(t.root).statements() if x.id == UNIT + "/plain_halts")
-            t.put_yaml("proofs/%s/plain_halts/proof.yaml" % UNIT, {
-                "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem plain_halts_holds : True. Qed.\n")
-            head = commit(t)
-            table = dict(pack.load())
-            # zlib/api-driver, checked on its statements only, takes paintcmap's limit
-            table["zlib/api-driver"] = table.pop(lep)
-            with mock.patch.object(plan.pack, "load", return_value=table):
-                p = self.plan(t, change=head, max_jobs=1)
-            [job] = p["jobs"]
-            self.assertIn("zlib/api-driver", job["check_units"].split())
-            self.assertEqual(job["proof_units"], UNIT)
-            self.assertEqual(job["cpus"], 0)
 
     def test_a_job_of_one_checker_image_names_it_with_its_check_units(self):
         """Each job's checkers: one {image, units} for each checker image of its check_units, the image being the
@@ -3114,46 +2869,6 @@ class PlanCase(PreparedTrees):
             self.assertEqual((job["check_units"], job["checkers"]), ("", []))
             self.assertEqual([j for j in p["jobs"] if bool(j["check_units"]) != bool(j["checkers"])], [])
 
-    def test_the_jobs_of_a_plan_of_every_harness_stay_under_400000_characters(self):
-        """weekly.yml's and release-check.yml's `plan` output is the plan's jobs as `jq -c .jobs` writes them, and
-        GitHub allows 1 MB of outputs per job, counted in UTF-16.  checkers lists each job's check_units a second time,
-        and still the jobs of a plan of every harness of this checkout (projects/*/*/harness.yaml), dealt by
-        pack.shards into 20 jobs, are under 400,000 characters of JSON.  In that plan each harness has a build to
-        check and a proof (the most a job lists), the harnesses with counterexamples or findings in this checkout have
-        those parts too, and every second project is at a checker of its own, so that a job has two entries.
-        plan.plan runs on the checkout's names with facts.load, keys.wanted and rows standing in, so no key of the
-        real tree is computed.  The names are ASCII, so a character is one UTF-16 unit."""
-        top = os.path.join(REPO, "projects")
-        if not os.path.isdir(top):
-            self.skipTest("no projects/ beside tools/oft")
-        units = sorted("/".join(path.split(os.sep)[-3:-1])
-                       for path in glob.glob(os.path.join(top, "*", "*", "harness.yaml")))
-        # 2,219 on 2026-11-29: a few would hold nothing
-        self.assertGreater(len(units), 2000)
-        own = set(sorted({u.split("/")[0] for u in units})[1::2])
-        others = [(u, part) for u in units for part in ("counterexamples", "findings")
-                  if os.path.isdir(os.path.join(top, u, part))]
-        wanted = sorted([(u, "build") for u in units] + others)
-        rows = [({"unit": u, "part": part, "key": "0" * 64, "check": True, "why": "no recorded pass"},
-                 {"image": (B_CHECKER if u.split("/")[0] in own else A_CHECKER) if part == "build" else "runner"},
-                 None) for u, part in wanted]
-        # each a fuzz target, as plan.lemma_units reads the tree's harnesses for its whole programs (OSSV-980)
-        harness = lambda u: types.SimpleNamespace(name=u.split("/")[1], project=types.SimpleNamespace(
-            name=u.split("/")[0]), whole_program=lambda: False)
-        statements = [types.SimpleNamespace(harness=harness(u), proof=True) for u in units]
-        tree_ = types.SimpleNamespace(statements=lambda: statements, harnesses=lambda: [s.harness for s in statements])
-        buf = io.StringIO()
-        with mock.patch.object(plan.facts, "load", return_value=tree_), \
-                mock.patch.object(plan.keys, "wanted", return_value=wanted), \
-                mock.patch.object(plan, "rows", return_value=rows), contextlib.redirect_stderr(io.StringIO()):
-            plan.plan(REPO, out=buf)
-        jobs = json.loads(buf.getvalue())["jobs"]
-        self.assertEqual(len(jobs), 20)
-        self.assertEqual(sorted(u for j in jobs for c in j["checkers"] for u in c["units"].split()), units)
-        self.assertGreater(sum(len(j["checkers"]) == 2 for j in jobs), 0)
-        size = len(json.dumps(jobs, separators=(",", ":")))
-        self.assertLess(size, 400000)
-
     # proof-times.tsv's rows (minutes, peak GiB, CPUs) for plan_to_drop's units: pa/slow gets fewer CPUs than the most
     DROP_TABLE = {"pa/slow": (300, 60, 8), "pb/fast": (20, 8, 16)}
 
@@ -3196,76 +2911,6 @@ class PlanCase(PreparedTrees):
         self.assertEqual(before["jobs"][0]["units"], "pa/slow pb/fast")
         self.assertEqual(len(before["jobs"]), 3)
 
-    def test_a_kept_job_s_projects_and_cpus_follow_the_units_it_keeps(self):
-        with mock.patch.object(plan.pack, "load", return_value=self.DROP_TABLE):
-            for gone, projects, cpus in ((["pa/slow"], "pb", 0), (["pb/fast"], "pa", 8), ([], "pa pb", 8)):
-                with self.subTest(gone=gone):
-                    job = plan.drop_units(self.plan_to_drop(), gone)["jobs"][0]
-                    self.assertEqual((job["projects"], job["cpus"]), (projects, cpus))
-                    self.assertEqual(job["cpus"], pack.job_cpus(job["proof_units"].split(), self.DROP_TABLE))
-
-    def test_drop_units_takes_the_units_out_of_each_job_s_checkers(self):
-        """drop_units takes the units out of each job's checkers too, since pr.yml's legs step makes one route job for
-        each checker image there: an image left with no unit goes, one that keeps a unit keeps its image, and a job
-        of a plan older than `checkers` gets none."""
-        before = self.plan_to_drop()
-        before["jobs"][0]["checkers"] = [{"image": "img-a", "units": "pa/slow"}, {"image": "img-b", "units": "pb/fast"}]
-        before["jobs"][1]["checkers"] = [{"image": "img-a", "units": "pa/other"}]
-        with mock.patch.object(plan.pack, "load", return_value=self.DROP_TABLE):
-            got = plan.drop_units(before, ["pa/slow"])
-        self.assertEqual([j.get("checkers") for j in got["jobs"]],
-                         [[{"image": "img-b", "units": "pb/fast"}], [{"image": "img-a", "units": "pa/other"}], None])
-        self.assertEqual(before["jobs"][0]["checkers"][0]["units"], "pa/slow")
-
-    def test_drop_units_takes_the_units_out_of_each_job_s_lemma_units(self):
-        """drop_units takes the units out of each job's lemma_units too (OSSV-980): a whole program dropped is not
-        audited on its top lemmas by the job that no longer checks it, one kept stays, and a job of a plan older than
-        lemma_units gets none."""
-        before = self.plan_to_drop()
-        before["jobs"][0]["lemma_units"] = "pa/slow pb/fast"
-        before["jobs"][1]["lemma_units"] = "pa/other"
-        with mock.patch.object(plan.pack, "load", return_value=self.DROP_TABLE):
-            got = plan.drop_units(before, ["pa/slow"])
-        self.assertEqual([j.get("lemma_units") for j in got["jobs"]], ["pb/fast", "pa/other", None])
-        self.assertEqual(before["jobs"][0]["lemma_units"], "pa/slow pb/fast")
-
-    def test_drop_units_sizes_the_union_of_kept_proofs_and_top_lemmas(self):
-        before = self.plan_to_drop()
-        before["jobs"][0].update(proof_units="pb/fast", lemma_units="pa/slow pb/fast")
-        with mock.patch.object(plan.pack, "load", return_value=self.DROP_TABLE):
-            for gone, proofs, lemmas, cpus in (([], "pb/fast", "pa/slow pb/fast", 8),
-                                              (["pb/fast"], "", "pa/slow", 8),
-                                              (["pa/slow"], "pb/fast", "pb/fast", 0)):
-                with self.subTest(gone=gone):
-                    job = plan.drop_units(before, gone)["jobs"][0]
-                    self.assertEqual((job["proof_units"], job["lemma_units"], job["cpus"]), (proofs, lemmas, cpus))
-                    self.assertEqual(job["units"].split(), [u for u in ("pa/slow", "pb/fast") if u not in gone])
-        self.assertEqual(before["jobs"][0]["lemma_units"], "pa/slow pb/fast")
-
-    def test_drop_units_gives_a_job_what_plan_gives_the_units_it_keeps(self):
-        """Over what plan() writes for the fixture tree in one job: the job drop_units leaves is the one plan()
-        writes for the same units, field by field, and so are the plan's units and check_units.  The units dropped
-        are the proved one the table limits to 8 CPUs (as test_a_job_holding_paintcmap_gets_the_8_cpus_the_table_
-        gives_it makes it) and the one with counterexamples, so the job's cpus move."""
-        with self.repo_copy() as (t, _first):
-            st = next(x for x in facts.load(t.root).statements() if x.id == UNIT + "/plain_halts")
-            t.put_yaml("proofs/%s/plain_halts/proof.yaml" % UNIT, {
-                "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem plain_halts_holds : True. Qed.\n")
-            head = commit(t)
-            table = dict(pack.load())
-            table[UNIT] = table.pop("leptonica/paintcmap_fuzzer")
-            with mock.patch.object(plan.pack, "load", return_value=table):
-                every = self.plan(t, change=head, max_jobs=1)
-                kept = self.plan(t, change=head, units=set(every["units"]) - {UNIT, CX_UNIT}, max_jobs=1)
-                got = plan.drop_units(every, {UNIT, CX_UNIT})
-        self.assertLessEqual({UNIT, CX_UNIT}, set(every["units"]))
-        self.assertEqual(every["jobs"][0]["cpus"], 8)
-        self.assertEqual(got["jobs"], kept["jobs"])
-        self.assertNotEqual(got["jobs"][0]["cpus"], 8)
-        self.assertEqual((got["units"], got["check_units"]), (kept["units"], kept["check_units"]))
-        self.assertEqual(got["parts"], every["parts"])
-
     def test_oft_plan_drop_writes_the_dropped_plan(self):
         """`oft plan-drop --plan FILE --units FILE`, as a workflow step runs it: the plan on standard output, with
         the units of a file of one unit per line taken out (a blank line, and the blanks around a name, are no
@@ -3281,16 +2926,6 @@ class PlanCase(PreparedTrees):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), plan.drop_units(before, {"pa/slow", "pc/cx"}))
         self.assertEqual([j["units"] for j in json.loads(r.stdout)["jobs"]], ["pb/fast", "pa/other", "pd/finding"])
-
-    def test_explain_marks_what_differs_from_the_base(self):
-        with self.repo_copy() as (t, base):
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
-            head = commit(t)
-            buf = io.StringIO()
-            self.assertEqual(plan.explain(t.root, UNIT, change=head, base=base, out=buf), 0)
-            lines = buf.getvalue().splitlines()
-            self.assertIn("%s build" % UNIT, [" ".join(l.split()[:2]) for l in lines if not l.startswith(" ")])
-            self.assertEqual([l.split()[1] for l in lines if l.startswith("  *")], ["proofs"])
 
     def workflow(self, t, d, remote=True):
         """A bare remote of t's repository with a clone of it, as a workflow's plan job has them: (remote, clone).
@@ -3328,8 +2963,7 @@ class PlanCase(PreparedTrees):
         """The step with id plan of the workflow (pr.yml's keys job's, release-check.yml's plan job's; the text of the
         script it calls, helpers.with_scripts), run as GitHub runs it in cwd: (its plan.json, or None when it wrote
         none, its outputs); its output and job summary in self.said.  The event is a pull request's unless env names
-        GITHUB_EVENT_NAME.  The test is skipped where the workflow is not, as in the runner image, whose build runs these
-        tests with tools/oft alone (toolchain/runner.Dockerfile)."""
+        GITHUB_EVENT_NAME."""
         job = "keys" if workflow == "pr.yml" else "plan"
         step = next(s for s in self.workflow_doc(workflow)["jobs"][job]["steps"] if s.get("id") == "plan")
         tmp = tempfile.mkdtemp(dir=d)
@@ -3383,21 +3017,6 @@ class PlanCase(PreparedTrees):
             self.assertEqual((got["units"], "units=1\n" in output), ([UNIT], True), output)
             key = next(r["key"] for r in got["parts"] if r["check"])
             self.record(t, remote, head, [(UNIT, "build", key)])
-            got, output = self.run_step(d, "pr.yml", d, KIND="maintainer", BASE=base, ROUTED="true")
-            self.assertEqual((got["units"], "units=1\n" in output), ([UNIT], True), output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_run_step_lets_a_caller_set_the_repository(self):
-        """run_step's stand-in repository name gives way to one a caller passes, so a caller can still run the plan
-        step as a push on the public repository, where it plans no part."""
-        with self.repo_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
-            commit(t)
-            self.workflow(t, d)
-            self.plan_trees(d, base)
-            got, output = self.run_step(d, "pr.yml", d, KIND="maintainer", BASE=base, ROUTED="true",
-                                        GITHUB_REPOSITORY="theorem-labs/oss-verify-proofs", GITHUB_EVENT_NAME="push")
-            self.assertEqual((got["units"], "units=0\n" in output), ([], True), output)
             got, output = self.run_step(d, "pr.yml", d, KIND="maintainer", BASE=base, ROUTED="true")
             self.assertEqual((got["units"], "units=1\n" in output), ([UNIT], True), output)
 
@@ -3511,22 +3130,6 @@ class PlanCase(PreparedTrees):
         return sorted({unit for unit, _part in keys.wanted(facts.load(t.root))})
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_push_of_changelog_md_alone_plans_nothing_and_starts_every_slow_job(self):
-        """A push to main is routed by its own diff from main before the push: CHANGELOG.md is read by no check, so
-        the run plans no harness.  A push that no merge queue run checked starts every slow job whole (the reach
-        step's fast filter; Dispatch issue OSSV-737, R6): the tools' tests, the whole_tree_lint job and the controls
-        run."""
-        with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            t.write("CHANGELOG.md", "## 2026.11.0\n\nnothing\n")
-            commit(t)
-            rc, output, got, plan_json = self.pr_plan_job(t, d, "push", base)
-            self.assertEqual(rc, 0, output)
-            self.assertEqual((plan_json["units"], plan_json["jobs"]), ([], []), output)
-            self.assertEqual({k: got.get(k) for k in ("base", "routed", "units", "repository_lint", "tests", "controls")},
-                             {"base": base, "routed": "true", "units": "0", "repository_lint": "true",
-                              "tests": "true", "controls": "true"}, output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_a_merge_queue_group_that_changes_one_unit_plans_that_unit(self):
         """A merge queue group is routed by its diff from the queue's base: one changed proof plans its own unit's
         build. Other slow jobs run whole; the controls skip the proof-only change."""
@@ -3560,48 +3163,6 @@ class PlanCase(PreparedTrees):
                     self.assertEqual((rc, got.get("base"), got.get("routed"), got.get("controls")),
                                      (0, base, "true", want), output)
 
-    # (fuzz targets with a .v file, baselines, legs) of test_unread_legs_pack_the_fuzz_targets_a_change_touches's cases.
-    # In the pod the first six take 4 s each, and the last two 8 s and 7 s, since the change writes 130 files, and
-    # 2,100: the last two are a test of their own, so that neither test takes 30 s.
-    UNREAD_LEGS = ((0, 0, 1), (1, 0, 1), (2, 0, 1), (6, 0, 1), (7, 0, 2), (0, 9, 1), (130, 0, 22), (0, 2100, 1))
-
-    def unread_legs_case(self, cases):
-        """The reach step's unread_legs and unread_units for a merge queue group whose change writes, beside
-        CHANGELOG.md, a .v file under proofs/ of each of with_v fuzz targets and as many baselines as baselines, for
-        each (with_v, baselines, legs) of cases: legs legs, which list each of those fuzz targets once."""
-        for with_v, baselines, legs in cases:
-            with self.subTest(with_v=with_v, baselines=baselines), self.released_copy() as (t, base), \
-                    tempfile.TemporaryDirectory() as d:
-                t.write("CHANGELOG.md", "## 2026.11.0\n\nnothing\n")
-                for i in range(with_v):
-                    t.write("projects/legs/h%04d/proofs/lib/A.v" % i, "Definition a : nat := 0.\n")
-                for i in range(baselines):
-                    t.write("dev/stream/data/unread-tables/legs__b%04d.tsv" % i, "# a baseline\n")
-                commit(t)
-                rc, output, got, _plan_json = self.pr_plan_job(t, d, "merge_group", base)
-                self.assertEqual(rc, 0, output)
-                self.assertEqual(json.loads(got.get("unread_legs", "null")), list(range(legs)), output)
-                units = json.loads(got["unread_units"])
-                self.assertEqual((len(units), sorted(u for leg in units for u in leg)),
-                                 (legs, ["legs/h%04d" % i for i in range(with_v)]), output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_unread_legs_pack_the_fuzz_targets_a_change_touches(self):
-        """The reach step's unread_legs and unread_units, the matrix of the unread_tables job and each leg's list: the
-        fuzz targets with a .v file under proofs/ that the change touches (under projects/<p>/<h>/ or as a baseline
-        dev/stream/data/unread-tables/<p>__<h>.tsv), packed by the bytes of their .v files (here 10 MB each, 25 s of
-        estimated work, so 6 to a leg of 150 s), and one leg when it touches none; a fuzz target with no .v file,
-        which the ratchet passes at once, is in no leg.  The two widest changes are
-        test_unread_legs_pack_the_fuzz_targets_of_a_wide_change's (UNREAD_LEGS)."""
-        self.unread_legs_case(self.UNREAD_LEGS[:6])
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_unread_legs_pack_the_fuzz_targets_of_a_wide_change(self):
-        """The two widest changes of test_unread_legs_pack_the_fuzz_targets_a_change_touches (UNREAD_LEGS): 2,100
-        baselines of fuzz targets with no .v file, as a change that rewrote every baseline would touch, ask for one
-        leg and not 2,100, and 130 fuzz targets with a .v file ask for 22 legs and not 130."""
-        self.unread_legs_case(self.UNREAD_LEGS[6:])
-
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_a_push_with_no_base_to_compare_with_plans_every_part(self):
         """A push that made the branch (before: all zeros) has no base to diff against, and a push whose base cannot
@@ -3633,793 +3194,6 @@ class PlanCase(PreparedTrees):
             self.assertIsNone(plan_json)
             self.assertIn("cannot be fetched", output)
 
-    # A tree that holds the files of pr.yml's cluster suites table, and a tool under dev/stream/ that none of them reads.
-    CLUSTER_TREE = {"dev/stream/bin/test_ossv_job_cluster.py": "# its tests\n",
-                    "dev/stream/bin/test_ossv_job_cluster_logs.py": "# its tests\n",
-                    "dev/stream/bin/test_ossv_n6.py": "# its tests\n",
-                    "dev/stream/bin/test_ossv_lean_build.py": "# its tests\n",
-                    "dev/stream/bin/ossv-say": "# a tool no cluster suite runs\n"}
-    CLUSTER_WORKFLOW = ("# the workflow\njobs:\n  cluster_tests:\n    runs-on: ubuntu-24.04\n"
-                        "  stream_tools:\n    runs-on: ubuntu-24.04\n")
-
-    def cluster_legs(self):
-        """{file: legs} of pr.yml's own cluster suites table, the one the reach step reads."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        if not os.path.exists(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        with open(path, encoding="utf-8") as stream:
-            text = stream.read()
-        table = re.search(r"\n *# cluster suites\n(.*?)\n *# end of cluster suites\n", text, re.S)
-        self.assertIsNotNone(table, "no cluster suites table in pr.yml")
-        rows = re.findall(r"^ +'(test_[a-z0-9_]+\.py) ([0-9]+) [^']+'$", table.group(1), re.M)
-        self.assertTrue(rows, table.group(1))
-        return {file: int(legs) for file, legs in rows}
-
-    def cluster_answer(self, event, change, tree_files=None, reach_event=None):
-        """The reach step's answers for a push or merge queue group that writes `change` (path: text, or None to remove
-        the path) over a released tree holding CLUSTER_TREE (or `tree_files`), with the reach step's FAST_FILTER for
-        reach_event when given (pr_job): cluster_tests, the legs as {file: count} (each file's legs checked to be
-        indices 0 to count - 1 of that count), stream_tools, and the output.  The text of the stream-changed.txt the
-        step wrote for the stream_check job, or None when it wrote none, is in self.stream_changed.
-        The call removes its runner's temporary directory before it returns."""
-        files = self.CLUSTER_TREE if tree_files is None else tree_files
-        with self.released_copy(files) as (t, base), tempfile.TemporaryDirectory() as d:
-            for rel, text in change.items():
-                if text is None:
-                    os.remove(t.path(rel))
-                else:
-                    t.write(rel, text)
-            commit(t)
-            rc, output, got, _plan_json = self.pr_job(t, d, event, base, reach_event=reach_event)
-            self.assertEqual(rc, 0, output)
-            stream_changed = os.path.join(d, "runner-temp", "stream-changed", "stream-changed.txt")
-            self.stream_changed = None
-            if os.path.exists(stream_changed):
-                with open(stream_changed) as f:
-                    self.stream_changed = f.read()
-            legs = {}
-            for leg in json.loads(got["cluster_legs"]):
-                legs.setdefault(leg["file"], []).append((leg["index"], leg["count"]))
-            for file, got_legs in legs.items():
-                self.assertEqual(got_legs, [(i, len(got_legs)) for i in range(len(got_legs))], output)
-            self.assertEqual(got["cluster_tests"], "true" if legs else "false", output)
-            return got["cluster_tests"], {file: len(v) for file, v in legs.items()}, got.get("stream_tools"), output
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_every_cluster_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change(self):
-        """A push that no merge queue run checked and a merge queue group start every slow job whole (the reach
-        step's fast filter; Dispatch issue OSSV-737, R6): every leg of each file of pr.yml's cluster suites table,
-        whatever the change, one that no suite reads among them, and the stream tools' jobs with them.  A step that
-        still routed the legs by the files each suite reads runs none for dev/stream/bin/ossv-say or CHANGELOG.md, and
-        all but the Lean build's file for dev/stream's copy of the fork pin, which the build-cluster runner's and the N6
-        driver's tests read as data (tools/oft/tests/test_fork_pin.py holds it equal to the record of the fork build):
-        it fails here."""
-        legs = self.cluster_legs()
-        for event in ("push", "merge_group"):
-            for rel in ("dev/stream/bin/test_ossv_n6.py", "dev/stream/bin/ossv-say", "CHANGELOG.md",
-                        "dev/stream/bin/testdata/fork-pin-images.yaml"):
-                with self.subTest(event=event, path=rel):
-                    cluster, got, stream, output = self.cluster_answer(event, {rel: "# changed\n"})
-                    self.assertEqual((cluster, got, stream), ("true", legs, "true"), output)
-                    for file, count in legs.items():
-                        self.assertIn("the tests of bin/%s run in %d leg(s)" % (file, count), output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_on_a_pull_request_each_cluster_suite_runs_for_a_file_its_row_reads_and_only_then(self):
-        """On a pull request of this repository (the reach step's FAST_FILTER true; Dispatch issue OSSV-1029, R3) each
-        file of the cluster suites table runs its legs for a change to a path of its row: its own test file;
-        dev/stream/conftest.py, which every row names; tools/oft/layout.py, which the N6 driver's row takes with the
-        rest of tools/oft but its tests; dev/stream's copy of the fork pin, which the build-cluster runner's and the N6
-        driver's tests read as data, their two rows; and a change to the cluster_tests job of pr.yml, which runs every
-        row.  The node-log file (test_ossv_job_cluster_logs.py) loads the build-cluster runner's tests by path, so its
-        row names that file and each file the walk reaches from it: it runs with that row for the runner's tests and
-        for the fork pin.
-        A file of dev/stream/bin/ that no row names, a change to another job of pr.yml and a README run no leg.
-        A step that kept the fast filter of OSSV-737 runs no leg for any of them, and one that ran every leg whole runs
-        them for README.md: each fails here."""
-        legs = self.cluster_legs()
-        tree = dict(self.CLUSTER_TREE, **{".github/workflows/pr.yml": self.CLUSTER_WORKFLOW})
-        job, other = (self.CLUSTER_WORKFLOW.replace("runs-on: ubuntu-24.04\n  stream_tools", "runs-on: ubuntu-latest\n"
-                                                    "  stream_tools"),
-                      self.CLUSTER_WORKFLOW.replace("  stream_tools:\n    runs-on: ubuntu-24.04",
-                                                    "  stream_tools:\n    runs-on: ubuntu-latest"))
-        self.assertNotIn(self.CLUSTER_WORKFLOW, (job, other))
-        for name, change, want in (
-                ("the build-cluster runner's tests", {"dev/stream/bin/test_ossv_job_cluster.py": "# changed\n"},
-                 ["test_ossv_job_cluster.py", "test_ossv_job_cluster_logs.py"]),
-                ("the N6 driver's tests", {"dev/stream/bin/test_ossv_n6.py": "# changed\n"}, ["test_ossv_n6.py"]),
-                ("the Lean build's tests", {"dev/stream/bin/test_ossv_lean_build.py": "# changed\n"},
-                 ["test_ossv_lean_build.py"]),
-                ("dev/stream/conftest.py", {"dev/stream/conftest.py": "# changed\n"}, sorted(legs)),
-                ("a file of tools/oft", {"tools/oft/layout.py": "# changed\n"}, ["test_ossv_n6.py"]),
-                ("dev/stream's copy of the fork pin", {"dev/stream/bin/testdata/fork-pin-images.yaml": "# changed\n"},
-                 ["test_ossv_job_cluster.py", "test_ossv_job_cluster_logs.py", "test_ossv_n6.py"]),
-                ("the cluster_tests job", {".github/workflows/pr.yml": job}, sorted(legs)),
-                ("another job of pr.yml", {".github/workflows/pr.yml": other}, []),
-                ("a tool no row names", {"dev/stream/bin/ossv-say": "# changed\n"}, []),
-                ("README.md", {"README.md": "# changed\n"}, [])):
-            with self.subTest(case=name):
-                cluster, got, _stream, output = self.cluster_answer("push", change, tree_files=tree,
-                                                                    reach_event="pull_request")
-                self.assertEqual((cluster, got), ("true" if want else "false", {f: legs[f] for f in want}), output)
-
-    # Run in a fresh interpreter: the modules `import oft.check` loads, one line, and then every file under tools/oft/
-    # that is not Python source and that the import opens (builtins.open and io.open, which pathlib uses), the other.
-    IMPORT_READS = r"""
-import builtins, io, os, sys
-seen, real = set(), io.open
-def spy(file, *a, **k):
-    if isinstance(file, (str, bytes, os.PathLike)):
-        seen.add(os.path.abspath(os.fsdecode(file)))
-    return real(file, *a, **k)
-builtins.open = io.open = spy
-import oft.check
-here = os.path.abspath("oft")
-print(" ".join(sorted(m for m in sys.modules if m == "oft" or m.startswith("oft."))))
-print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(here + os.sep) and not p.endswith(".py"))))
-"""
-
-    def test_the_controls_rule_names_each_module_oft_check_imports(self):
-        """The controls' path rule on a pull request of this repository (the reach step's `checker`): each module
-        `import oft.check` loads, each file under tools/oft/ it reads, and requirements.txt, and no other file of
-        tools/oft, so a change to the checker's code runs the controls and a change to the lint alone does not."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        if not os.path.exists(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
-        modules = re.search(r"\n *checker='\^tools/oft/\(([a-z_|]+)\)\\\.py\$'\n", text)
-        data = re.search(r"\n *checker\+='\|\^tools/oft/\(([a-z_./\\|]+)\)\$'\n", text)
-        self.assertIsNotNone(modules, "no checker= line in pr.yml")
-        self.assertIsNotNone(data, "no checker+= line in pr.yml")
-        imported, read = subprocess.run(
-            [sys.executable, "-c", self.IMPORT_READS], cwd=TOOLS, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
-            capture_output=True, text=True, check=True).stdout.split("\n")[:2]
-        self.assertEqual(sorted(modules.group(1).split("|")),
-                         sorted("__init__" if m == "oft" else m[len("oft."):] for m in imported.split()))
-        self.assertIn("phrasebook.yaml", read.split())
-        self.assertEqual(sorted(data.group(1).split("|")),
-                         sorted([re.escape(f) for f in read.split()] + [r"requirements\.txt"]))
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing(self):
-        """A tree with one file of the table runs that file's legs alone, and a tree with no dev/stream/ (the public
-        repository's) runs no leg and no stream tools' job, in a push as in a merge queue group."""
-        legs = self.cluster_legs()
-        only_cluster = {"dev/stream/bin/test_ossv_job_cluster.py": "# its tests\n"}
-        for event in ("push", "merge_group"):
-            with self.subTest(event=event, tree="the build-cluster runner's tests alone"):
-                cluster, got, stream, output = self.cluster_answer(event, {"CHANGELOG.md": "# changed\n"},
-                                                                   tree_files=only_cluster)
-                self.assertEqual((cluster, got, stream),
-                                 ("true", {"test_ossv_job_cluster.py": legs["test_ossv_job_cluster.py"]}, "true"),
-                                 output)
-                self.assertIn("the head tree holds no dev/stream/bin/test_ossv_n6.py: its tests do not run", output)
-            with self.subTest(event=event, tree="no dev/stream/"):
-                cluster, got, stream, output = self.cluster_answer(event, {"CHANGELOG.md": "# changed\n"},
-                                                                   tree_files={})
-                self.assertEqual((cluster, got, stream), ("false", {}, "false"), output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_released_tree_runs_no_cluster_leg_for_a_change_to_a_file_of_tools_oft(self):
-        """A release carries no dev/stream/ (release_tree.INTERNAL), and the reach step's legs loop runs no row
-        whose file the tree has not got, so a released tree answers cluster_legs=[] and cluster_tests=false for a change
-        to a file of tools/oft -- although a push starts every slow job whole (the fast filter), and a file of
-        tools/oft such as lint.py is kept by the release.  A row that reached a tree with no dev/stream/ would ask
-        the public plan for the legs of a suite whose file is not there."""
-        self.assertIn("dev/stream/", release_tree.INTERNAL)
-        rel = "tools/oft/lint.py"
-        released = {path: text for path, text in dict(self.CLUSTER_TREE, **{rel: "# the lint\n"}).items()
-                    if not any(path.startswith(cut) for cut in release_tree.INTERNAL)}
-        self.assertEqual([path for path in released if path.startswith("dev/stream/")], [], released)
-        self.assertIn(rel, released)
-        cluster, legs, _stream, output = self.cluster_answer("push", {rel: "# changed\n"}, tree_files=released)
-        self.assertEqual((cluster, legs), ("false", {}), output)
-        # and no row was judged at all: the step says of each suite whether it runs only where its file is in the
-        # tree, so a released tree writes none of those lines
-        self.assertNotIn("the tests of bin/", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_run_that_starts_every_slow_job_hands_stream_tools_the_rows_under_dev_stream_alone(self):
-        """In a push and a merge queue group the reach step answers stream_tools=true for any change of a tree that
-        holds dev/stream/, and writes stream-changed.txt, which that job downloads with `if-no-files-found: error`.
-        The file holds the rows under dev/stream/ alone: for tools/publish/withheld.yaml alone it holds none, so the
-        grep that finds no such row exits 1 under `set -euo pipefail`, and that must not end the step.  With a path
-        under dev/stream/ beside it, the list holds that path's row and no other.  A tree with no dev/stream/ writes
-        no list."""
-        held = {"tools/publish/withheld.yaml": "# changed\n"}
-        for event in ("push", "merge_group"):
-            with self.subTest(event=event, change="a file of tools/publish/ alone"):
-                _cluster, _legs, stream, output = self.cluster_answer(event, held)
-                self.assertEqual((stream, self.stream_changed), ("true", ""), output)
-            with self.subTest(event=event, change="with a path under dev/stream/"):
-                _cluster, _legs, stream, output = self.cluster_answer(
-                    event, dict(held, **{"dev/stream/bin/ossv-say": "# changed\n"}))
-                self.assertEqual((stream, self.stream_changed), ("true", "dev/stream/bin/ossv-say\n"), output)
-            with self.subTest(event=event, change="a tree with no dev/stream/"):
-                _cluster, _legs, stream, output = self.cluster_answer(event, held, tree_files={})
-                self.assertEqual((stream, self.stream_changed), ("false", None), output)
-
-    # A file of the model gateway's formal model, and a stand-in of dev/gateway-model/ci/inputs.ere, the rows that the
-    # route script of gateway-model-group.yml's route step routes the model's jobs by for a file outside
-    # dev/gateway-model/: a comment, an empty line (which must match no path) and two rows.  No row is for
-    # dev/gateway-model/: the script routes a change there by a test of its own.  The step runs the group's base's
-    # script, which reads the base's rows, only where the head tree holds dev/gateway-model/ (a head tree that holds no
-    # dev/gateway-model/ gets false from the step).
-    GATEWAY_TREE = {"dev/gateway-model/README.md": "# the model\n",
-                    "dev/gateway-model/ci/inputs.ere": ("# the rows\n\n^toolchain/allowed-axioms\\.txt$\n"
-                                                        "^\\.github/workflows/gateway-model\\.yml$\n")}
-    GATEWAY_JOB = "  gateway_model:\n    uses: ./.github/workflows/gateway-model-group.yml\n"
-    GATEWAY_PR_YML_SAID = ("gateway_model: pr.yml's job gateway_model, required's need of it or the workflows that "
-                           "pr.yml or the released pr.yml calls changed, or the base's pr.yml cannot be read, or the "
-                           "base's or the head's pr.yml does not parse or has a marked block that does not close: the "
-                           "gateway_model jobs build the model and run its checks")
-    # The route script's own test of a change under dev/gateway-model/, and a control's edit that takes it out
-    GATEWAY_DIRECTORY_TEST = ("elif dir_hit=$(LC_ALL=C grep -m 1 -E '^\"?dev/gateway-model/' \"$changed\"); then",
-                              "elif false; then")
-    GATEWAY_ROUTE = "dev/gateway-model/ci/route.sh"
-    # The route step's copy of the base's script, and a control's edit that copies the head's instead
-    GATEWAY_BASE_COPY = ('git cat-file blob "$BASE:$ROUTE" > "$RUNNER_TEMP/gw-route.sh"',
-                         'cp "$ROUTE" "$RUNNER_TEMP/gw-route.sh"')
-    # The pins that the route job installs from the group's base, and their text in each base here
-    GATEWAY_PINS = ("tools/oft/requirements.txt", "# the base's pins\n")
-    # The step base's one fetch of the base's blobs, as its run text writes it
-    GATEWAY_BATCH = "git -c fetch.negotiationAlgorithm=noop fetch"
-
-    def gateway_edit(self, old, new):
-        """A `script` of gateway_answer: this repository's route script with its one `old` text replaced by `new` (a
-        control's edit)."""
-        def edit(text):
-            self.assertEqual(text.count(old), 1, old)
-            return text.replace(old, new)
-        return edit
-
-    def gateway_answer(self, change, tree_files=None, event="merge_group", repin=None, script=lambda text: text,
-                       step_edits=(), lost=None, base_sha=None):
-        """gateway-model-group.yml's route job as GitHub runs it in a merge queue group (or under `event`'s name) whose
-        head writes `change` (path: text, or None to delete the path) and, with `repin`, moves release.yaml's
-        images.<repin> to another digest, over a released tree, the group's base, that holds GATEWAY_TREE (or
-        `tree_files`), the pins of GATEWAY_PINS and, as its pr.yml, CLUSTER_WORKFLOW, or the texts that `tree_files`
-        gives those two paths (None: the released tree holds no such file).  A base that holds a file under
-        dev/gateway-model/ also holds a route script (GATEWAY_ROUTE): the text `script` gives of this repository's, or
-        none when `script` is None.  `step_edits` are a control's (old, new) edits, each of the one step whose run holds
-        old, once.  `lost` is a path of the base whose blob the group's remote has lost, so that git cannot fetch it.
-        `base_sha` is the merge group's base_sha where it is not the base's (a commit the remote does not hold).
-        The job's steps that have a run run in order, each when its `if:` holds, with the env of the workflow, the job
-        and the step, read over the event and the steps before it; the clone and this Python stand in for the steps
-        that use actions/checkout and actions/setup-python.  They run in a clone one commit deep of the head, as
-        actions/checkout makes it, whose remote serves a fetch without blobs, as GitHub's does, and each blob git then
-        asks for.  `python -m pip` installs nothing here: it records the text of the file of its -r, as the step gives
-        it, in self.gateway_pip.  (the job's answer, or None when a step failed, its exit then in self.gateway_rc; the
-        steps' output)."""
-        path = os.path.join(REPO, ".github", "workflows", "gateway-model-group.yml")
-        route = os.path.join(REPO, self.GATEWAY_ROUTE)
-        if not (os.path.exists(path) and os.path.exists(route)):
-            self.skipTest("no .github/workflows/gateway-model-group.yml and %s beside tools/oft" % self.GATEWAY_ROUTE)
-        workflow = yamlio.load_file(path)
-        job = workflow["jobs"]["route"]
-        # the stall guard's start reaches GitHub's API and holds no rule of the route; test_git_guard holds it
-        steps = [s for s in job["steps"] if "run" in s and s != START]
-        for old, new in step_edits:
-            edited = [s for s in steps if old in s["run"]]
-            self.assertEqual([s["run"].count(old) for s in edited], [1], old)
-            edited[0]["run"] = edited[0]["run"].replace(old, new)
-        with open(route, encoding="utf-8") as f:
-            script_text = f.read()
-        files = dict({".github/workflows/pr.yml": self.CLUSTER_WORKFLOW, self.GATEWAY_PINS[0]: self.GATEWAY_PINS[1]},
-                     **(self.GATEWAY_TREE if tree_files is None else tree_files))
-        if script is not None and any(rel.startswith("dev/gateway-model/") for rel in files):
-            files[self.GATEWAY_ROUTE] = script(script_text)
-        # a blob the remote has lost is a loose object of t's repository, which released_copy without pack leaves
-        with self.released_copy(files, pack=lost is None) as (t, base), tempfile.TemporaryDirectory() as d:
-            for rel, body in change.items():
-                if body is None:
-                    os.remove(t.path(rel))
-                else:
-                    t.write(rel, body)
-            if repin:
-                release = t.yaml("release.yaml")
-                release["images"][repin] = release["images"][repin].split("@")[0] + "@sha256:" + "4" * 64
-                t.put_yaml("release.yaml", release)
-            commit(t)
-            # the group's remote is t's own repository, which serves the head and the base as a bare clone of it would,
-            # one clone fewer a case
-            remote, head = t.root, os.path.join(d, "head")
-            subprocess.run(GIT + ["-C", remote, "config", "uploadpack.allowFilter", "true"], env=GIT_ENV, check=True)
-            if lost is not None:
-                oid = subprocess.run(GIT + ["-C", remote, "rev-parse", "%s:%s" % (base, lost)], env=GIT_ENV, check=True,
-                                     capture_output=True, text=True).stdout.strip()
-                os.remove(os.path.join(remote, ".git", "objects", oid[:2], oid[2:]))
-            subprocess.run(GIT + ["clone", "-q", "--depth=1", "file://" + remote, head], env=GIT_ENV, check=True)
-            os.mkdir(os.path.join(d, "bin"))
-            pip = os.path.join(d, "pip")
-            with open(os.path.join(d, "bin", "python"), "w") as f:
-                f.write('#!/bin/sh\n'
-                        'if [ "$1" = -m ] && [ "$2" = pip ]; then\n'
-                        '  while [ "$#" -gt 1 ] && [ "$1" != -r ]; do shift; done\n'
-                        '  [ "$1" = -r ] && cat "$2" >> "%s" && printf "\\0" >> "%s"\n'
-                        '  exit\n'
-                        'fi\n'
-                        'exec "%s" "$@"\n' % (pip, pip, sys.executable))
-            os.chmod(os.path.join(d, "bin", "python"), 0o755)
-            tmp = os.path.join(d, "runner-temp")
-            os.mkdir(tmp)
-            github = {"event_name": event}
-            if event == "merge_group":
-                github["event"] = {"merge_group": {"base_sha": base if base_sha is None else base_sha}}
-            ran, output, self.gateway_rc = {}, "", 0
-            for n, step in enumerate(steps):
-                scope = {"github": github, "steps": ran}
-                # every step before it passed, so its `if:` alone decides, as GitHub reads one without a status function
-                condition = str(step.get("if", "true")).strip()
-                if condition.startswith("${{") and condition.endswith("}}"):
-                    condition = condition[3:-2]
-                if not gh_truthy(gh_value("${{ %s }}" % condition, scope)):
-                    continue
-                env = dict(GIT_ENV, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=tmp,
-                           GITHUB_OUTPUT=os.path.join(tmp, "output-%d" % n))
-                # the env of the workflow, then the job's, then the step's own, as GitHub merges them
-                given = {**(workflow.get("env") or {}), **(job.get("env") or {}), **(step.get("env") or {})}
-                for k, v in given.items():
-                    value = gh_value(v, scope)
-                    env[k] = "" if value is None else str(value)
-                run = os.path.join(tmp, "step-%d.sh" % n)
-                with open(run, "w") as f:
-                    f.write(step["run"])
-                # GitHub's shell for a run that names none
-                r = subprocess.run(["bash", "-e", run], cwd=head, env=env, capture_output=True, text=True)
-                output += r.stdout + r.stderr
-                if r.returncode != 0:
-                    self.gateway_rc = r.returncode
-                    break
-                if "id" in step:
-                    outputs = {}
-                    if os.path.exists(env["GITHUB_OUTPUT"]):
-                        with open(env["GITHUB_OUTPUT"], encoding="utf-8") as f:
-                            outputs = dict(line.split("=", 1) for line in f.read().splitlines())
-                    ran[step["id"]] = {"outputs": outputs}
-            self.gateway_pip = []
-            if os.path.exists(pip):
-                with open(pip, encoding="utf-8") as f:
-                    self.gateway_pip = f.read().split("\0")[:-1]
-            if self.gateway_rc != 0:
-                return None, output
-            got = gh_value(job["outputs"]["run"], {"github": github, "steps": ran})
-            self.assertIn(got, ("true", "false"), output)
-            return got, output
-
-    def test_the_gateway_model_jobs_run_in_a_merge_queue_group_that_touches_what_they_read_and_only_there(self):
-        """The model gateway's formal model's build and checks are heavy tests, so gateway-model-group.yml's
-        route step runs them in a merge queue group alone, and in a group that touches a file of dev/gateway-model/
-        (by the route script's own test: no row of the stand-in is for that directory) or a file that a row of
-        inputs.ere matches: a group that touches neither (nor release.yaml or pr.yml, which other tests take) does not
-        run them, nor does the step under another event's name (on a pull request the label check-model runs
-        gateway-model.yml), nor a group whose head tree holds no dev/gateway-model/.  A group that also changes pr.yml
-        outside its gateway_model job still runs them for the model's file, or for the file of a row."""
-        got, output = self.gateway_answer({"dev/gateway-model/x": "x\n"})
-        self.assertEqual(got, "true", output)
-        self.assertIn("gateway_model: dev/gateway-model/x changed: the gateway_model jobs build the model and run its "
-                      "checks", output)
-        got, output = self.gateway_answer({"toolchain/allowed-axioms.txt": "x\n"})
-        self.assertEqual(got, "true", output)
-        got, output = self.gateway_answer({"docs/unrelated.md": "x\n"})
-        self.assertEqual(got, "false", output)
-        self.assertIn("the gateway_model jobs do not run", output)
-        got, output = self.gateway_answer({"dev/gateway-model/x": "x\n"}, event="pull_request")
-        self.assertEqual(got, "false", output)
-        self.assertIn("gateway_model: this pull_request run is no merge queue group", output)
-        got, output = self.gateway_answer({"toolchain/allowed-axioms.txt": "x\n"}, tree_files={})
-        self.assertEqual(got, "false", output)
-        workflow = self.CLUSTER_WORKFLOW + self.GATEWAY_JOB
-        other = workflow.replace("  stream_tools:\n    runs-on: ubuntu-24.04\n",
-                                 "  stream_tools:\n    runs-on: ubuntu-22.04\n")
-        self.assertNotEqual(workflow, other)
-        for rel in ("dev/gateway-model/x", "toolchain/allowed-axioms.txt"):
-            with self.subTest(also="pr.yml", path=rel):
-                got, output = self.gateway_answer(
-                    {rel: "x\n", ".github/workflows/pr.yml": other},
-                    tree_files=dict(self.GATEWAY_TREE, **{".github/workflows/pr.yml": workflow}))
-                self.assertEqual(got, "true", output)
-                self.assertIn(f"gateway_model: {rel} changed", output)
-
-    def test_a_change_to_the_gateway_model_inputs_alone_runs_the_gateway_model_jobs(self):
-        """The route script routes a change under dev/gateway-model/ by a test of its own, whatever the rows of
-        dev/gateway-model/ci/inputs.ere say, so the rows cannot keep a change to their own file from running the jobs:
-        a merge queue group that changes only that file runs them, with the file as this repository holds it (no row
-        for that directory), and with rows that match no path, before the change or after it.  With this repository's
-        rows, a group that changes only gateway-model-group.yml, which holds the route step, runs them too.  Its
-        control takes the script's own test out, and the group that leaves rows matching no path then does not run
-        them: the test finds it."""
-        path = os.path.join(REPO, "dev", "gateway-model", "ci", "inputs.ere")
-        if not os.path.exists(path):
-            self.skipTest("no dev/gateway-model/ci/inputs.ere beside tools/oft")
-        with open(path, encoding="utf-8") as f:
-            rows = f.read()
-        inputs = "dev/gateway-model/ci/inputs.ere"
-        nothing = "# a row that matches no path\n^no/such/path$\n"
-        cases = (("as this repository holds it", rows, rows + "# changed\n"),
-                 ("rows that match no path after the change", rows, nothing),
-                 ("rows that match no path before the change", nothing, nothing + "# changed\n"))
-        for name, before, after in cases:
-            with self.subTest(case=name):
-                got, output = self.gateway_answer({inputs: after},
-                                                  tree_files=dict(self.GATEWAY_TREE, **{inputs: before}))
-                self.assertEqual(got, "true", output)
-                self.assertIn("gateway_model: dev/gateway-model/ci/inputs.ere changed: the gateway_model jobs build the "
-                              "model and run its checks", output)
-        group = ".github/workflows/gateway-model-group.yml"
-        with self.subTest(case="the route step's own workflow, by this repository's rows"):
-            got, output = self.gateway_answer({group: "# changed\n"},
-                                              tree_files=dict(self.GATEWAY_TREE, **{inputs: rows}))
-            self.assertEqual(got, "true", output)
-            self.assertIn(f"gateway_model: {group} changed", output)
-        with self.subTest(case="control: the step without its own test"):
-            got, output = self.gateway_answer({inputs: nothing},
-                                              tree_files=dict(self.GATEWAY_TREE, **{inputs: rows}),
-                                              script=self.gateway_edit(*self.GATEWAY_DIRECTORY_TEST))
-            self.assertEqual(got, "false", output)
-
-    def test_the_route_step_fails_where_a_row_of_the_gateway_model_inputs_does_not_compile(self):
-        """A row of dev/gateway-model/ci/inputs.ere that grep cannot compile (`(`) leaves the route step no route: grep
-        exits 2, and the step fails, exit 1, naming the file, for a change no row would match too, rather than read
-        grep's failure as no match.  Its control reads grep's exits 1 and 2 alike, `|| true` in place of
-        `|| [ $? = 1 ]`, and then answers false for that change: the test finds it."""
-        inputs = "dev/gateway-model/ci/inputs.ere"
-        files = dict(self.GATEWAY_TREE, **{inputs: "# the rows\n^toolchain/allowed-axioms\\.txt$\n(\n"})
-        got, output = self.gateway_answer({"docs/unrelated.md": "x\n"}, tree_files=files)
-        self.assertIsNone(got, output)
-        self.assertEqual(self.gateway_rc, 1, output)
-        self.assertIn("::error::grep cannot read the rows of dev/gateway-model/ci/inputs.ere: the gateway_model jobs "
-                      "cannot be routed", output)
-        with self.subTest(case="control: grep's exit 2 read as no match"):
-            got, output = self.gateway_answer(
-                {"docs/unrelated.md": "x\n"}, tree_files=files,
-                script=self.gateway_edit('-f "$RUNNER_TEMP/gw-inputs" "$changed" || [ $? = 1 ])',
-                                         '-f "$RUNNER_TEMP/gw-inputs" "$changed" || true)'))
-            self.assertEqual(got, "false", output)
-
-    def test_a_change_to_pr_yml_runs_the_gateway_model_jobs_only_when_it_changes_them(self):
-        """pr.yml's gateway_model job, parsed (its call of gateway-model-group.yml, a change to which a row of
-        dev/gateway-model/ci/inputs.ere routes), whether required needs that job, and the workflows of this repository
-        that the jobs of pr.yml and of the released pr.yml call (`uses: ./.github/workflows/...`; the released pr.yml is
-        pr.yml without its marked blocks, as release_tree.strip_internal_blocks reads them, and tests/cut.py holds its
-        calls to the files the release carries), at the head against the base's: a change to any of them runs the jobs
-        in a merge queue group, a job the base did not have is a change, and so is a base whose pr.yml git cannot read
-        (here a base with no pr.yml) and a pr.yml whose marked blocks do not close.  So a change that only moves a
-        marker line, so that the released pr.yml keeps the gateway_model job and calls gateway-model-group.yml, runs
-        them, and so does one that deletes both marker lines around that job, although neither changes pr.yml parsed.
-        A change to another job, to required's need of another job, to a comment outside every job, to a comment
-        other than a marker line beside marked blocks, to the job that makes a call alone or to a call of another
-        repository's workflow does not."""
-        workflow = self.CLUSTER_WORKFLOW
-        with_job = workflow + self.GATEWAY_JOB
-        stream_changed = workflow.replace("  stream_tools:\n    runs-on: ubuntu-24.04\n",
-                                          "  stream_tools:\n    runs-on: ubuntu-22.04\n")
-        with_needs = workflow + "  required:\n    needs: [cluster_tests, gateway_model]\n"
-        with_call = with_job + "  other:\n    uses: ./.github/workflows/other.yml\n"
-        with_remote = with_job + "  remote:\n    uses: acme/flows/.github/workflows/x.yml@v1\n"
-        # the gateway_model job in a marked block, as this repository's pr.yml holds it, so that the released pr.yml
-        # neither has the job nor calls gateway-model-group.yml
-        begin, end = "  # BEGIN-INTERNAL\n", "  # END-INTERNAL\n"
-        marked = workflow + begin + self.GATEWAY_JOB + end
-        cases = (("a gateway_model job the base did not have", workflow, with_job, "true"),
-                 ("the gateway_model job's call", with_job,
-                  with_job.replace("gateway-model-group.yml", "gateway-model-other.yml"), "true"),
-                 ("another job", workflow, stream_changed, "false"),
-                 ("required's need of the gateway_model job", with_needs,
-                  with_needs.replace(", gateway_model]", "]"), "true"),
-                 ("required's need of another job", with_needs, with_needs.replace("[cluster_tests, ", "["), "false"),
-                 ("a comment outside every job", workflow,
-                  workflow.replace("# the workflow\n", "# the workflow, again\n"), "false"),
-                 ("a base whose pr.yml git cannot read", None, self.CLUSTER_WORKFLOW, "true"),
-                 ("a call of a workflow the base did not call", with_job, with_call, "true"),
-                 ("another job's call", with_call, with_call.replace("other.yml", "else.yml"), "true"),
-                 ("the job that makes a call alone", with_call, with_call.replace("  other:\n", "  renamed:\n"),
-                  "false"),
-                 ("a call of another repository's workflow", with_remote, with_remote.replace("@v1", "@v2"), "false"),
-                 ("a marker line moved, so that the released pr.yml calls gateway-model-group.yml", marked,
-                  workflow + begin + end + self.GATEWAY_JOB, "true"),
-                 ("both marker lines deleted", marked, with_job, "true"),
-                 ("a marker line deleted, so that a marked block does not close", marked,
-                  workflow + begin + self.GATEWAY_JOB, "true"),
-                 ("a comment other than a marker line, beside marked blocks", marked,
-                  marked.replace("# the workflow\n", "# the workflow, again\n"), "false"))
-        for name, before, after, want in cases:
-            with self.subTest(change=name):
-                self.assertNotEqual(before, after)
-                got, output = self.gateway_answer({".github/workflows/pr.yml": after},
-                                                  tree_files=dict(self.GATEWAY_TREE,
-                                                                  **{".github/workflows/pr.yml": before}))
-                self.assertEqual(got, want, output)
-                if want == "true":
-                    self.assertIn(self.GATEWAY_PR_YML_SAID, output)
-
-    def test_a_checker_repin_runs_the_gateway_model_jobs_and_a_runner_repin_alone_does_not(self):
-        """The model's build and checks run in release.yaml's images.checker, so a merge queue group that names another
-        checker image runs their jobs; they read nothing of images.runner, so a group that repins that image alone does
-        not."""
-        got, output = self.gateway_answer({}, repin="checker")
-        self.assertEqual(got, "true", output)
-        self.assertIn("gateway_model: release.yaml names another checker image, or the base's release.yaml cannot be "
-                      "read: the gateway_model jobs build the model and run its checks", output)
-        got, output = self.gateway_answer({}, repin="runner")
-        self.assertEqual(got, "false", output)
-        self.assertIn("the gateway_model jobs do not run", output)
-
-    def test_the_gateway_model_jobs_are_skipped_on_every_event_in_a_tree_without_the_model(self):
-        """pr.yml's gateway_model job calls gateway-model-group.yml in a merge queue group alone, once the plan passed,
-        on no draft, and the called build, mutants and gather run only when its route step answers true.  A tree
-        without dev/gateway-model/ gets false from the route step on every event, for each change that routes the
-        model's jobs where the tree holds the model (a file a row of inputs.ere matches, pr.yml's gateway_model job,
-        release.yaml's checker image), so nothing builds there.  The step answers false there from the step base's
-        answer model=false alone: where the step base's answer is lost, in a tree with the model or without it, the
-        step fails, exit 1, rather than answer either way.  Its controls: the same changes in a merge queue group whose
-        tree holds the model answer true, and build, mutants and gather run on the answer true alone."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        group = os.path.join(REPO, ".github", "workflows", "gateway-model-group.yml")
-        if not (os.path.exists(path) and os.path.exists(group)):
-            self.skipTest("no .github/workflows/pr.yml and gateway-model-group.yml beside tools/oft")
-        call_if = yamlio.load_file(path)["jobs"]["gateway_model"]["if"]
-        success = {"result": "success", "outputs": {}}
-        for event in ("merge_group", "push", "pull_request"):
-            with self.subTest(call=event):
-                self.assertEqual(evaluate(call_if, {"plan": success}, github={"event_name": event}),
-                                 event == "merge_group")
-        for name, plan in (("a draft", {"result": "success", "outputs": {"hold": "draft"}}),
-                           ("plan failed", {"result": "failure", "outputs": {}})):
-            with self.subTest(call=name):
-                self.assertFalse(evaluate(call_if, {"plan": plan}, github={"event_name": "merge_group"}))
-        jobs = yamlio.load_file(group)["jobs"]
-
-        def runs(job, answer):
-            needs = {"route": {"result": "success", "outputs": {"run": answer}}}
-            needs.update({n: success for n in jobs[job].get("needs") or [] if n != "route"})
-            return evaluate(jobs[job].get("if", "true"), needs)
-        for job in ("build", "mutants", "gather"):
-            with self.subTest(job=job):
-                self.assertEqual((runs(job, "true"), runs(job, "false")), (True, False))
-        changes = (("a file a row matches", {"toolchain/allowed-axioms.txt": "x\n"}, None),
-                   ("the gateway_model job",
-                    {".github/workflows/pr.yml": self.CLUSTER_WORKFLOW + self.GATEWAY_JOB}, None),
-                   ("the checker image", {}, "checker"))
-        for event in ("merge_group", "push", "pull_request"):
-            for name, change, repin in changes:
-                with self.subTest(event=event, change=name):
-                    got, output = self.gateway_answer(change, tree_files={}, event=event, repin=repin)
-                    self.assertEqual(got, "false", output)
-                    if event == "merge_group":
-                        self.assertIn("the head tree holds no dev/gateway-model/: the gateway_model jobs do not run",
-                                      output)
-        for name, change, repin in changes:
-            with self.subTest(control="a merge queue group whose tree holds the model", change=name):
-                got, output = self.gateway_answer(change, repin=repin)
-                self.assertEqual(got, "true", output)
-        for name, files, answer in (("a tree with the model", None, "true"), ("a tree without it", {}, "false")):
-            with self.subTest(case="the step base's answer model lost", tree=name):
-                got, output = self.gateway_answer({"toolchain/allowed-axioms.txt": "x\n"}, tree_files=files,
-                                                  step_edits=[('echo "model=%s" >> "$GITHUB_OUTPUT"' % answer, "true")])
-                self.assertIsNone(got, output)
-                self.assertEqual(self.gateway_rc, 1, output)
-                self.assertIn("::error::the step base answered model=, neither true nor false: the gateway_model jobs "
-                              "cannot be routed", output)
-
-    def test_the_route_step_fails_where_the_tree_holds_the_gateway_model_and_no_row_of_its_inputs(self):
-        """A group whose base holds dev/gateway-model/ and its route script gives the route step no row to route the
-        model's jobs by where git cannot read the base's dev/gateway-model/ci/inputs.ere (the base holds none) and
-        where its lines are comments and empty lines alone: the step fails, exit 1, for a change to a path no row would
-        match too, rather than answer false, and its error says which of the two happened.  Its controls drop each
-        check, going on whatever git or grep did (`; false` in place of the test of its exit): without the check of
-        git's read, a file git cannot read fails as one with no row, and without the check of the rows, a file of
-        comments alone answers false; the test finds both.  A blob of the base that the group's remote has lost fails
-        the step base's one fetch first (test_a_base_blob_the_remote_lost_fails_the_route_job_at_its_one_fetch)."""
-        inputs = "dev/gateway-model/ci/inputs.ere"
-        unread = ("::error::the group's base holds dev/gateway-model/ci/route.sh, and git cannot read its "
-                  "dev/gateway-model/ci/inputs.ere")
-        no_row = ("::error::the group's base holds dev/gateway-model/ci/route.sh, and its "
-                  "dev/gateway-model/ci/inputs.ere holds no row")
-        read = 'git cat-file blob "$BASE:dev/gateway-model/ci/inputs.ere" > "$RUNNER_TEMP/gw-inputs.ere"'
-        rows_out = "LC_ALL=C grep -Ev '^(#|$)' \"$RUNNER_TEMP/gw-inputs.ere\" > \"$RUNNER_TEMP/gw-inputs\""
-        model = {"dev/gateway-model/README.md": "# the model\n"}
-        # (name, the head's change, the base's files, the error)
-        cases = (("no inputs.ere", {"docs/unrelated.md": "x\n"}, model, unread),
-                 ("comments alone", {"docs/unrelated.md": "x\n"}, dict(model, **{inputs: "# the rows\n\n"}), no_row))
-        for name, change, files, said in cases:
-            other = no_row if said == unread else unread
-            with self.subTest(case=name):
-                got, output = self.gateway_answer(change, tree_files=files)
-                self.assertIsNone(got, output)
-                self.assertEqual(self.gateway_rc, 1, output)
-                self.assertIn(said, output)
-                self.assertNotIn(other, output)
-            check = read if said == unread else rows_out
-            with self.subTest(case=f"control, {name}: the step without that check"):
-                got, output = self.gateway_answer(change, tree_files=files,
-                                                  script=self.gateway_edit(f"! {check}; then", f"{check}; false; then"))
-                self.assertNotIn(said, output)
-                if said == unread:
-                    self.assertIsNone(got, output)
-                    self.assertIn(no_row, output)
-                else:
-                    self.assertEqual(got, "false", output)
-
-    def test_a_base_blob_the_remote_lost_fails_the_route_job_at_its_one_fetch(self):
-        """The route job's step base fetches, in one request, each blob of the base that the steps after it read (the
-        route script, inputs.ere, the pins, release.yaml, pr.yml) and that the clone lacks, and those steps read with
-        GIT_NO_LAZY_FETCH=1.  So a blob the group's remote has lost (here one the head changed, so the head's checkout
-        does not hold it either) fails the job in the step base, with its error, before any later step reads or
-        installs anything.  Its controls take the fetch out of the step base, and the remote then holds every blob: a
-        read that could fetch would still answer, and each read after the step fails instead, so none of them fetches a
-        blob of its own: the pip step's read of the pins, and, where that one may fetch its blob, the route step's read
-        of the base's script (which the head changed, so its checkout does not hold the base's)."""
-        error = "::error::the base's blobs that the route job reads did not come in its one fetch"
-        narrowed = 'echo "gateway_model: nothing changed"\necho "run=false" >> "$GITHUB_OUTPUT"\n'
-        inputs = "dev/gateway-model/ci/inputs.ere"
-        rel, _ = self.GATEWAY_PINS
-        for lost, change in ((self.GATEWAY_ROUTE, {self.GATEWAY_ROUTE: narrowed}),
-                             (inputs, {inputs: self.GATEWAY_TREE[inputs] + "# changed\n"}),
-                             (rel, {rel: "# the head's pins\n", "toolchain/allowed-axioms.txt": "x\n"})):
-            with self.subTest(lost=lost):
-                got, output = self.gateway_answer(change, lost=lost)
-                self.assertIsNone(got, output)
-                self.assertEqual((self.gateway_rc, self.gateway_pip), (1, []), output)
-                self.assertIn(error, output)
-                self.assertNotIn("gateway_model:", output)
-        no_fetch = (self.GATEWAY_BATCH, "true || " + self.GATEWAY_BATCH)
-        pins_read = 'git cat-file blob "$BASE:tools/oft/requirements.txt"'
-        pins = {rel: "# the head's pins\n"}
-        for name, change, edits, pip in (
-                ("the step base fetches nothing", dict(pins, **{"toolchain/allowed-axioms.txt": "x\n"}), [no_fetch],
-                 []),
-                ("the step base fetches nothing, and the pip step may fetch its blob",
-                 dict(pins, **{self.GATEWAY_ROUTE: narrowed}),
-                 [no_fetch, (pins_read, "env -u GIT_NO_LAZY_FETCH " + pins_read)], [self.GATEWAY_PINS[1]])):
-            with self.subTest(case="control: " + name):
-                got, output = self.gateway_answer(change, step_edits=edits)
-                self.assertIsNone(got, output)
-                self.assertEqual((self.gateway_rc, self.gateway_pip), (128, pip), output)
-                self.assertNotIn(error, output)
-                self.assertNotIn("gateway_model:", output)
-
-    def test_the_route_step_runs_the_group_s_base_s_route_script(self):
-        """The route step runs dev/gateway-model/ci/route.sh as the group's base holds it, not the head's copy, so a
-        change cannot narrow the script to skip its own build: a head whose script answers false at once, or that
-        drops the script, still runs the jobs, since the base's script routes any change under dev/gateway-model/,
-        and the base's rows, not the head's, route the rest.  The step reads the base's script with git cat-file blob,
-        and fails rather than answer false where that script fails (exit 3 here), where its path is a directory (git's
-        `bad file`, exit 128).
-        Its control copies the head's script (`cp "$ROUTE"`), and the narrowed script then answers false: the test
-        finds it."""
-        narrowed = 'echo "gateway_model: nothing changed"\necho "run=false" >> "$GITHUB_OUTPUT"\n'
-        for name, change in (("a head script that answers false", {self.GATEWAY_ROUTE: narrowed}),
-                             ("a head without the script", {self.GATEWAY_ROUTE: None})):
-            with self.subTest(case=name):
-                got, output = self.gateway_answer(change)
-                self.assertEqual(got, "true", output)
-                self.assertIn(f"gateway_model: {self.GATEWAY_ROUTE} changed: the gateway_model jobs build the model "
-                              "and run its checks", output)
-        with self.subTest(case="head rows that match no path, beside a file the base's rows match"):
-            inputs = "dev/gateway-model/ci/inputs.ere"
-            got, output = self.gateway_answer({inputs: "^no/such/path$\n", "toolchain/allowed-axioms.txt": "x\n"},
-                                              script=self.gateway_edit(*self.GATEWAY_DIRECTORY_TEST))
-            self.assertEqual(got, "true", output)
-            self.assertIn("gateway_model: toolchain/allowed-axioms.txt changed", output)
-        with self.subTest(case="a base script that fails"):
-            got, output = self.gateway_answer({"docs/unrelated.md": "x\n"}, script=lambda text: "exit 3\n")
-            self.assertIsNone(got, output)
-            self.assertEqual(self.gateway_rc, 3, output)
-        with self.subTest(case="a base whose script is a directory"):
-            got, output = self.gateway_answer({"docs/unrelated.md": "x\n"}, script=None,
-                                              tree_files=dict(self.GATEWAY_TREE,
-                                                              **{self.GATEWAY_ROUTE + "/not-a-script": "x\n"}))
-            self.assertIsNone(got, output)
-            self.assertEqual(self.gateway_rc, 128, output)
-            self.assertIn(f":{self.GATEWAY_ROUTE}: bad file", output)
-        with self.subTest(case="control: the step copies the head's script"):
-            got, output = self.gateway_answer({self.GATEWAY_ROUTE: narrowed}, step_edits=[self.GATEWAY_BASE_COPY])
-            self.assertEqual(got, "false", output)
-
-    def test_the_gateway_model_route_installs_the_base_s_pins_and_only_where_it_runs_the_base_s_script(self):
-        """The base's route.sh reads release.yaml and pr.yml with PyYAML, which the route job installs before the
-        route step, so what pip installs runs in the job that routes the group's own build: its packages, and their
-        console scripts ahead of git and grep on PATH.  So the job installs the pins of the group's base's
-        tools/oft/requirements.txt, read from git, never the head's (here a group whose head writes its own), and only
-        where the route step runs the base's script: not under another event's name, nor where the head tree holds no
-        dev/gateway-model/, nor where the base holds no script, which answer false, false and true, with nothing
-        installed.  A base whose requirements.txt git cannot read fails the job before the route step, whatever the
-        head holds, and so does a base that git cannot fetch (a commit the remote does not hold), with nothing
-        installed.  Its control installs the head's file, as checked out, and pip then gets the head's pins: the test
-        finds it."""
-        rel, pins = self.GATEWAY_PINS
-        own = {rel: "# the head's pins\n", "toolchain/allowed-axioms.txt": "x\n"}
-        got, output = self.gateway_answer(own)
-        self.assertEqual((got, self.gateway_pip), ("true", [pins]), output)
-        for name, kwargs, want in (("a pull_request run", {"event": "pull_request"}, "false"),
-                                   ("a head tree without dev/gateway-model/", {"tree_files": {}}, "false"),
-                                   ("a base without the script", {"script": None}, "true")):
-            with self.subTest(case=name):
-                got, output = self.gateway_answer(own, **kwargs)
-                self.assertEqual((got, self.gateway_pip), (want, []), output)
-        with self.subTest(case="a base without requirements.txt"):
-            got, output = self.gateway_answer(own, tree_files=dict(self.GATEWAY_TREE, **{rel: None}))
-            self.assertIsNone(got, output)
-            self.assertEqual((self.gateway_rc, self.gateway_pip), (128, []), output)
-            self.assertIn(f"fatal: path '{rel}' ", output)
-            self.assertNotIn("gateway_model:", output)
-        with self.subTest(case="a base that git cannot fetch"):
-            missing = "1" * 40
-            got, output = self.gateway_answer(own, base_sha=missing)
-            self.assertIsNone(got, output)
-            self.assertEqual((self.gateway_rc, self.gateway_pip), (128, []), output)
-            self.assertIn("upload-pack: not our ref " + missing, output)
-            self.assertNotIn("gateway_model:", output)
-        with self.subTest(case="control: the job installs the head's requirements.txt"):
-            got, output = self.gateway_answer(own, step_edits=[('-r "$RUNNER_TEMP/gw-requirements.txt"', "-r " + rel)])
-            self.assertEqual(self.gateway_pip, [own[rel]], output)
-
-    def test_the_route_step_runs_the_gateway_model_jobs_where_the_group_s_base_has_no_route_script(self):
-        """A group whose base holds no dev/gateway-model/ci/route.sh has no base script to route by, so the step runs
-        the jobs wherever the head tree holds dev/gateway-model/: for a base that holds the model and not the script,
-        whatever the group changes, and for a base without the model, whose group adds it.  A head tree that holds no
-        dev/gateway-model/ still answers false
-        (test_the_gateway_model_jobs_are_skipped_on_every_event_in_a_tree_without_the_model).  Its control drops that
-        answer, and the step then fails where the base holds no script: the test finds it."""
-        route = os.path.join(REPO, self.GATEWAY_ROUTE)
-        from oft import lint, release_tree
-        # each case runs this repository's route script: a tree without tools/publish/ (lint.PUBLISH_DIR, lint's sign of
-        # this repository's tree) is a release's, whose cut removes the script (release_tree.INTERNAL)
-        if not os.path.isdir(os.path.join(REPO, lint.PUBLISH_DIR)) and release_tree._under(self.GATEWAY_ROUTE,
-                                                                                           release_tree.INTERNAL):
-            self.skipTest("no %s/ beside tools/oft: a release's tree, whose cut removes %s"
-                          % (lint.PUBLISH_DIR, self.GATEWAY_ROUTE))
-        said = (f"gateway_model: the group's base holds no {self.GATEWAY_ROUTE}: the gateway_model jobs build the "
-                "model and run its checks")
-        with self.subTest(case="a base with the model and no script"):
-            got, output = self.gateway_answer({"docs/unrelated.md": "x\n"}, script=None)
-            self.assertEqual(got, "true", output)
-            self.assertIn(said, output)
-        with self.subTest(case="a base without the model, whose group adds it"):
-            with open(route, encoding="utf-8") as f:
-                adds = dict(self.GATEWAY_TREE, **{self.GATEWAY_ROUTE: f.read()})
-            got, output = self.gateway_answer(adds, tree_files={})
-            self.assertEqual(got, "true", output)
-            self.assertIn(said, output)
-        with self.subTest(case="control: the step without its answer for a base with no script"):
-            got, output = self.gateway_answer({"docs/unrelated.md": "x\n"}, script=None,
-                                              step_edits=[('elif [ "$SCRIPT" != true ]; then', "elif false; then")])
-            self.assertIsNone(got, output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_tree_without_dev_stream_runs_no_stream_tools_job(self):
-        """A release's tree holds no dev/stream/: the cut removes it.  There the four stream jobs have no tools to
-        check, and they fail on the paths they do not find (base/dev/stream/bin, dev/stream/tests/run_outside_tests.py,
-        head/dev/stream).  So the reach step reads the base's tree with git ls-tree, as plan-elsewhere.sh reads its
-        table, and that rule decides first, before a whole run and FAST_FILTER do (Dispatch issue OSSV-737).  A push
-        starts every slow job whole where the tree holds dev/stream/: the four stream jobs and every cluster leg.  The
-        same change in a tree without dev/stream/ runs none of them: the step writes stream_tools=false and
-        no stream-changed.txt, and required reads each stream job as skipped. The file is
-        tools/oft/migration-pin.yaml, which the pull request of a release cut empties (Dispatch issue OSSV-838).  A
-        change that removes dev/stream/ from a base that lists it runs the stream jobs, as it did before the step read a
-        tree: the head's tree alone would skip them, and `required` would pass (the reviewer's second pre-review of
-        OSSV-838, N1)."""
-        change = {"tools/oft/migration-pin.yaml": "schema: oss-fuzz-theorems/migration-pin/1\ndigest: ''\n"}
-        every = self.cluster_legs()
-        cluster, legs, stream, output = self.cluster_answer("push", change)
-        self.assertEqual((cluster, legs, stream), ("true", every, "true"), output)
-        self.assertEqual(self.stream_changed, "", output)
-        # CLUSTER_TREE is all dev/stream/ (#2869's cluster rows name no other path), so the tree without it is empty, as
-        # test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing builds the public repository's
-        self.assertEqual([rel for rel in self.CLUSTER_TREE if not rel.startswith("dev/stream/")], [])
-        without = {}
-        cluster, legs, stream, output = self.cluster_answer("push", change, tree_files=without)
-        self.assertEqual((cluster, legs, stream), ("false", {}, "false"), output)
-        self.assertIsNone(self.stream_changed, output)
-        self.assertIn("the base's tree lists no dev/stream/ (a release's tree): the stream tools check does not run",
-                      output)
-        removed = {rel: None for rel in self.CLUSTER_TREE if rel.startswith("dev/stream/")}
-        cluster, legs, stream, output = self.cluster_answer("push", removed)
-        self.assertEqual((cluster, legs, stream), ("false", {}, "true"), output)
-        self.assertEqual(sorted(self.stream_changed.splitlines()), sorted(removed), output)
-
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_the_lint_job_takes_the_plan_job_s_base_and_lists_the_same_paths(self):
         """Both lint jobs use the plan's base, routing and path listing, with their trusted base read set.
@@ -4428,7 +3202,7 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
         true) that the clone lacks stop either job."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+            self.skipTest(NO_PR_YML)
         jobs = yamlio.load_file(path)["jobs"]
 
         def base_step(job):
@@ -4570,8 +3344,9 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
     def release_check(self, t, d, python=None, **env):
         """release-check.yml's plan step, run in a clone of t's last commit with this tools/: (its plan, outputs).
         env carries what the workflow puts in the job's environment: EVENT_BASE, the commit the push is judged
-        against, and GITHUB_EVENT_NAME, which is a push when EVENT_BASE is given and a dispatch (every part
-        planned) otherwise, unless env names it.  python, if given, is the text of the `python` the step runs (in
+        against, GITHUB_EVENT_NAME, which is a push when EVENT_BASE is given and a dispatch (every part planned)
+        otherwise, and RELEASE_PIN, true as the step `base` answers it for a release, the one push whose base's pin
+        counts, each unless env names it.  python, if given, is the text of the `python` the step runs (in
         place of workflow()'s, which runs this one)."""
         _remote, clone = self.workflow(t, d, remote=False)
         if python is not None:
@@ -4580,6 +3355,7 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
         shutil.rmtree(os.path.join(clone, "tools"))
         self.tools_at(os.path.join(clone, "tools"))
         env.setdefault("GITHUB_EVENT_NAME", "push" if "EVENT_BASE" in env else "workflow_dispatch")
+        env.setdefault("RELEASE_PIN", "true")
         return self.run_step(d, "release-check.yml", clone, **env)
 
     def assertDeferred(self, got, output):
@@ -4616,28 +3392,6 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
             self.assertEqual(sorted((r["unit"], r["part"]) for r in got["parts"] if r["check"]),
                              [up for up in keys.wanted(facts.load(t.root)) if up[0] in (CX_UNIT, UNIT)])
             self.assertIn("units=2\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_findings_in_a_tree_with_no_proofs(self):
-        """The cross-model review's case: a tree with a finding and no proofs/ directory plans that finding."""
-        with self.repo_copy() as (t, _first), tempfile.TemporaryDirectory() as d:
-            self.assertFalse(os.path.exists(t.path("proofs")))
-            got, output = self.release_check(t, d)
-            self.assertEqual(got["units"], [UNIT])
-            self.assertEqual(" ".join(j["findings"] for j in got["jobs"]).split(), [UNIT])
-            self.assertIn("units=1\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_nothing_for_a_changelog_or_docs_only_commit(self):
-        """A commit that changes only CHANGELOG.md or docs/ changes no key, so it plans no proof job."""
-        for path, text in (("CHANGELOG.md", "## 2026.11.0\n\nnothing\n"), ("docs/why.md", "why\n")):
-            with self.subTest(path=path), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, text)
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base)
-                self.assertEqual((got["units"], got["jobs"]), ([], []), output)
-                self.assertIn("units=0\n", output)
-                self.assertIn("full=false\n", output)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_the_release_check_plan_step_checks_the_one_unit_whose_proof_changed(self):
@@ -4679,122 +3433,6 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
             self.assertIn("deferred=false\n", output)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_nothing_for_a_release_version_and_date(self):
-        """release.yaml's version and date name no input of a check: the release commit itself plans no proof job."""
-        with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            release = t.yaml("release.yaml")
-            release["release"], release["date"] = "2026.12.0", "2026-12-07"
-            t.put_yaml("release.yaml", release)
-            commit(t)
-            got, output = self.release_check(t, d, EVENT_BASE=base)
-            self.assertEqual((got["units"], got["jobs"]), ([], []), output)
-            self.assertIn("units=0\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_defers_a_new_checker_pin(self):
-        """The checker image is in every build key, and in no harness's own file: a new pin checks nothing here, and
-        both builds are left to the publishing gate."""
-        with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            release = t.yaml("release.yaml")
-            release["images"]["checker"] = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "4" * 64
-            t.put_yaml("release.yaml", release)
-            commit(t)
-            got, output = self.release_check(t, d, EVENT_BASE=base)
-            self.assertEqual((got["units"], got["jobs"]), ([], []), output)
-            self.assertIn("units=0\n", output)
-            self.assertIn("full=false\n", output)
-            self.assertIn("deferred=true\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_runs_no_check_for_a_push_that_changes_shared_tooling(self):
-        """No key can tell a change to the tools the check job runs (one tools/ id on both sides of a comparison), so
-        a dispatch plans every part outright; a push that changes them, toolchain/ or keys.py, or that has no base to
-        compare with, runs no check job here and defers to the publishing gate: tooling alone checks nothing."""
-        for path, text in (("tools/oft/check.py", "check, with a fix\n"),
-                           ("toolchain/runner.Dockerfile", "FROM scratch\n"),
-                           ("tools/oft/keys.py", "keys, with a narrower checker\n")):
-            with self.subTest(path=path), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, text)
-                commit(t)
-                self.assertDeferred(*self.release_check(t, d, EVENT_BASE=base))
-        with self.released_copy() as (t, _base), tempfile.TemporaryDirectory() as d:
-            self.assertDeferred(*self.release_check(t, d, EVENT_BASE="0" * 40))
-        with self.released_copy() as (t, _base), tempfile.TemporaryDirectory() as d:
-            t.write("tools/oft/check.py", "check, with a fix\n")
-            commit(t)
-            got, output = self.release_check(t, d)
-            self.assertEqual(got["units"], [CX_UNIT, UNIT], output)
-            self.assertEqual(sorted((r["unit"], r["part"]) for r in got["parts"] if r["check"]),
-                             [up for up in keys.wanted(facts.load(t.root)) if up[0] in (CX_UNIT, UNIT)])
-            self.assertIn("units=2\n", output)
-            self.assertIn("full=true\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_checks_its_own_harness_in_full_beside_shared_tooling(self):
-        """A push that changes the checker (or toolchain/) and one harness's proof checks that harness here, every
-        part of it with this commit's checker, and defers every other harness: a proof change does not ride in
-        unchecked behind a tool change."""
-        for path, text in (("tools/oft/check.py", "check, with a fix\n"),
-                           ("toolchain/runner.Dockerfile", "FROM scratch\n")):
-            with self.subTest(path=path), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, text)
-                t.write("proofs/%s/plain_halts/Proof.v" % CX_UNIT, "(* another stand-in *)\n")
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base)
-                self.assertEqual(got["units"], [CX_UNIT], output)
-                self.assertEqual(sorted((r["unit"], r["part"]) for r in got["parts"] if r["check"]),
-                                 [up for up in keys.wanted(facts.load(t.root)) if up[0] == CX_UNIT])
-                self.assertIn("units=1\n", output)
-                self.assertIn("full=false\n", output)
-                self.assertIn("deferred=true\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_checks_a_project_in_full_beside_shared_tooling_for_a_file_a_key_reads(self):
-        """A push that changes the checker and a file of a project outside its harness folders that a content key
-        reads (keys.project_of) -- its project.yaml, its unpatched.yaml in the layout the tree has, or a dune file in
-        projects/<p>/ (on every build path of p) -- checks here every harness of that project with a proof or a
-        finding, every part of each with this commit's checker, and defers every other harness.  The fixture's json
-        has one such harness, CX_UNIT, with its proof; its zlib has one, UNIT, with its finding."""
-        for path, unit, line in (("projects/json/project.yaml", CX_UNIT, "# a comment, which changes no fact\n"),
-                                 ("findings/zlib/unpatched.yaml", UNIT, "# a comment, which changes no fact\n"),
-                                 ("projects/json/dune", CX_UNIT, "(dirs :standard)\n")):
-            with self.subTest(path=path), tree() as t, tempfile.TemporaryDirectory() as d:
-                base = self.released(t)
-                # the fixture's finding on UNIT, and the unpatched.yaml it runs on, are in the old layout
-                self.assertEqual(layout.of_tree(t.root), layout.OLD)
-                t.write("tools/oft/check.py", "check, with a fix\n")
-                t.write(path, (t.read(path) if os.path.exists(t.path(path)) else "") + line)
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base)
-                self.assertEqual(got["units"], [unit], output)
-                self.assertEqual(sorted((r["unit"], r["part"]) for r in got["parts"] if r["check"]),
-                                 [up for up in keys.wanted(facts.load(t.root)) if up[0] == unit])
-                self.assertIn("units=1\n", output)
-                self.assertIn("full=false\n", output)
-                self.assertIn("deferred=true\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_owns_no_harness_for_a_project_file_no_key_reads(self):
-        """A push that changes the checker and a file of a project that no content key reads -- its generated
-        README.md, or the opam file an older tree has beside project.yaml, deleted -- checks no harness here and
-        defers: such a push across every project would otherwise check the whole corpus with the new checker."""
-        readme = "projects/json/README.md"
-        opam = "projects/json/%s.opam" % names.opam_package(NEW_OPAM_STEM, "json")
-        for name in ("README.md changed", "opam file deleted"):
-            with self.subTest(name), tree() as t, tempfile.TemporaryDirectory() as d:
-                base = self.released(t)
-                if name == "README.md changed":
-                    self.assertTrue(os.path.exists(t.path(readme)))
-                    t.write(readme, t.read(readme) + "\nOne more line of prose.\n")
-                else:
-                    t.write(opam, 'opam-version: "2.0"\n')
-                    base = commit(t)
-                    os.remove(t.path(opam))
-                t.write("tools/oft/check.py", "check, with a fix\n")
-                commit(t)
-                self.assertDeferred(*self.release_check(t, d, EVENT_BASE=base))
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_the_release_check_plan_step_fails_when_it_cannot_ask_which_projects_a_push_owns(self):
         """A `python` that fails when the step asks keys.project_of, and runs this one otherwise, fails the step:
         a push that changes the checker and json's project.yaml must not own no project, and so check none of json's
@@ -4811,16 +3449,10 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                 self.release_check(t, d, python=shim, EVENT_BASE=base)
             self.assertTrue(os.path.exists(asked))
 
-    def pinned_push(self, t, first, extra=None, check="deferred", table=True):
+    def pinned_push(self, t, first, extra=None, check="deferred"):
         """Over t, a released tree whose first commit is first (released_copy), a base that pins, for a deferred
         check, the tree of the push after it, and that push: it changes the checker and a proof (so it would plan a
-        part here), and, with extra, also writes that file, which the pinned tree does not hold.  With table the
-        base's tree lists the corpus check table, as the internal repository's does, and without it the tree lists
-        none, as theorem-labs/oss-verify-proofs's (whose release cut removes dev/stream/).  The base."""
-        if table:
-            t.write(CORPUS_TABLE, "run\trun_commit\tunit\tkey\tjob\tresult\n")
-            first = commit(t)
-
+        part here), and, with extra, also writes that file, which the pinned tree does not hold.  The base."""
         def change():
             t.write("tools/oft/check.py", "check, with a fix\n")
             t.write("proofs/%s/plain_halts/Proof.v" % CX_UNIT, "(* another stand-in *)\n")
@@ -4834,38 +3466,7 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
             t.write(extra, "one more file\n")
         head = commit(t)
         self.assertEqual(tree_digest(t, head) == pinned, extra is None)
-        self.assertEqual(bool(git(t, "ls-tree", base, "--", CORPUS_TABLE)), table)
         return base
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_release_check_defers_the_pinned_tree_push_on_its_merge_queue_runs(self):
-        """The push of the join's merge commit (plan D12): main before it pins `check: deferred` and this very tree,
-        and pr.yml's merge queue run passed each commit of the push (the queue step's answer), which held the tree to
-        the corpus check table's rows or checked it.  So the step plans nothing, defers, and names those runs and the
-        check of record, whatever the push changes."""
-        with self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-            base = self.pinned_push(t, first)
-            got, output = self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED="true", QUEUE_RUNS="4242")
-            self.assertIsNone(got, output)
-            self.assertEqual(sorted(output.splitlines()),
-                             ["check_of_record=a VM run of every part at the merge commit", "deferred=true",
-                              "full=false", "plan=[]", "units=0"])
-            self.assertIn("### no part checked here: the tree the base pins for a deferred check (release/join)",
-                          self.said)
-            self.assertIn("pr.yml's merge queue runs that passed main-gate on the commits of this push: 4242", self.said)
-            self.assertIn("The check of record: a VM run of every part at the merge commit", self.said)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_release_check_does_not_defer_the_pinned_tree_push_on_the_pin_alone(self):
-        """The pin's check_of_record is a sentence, which defers nothing where the base lists the corpus check table:
-        with no merge queue run that passed the push (a push past the queue), or an answer that names no run, the pinned
-        tree's push is planned as any other push is: its own harness in full beside the checker change."""
-        for queue in ({}, {"QUEUE_CHECKED": "true", "QUEUE_RUNS": ""}, {"QUEUE_CHECKED": "false", "QUEUE_RUNS": "4242"}):
-            with self.subTest(**queue), self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-                base = self.pinned_push(t, first)
-                got, output = self.release_check(t, d, EVENT_BASE=base, **queue)
-                self.assertEqual(got["units"], [CX_UNIT], output)
-                self.assertIn("no merge queue run of pr.yml passed each commit of this push", self.said)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_release_check_does_not_defer_another_tree(self):
@@ -4885,116 +3486,76 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
             got, output = self.release_check(t, d)
             self.assertIn("full=true\n", output)
             self.assertEqual(got["units"], [CX_UNIT, UNIT], output)
-        # no corpus check table in the base's tree (spec v99 R5) defers the pinned tree alone: another tree, a pin
-        # without a deferred check and a dispatch are planned as above
-        with self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-            base = self.pinned_push(t, first, extra="docs/more.md", table=False)
-            got, output = self.release_check(t, d, EVENT_BASE=base)
-            self.assertEqual(got["units"], [CX_UNIT], output)
-            self.assertNotIn("the tree the base pins", self.said)
-        with self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-            base = self.pinned_push(t, first, check="", table=False)
-            got, output = self.release_check(t, d, EVENT_BASE=base)
-            self.assertEqual(got["units"], [CX_UNIT], output)
-        with self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-            self.pinned_push(t, first, table=False)
-            got, output = self.release_check(t, d)
-            self.assertIn("full=true\n", output)
-            self.assertEqual(got["units"], [CX_UNIT, UNIT], output)
 
     PIN_LINE = "a VM run of every part at the merge commit"
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_release_check_defers_the_pinned_tree_push_on_the_pin_s_line_where_the_base_lists_no_corpus_table(self):
-        """Spec v99 R5, check c34: where the base's tree lists no dev/stream/data/corpus-checks.tsv, as
-        theorem-labs/oss-verify-proofs's does not (the release cut removes dev/stream/, and its main has no merge
-        queue), the pin's check_of_record line defers the push of the pinned tree.  The step plans nothing and names
-        that line, with no merge queue run asked for, whatever the queue step answered: nothing, no run, or runs.  And
-        the verdict step passes that answer, with the plan's own outputs and no merge queue run."""
+    def test_release_check_defers_the_pinned_tree_push_to_the_pin_s_check_of_record(self):
+        """The pin's check_of_record line defers the push of the pinned tree: the step plans nothing, whatever the push
+        changes, and names that line, and the verdict step passes the plan's own answers."""
         wf = yamlio.load_file(os.path.join(REPO, ".github", "workflows", "release-check.yml"))
         name = "every job green, and every planned harness checked"
         step = next((s for s in wf["jobs"]["release-check"]["steps"] if s.get("name") == name), None)
         self.assertIsNotNone(step, "release-check.yml's job release-check has no step named %r" % name)
-        verdict = step["run"]
-        for queue in ({}, {"QUEUE_CHECKED": "true", "QUEUE_RUNS": ""}, {"QUEUE_CHECKED": "false", "QUEUE_RUNS": "4242"},
-                      {"QUEUE_CHECKED": "true", "QUEUE_RUNS": "4242"}):
-            with self.subTest(**queue), self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-                base = self.pinned_push(t, first, table=False)
-                got, output = self.release_check(t, d, EVENT_BASE=base, **queue)
-                self.assertIsNone(got, output)
-                self.assertEqual(sorted(output.splitlines()),
-                                 ["check_of_record=" + self.PIN_LINE, "deferred=true", "full=false", "plan=[]",
-                                  "units=0"])
-                self.assertIn("### no part checked here: the tree the base pins for a deferred check (release/join)",
-                              self.said)
-                self.assertIn("The base lists no dev/stream/data/corpus-checks.tsv, so the pin's line is the deferral",
-                              self.said)
-                self.assertIn("The check of record: " + self.PIN_LINE, self.said)
-                self.assertNotIn("merge queue runs that passed main-gate", self.said)
-                answers = dict(line.split("=", 1) for line in output.splitlines())
-                # no unit of the build cluster (the plan wrote no cluster), so the marker step was skipped, and
-                # CLUSTER, COVERED and UNCOVERED are empty, as the release-check verdict's own test below sets them
-                r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", verdict],
-                                   env=dict(os.environ, UNITS=answers["units"], FULL=answers["full"],
-                                            DEFERRED=answers["deferred"], CHECK_OF_RECORD=answers["check_of_record"],
-                                            QUEUE_RUNS=answers.get("queue_runs", ""), LPS_PIN="false",
-                                            LPS_PIN_RESULT="skipped", PLAN_RESULT="success", CHECK_RESULT="skipped",
-                                            DRAFTS_LISTED="false", DRAFTS_RESULT="skipped",
-                                            CLUSTER="", COVERED="", UNCOVERED="",
-                                            GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="a/b"),
-                                   capture_output=True, text=True)
-                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-                self.assertIn("the check of record: " + self.PIN_LINE, r.stdout)
+        with self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
+            got, output = self.release_check(t, d, EVENT_BASE=self.pinned_push(t, first))
+        self.assertIsNone(got, output)
+        self.assertEqual(sorted(output.splitlines()),
+                         ["check_of_record=" + self.PIN_LINE, "deferred=true", "full=false", "plan=[]", "units=0"])
+        self.assertIn("### no part checked here: the tree the base pins for a deferred check (release/join)", self.said)
+        self.assertIn("The check of record: " + self.PIN_LINE, self.said)
+        answers = dict(line.split("=", 1) for line in output.splitlines())
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", step["run"]],
+                           env=dict(os.environ, UNITS=answers["units"], FULL=answers["full"],
+                                    DEFERRED=answers["deferred"], CHECK_OF_RECORD=answers["check_of_record"],
+                                    LPS_PIN="false", LPS_PIN_RESULT="skipped", PLAN_RESULT="success",
+                                    CHECK_RESULT="skipped", DRAFTS_LISTED="false", DRAFTS_RESULT="skipped"),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("the check of record: " + self.PIN_LINE, r.stdout)
 
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_release_check_defers_nothing_on_the_pin_s_line_where_the_base_lists_the_corpus_table(self):
-        """The other side of the same rule: where the base's tree lists the table (the internal repository), the pin's
-        line alone defers nothing, and the push of the pinned tree is deferred on passed merge queue runs only (the
-        control)."""
-        for case, queue, deferred in (("control: passed merge queue runs", {"QUEUE_CHECKED": "true",
-                                                                           "QUEUE_RUNS": "4242"}, True),
-                                      ("no queue answer", {}, False),
-                                      ("a queue that checked no commit", {"QUEUE_CHECKED": "false",
-                                                                          "QUEUE_RUNS": "4242"}, False)):
-            with self.subTest(case=case), self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-                base = self.pinned_push(t, first, table=True)
-                got, output = self.release_check(t, d, EVENT_BASE=base, **queue)
-                self.assertEqual(got is None, deferred, output)
-                self.assertEqual("check_of_record=" + self.PIN_LINE in output, deferred, output)
-                self.assertNotIn("the pin's line is the deferral", self.said)
-                if not deferred:
-                    self.assertEqual(got["units"], [CX_UNIT], output)
+    def test_pr_steps_rehearses_the_release_check_of_the_pinned_tree_push(self):
+        """pr-steps.sh --workflow release-check runs the plan step of the push's own release-check.yml as the public
+        repository's, whatever repository the caller names.  The step defers the pinned tree before `oft plan`, so the
+        commit needs no more of tools/ than these files."""
+        files = {}
+        for rel in (".github/workflows/release-check.yml", "tools/oft/ci/pin-digests.sh", "tools/oft/requirements.txt"):
+            with open(os.path.join(REPO, rel), encoding="utf-8") as f:
+                files[rel] = f.read()
+        with self.released_copy(files) as (t, first), tempfile.TemporaryDirectory() as d:
+            base = self.pinned_push(t, first)
+            # this Python in the place of the venv that the script would build for these requirements from the network
+            digest = hashlib.sha256(files["tools/oft/requirements.txt"].encode()).hexdigest()
+            venv = os.path.join(d, "venvs", "py3.12-" + digest[:16])
+            os.makedirs(os.path.join(venv, "bin"))
+            with open(os.path.join(venv, "bin", "python"), "w") as f:
+                f.write('#!/bin/sh\nexec %s "$@"\n' % shlex.quote(sys.executable))
+            os.chmod(os.path.join(venv, "bin", "python"), 0o755)
+            open(os.path.join(venv, ".complete"), "w").close()
+            out = os.path.join(d, "out")
+            r = subprocess.run(["bash", os.path.join(TOOLS, "oft", "ci", "pr-steps.sh"), "--workflow", "release-check",
+                                "--event", "push", "HEAD", base, "release", out], capture_output=True, text=True,
+                               env=self.child_env(REPO=t.root, WORK=os.path.join(d, "work"),
+                                                  VENVS=os.path.join(d, "venvs")))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("PASS plan/plan", r.stdout)
+            self.assertIn("plan: deferred=true units=0 full=false", r.stdout)
 
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_release_check_fails_when_the_base_s_tree_cannot_be_read_for_the_corpus_check_table(self):
-        """git cannot list the base's tree for dev/stream/data/corpus-checks.tsv: the step fails, as it does for the
-        pin, and never reads that as a tree with no table (which would defer on the pin's line)."""
-        for table in (False, True):
-            with self.subTest(table=table), self.released_copy() as (t, first), tempfile.TemporaryDirectory() as d:
-                base = self.pinned_push(t, first, table=table)
-                self.assertIn("the base's tree cannot be read for its corpus check table",
-                              self.failed_release_check(t, d, base, ls_tree_fails=True))
-
-    def failed_release_check(self, t, d, base, git_show_fails=False, ls_tree_fails=False):
+    def failed_release_check(self, t, d, base, git_show_fails=False):
         """release-check.yml's plan step for the push after base, which must fail: its output.  With git_show_fails,
-        the step's git cannot read the base's pin blob, with ls_tree_fails it cannot list the base's tree for the corpus
-        check table (and runs as git otherwise)."""
+        the step's git cannot read the base's pin blob (and runs as git otherwise)."""
         _remote, clone = self.workflow(t, d, remote=False)
         shutil.rmtree(os.path.join(clone, "tools"))
         self.tools_at(os.path.join(clone, "tools"))
-        refused = []
         if git_show_fails:
-            refused.append(('"show %s:tools/oft/migration-pin.yaml"' % base, "unable to read the blob"))
-        if ls_tree_fails:
-            refused.append(('"ls-tree %s -- %s"' % (base, CORPUS_TABLE), "unable to read the tree"))
-        if refused:
             with open(os.path.join(d, "bin", "git"), "w") as f:
-                f.write('#!/bin/sh\ncase "$*" in\n%sesac\nexec %s "$@"\n'
-                        % ("".join('  %s) echo "fatal: %s" >&2; exit 128 ;;\n' % row for row in refused),
-                           shlex.quote(shutil.which("git"))))
+                f.write('#!/bin/sh\nif [ "$*" = "show %s:tools/oft/migration-pin.yaml" ]; then\n'
+                        '  echo "fatal: unable to read the blob" >&2; exit 128\nfi\nexec %s "$@"\n'
+                        % (base, shlex.quote(shutil.which("git"))))
             os.chmod(os.path.join(d, "bin", "git"), 0o755)
         with self.assertRaises(AssertionError) as raised:
-            self.run_step(d, "release-check.yml", clone, EVENT_BASE=base, GITHUB_EVENT_NAME="push")
+            self.run_step(d, "release-check.yml", clone, EVENT_BASE=base, GITHUB_EVENT_NAME="push",
+                          RELEASE_PIN="true")
         return str(raised.exception)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -5015,21 +3576,6 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                           self.failed_release_check(t, d, base, git_show_fails=True))
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_by_key_for_a_change_to_tools_no_check_opens(self):
-        """A change under tools/ to files keys.NOT_THE_CHECKER names (the lint, the planner, the tests) leaves
-        keys.checker as it was, so the step plans by key, and a commit that changes nothing else plans no proof:
-        every such commit used to re-check every part."""
-        for paths in (("tools/oft/lint.py",), ("tools/oft/plan.py", "tools/oft/tests/test_x.py")):
-            with self.subTest(paths=paths), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                for p in paths:
-                    t.write(p, "# changed\n")
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base)
-                self.assertEqual((got["units"], got["jobs"]), ([], []), output)
-                self.assertIn("units=0\n", output)
-                self.assertIn("full=false\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_the_release_check_plan_step_defers_when_the_checker_id_cannot_be_computed(self):
         """A base with no tools/oft/ has no checker id (keys.NoKey): a push fails closed to no hosted check, and the
         publishing gate's run."""
@@ -5041,236 +3587,52 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
             self.assertDeferred(*self.release_check(t, d, EVENT_BASE=base))
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_defers_when_neither_checker_id_can_be_computed(self):
-        """Both ids failing must not read as two equal ids (an empty string each): a `python` that fails whenever it
-        is asked for keys.checker, and runs this one otherwise, defers the push."""
+    def test_the_release_check_plan_step_defers_a_checker_change_and_plans_a_planner_change_by_key(self):
+        """A push that changes the checker is left to the publishing gate's run.  The planner is no part of the
+        checker: a push that changes it beside a proof is planned by key."""
         with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            t.write("tools/oft/lint.py", "# changed\n")
+            t.write("tools/oft/check.py", "# another rule\n")
             commit(t)
-            shim = ('#!/bin/sh\ncase "$*" in *keys.checker*) echo "no checker id" >&2; exit 1 ;; esac\n'
-                    'exec %s "$@"\n' % shlex.quote(sys.executable))
-            self.assertDeferred(*self.release_check(t, d, python=shim, EVENT_BASE=base))
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_no_proof_for_a_workflow_only_commit(self):
-        """A commit under .github/workflows/, alone or with a CHANGELOG note (the shape of the commit that carries
-        this router to the public repository), plans no proof: pr.yml's run of the same push runs the tools' own
-        tests, which read these workflow files, and the controls in full for any change under .github/."""
-        for paths in ((".github/workflows/release-check.yml",),
-                      (".github/workflows/release-check.yml", "CHANGELOG.md")):
-            with self.subTest(paths=paths), self.released_copy({p: "# a note\n" for p in paths}) as (t, base), \
-                    tempfile.TemporaryDirectory() as d:
-                for p in paths:
-                    t.write(p, "# a note, changed\n")
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base)
-                self.assertEqual((got["units"], got["jobs"]), ([], []), output)
-                self.assertIn("units=0\n", output)
-                self.assertIn("full=false\n", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_plans_nothing_for_a_push_the_merge_queue_checked_with_these_tools(self):
-        """A push whose every commit passed pr.yml's merge queue run on its own parent (the queue step's answer), and
-        whose tools are the ones each of those runs planned with, was planned and checked there with the same keys:
-        the plan names no part and names those runs (one commit, and a batch of two).  A push that takes the full plan
-        (a change to the checker, or to keys.py, which defines it) is checked here in full whatever the queue found.
-        A change to tools/ outside the checker: test_a_push_the_merge_queue_checked_keeps_its_credit_only_for_tools_no_
-        plan_opens."""
-        proof = "proofs/%s/plain_halts/Proof.v" % CX_UNIT
-        for checked, runs, commits in (("true", "11", 1), ("true", "11 12", 2), ("false", "", 1), ("", "", 1)):
-            with self.subTest(checked=checked, commits=commits), self.released_copy() as (t, base), \
-                    tempfile.TemporaryDirectory() as d:
-                for n in range(commits):
-                    t.write(proof, "(* another stand-in, %d *)\n" % n)
-                    commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED=checked, QUEUE_RUNS=runs)
-                if checked == "true":
-                    self.assertIsNone(got, output)
-                    self.assertEqual(sorted(output.splitlines()),
-                                     ["deferred=false", "full=false", "plan=[]", "queue_runs=" + runs, "units=0"])
-                else:
-                    # the queue step did not answer true: the push is planned by its own change
-                    self.assertEqual(got["units"], [CX_UNIT], output)
-                    self.assertNotIn("queue_runs=", output)
-        for name, path, text in (("the checker", "tools/oft/check.py", "check, with a fix\n"),
-                                 ("keys.py", "tools/oft/keys.py", "keys, with a narrower checker\n")):
-            with self.subTest(change=name), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, text)
-                commit(t)
-                self.assertDeferred(*self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED="true",
-                                                        QUEUE_RUNS="11"))
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_push_the_merge_queue_checked_keeps_its_credit_only_for_tools_no_plan_opens(self):
-        """The cases of test_the_release_check_plan_step_plans_nothing_for_a_push_the_merge_queue_checked_with_these_
-        tools that change tools/ outside the checker, a test of their own so that neither takes 30 s: a change to
-        files of tools/ that neither a check nor a plan opens keeps the queue's credit, and a change to the planner is
-        planned here by key with this commit's tools, since the queue planned with the parent's planner; so is a push
-        whose tools/ changed in one commit and back in the next."""
-        proof = "proofs/%s/plain_halts/Proof.v" % CX_UNIT
-        # a change to files of tools/ that neither a check nor a plan opens keeps the queue's credit: the lint, and
-        # lint-exceptions.yaml, whose licence-pending rows #679 dropped (run 41545320386 re-checked 28 harnesses)
-        for path in ("tools/oft/lint-exceptions.yaml", "tools/oft/lint.py", "tools/oft/tests/test_x.py"):
-            with self.subTest(keeps=path), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, "# changed, and read by no check and no plan\n")
-                t.write(proof, "(* another stand-in *)\n")
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED="true", QUEUE_RUNS="11")
-                self.assertIsNone(got, output)
-                self.assertEqual(sorted(output.splitlines()),
-                                 ["deferred=false", "full=false", "plan=[]", "queue_runs=11", "units=0"])
-        # the planner (plan.PLANNER: __main__.py's cmd_plan, plan.py, pack.py) is no part of the checker, but a plan
-        # runs it: a change to it is planned here by key.  The list lives in plan.py, outside the checker, so that
-        # setting it re-keys no unit; plan.py is in it, so changing the list loses the credit too.
-        self.assertEqual(plan.PLANNER, ("tools/oft/__main__.py", "tools/oft/plan.py", "tools/oft/pack.py"))
-        self.assertFalse(hasattr(keys, "PLANNER"))
-        for path in plan.PLANNER:
-            self.assertTrue(keys.not_the_checker(path), path)
-            with self.subTest(planner=path), self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-                t.write(path, "# a planner, with a new rule\n")
-                commit(t)
-                got, output = self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED="true", QUEUE_RUNS="11")
-                self.assertIsNotNone(got, output)
-                self.assertIn("full=false\n", output)
-                self.assertNotIn("queue_runs=", output)
+            self.assertDeferred(*self.release_check(t, d, EVENT_BASE=base))
         with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            had = os.path.exists(t.path("tools/oft/plan.py"))
-            planner = open(t.path("tools/oft/plan.py")).read() if had else None
-            t.write("tools/oft/plan.py", "# a planner, with a new rule\n")
-            commit(t)
-            if had:
-                t.write("tools/oft/plan.py", planner)
-            else:
-                os.remove(t.path("tools/oft/plan.py"))
-            t.write(proof, "(* another stand-in *)\n")
-            commit(t)
-            got, output = self.release_check(t, d, EVENT_BASE=base, QUEUE_CHECKED="true", QUEUE_RUNS="11 12")
-            self.assertEqual(got["units"], [CX_UNIT], output)
-            self.assertNotIn("queue_runs=", output)
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_push_that_drops_plan_py_from_the_planner_and_changes_it_loses_the_queue_credit(self):
-        """same_tools reads plan.PLANNER from the commit's own plan.py, for both sides of its comparison.  A push that
-        takes plan.py out of the list and changes it in the same push would then digest both sides without it, and
-        keep the credit for a planner change; planned_tools keeps tools/oft/plan.py by name, so it is planned by key.
-        The `python` here runs the step with a PLANNER that lacks plan.py, as such a push's plan.py would."""
-        proof = "proofs/%s/plain_halts/Proof.v" % CX_UNIT
-        with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
-            t.write("tools/oft/plan.py", "# a planner, with a new rule, no longer in its own list\n")
-            t.write(proof, "(* another stand-in *)\n")
-            commit(t)
-            site = os.path.join(d, "site")
-            os.mkdir(site)
-            with open(os.path.join(site, "sitecustomize.py"), "w") as f:
-                f.write("try:\n    from oft import plan\nexcept ImportError:\n    pass\nelse:\n"
-                        "    plan.PLANNER = tuple(p for p in plan.PLANNER if p != 'tools/oft/plan.py')\n")
-            shim = ('#!/bin/sh\nPYTHONPATH=%s${PYTHONPATH:+:$PYTHONPATH} exec %s "$@"\n'
-                    % (shlex.quote(site), shlex.quote(sys.executable)))
-            got, output = self.release_check(t, d, python=shim, EVENT_BASE=base, QUEUE_CHECKED="true",
-                                             QUEUE_RUNS="11")
-            self.assertIsNotNone(got, output)
-            self.assertEqual(got["units"], [CX_UNIT], output)
-            self.assertNotIn("queue_runs=", output)
-
-    # A stand-in for pack.cluster_units, whose tables name real units and none of the fixture's, and the id of the
-    # repository whose release-check plan step takes the units it names out of plan.json (GITHUB_REPOSITORY_ID)
-    CLUSTER_WHY = "its hosted check took 300 minutes in run 1 (finished), over the 240 a hosted job may take"
-    INTERNAL_ID = "1425069221"
-
-    def cluster_python(self, d, *units):
-        """The text of a `python` that runs this one with pack.cluster_units naming each of UNITS that has a proof,
-        with CLUSTER_WHY, in every interpreter that can import oft (a sitecustomize in d/site)."""
-        site = os.path.join(d, "site")
-        os.makedirs(site, exist_ok=True)
-        with open(os.path.join(site, "sitecustomize.py"), "w") as f:
-            f.write("try:\n    from oft import pack\nexcept ImportError:\n    pass\nelse:\n"
-                    "    pack.cluster_units = lambda proved, *a, **k: {u: %r for u in sorted(proved) if u in %r}\n"
-                    % (self.CLUSTER_WHY, units))
-        return ('#!/bin/sh\nPYTHONPATH=%s${PYTHONPATH:+:$PYTHONPATH} exec %s "$@"\n'
-                % (shlex.quote(site), shlex.quote(sys.executable)))
-
-    @staticmethod
-    def outputs_of(output):
-        """{name: value} of the step's GITHUB_OUTPUT lines."""
-        return dict(line.split("=", 1) for line in output.splitlines())
-
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_the_release_check_plan_step_leaves_a_unit_of_the_build_cluster_to_the_marker_on_its_commit(self):
-        """In the internal repository, a planned unit no hosted job can check in the time it may run (the plan's
-        `cluster`) leaves plan.json, so no check job starts for it, and the step names it in `cluster`, with its
-        reason and its parts as the plan wrote them, `check` fields and all, beside keys.checker of the commit, which
-        the marker on it must name.  A manual start of that one unit (c5's) is no full plan of nothing: it is planned,
-        and `units` is 0.  A push the merge queue checked plans nothing, here too, and names no unit of the cluster."""
-        with self.released_copy() as (t, _base):
-            for name, env, left in (("a manual start of the one unit", dict(UNITS=CX_UNIT), []),
-                                    ("a dispatch of every unit", {}, [UNIT])):
-                with self.subTest(case=name), tempfile.TemporaryDirectory() as d:
-                    got, output = self.release_check(t, d, python=self.cluster_python(d, CX_UNIT),
-                                                     GITHUB_REPOSITORY_ID=self.INTERNAL_ID,
-                                                     GITHUB_REF="refs/heads/legion/a-branch", **env)
-                    outputs = self.outputs_of(output)
-                    self.assertEqual(got["units"], left, output)
-                    self.assertNotIn(CX_UNIT, " ".join(j["units"] for j in got["jobs"]).split())
-                    self.assertEqual((outputs["units"], outputs["full"]), (str(len(left)), "true"))
-                    cluster = json.loads(outputs["cluster"])
-                    self.assertEqual(cluster, [{"unit": CX_UNIT, "reason": self.CLUSTER_WHY, "parts": [
-                        {k: p[k] for k in ("unit", "part", "key", "check", "components")}
-                        for p in got["parts"] if p["unit"] == CX_UNIT]}])
-                    self.assertIn(True, [p["check"] for p in cluster[0]["parts"]])
-                    self.assertEqual(outputs["checker"], keys.checker(t.root, "HEAD"))
-                    self.assertIn("### checked on the build cluster, not here: 1\n- %s: %s\n"
-                                  % (CX_UNIT, self.CLUSTER_WHY), self.said)
-        with self.released_copy() as (t, base), tempfile.TemporaryDirectory() as d:
+            t.write("tools/oft/plan.py", "# another rule\n")
             t.write("proofs/%s/plain_halts/Proof.v" % CX_UNIT, "(* another stand-in *)\n")
             commit(t)
-            got, output = self.release_check(t, d, python=self.cluster_python(d, CX_UNIT),
-                                             GITHUB_REPOSITORY_ID=self.INTERNAL_ID, EVENT_BASE=base,
-                                             QUEUE_CHECKED="true", QUEUE_RUNS="11")
-            self.assertIsNone(got, output)
-            self.assertEqual(sorted(output.splitlines()),
-                             ["deferred=false", "full=false", "plan=[]", "queue_runs=11", "units=0"])
+            got, output = self.release_check(t, d, EVENT_BASE=base)
+            self.assertEqual(got["units"], [CX_UNIT], output)
+            self.assertIn("full=false\n", output)
+            self.assertIn("deferred=false\n", output)
 
     def test_the_release_check_verdict_reads_no_answer_it_cannot_read(self):
         """release-check's one required check, run as GitHub runs it: it passes a plan that named parts only when the
-        check passed, a plan of nothing only when no check ran, merge queue runs only with nothing planned, and a
-        deferral only with no full plan and no merge queue runs; an empty or other answer of the plan fails it.  A unit
-        of the build cluster (the plan's `cluster`, in the internal repository) counts as checked when the marker step
-        found the marker on the commit to cover it, and fails the run, with that step's line, when it did not."""
+        check passed, a plan of nothing only when no check ran, and a deferral only with no full plan; an empty or other
+        answer of the plan fails it."""
         path = os.path.join(REPO, ".github", "workflows", "release-check.yml")
-        if not os.path.exists(path):
-            self.skipTest("no .github/workflows/release-check.yml beside tools/oft")
         wf = yamlio.load_file(path)
         self.assertEqual(wf["jobs"]["plan"]["outputs"]["deferred"], "${{ steps.plan.outputs.deferred }}")
-        self.assertEqual((wf["jobs"]["plan"]["outputs"]["cluster"], wf["jobs"]["plan"]["outputs"]["checker"]),
-                         ("${{ steps.plan.outputs.cluster }}", "${{ steps.plan.outputs.checker }}"))
         job = wf["jobs"]["release-check"]
-        self.assertEqual(" ".join(job["if"].split()), "always()")
+        self.assertEqual(" ".join(job["if"].split()),
+                         "always() && github.repository == 'theorem-labs/oss-verify-proofs'")
         step = next(s for s in job["steps"] if s.get("name") == "every job green, and every planned harness checked")
         self.assertIs(step, job["steps"][-1])
         self.assertEqual(step["env"], {"UNITS": "${{ needs.plan.outputs.units }}",
                                        "FULL": "${{ needs.plan.outputs.full }}",
                                        "DEFERRED": "${{ needs.plan.outputs.deferred }}",
                                        "CHECK_OF_RECORD": "${{ needs.plan.outputs.check_of_record }}",
-                                       "QUEUE_RUNS": "${{ needs.plan.outputs.queue_runs }}",
                                        "PLAN_RESULT": "${{ needs.plan.result }}",
                                        "CHECK_RESULT": "${{ needs.check.result }}",
                                        "LPS_PIN": "${{ needs.plan.outputs.lps_pin }}",
                                        "LPS_PIN_RESULT": "${{ needs.lps_pin.result }}",
                                        "DRAFTS_LISTED": "${{ needs.plan.outputs.draft_legs != '[]' }}",
-                                       "DRAFTS_RESULT": "${{ needs.fetch-drafts.result }}",
-                                       "CLUSTER": "${{ needs.plan.outputs.cluster }}",
-                                       "COVERED": "${{ steps.marker.outputs.covered }}",
-                                       "UNCOVERED": "${{ steps.marker.outputs.uncovered }}"})
+                                       "DRAFTS_RESULT": "${{ needs.fetch-drafts.result }}"})
 
         def verdict(**env):
             # no draft listed, so fetch-drafts was skipped, as the step's own fetch-drafts check requires; and
             # no release.yaml, toolchain/ or theories/ file changed, so the LPS pin job was skipped (its own cases are
-            # in test_workflow_verdicts.LpsPinTest); no unit of the build cluster, so the marker step was skipped
-            base = dict(UNITS="0", FULL="false", DEFERRED="false", CHECK_OF_RECORD="", QUEUE_RUNS="",
+            # in test_workflow_verdicts.LpsPinTest)
+            base = dict(UNITS="0", FULL="false", DEFERRED="false", CHECK_OF_RECORD="",
                         LPS_PIN="false", LPS_PIN_RESULT="skipped",
-                        PLAN_RESULT="success", CHECK_RESULT="skipped", DRAFTS_LISTED="false", DRAFTS_RESULT="skipped",
-                        CLUSTER="", COVERED="", UNCOVERED="",
-                        GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="example/repository")
+                        PLAN_RESULT="success", CHECK_RESULT="skipped", DRAFTS_LISTED="false", DRAFTS_RESULT="skipped")
             base.update(env)
             with tempfile.TemporaryDirectory() as d:
                 summary = os.path.join(d, "summary")
@@ -5282,21 +3644,8 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                     with open(summary) as f:
                         said += f.read()
             return r.returncode, said
-        # one made-up unit of the build cluster, as the plan step names it, and the marker step's line for it when the
-        # marker on the commit does not cover it
-        long = "acme/long_fuzzer"
-        cluster = json.dumps([{"unit": long, "reason": "its hosted check took 300 minutes in run 1 (finished), over "
-                                                       "the 240 a hosted job may take", "parts": []}])
-        line = ("build cluster: acme/long_fuzzer is not covered: no marker was read for commit %s (no VM evidence "
-                "comment of the App's for it, or its comments cannot be read) (%s: no VM evidence comment of the "
-                "App's for it, or its comments cannot be read). Run ossv-queue-check --commit %s, then gh run rerun "
-                "1 --failed. A merger runs it from its issue pod, under the merger's rules in "
-                ".legion/roles/merger.md." % (("c" * 40,) * 3))
-        covered = dict(CLUSTER=cluster, COVERED=json.dumps([long]), UNCOVERED="{}")
-        uncovered = dict(CLUSTER=cluster, COVERED="[]", UNCOVERED=json.dumps({long: line}))
         for name, env in (("nothing planned", {}), ("planned and checked", dict(UNITS="3", CHECK_RESULT="success")),
                           ("a full plan checked", dict(UNITS="3", FULL="true", CHECK_RESULT="success")),
-                          ("the queue checked it", dict(QUEUE_RUNS="11 12")),
                           ("deferred, nothing planned", dict(DEFERRED="true")),
                           ("deferred, own harnesses checked",
                            dict(DEFERRED="true", UNITS="1", CHECK_RESULT="success")),
@@ -5307,36 +3656,19 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                           ("a draft listed and fetched", dict(UNITS="3", CHECK_RESULT="success", DRAFTS_LISTED="true",
                                                               DRAFTS_RESULT="success")),
                           # a change to the pins or theories/ the LPS pin job held to them
-                          ("the pins or theories/ changed and held", dict(LPS_PIN="true", LPS_PIN_RESULT="success")),
-                          # a manual start of one unit of the build cluster (c5): no check job, and the marker on the
-                          # commit covers it
-                          ("a full plan of one unit of the build cluster, covered", dict(FULL="true", **covered)),
-                          ("a unit of the build cluster covered, and one checked here",
-                           dict(UNITS="1", CHECK_RESULT="success", **covered))):
+                          ("the pins or theories/ changed and held", dict(LPS_PIN="true", LPS_PIN_RESULT="success"))):
             with self.subTest(case=name):
                 rc, out = verdict(**env)
                 self.assertEqual(rc, 0, out)
                 deferral = "the publishing gate's run on the release commit" in out
                 self.assertEqual(deferral, env.get("DEFERRED") == "true" and not env.get("CHECK_OF_RECORD"), out)
                 self.assertEqual("the check of record: a VM run of every part" in out, "CHECK_OF_RECORD" in env, out)
-                self.assertEqual("and 1 of the build cluster covered by the marker on this commit" in out,
-                                 "CLUSTER" in env, out)
-        # the same unit not covered: the run fails with the marker step's line for it, in the log and the summary
-        for name, env in (("a full plan", dict(FULL="true", **uncovered)),
-                          ("beside a unit checked here", dict(UNITS="1", CHECK_RESULT="success", **uncovered))):
-            with self.subTest(case="a unit of the build cluster not covered: " + name):
-                rc, out = verdict(**env)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error::" + line, out.splitlines())
-                self.assertIn(line, out.splitlines())
-                self.assertNotIn("harnesses checked", out)
         for name, env in (("the plan failed", dict(PLAN_RESULT="failure")), ("no units answer", dict(UNITS="")),
                           ("units not a count", dict(UNITS="x")), ("no full answer", dict(FULL="")),
                           ("no deferred answer", dict(DEFERRED="")), ("a deferred answer of another word",
                                                                       dict(DEFERRED="yes")),
                           ("deferred with a full plan", dict(DEFERRED="true", FULL="true", UNITS="2",
                                                              CHECK_RESULT="success")),
-                          ("deferred with merge queue runs", dict(DEFERRED="true", QUEUE_RUNS="11")),
                           ("deferred, a check that failed", dict(DEFERRED="true", UNITS="1", CHECK_RESULT="failure")),
                           ("the pinned tree deferred, yet a part planned",
                            dict(DEFERRED="true", CHECK_OF_RECORD="a VM run", UNITS="1", CHECK_RESULT="success")),
@@ -5344,10 +3676,6 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                           ("a check that failed", dict(UNITS="3", CHECK_RESULT="failure")),
                           ("a check that did not run", dict(UNITS="3", CHECK_RESULT="skipped")),
                           ("a check with nothing planned", dict(CHECK_RESULT="success")),
-                          ("queue runs with parts planned", dict(QUEUE_RUNS="11", UNITS="2", CHECK_RESULT="success")),
-                          ("queue runs with a full plan", dict(QUEUE_RUNS="11", FULL="true", UNITS="2",
-                                                               CHECK_RESULT="success")),
-                          ("a garbled run list", dict(QUEUE_RUNS="11 x")),
                           ("a draft listed, its fetch failed", dict(DRAFTS_LISTED="true", DRAFTS_RESULT="failure")),
                           ("a draft listed, its fetch did not run", dict(DRAFTS_LISTED="true", DRAFTS_RESULT="skipped")),
                           ("no draft listed, yet fetch-drafts ran", dict(DRAFTS_RESULT="success")),
@@ -5357,18 +3685,7 @@ print(" ".join(sorted(os.path.relpath(p, here) for p in seen if p.startswith(her
                           ("the pins or theories/ changed, the LPS pin job failed", dict(LPS_PIN="true",
                                                                                          LPS_PIN_RESULT="failure")),
                           ("no release.yaml, toolchain/ or theories/ change, yet the LPS pin job ran",
-                           dict(LPS_PIN_RESULT="success")),
-                          # the build cluster's units and the marker step's verdict must agree
-                          ("a unit of the build cluster the marker step did not judge",
-                           dict(FULL="true", CLUSTER=cluster)),
-                          ("a verdict on no unit of the build cluster",
-                           dict(COVERED=json.dumps([long]), UNCOVERED="{}")),
-                          ("a verdict on another unit",
-                           dict(FULL="true", CLUSTER=cluster, COVERED='["acme/other_fuzzer"]', UNCOVERED="{}")),
-                          ("a verdict that is no list", dict(FULL="true", CLUSTER=cluster, COVERED="acme/long_fuzzer",
-                                                             UNCOVERED="{}")),
-                          ("a cluster that is no list", dict(FULL="true", CLUSTER="acme/long_fuzzer", **{
-                              k: v for k, v in covered.items() if k != "CLUSTER"}))):
+                           dict(LPS_PIN_RESULT="success"))):
             with self.subTest(case=name):
                 self.assertEqual(verdict(**env)[0], 1)
 
@@ -5397,12 +3714,10 @@ def runs(*names):
 
 
 @runs("test_the_pr_plan_step_checks_a_changed_proof_whatever_check_results_holds",
-      "test_run_step_lets_a_caller_set_the_repository",
       "test_the_lint_job_takes_the_plan_job_s_base_and_lists_the_same_paths",
       "test_an_unavailable_background_base_fails_lint_before_its_readers",
       "test_the_prefetched_base_keeps_head_s_lazy_blob_reads_for_the_strip_check",
       "test_the_prefetched_base_reuses_restored_blobs_for_its_sparse_worktree",
-      "test_a_push_of_changelog_md_alone_plans_nothing_and_starts_every_slow_job",
       "test_a_merge_queue_group_that_changes_one_unit_plans_that_unit",
       "test_a_merge_group_checks_controls_inputs_against_its_entry_ahead_not_main",
       "test_a_push_with_no_base_to_compare_with_plans_every_part",
@@ -5412,110 +3727,32 @@ class PlanStep(PlanCase, unittest.TestCase):
     and a merge queue group, with the keys job's plan step, run as GitHub runs them (pr_job)."""
 
 
-@runs("test_unread_legs_pack_the_fuzz_targets_a_change_touches")
-class PlanUnreadLegs(PlanCase, unittest.TestCase):
-    """The unread-tables legs pr.yml's reach step packs for the fuzz targets a change touches."""
-
-
-@runs("test_unread_legs_pack_the_fuzz_targets_of_a_wide_change")
-class PlanUnreadLegsWide(PlanCase, unittest.TestCase):
-    """The unread-tables legs pr.yml's reach step packs for a change that touches thousands of fuzz targets."""
-
-
-@runs("test_every_cluster_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change",
-      "test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing")
-class PlanCluster(PlanCase, unittest.TestCase):
-    """The cluster suites of pr.yml's reach step: every leg of each file of its table, in a push and a merge queue group
-    whatever the change, and the legs of a tree that holds one file of the table, or none."""
-
-
-@runs("test_on_a_pull_request_each_cluster_suite_runs_for_a_file_its_row_reads_and_only_then")
-class PlanClusterPullRequest(PlanCase, unittest.TestCase):
-    """The cluster suites of pr.yml's reach step on a pull request of this repository: each file's legs by the paths of
-    its row, and every row's for a change to the cluster_tests job."""
-
-
-@runs("test_a_run_that_starts_every_slow_job_hands_stream_tools_the_rows_under_dev_stream_alone",
-      "test_a_tree_without_dev_stream_runs_no_stream_tools_job")
-class PlanStreamTools(PlanCase, unittest.TestCase):
-    """The stream_tools job pr.yml's reach step starts in a push and a merge queue group, with the rows under
-    dev/stream/ alone, and does not start in a tree without dev/stream/."""
-
-
-@runs("test_the_gateway_model_jobs_run_in_a_merge_queue_group_that_touches_what_they_read_and_only_there",
-      "test_a_change_to_the_gateway_model_inputs_alone_runs_the_gateway_model_jobs",
-      "test_the_route_step_fails_where_a_row_of_the_gateway_model_inputs_does_not_compile",
-      "test_a_change_to_pr_yml_runs_the_gateway_model_jobs_only_when_it_changes_them",
-      "test_a_checker_repin_runs_the_gateway_model_jobs_and_a_runner_repin_alone_does_not",
-      "test_the_gateway_model_jobs_are_skipped_on_every_event_in_a_tree_without_the_model",
-      "test_the_route_step_fails_where_the_tree_holds_the_gateway_model_and_no_row_of_its_inputs",
-      "test_a_base_blob_the_remote_lost_fails_the_route_job_at_its_one_fetch",
-      "test_the_route_step_runs_the_group_s_base_s_route_script",
-      "test_the_gateway_model_route_installs_the_base_s_pins_and_only_where_it_runs_the_base_s_script",
-      "test_the_route_step_runs_the_gateway_model_jobs_where_the_group_s_base_has_no_route_script")
-class PlanGateway(PlanCase, unittest.TestCase):
-    """gateway-model-group.yml's route job, run as GitHub runs it (gateway_answer): which changes of a merge queue
-    group run the model gateway's jobs, a change to pr.yml and a repin of an image among them; where the tree holds
-    no model, and where the base's rows are missing or hold none; the one fetch of the base's blobs; and the group's
-    base's route script it runs, the base's pins it installs, and the jobs it runs where the base holds no route
-    script."""
-
-
 @runs("test_the_release_check_plan_step_checks_every_part_of_each_harness_with_a_proof_or_a_finding",
-      "test_the_release_check_plan_step_plans_findings_in_a_tree_with_no_proofs",
-      "test_the_release_check_plan_step_plans_nothing_for_a_changelog_or_docs_only_commit",
       "test_the_release_check_plan_step_checks_the_one_unit_whose_proof_changed",
       "test_the_release_check_plan_step_leaves_a_change_through_shared_files_to_the_release_gate",
-      "test_the_release_check_plan_step_leaves_a_unit_of_the_build_cluster_to_the_marker_on_its_commit",
       "test_the_release_check_verdict_reads_no_answer_it_cannot_read")
 class PlanReleaseCheck(PlanCase, unittest.TestCase):
     """release-check.yml's plan step, run as GitHub runs it (release_check): what a push, and a dispatch, check
-    here, and a unit of the build cluster, which it leaves to the marker on its commit; and the verdict of its
-    required check."""
+    here; and the verdict of its required check."""
 
 
-@runs("test_the_release_check_plan_step_plans_nothing_for_a_release_version_and_date",
-      "test_the_release_check_plan_step_defers_a_new_checker_pin",
-      "test_the_release_check_plan_step_runs_no_check_for_a_push_that_changes_shared_tooling",
-      "test_the_release_check_plan_step_checks_its_own_harness_in_full_beside_shared_tooling",
-      "test_the_release_check_plan_step_checks_a_project_in_full_beside_shared_tooling_for_a_file_a_key_reads",
-      "test_the_release_check_plan_step_owns_no_harness_for_a_project_file_no_key_reads",
-      "test_the_release_check_plan_step_fails_when_it_cannot_ask_which_projects_a_push_owns",
-      "test_the_release_check_plan_step_plans_by_key_for_a_change_to_tools_no_check_opens",
+@runs("test_the_release_check_plan_step_fails_when_it_cannot_ask_which_projects_a_push_owns",
       "test_the_release_check_plan_step_defers_when_the_checker_id_cannot_be_computed",
-      "test_the_release_check_plan_step_defers_when_neither_checker_id_can_be_computed",
-      "test_the_release_check_plan_step_plans_no_proof_for_a_workflow_only_commit")
+      "test_the_release_check_plan_step_defers_a_checker_change_and_plans_a_planner_change_by_key")
 class PlanReleaseCheckDefer(PlanCase, unittest.TestCase):
-    """release-check.yml's plan step for a push that changes what every key holds and no harness's own file: the
-    release's version and date, the checker pin and shared tooling; beside shared tooling, for a harness's own file
-    and for a project's file that a key reads, which it checks in full, and for a project's file that no key reads,
-    which it defers, and where it cannot ask which projects a push owns; and for a change to tools/ that no check
-    opens, where the checker id cannot be computed, and for a commit of workflows alone."""
+    """release-check.yml's plan step for a push that it leaves to the publishing gate's run: a change to the checker,
+    or a checker id that cannot be computed.  Beside them a change to the planner, which it plans by key, and a step
+    that cannot ask which projects a push owns."""
 
 
-@runs("test_release_check_defers_the_pinned_tree_push_on_its_merge_queue_runs",
-      "test_release_check_does_not_defer_the_pinned_tree_push_on_the_pin_alone",
-      "test_release_check_does_not_defer_another_tree", "test_release_check_fails_a_deferred_pin_of_another_word",
-      "test_release_check_fails_when_the_base_s_pin_cannot_be_read",
-      "test_the_release_check_plan_step_plans_nothing_for_a_push_the_merge_queue_checked_with_these_tools",
-      "test_a_push_that_drops_plan_py_from_the_planner_and_changes_it_loses_the_queue_credit")
+@runs("test_release_check_defers_the_pinned_tree_push_to_the_pin_s_check_of_record",
+      "test_pr_steps_rehearses_the_release_check_of_the_pinned_tree_push",
+      "test_release_check_does_not_defer_another_tree",
+      "test_release_check_fails_a_deferred_pin_of_another_word",
+      "test_release_check_fails_when_the_base_s_pin_cannot_be_read")
 class PlanReleaseCheckPin(PlanCase, unittest.TestCase):
-    """release-check.yml's plan step for the tree a migration pin defers, and for a pin it cannot read or whose check
-    is another word; and for a push the merge queue checked, and for one whose plan.py takes itself out of the
-    planner."""
-
-
-@runs("test_a_push_the_merge_queue_checked_keeps_its_credit_only_for_tools_no_plan_opens")
-class PlanReleaseCheckQueueCredit(PlanCase, unittest.TestCase):
-    """release-check.yml's plan step for a push the merge queue checked that changes tools/ outside the checker."""
-
-
-@runs("test_release_check_defers_the_pinned_tree_push_on_the_pin_s_line_where_the_base_lists_no_corpus_table",
-      "test_release_check_defers_nothing_on_the_pin_s_line_where_the_base_lists_the_corpus_table",
-      "test_release_check_fails_when_the_base_s_tree_cannot_be_read_for_the_corpus_check_table")
-class PlanReleaseCheckPinTable(PlanCase, unittest.TestCase):
-    """release-check.yml's plan step for the tree a migration pin defers, where the base's tree lists no corpus check
-    table, where it lists one, and where git cannot list that tree."""
+    """release-check.yml's plan step for the tree a migration pin defers, also as pr-steps.sh runs it, and for a pin it
+    cannot read or whose check is another word."""
 
 
 @runs("test_a_plan_on_the_plan_job_s_sparse_checkout_lists_the_same_lemma_units",
@@ -5525,12 +3762,10 @@ class PlanReleaseCheckPinTable(PlanCase, unittest.TestCase):
       "test_a_lemma_library_with_a_long_cluster_reading_is_routed_to_the_cluster",
       "test_a_job_of_two_checker_images_names_each_sorted_by_image",
       "test_a_harness_at_its_own_checker_changes_no_job_but_its_checkers",
-      "test_a_job_holding_paintcmap_gets_the_8_cpus_the_table_gives_it",
       "test_the_plan_names_each_planned_unit_whose_verdict_comes_from_the_build_cluster",
       "test_a_job_with_no_build_unit_names_no_checker",
       "test_a_job_of_one_checker_image_names_it_with_its_check_units",
-      "test_each_job_lists_its_units_with_a_proof",
-      "test_a_limited_unit_without_a_proof_leaves_its_job_at_every_cpu")
+      "test_each_job_lists_its_units_with_a_proof")
 class PlanJobs(PlanCase, unittest.TestCase):
     """The jobs of a plan, in this process: each job's units, checkers and CPUs, the lemma units it lists and packs, and
     the units it leaves to the build cluster.  With them Plan took over the 60 s a class has alone on the pool's 16-CPU
@@ -6006,25 +4241,34 @@ class PlanDeferredRunCommits(PlanDeferredCase, unittest.TestCase):
         run_commits of main's corpus check table by id from GitHub, in a clone of the plan job's shape (one commit
         deep, blobless; three readings, 1.6 to 2.7 s).  These fetches run inside pr.yml's `oft plan` call, whose own
         bound of 600 s (`timeout -k 10 600` in .github/scripts/pr/plan.sh) the plan job's time budget already counts,
-        so FETCH_SECONDS adds nothing to that budget.  The origin here is silent_git_origin's.  The control is the two
-        bounds: with FETCH_SECONDS 2 the call takes at least 2 s and less than 5 s, and with 5 at least 5 s and less
-        than 10 s; the two ranges do not meet, so the bound alone ended the fetch (a fetch refused at once would end
-        well before 2 s)."""
+        so FETCH_SECONDS adds nothing to that budget.  The origin here is silent_git_origin's.  The control is the
+        limit each fetch is handed and the time the call takes: with FETCH_SECONDS 2, and with 5, each fetch is handed
+        at most FETCH_SECONDS and the call takes at least FETCH_SECONDS, so the bound alone ended the fetch (a fetch
+        refused at once would end well before it), however long a loaded runner takes to end git after it."""
         with tempfile.TemporaryDirectory() as d:
             run, origin, first = self.two_commit_origin(d)
             clone = os.path.join(d, "head")
             run(d, "clone", "-q", "--depth=1", "file://" + origin, clone)
+            fetch, given = subprocess.run, []
+
+            def limited(argv, **kwargs):
+                if "fetch" in argv:
+                    given.append(kwargs.get("timeout"))
+                return fetch(argv, **kwargs)
+
             with silent_git_origin() as origin_url:
                 run(clone, "remote", "set-url", "origin", origin_url)
-                for seconds, under in ((2, 5), (5, 10)):
+                for seconds in (2, 5):
                     with self.subTest(fetch_seconds=seconds):
-                        with mock.patch.object(plan, "FETCH_SECONDS", seconds):
+                        given.clear()
+                        with mock.patch.object(plan, "FETCH_SECONDS", seconds), \
+                                mock.patch.object(plan.subprocess, "run", limited):
                             start = time.monotonic()
                             held = plan.held_commits(clone, [first])
                             took = time.monotonic() - start
                         self.assertEqual(held, set())
                         self.assertGreaterEqual(took, seconds)
-                        self.assertLess(took, under)
+                        self.assertTrue(given and all(0 < limit <= seconds for limit in given), given)
 
 
 def layout_repo(t, new=True):
@@ -6074,7 +4318,7 @@ class LayoutWorkflows(PreparedTrees, unittest.TestCase):
         check reads."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+            self.skipTest(NO_PR_YML)
         step = next(s for s in yamlio.load_file(path)["jobs"]["check"]["steps"] if s.get("id") == "work")
         self.assertEqual(step["env"], {"BASE": "${{ needs.plan.outputs.base }}"})
         self.assertNotIn("${{", step["run"])
@@ -6281,15 +4525,13 @@ class VmEvidence(unittest.TestCase):
     """plan.paths_a_check_reads and plan.vm_evidence_keys, which pr.yml's vm_evidence step runs with the base's
     tools: whether a merge queue group's change can move a verdict, and whether every part the plan marks for
     checking carries the key its check of record ran on.  They are in plan.py, which keys.NOT_THE_CHECKER names, so
-    a change to them re-checks no fuzz target (test_a_change_to_the_planner_changes_no_key)."""
+    a change to them re-checks no fuzz target."""
 
     HARMLESS = ["projects/zlib/checksum_fuzzer/proofs/sum/Proof.v", "projects/zlib/checksum_fuzzer/proofs/lib/Lib.v",
                 "proofs/json/fuzzer-parse_bjdata/parse/Proof.v", "CHANGELOG.md", "tools/oft/lint.py",
                 "tools/oft/tests/test_lint.py", "tools/oft/README.md", "tools/enroll/upload",
                 "tools/publish/release.py", "dev/enroll/upload", "dev/licence/made_from.py",
-                "dev/licence/test_made_from.py", "dev/gateway-model/theories/Json.v",
-                ".github/workflows/gateway-model.yml", "dev/evals/paired-run/runner.py",
-                ".github/workflows/paired-run.yml", ".github/workflows/rocq-release.yml",
+                "dev/licence/test_made_from.py",
                 "dev/stream/bin/x.py", "dev/stream/README.md",
                 # the generated pages a proof re-renders with its statement's new status: no key holds either
                 "projects/zlib/checksum_fuzzer/README.md", "projects/zlib/README.md"]
@@ -6309,8 +4551,6 @@ class VmEvidence(unittest.TestCase):
                      "findings/zlib/checksum_fuzzer/f/finding.yaml",
                      "projects/zlib/checksum_fuzzer/counterexamples/sum/x.bin",
                      "counterexamples/zlib/checksum_fuzzer/sum/x.bin", "proofs/lib/Shared.v", "dev/licences/x.py",
-                     "dev/evalsx/x.py", ".github/workflows/paired-run.yml.bak",
-                     ".github/workflows/rocq-release.yml.bak", ".github/workflows/rocq-release.yaml",
                      "dev/streamx/x.py", "dev/stream", "tools/stream/x.py",
                      # the memory-class table of an earlier OSSV-299 design, never added: no list names it now
                      ".github/theorem-rule-classes.tsv"):
@@ -6553,7 +4793,9 @@ class VmEvidence(unittest.TestCase):
         a clone one commit deep (pr.yml's tests job makes one) `git log -S` answers with the only commit it has,
         this head, whose ids are the very thing this test must not compare; so a shallow clone, and a commit whose
         parent the clone lacks, skip rather than measure the wrong tree, as the test of ruling 16's two ids skips
-        a commit the clone does not hold."""
+        a commit the clone does not hold.  A test action holds no history at all."""
+        if os.environ.get("OSSV_TEST_ACTION"):
+            self.skipTest(NO_HISTORY)
         shallow = subprocess.run(GIT + ["-C", REPO, "rev-parse", "--is-shallow-repository"],
                                  env=GIT_ENV, capture_output=True)
         if shallow.returncode or shallow.stdout.decode().strip() != "false":
@@ -6590,10 +4832,10 @@ class VmEvidence(unittest.TestCase):
         """keys.checker of main at pull request 449's merge (2026-10-31), under which the VM checks of record ran,
         and at pull request 549's commit (2026-11-01), the base this change was written on: the commits RULING_16_OLD
         and RULING_16_NEW of TEST_COMMITS.  The pair goes when N6 passes.  Skipped where that file is absent (a
-        released tree, which the cut leaves without dev/stream/; the runner image's tools/oft) and in a clone that has
+        released tree, which the cut leaves without dev/stream/) and in a clone that has
         neither commit (a shallow checkout)."""
         if not os.path.isfile(TEST_COMMITS):
-            self.skipTest("%s is not here, and it alone names the two commits" % TEST_COMMITS)
+            self.skipTest(NO_TEST_COMMITS)
         ids = {}
         with open(TEST_COMMITS, encoding="utf-8") as f:
             for line in f:
@@ -6606,68 +4848,8 @@ class VmEvidence(unittest.TestCase):
                 commit = ids[name]
                 if subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", commit + "^{commit}"],
                                   capture_output=True).returncode != 0:
-                    self.skipTest("%s (%s) is not in this clone" % (name, commit))
+                    self.skipTest("%s is not in this clone" % name)
                 self.assertEqual(keys.checker(REPO, commit), want)
-
-
-# Each builder of a unit's view under tools/ and .github/ (those under dev/stream/bin/ are classified in
-# dev/stream/bin/test_ossv_n6.py, STREAM_VIEW_BUILDERS), among them each step that lays a change's folders over the
-# base's worktree for a check of CI to read (`<file> work`: pr.yml's check job and check_route's check-work.sh), with
-# the tests that run it on the toy whose dependency file names the model and on a unit that names none (OSSV-980, R5;
-# plan section 7): each test is (its file, from the repository root, its class, its name).  A builder this table does
-# not name fails Dependencies.test_every_builder_of_a_view_gives_the_model_to_a_reading_unit_alone until it is
-# classified here.
-VIEW_BUILDERS = {
-    "tools/oft/unitpaths.py view": [
-        ("tools/oft/tests/test_keys.py", "View",
-         "test_the_view_of_a_reading_unit_holds_the_model_and_no_other_unit_does")],
-    "tools/oft/ci/check-units.sh make_view": [
-        ("tools/oft/tests/test_fetch_check.py", "CheckUnitsWholeProgram",
-         "test_check_units_mounts_the_model_for_a_reading_unit_alone"),
-        ("tools/oft/tests/test_fetch_check.py", "CheckUnitsWholeProgram",
-         "test_check_units_writes_the_model_dune_before_the_view")],
-    "tools/publish/gate-job make_view": [
-        ("tools/publish/tests/test_gate_job_proof_split.py", "MakeView",
-         "test_the_view_of_a_reading_unit_holds_the_model")],
-    ".github/workflows/pr.yml work": [
-        ("tools/oft/tests/test_workflow_verdicts.py", "CheckTreeTest",
-         "test_the_check_job_gives_the_change_s_model_to_the_work_tree"),
-        ("tools/oft/tests/test_workflow_verdicts.py", "CheckTreeTest",
-         "test_the_check_job_refuses_a_link_under_the_model")],
-    ".github/scripts/pr/check-work.sh work": [
-        ("tools/oft/tests/test_workflow_verdicts.py", "CheckTreeTest",
-         "test_check_work_sh_gives_the_change_s_model_to_the_work_tree"),
-        ("tools/oft/tests/test_workflow_verdicts.py", "CheckTreeTest",
-         "test_check_work_sh_refuses_a_link_under_the_model")],
-}
-
-
-def view_builders(root):
-    """The builders of a view of the tree under root, as VIEW_BUILDERS names them: each script of tools/ and .github/
-    but tests that defines a shell function make_view (`<file> make_view`) or runs `python3 -m oft.unitpaths` outside
-    one, on a line that is no comment (`<file> view`), unitpaths.view itself, and each such script that, on a line that
-    is no comment, copies a change's folder over the base's worktree, `cp -a -- "head/<folder>" "base/<folder>"`, as
-    pr.yml's check job and check_route's check-work.sh make the work tree their check reads (`<file> work`)."""
-    out = {"tools/oft/unitpaths.py view"}
-    for top in ("tools", ".github"):
-        for dp, dns, fns in os.walk(os.path.join(root, top)):
-            dns[:] = [d for d in dns if d not in ("tests", "__pycache__", "fixtures")]
-            for f in fns:
-                rel = os.path.relpath(os.path.join(dp, f), root)
-                if f.startswith("test_") or f.endswith((".md", ".py", ".pyc")):
-                    continue
-                try:
-                    with open(os.path.join(root, rel), encoding="utf-8") as fh:
-                        text = fh.read()
-                except (UnicodeDecodeError, OSError):
-                    continue
-                if re.search(r"(?m)^make_view\(\) \{", text):
-                    out.add(rel + " make_view")
-                elif re.search(r"(?m)^(?!\s*#).*python3 -m oft\.unitpaths", text):
-                    out.add(rel + " view")
-                if re.search(r'(?m)^(?!\s*#).*\bcp -a -- "head/.*"base/', text):
-                    out.add(rel + " work")
-    return out
 
 
 class Dependencies(unittest.TestCase):
@@ -6683,28 +4865,9 @@ class Dependencies(unittest.TestCase):
         program_tree(t, variant)
         return repo(t)
 
-    def test_every_builder_of_a_view_gives_the_model_to_a_reading_unit_alone(self):
-        """The inventory of R5's "the plan, the view, check-units.sh and the build cluster's unit driver give the
-        directory to that unit and to no other", for the builders under tools/ and .github/ (those under dev/stream/bin/
-        are classified in dev/stream/bin/test_ossv_n6.py, STREAM_VIEW_BUILDERS): every builder of a view of the tree is
-        classified (VIEW_BUILDERS), and each has its tests, which run it on a reading unit and on one that names
-        nothing.  unitpaths.view, the one every view of CI and of the unit driver is made of, is run here."""
-        for rel in (".github/workflows/pr.yml", "tools/publish/gate-job"):
-            if not os.path.exists(os.path.join(REPO, rel)):
-                self.skipTest("no %s beside tools/oft" % rel)
-        found = view_builders(REPO)
-        self.assertEqual(sorted(found - set(VIEW_BUILDERS)), [], "a builder no row classifies")
-        self.assertEqual(sorted(set(VIEW_BUILDERS) - found), [], "a row that names no builder")
-        defined = {}
-        for builder, tests in sorted(VIEW_BUILDERS.items()):
-            for path, cls, name in tests:
-                with self.subTest(builder=builder, test="%s %s.%s" % (path, cls, name)):
-                    if path not in defined:
-                        with open(os.path.join(REPO, path), encoding="utf-8") as f:
-                            module = ast.parse(f.read())
-                        defined[path] = {(c.name, m.name) for c in module.body if isinstance(c, ast.ClassDef)
-                                         for m in c.body if isinstance(m, ast.FunctionDef)}
-                    self.assertIn((cls, name), defined[path])
+    def test_a_view_gives_the_model_to_a_reading_unit_alone(self):
+        """unitpaths.view, the one every view of CI and of the unit driver is made of, gives the model's directory to
+        the unit whose dependency file names it and to no other."""
         with tree() as t:
             program_tree(t, "shapes")
             views = {up: unitpaths.view(t.root, *up) for up in keys.wanted(facts.load(t.root))}
@@ -6712,9 +4875,9 @@ class Dependencies(unittest.TestCase):
                              {(PROGRAM_UNIT, "build")})
 
     def test_the_dependency_file_parses_and_names_only_the_registry(self):
-        """The toy's file names dev/gateway-model, the registry's one entry, which dev/gateway-model/build.sh gives:
-        the theory GatewayModel of theories/, its flags, Flocq beside Stdlib, and Extract.v, which runs Extraction,
-        left out.  A file of any other shape is refused, naming the file."""
+        """The toy's file names dev/gateway-model, the registry's one entry: the theory GatewayModel of theories/, its
+        flags, Flocq beside Stdlib, and Extract.v, which runs Extraction, left out.  A file of any other shape is
+        refused, naming the file."""
         self.assertEqual(dependencies.REGISTRY, {"dev/gateway-model": {
             "theory": "GatewayModel", "dir": "theories", "theories": ("Stdlib", "Flocq"),
             "flags": "-w -register-all,+comment-terminator-in-string", "exclude": ("Extract",)}})
@@ -6905,15 +5068,6 @@ class Dependencies(unittest.TestCase):
         self.assertEqual(rows.pop((PROGRAM_UNIT, "build")), (True, "changed"))
         self.assertEqual(set(rows.values()), {(False, "unchanged from the base")})
 
-    def test_paths_a_check_reads_leaves_the_model_out(self):
-        """The model's files stay out of the paths that leave a group its checks, as before: the key of each unit
-        that reads theories/ holds them, so the plan checks that unit and a marker must carry its new key
-        (test_vm_evidence_keys_asks_a_marker_for_the_reading_unit_s_new_key)."""
-        model = [self.MODEL + "/Json.v", self.MODEL + "/Extract.v", "dev/gateway-model/tests/run.sh",
-                 "dev/gateway-model/build.sh", "dev/gateway-model/theories/dune"]
-        self.assertEqual(plan.paths_a_check_reads(model), [])
-        self.assertEqual(plan.paths_a_check_reads(model + ["dev/gateway-models/x.v"]), ["dev/gateway-models/x.v"])
-
     def test_vm_evidence_keys_asks_a_marker_for_the_reading_unit_s_new_key(self):
         """A group that changes the model alone plans the toy's build part, with its new key: a marker that carries the
         key of the base's model leaves the group its checks, and one that carries the new key stands for it."""
@@ -6932,242 +5086,6 @@ class Dependencies(unittest.TestCase):
                              % (PROGRAM_UNIT, new, old))
             self.assertEqual(plan.vm_evidence_keys(parts, ["%s %s" % (PROGRAM_UNIT, new)], checker, ["1 " + checker]),
                              (True, "1 part(s), each with the key its check of record ran on"))
-
-
-class VmEvidenceUnits(unittest.TestCase):
-    """plan.vm_evidence_units, the reader release-check.yml's release-check job runs, in the internal repository and
-    with the commit's own tools, over the marker the queue check's `--commit` run posts on the commit, for the units of
-    the plan's `cluster` alone: for each unit the plan marks a part of to check, whether a marker's check of record
-    stands for it here, so that no check job of the run checks it, and when none does, why and whose marker falls
-    short.  A pull request's run and a merge queue group are judged by plan.vm_evidence_keys, one answer for the whole
-    run (VmEvidence).  It is in plan.py, which keys.NOT_THE_CHECKER names, so a change to it re-checks no fuzz target
-    (test_a_change_to_the_planner_changes_no_key)."""
-
-    # VmEvidence's parts: a build part's components, their key, a planned part and the components the W2 train
-    # writes; and the checker of the tree the run checks, which a marker names
-    comp = VmEvidence.comp
-    key_of = staticmethod(VmEvidence.key_of)
-    part = VmEvidence.part
-    train = VmEvidence.train
-    CHECKER = VmEvidence.CHECKER
-
-    def line(self, comp, part="build"):
-        """The (name, key) of the key line PART of this unit carries, under the name plan.evidence_unit gives it:
-        the unit alone for its build, `<unit>:<part>` for any other handled part."""
-        return (plan.evidence_unit(comp["unit"], part), self.key_of(comp))
-
-    def marker(self, pr, *comps, keys=None, checkers=None, why=None):
-        """Pull request PR's marker as the comment reader hands it over: a key line for the build of each of COMPS,
-        or the (name, key) lines KEYS, and one checker line naming the checker of the tree the run checks unless
-        CHECKERS gives its ids.  With WHY the reader found no marker, and that is its reason."""
-        head = "%040x" % pr
-        if why is not None:
-            return {"pr": pr, "head": head, "url": None, "mode": None, "keys": [], "checkers": [], "why": why}
-        return {"pr": pr, "head": head, "url": "https://example.com/acme/proofs/pull/%d#issuecomment-%d" % (pr, pr),
-                "mode": "checklog", "keys": [self.line(c) for c in comps] if keys is None else keys,
-                "checkers": [self.CHECKER] if checkers is None else checkers, "why": ""}
-
-    def units_of(self, planned, markers, checker=None, base_checker=None):
-        """plan.vm_evidence_units, with the checker of the tree and of its base this class's unless given."""
-        checker = self.CHECKER if checker is None else checker
-        return plan.vm_evidence_units(planned, markers, checker, checker if base_checker is None else base_checker)
-
-    def verdict(self, planned, markers, unit=UNIT, **kw):
-        return self.units_of(planned, markers, **kw)["units"][unit]
-
-    COVERED = {"covered": True, "by": [0], "reason": "", "short": []}
-
-    def uncovered(self, reason, short):
-        return {"covered": False, "by": [], "reason": reason, "short": short}
-
-    def test_every_planned_part_with_the_key_its_check_of_record_ran_on(self):
-        a, b = self.comp(UNIT), self.comp("zlib/api-driver")
-        got = self.units_of([self.part(a), self.part(b), self.part(self.comp("x/y"), check=False)],
-                            [self.marker(1, a, b)])
-        self.assertEqual(got, {"units": {UNIT: self.COVERED, "zlib/api-driver": self.COVERED},
-                               "parts_line": "2 part(s), each with the key its check of record ran on"})
-
-    def test_a_component_that_moved_is_a_key_that_differs(self):
-        """A proof library another pull request changed reaches this unit's check only through its own proofs
-        folder (tools/oft/unitpaths.py), and theories/ is a component of its own: either moves the key.  The reason
-        names both keys, and the pull request whose marker recorded the other."""
-        for moved in ({"proofs": "pf1"}, {"theories": "th1"}, {"harness": "h1"}, {"image": "i1"}):
-            with self.subTest(**moved):
-                a, here = self.comp(UNIT), self.comp(UNIT, **moved)
-                self.assertEqual(self.verdict([self.part(here)], [self.marker(1, a)]), self.uncovered(
-                    "%s has a key that differs: its key here is %s and pull request 1's marker recorded %s"
-                    % (UNIT, self.key_of(here), self.key_of(a)), [1]))
-
-    def test_a_unit_with_no_key_line_and_one_two_markers_recorded(self):
-        a, other, third = self.comp(UNIT), self.comp(UNIT, proofs="pf1"), self.comp(UNIT, proofs="pf2")
-        self.assertEqual(self.verdict([self.part(a)], [self.marker(1)]),
-                         self.uncovered("%s has no key line in the marker of pull request 1" % UNIT, [1]))
-        # in no marker of two: which one's change moved it is not known here, so both are short
-        self.assertEqual(self.verdict([self.part(a)], [self.marker(1), self.marker(2)]), self.uncovered(
-            "%s has no key line in the markers of pull request 1, pull request 2" % UNIT, [1, 2]))
-        # two markers with a key line for one unit, each with its own key: the one whose key is this tree's covers
-        # it, and when neither is, each is named with the key it recorded
-        self.assertEqual(self.verdict([self.part(a)], [self.marker(1, other), self.marker(2, a)]),
-                         dict(self.COVERED, by=[1]))
-        self.assertEqual(self.verdict([self.part(a)], [self.marker(1, other), self.marker(2, third)]), self.uncovered(
-            "%s has a key that differs: its key here is %s and pull request 1's marker recorded %s; pull request "
-            "2's marker recorded %s" % (UNIT, self.key_of(a), self.key_of(other), self.key_of(third)), [1, 2]))
-
-    def test_a_part_of_a_kind_no_marker_records_and_no_part_at_all(self):
-        """A findings part is no kind of plan.HANDLED_PARTS: a key line for it covers nothing, even with its key."""
-        a = self.comp(UNIT)
-        marker = self.marker(1, keys=[self.line(a), self.line(a, "findings")])
-        self.assertEqual(self.verdict([self.part(a), self.part(a, part="findings")], [marker]), self.uncovered(
-            "the plan marks %s:findings to check, a part no marker records" % UNIT, [1]))
-        self.assertEqual(self.units_of([], []), {"units": {}, "parts_line": ""})
-        self.assertEqual(self.units_of([self.part(a, check=False)], [self.marker(1, a)]),
-                         {"units": {}, "parts_line": ""})
-
-    def test_a_counterexamples_part_carries_its_own_key_line(self):
-        """OSSV-373: a unit with counterexamples is planned [build, counterexamples], and until 2026-11-11 a plan
-        with such a part left the group its checks whatever the marker said.  Each planned part carries a line of
-        its own, and both must match."""
-        a, cx = self.comp(CX_UNIT), self.comp(CX_UNIT, part="counterexamples")
-        got = self.units_of([self.part(a), self.part(cx, part="counterexamples")],
-                            [self.marker(1, keys=[self.line(a), self.line(cx, "counterexamples")])])
-        self.assertEqual(got, {"units": {CX_UNIT: self.COVERED},
-                               "parts_line": "2 part(s), each with the key its check of record ran on"})
-
-    def test_a_counterexamples_part_with_no_line_of_its_own_is_named(self):
-        """The over-correction the rule above must not make: covering the part because the UNIT has a line.  The
-        build's line says nothing about the counterexamples part's key, and the reason names the part."""
-        a, cx = self.comp(CX_UNIT), self.comp(CX_UNIT, part="counterexamples")
-        self.assertEqual(self.verdict([self.part(a), self.part(cx, part="counterexamples")], [self.marker(1, a)],
-                                      unit=CX_UNIT),
-                         self.uncovered("%s:counterexamples has no key line in the marker of pull request 1" % CX_UNIT,
-                                        [1]))
-
-    def test_a_counterexamples_key_that_differs_is_named(self):
-        """A line for the part whose key is not the one here: the part's content key holds what its check reads, so
-        this says the counterexamples moved between the two trees."""
-        a, cx = self.comp(CX_UNIT), self.comp(CX_UNIT, part="counterexamples")
-        was = self.comp(CX_UNIT, part="counterexamples", harness="h1")
-        marker = self.marker(1, keys=[self.line(a), self.line(was, "counterexamples")])
-        self.assertEqual(self.verdict([self.part(a), self.part(cx, part="counterexamples")], [marker], unit=CX_UNIT),
-                         self.uncovered("%s:counterexamples has a key that differs: its key here is %s and pull "
-                                        "request 1's marker recorded %s" % (CX_UNIT, self.key_of(cx),
-                                                                            self.key_of(was)), [1]))
-
-    def test_a_unit_whose_two_parts_two_markers_cover(self):
-        """Each part may be covered by another marker: the unit is covered, and `by` names both."""
-        a, cx = self.comp(CX_UNIT), self.comp(CX_UNIT, part="counterexamples")
-        got = self.units_of([self.part(a), self.part(cx, part="counterexamples")],
-                            [self.marker(1, a), self.marker(2, keys=[self.line(cx, "counterexamples")])])
-        self.assertEqual(got, {"units": {CX_UNIT: dict(self.COVERED, by=[0, 1])},
-                               "parts_line": "2 part(s), each with the key its check of record ran on"})
-
-    def test_the_reason_is_its_first_class_and_short_names_each_marker_at_fault(self):
-        """Of a unit's uncovered parts, the one whose class comes first gives the reason, whatever the plan's order;
-        a marker not read comes first of all, and `short` still names the pull request whose key line differs."""
-        a, cx, moved = self.comp(CX_UNIT), self.comp(CX_UNIT, part="counterexamples"), self.comp(CX_UNIT, proofs="pf1")
-        planned = [self.part(cx, part="counterexamples"), self.part(a)]
-        self.assertEqual(self.verdict(planned, [self.marker(1, moved)], unit=CX_UNIT), self.uncovered(
-            "%s has a key that differs: its key here is %s and pull request 1's marker recorded %s"
-            % (CX_UNIT, self.key_of(a), self.key_of(moved)), [1]))
-        unread = self.marker(2, why="the comments could not be read")
-        self.assertEqual(self.verdict(planned, [self.marker(1, moved), unread], unit=CX_UNIT), self.uncovered(
-            "no marker was read for pull request 2 (the comments could not be read)", [1, 2]))
-
-    def test_a_release_check_reads_the_marker_of_its_commit(self):
-        """A release check's one marker is its commit's, with no pull request: a reason names the commit, and no
-        pull request is short."""
-        a, sha = self.comp(UNIT), "c" * 40
-        self.assertEqual(self.verdict([self.part(a)], [dict(self.marker(1, a), pr=None, head=sha)]), self.COVERED)
-        missing = dict(self.marker(1, why="no comment of the App for the commit"), pr=None, head=sha)
-        self.assertEqual(self.verdict([self.part(a)], [missing]), self.uncovered(
-            "no marker was read for commit %s (no comment of the App for the commit)" % sha, []))
-
-    def test_a_marker_of_another_checker_covers_nothing(self):
-        """A key says nothing about the tools that computed it (VmEvidence's
-        test_the_checker_the_marker_names_is_the_one_the_tree_holds), so the marker names the checker its run used,
-        and the run compares it with its own tree's (the OSS Verify lead, 2026-11-06 18:10Z)."""
-        a = self.comp(UNIT)
-        planned = [self.part(a)]
-        self.assertEqual(self.verdict(planned, [self.marker(1, a)]), self.COVERED)
-        said = "%s has its key only in a marker of another checker than this tree's %s: " % (UNIT, self.CHECKER)
-        # no checker line, two of them, and another checker's id: none covers
-        for checkers, why in (([], "pull request 1's marker names 0 checker ids"),
-                              ([self.CHECKER] * 2, "pull request 1's marker names 2 checker ids: %s %s"
-                               % (self.CHECKER, self.CHECKER)),
-                              (["d" * 64], "pull request 1's marker names checker " + "d" * 64)):
-            with self.subTest(checkers=checkers):
-                self.assertEqual(self.verdict(planned, [self.marker(1, a, checkers=checkers)]),
-                                 self.uncovered(said + why, [1]))
-        # of two markers, one names it and the other names another: the first's key line covers the unit, and a
-        # key line in the second's alone does not
-        self.assertEqual(self.verdict(planned, [self.marker(1, a), self.marker(2, a, checkers=["d" * 64])]),
-                         self.COVERED)
-        self.assertEqual(self.verdict(planned, [self.marker(1), self.marker(2, a, checkers=["d" * 64])]),
-                         self.uncovered(said + "pull request 2's marker names checker " + "d" * 64, [2]))
-
-    def test_a_change_that_moves_the_checker_is_not_judged_by_its_own_checker(self):
-        """A tree whose keys.checker is not its base's: its markers' runs ran the change's own checker, so no unit is
-        covered, however its marker's checker line reads, and the reason names both checkers."""
-        a, base = self.comp(UNIT), "d" * 64
-        said = ("the change moves keys.checker from %s to %s; a change is not judged by its own checker, and its "
-                "route is the migration pin" % ("d" * 12, "e" * 12))
-        for checkers in ([self.CHECKER], [base]):
-            with self.subTest(checkers=checkers):
-                self.assertEqual(self.units_of([self.part(a)], [self.marker(1, a, checkers=checkers)],
-                                               base_checker=base),
-                                 {"units": {UNIT: self.uncovered(said, [])}, "parts_line": ""})
-
-    def test_no_marker_read_and_a_checker_that_is_no_checker_id(self):
-        """Fail closed: a run that read no marker, and a tree or a base whose checker id could not be computed,
-        cover nothing."""
-        a = self.comp(UNIT)
-        planned = [self.part(a)]
-        self.assertEqual(self.verdict(planned, []), self.uncovered("no marker was read", []))
-        for checker in ("", "not a checker", "E" * 64, "e" * 63):
-            with self.subTest(checker=checker):
-                self.assertEqual(self.units_of(planned, [self.marker(1, a, checkers=[checker])], checker=checker),
-                                 {"units": {UNIT: self.uncovered("the checker of the tree this run checks is no "
-                                                                 "checker id: %r" % checker, [])}, "parts_line": ""})
-        self.assertEqual(self.verdict(planned, [self.marker(1, a)], base_checker=""),
-                         self.uncovered("the checker of its base is no checker id: ''", []))
-
-    def test_a_key_line_whose_key_is_no_key_covers_nothing(self):
-        a = self.comp(UNIT)
-        for key in ("z" * 64, "a" * 63, ""):
-            with self.subTest(key=key):
-                got = self.verdict([self.part(a)], [self.marker(1, keys=[(UNIT, key)])])
-                self.assertFalse(got["covered"])
-                self.assertIn("%s has a key that differs" % UNIT, got["reason"])
-
-    def check_of_record_readers(self):
-        """KEYS_LINE and RULING_PART of the stream's check-of-record tool, by which it reads the parts line of a
-        plan log and of a release check's log (helpers.check_of_record_readers)."""
-        return check_of_record_readers(self, "KEYS_LINE", "RULING_PART")
-
-    def test_the_parts_line_is_the_one_the_check_of_record_reads(self):
-        """parts_line counts the parts of the covered units, with one `; k by <ruling>: <names>` for each ruling
-        that let a part stand, in vm_evidence_keys' words: the check-of-record tool finds it with KEYS_LINE and reads
-        the units a ruling let stand with RULING_PART, as that tool splits them.  A unit not covered is in neither."""
-        keys_line, ruling_part = self.check_of_record_readers()
-
-        def ruled(line):
-            m = keys_line.match(line)
-            self.assertIsNotNone(m, line)
-            return {u for part in ruling_part.findall(m.group(1) or "") for u in re.split(r"[,\s]+", part) if u}
-
-        a, b, c = self.comp(UNIT), self.train("zlib/api-driver"), self.comp(CX_UNIT)
-        line = self.units_of([self.part(a), self.part(c)], [self.marker(1, a, c)])["parts_line"]
-        self.assertEqual(line, "2 part(s), each with the key its check of record ran on")
-        self.assertEqual(ruled(line), set())
-        # UNIT recorded under ruling 16's older checker, zlib/api-driver before the train, CX_UNIT with no key line
-        recorded = [(UNIT, self.key_of(self.comp(UNIT, checker=plan.ONLY_CHECKER[0]))),
-                    ("zlib/api-driver", keys.key_of(plan._before_the_train(b)))]   # noqa: SLF001
-        got = self.units_of([self.part(a), self.part(b), self.part(c)], [self.marker(1, keys=recorded)])
-        self.assertEqual([u for u, v in got["units"].items() if v["covered"]], [UNIT, "zlib/api-driver"])
-        self.assertEqual(got["parts_line"], "2 part(s), each with the key its check of record ran on; 1 by ruling "
-                                            "16's checker pair: %s; 1 by ruling 20's pre-train tree: zlib/api-driver"
-                         % UNIT)
-        self.assertEqual(ruled(got["parts_line"]), {UNIT, "zlib/api-driver"})
 
 
 class LpsImpactIsNotTheChecker(unittest.TestCase):

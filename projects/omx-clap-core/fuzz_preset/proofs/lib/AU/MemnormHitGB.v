@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormHitG.v (a working branch, file sha256 ae14e070a8c8) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 c90d4fa54d43; #102 pin d663f82d7f48); module paths changed; its 4 image addresses moved by code-verified function pairs (5 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two register numbers are told apart by computation before lia is
+   tried. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* PILOT (task MEMNORM): the hit-g arm of AGikEB.v with memnorm kept.  [ARM_HITG_em] is AGikEB.ARM_HITG_e with
    MemnormT.alloc_leaf_em (ErrnoG.alloc_leaf_e plus `memnorm mem -> memnorm mem'`) in place of ErrnoG.alloc_leaf_e.
    rule 24: no function proved (kind: arm twin, frame corollary).
@@ -12,12 +16,12 @@
    at_RETw's MEQF (AGif0n.v:89-91) keeps every byte outside ImgBaseAG.WIN, ag_dzone, the new block and its shadow,
    and none of those zones holds a read-only byte or reaches TASK_SIZE ([memnorm_at_RETw]):
    - high zones (the stack window, the class span Kv / Uv, the block, PBW and the shadow) lie at or above kImgEnd,
-     where tfibsegs has no segment (YF0x.v:257 tfib_find_segment_none_high, TFIB_IMG_END = 0x601000 <= kImgEnd), and
+     where tfibsegs has no segment (YF0x.v:261 tfib_find_segment_none_high, TFIB_IMG_END = 0x601000 <= kImgEnd), and
      below TASK_SIZE (layout_ok's lo_top / lo_space_in / lo_high, YG0f.v:309-323);
    - the thread object's cells (WINT) and the depot's node and store blocks are owned extents, off the layout's image
      window (lo_disj) and in_app (lo_app), so off every segment ([tfib_seg_range]: a segment byte lies in
-     [TFIB_IMG_LO, TFIB_IMG_END), inside the window by img_cover, YF0x.v:53);
-   - the depot zone's static part [0x17d5c8, 0x5cdd50) (AGis.v:231) lies in the read-write segment [0xa4000,
+     [TFIB_IMG_LO, TFIB_IMG_END), inside the window by img_cover, YF0x.v:57);
+   - the depot zone's static part [0x17d5c8, 0x5cdd50) (AGis.v:238) lies in the read-write segment [0xa4000,
      0x601000) ([tfib_seg_rw]).
    The proof of ARM_HITG_em is AGikEB.v:94-287 (the block marked as a copy) plus the memnorm conjunct from the same
    MEQF; no runner is swapped and no walk is touched.  AGikEB.v is unchanged. *)
@@ -55,6 +59,8 @@ Local Open Scope am_scope.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* tfibsegs: where a segment byte can be, and which segments are writable.                                         *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* a segment byte lies in the image [TFIB_IMG_LO, TFIB_IMG_END) (YF0x.v:249, :257) *)
 Lemma tfib_seg_range : forall x seg, find_segment tfibsegs x 1 = Some seg -> TFIB_IMG_LO <= x < TFIB_IMG_END.
 Proof.
@@ -177,7 +183,7 @@ Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
 (* copy of AGik.v:51 *)
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 (* can_fill of the caller's call site: 1 (malloc, realloc) or 0 (calloc). *)
 Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.

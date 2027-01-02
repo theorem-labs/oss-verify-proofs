@@ -7,6 +7,8 @@
    once, for wz_facts' ledger on the growth arm of the first StackDepot Put. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFk0g.v (the same text; donor image sha256 f834165f5002), with its module paths changed and B/YB1v imported for AU/AWalkFw0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -27,7 +29,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YG0b YG08.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require YD3j.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
-(* lia under YD3j's closure (YD3j.v:170-175): Zify's euclidean flag and YM03's lia core, for this file only. *)
+(* lia under YD3j's closure (YD3j.v:177-182): Zify's euclidean flag and YM03's lia core, for this file only. *)
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac YM03.lf_lia_orig ::= Zify.zify; xlia zchecker.
 Open Scope Z_scope.

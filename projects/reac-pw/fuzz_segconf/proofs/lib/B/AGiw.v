@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGiw.v (donor image sha256 64b53ff86172), with its module paths changed, names TfibSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AGiw.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The seed of the g-path MISS arm of the frame-generic Allocate walk: the walk's environment E0 satisfies
    AGi4.MS_1 at Allocate's entry, where the registers [regsU] are REGS_G over the virtual regs0 (as AGj0.SEED_ok) and
    the memory is read through the miss view [mview] (no allocator model).  Ported from the released YFiw (SEEDM_ok
@@ -193,6 +195,8 @@ Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The regions of MS_1: AGhy's frame regions, then tl MREG0 (TAIL0G's first 37 regions, the unwinding region, the
    zero count region, the rest bare).                                                                               *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: tl MREG0).
 Proof.
 pose proof HMV as [HLY HIMG HTSD HCONST HINST HCNT0 HUNW].

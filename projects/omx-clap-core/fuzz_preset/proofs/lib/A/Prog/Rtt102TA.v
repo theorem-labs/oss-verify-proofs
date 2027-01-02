@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/pj_string_seg_ent.v, with its module names changed; 1582 of its 1646 lines of code are new or changed and 650 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Rtt102EA.v, with its module names changed; 1674 of its 1781 lines of code are new or changed and 1539 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* STATUS: stretch T of round_trip_text at image A' ON THE BATCH KIT'S CUT (the batch kit head, the
    re-fitted shared layer) WITH the stack-premise text head (the text's appended premise
    astack_up_x), CONDITIONAL: rtt_seg_t_A_cond (end of file) proves Rtt102Cut.RTT_SEG_T from ONE tagged premise,
@@ -215,7 +217,7 @@ Hypothesis HW : prh_head_wide.
    granule-aligned *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
 (* the image's shadow is mapped at every ARx state. DISCHARGED at ARx := ARxs by the cf instance owner's
-   tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:33 on the preset allocator branch at
+   tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:35 on the preset allocator branch at
    YGcfAmx2.v:47's img_shadow_vis_cf) + the projection of ARcf, at ci := CfImg_A, the bounds IMG_LO / IMG_TOP =
    cf_img_lo / cf_img_top = 0x10000 / 0x600000 by reflexivity. It stays a NAMED hypothesis here because this
    file's ARx is the generic Variable, not ARxs, so there is no ARcf to project (WalkRtt102's ruling,

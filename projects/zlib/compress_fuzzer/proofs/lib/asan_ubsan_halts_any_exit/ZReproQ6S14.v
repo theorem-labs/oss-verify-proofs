@@ -11,7 +11,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require GtDecHsel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require W2Stream.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import GtBrAlign.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import ZReproQ6S.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import A1trip14 Q6HuffResidue14 Spec.PngModel.Inflate14 Spec.PngModel.Inflate14Iter ZReproQ6Q14.
 
 Unset Lia Cache.
@@ -142,4 +141,3 @@ Proof.
   exact (zr_fixed_from_fast14 HFast c q Hc Hwf Hput Hleft Htie Hcap Hwh
            Hsn Hm HpL HpLb HpD HpDb Hha Hbud).
 Qed.
-

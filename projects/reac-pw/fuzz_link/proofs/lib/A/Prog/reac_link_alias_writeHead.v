@@ -52,6 +52,8 @@
    lib/A/Prog/PcapHarnessTail.v:37). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 501 of its 581 lines of code are new or changed and 1471 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_link_alias_write (fuzz_link.asan 0x88f54, listing offset AF_reac_link_alias_write = 0x6d88) on image A:
    the HEAD of its walk, from the contract's entry to the MID cut (+0x1a8 `beqz s6`) of
    lib/A/Prog/reac_link_alias_writeDefs.v.
@@ -297,6 +299,8 @@ Ltac aw_save HRst U3_2 OLDA EREG :=
     reflexivity
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem aw_head : aw_mid_obl SK B -> reac_link_alias_write_acontract SK pa_segs PCAP_RLO PCAP_RHI B.
 Proof.
 intros MID.

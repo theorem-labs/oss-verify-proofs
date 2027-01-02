@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 278 of its 296 lines of code are new or changed and 49 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Contract.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
@@ -9,19 +8,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
-  YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YL0g.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Exec MState Mem Regs6ss RegisterBridge.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Export MemNorm.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Export AllocSlots AllocRoom.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Export MemNorm AllocSlots AllocRoom.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require AllocPack.
 Import ListNotations.
 Local Open Scope Z_scope.

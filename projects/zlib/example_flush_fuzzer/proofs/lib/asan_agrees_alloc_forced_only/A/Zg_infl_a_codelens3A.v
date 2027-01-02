@@ -1,10 +1,10 @@
-(* reloc-zl14c dd2164bd1a215b8fc45b87d1f1dcfde7 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
 
 (* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments no longer have
+   tags of work steps. *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +18,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1 RefInflateA_DISTEXT RefInflateSafeOK2 RefInflateA_DIST1 RefInflateA_DIST2 RefInflateA_DIST RefInflateSafeOK InffastMem RefInflateA_LENEXT RefInflateA_LEN1 RefInflateA_LEN RefInflateA_TABLE RefInflateSafeOK3 RefInflateA_LENLENS1 RefInflateA_LENLENS2 RefInflateA_CODELENS1 RefInflateA_CODELENS11 RefInflateSafeA5 RefInflateSafeH.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_env ZA_ienv Z_infl_ifaceA Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_a_matchA Z_infl_a_distextA Z_infl_a_dist1A Z_infl_a_distA Z_infl_a_lenextA Z_infl_t_kitA Z_infl_a_tableA Z_infl_a_lenlens1A Z_infl_a_lenlensA Z_infl_a_len1A Z_infl_a_lenA Z_infl_a_codelens1A Z_infl_a_codelens2A Z_infl_a_codelens3A Zg_infl_defsA Zg_infl_t_kitA Zg_infl_c_kitA Zg_infl_a_codelens1A Zg_infl_a_codelens2A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -117,7 +118,7 @@ Lemma clG_call1 : forall X s c r Σ PMc x5 x6 x17 x23 F (fc : bv 32) m ret tbl n
   vmgrow_stable PMc -> mat_stable PMc -> ix_ok X -> IΣ RT X Σ ->
   IMEMc (is_nlen s) (Some (ir_next r)) X (mkW (cl_pre1 s) c r) m -> ART RT Σ m -> 1 <= rt_credit RT Σ ->
   (is_window_blk s <> None -> ix_hasw X = true) ->
-  (is_window_blk s <> None -> is_wbits s = ix_wb X) ->   (* [N4a] *)
+  (is_window_blk s <> None -> is_wbits s = ix_wb X) ->
   0 <= ir_put r <= Z.of_nat (length (ix_rest0 X)) ->
   inflate_table LENS (is_lens s) 0 (is_nlen s) (is_codes s) 0 9 (is_work s) = (ret, tbl, nxt, lb, wk) ->
   it_safe LENS (is_lens s) 0 (is_nlen s) (is_codes s) 0 9 (is_work s) = true -> ATY s -> 257 <= is_nlen s <= 286 ->
@@ -148,7 +149,7 @@ Proof.
              (wz (il_As (ix_L X) + 28)) (wz (ir_left r)) (wz (Z.shiftr (il_As (ix_L X) + 8) 3 + SHB)) (wz (il_As (ix_L X) + 108)) F fc m
              (ix_L X) (cl_pre1 s) LENS false 0 (is_nlen s) (ix_lo X) FDO MST (xo_tp _ XO) eq_refl ltac:(f_equal; lia) eq_refl eq_refl eq_refl eq_refl ST);
       rewrite ?EUB.
-    - apply (ienvA_of_ix RT X Σ m (cl_pre1 s) XO HS HA MI STK ZSH); exact Pwin.   (* [N4a] *)
+    - apply (ienvA_of_ix RT X Σ m (cl_pre1 s) XO HS HA MI STK ZSH); exact Pwin.
     - clear - XSt. ul2.
     - unfold ZA_ITAB_COST. exact CR.
     - unfold ilay_below. cbn [is_window_blk cl_pre1 iset_lenbits iset_lencode iset_next].
@@ -179,7 +180,7 @@ End CLcall1.
 
 Lemma clG_mid : forall X s3 c r Σ ret x23 t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F (fc : bv 32) m,
   ix_ok X -> IΣ RT X Σ -> IMEMc (is_nlen s3) (Some (ir_next r)) X (mkW s3 c r) m -> ART RT Σ m -> (is_window_blk s3 <> None -> ix_hasw X = true) ->
-  (is_window_blk s3 <> None -> is_wbits s3 = ix_wb X) ->   (* [N4a] *)
+  (is_window_blk s3 <> None -> is_wbits s3 = ix_wb X) ->
   0 <= ir_put r <= Z.of_nat (length (ix_rest0 X)) -> (ret = 0 \/ ret = 1 \/ ret = -1) ->
   257 <= is_nlen s3 <= 286 -> 1 <= is_ndist s3 <= 30 -> (ret = 0 -> 0 <= is_next s3 <= 1444) ->
   evt asegs (fun ms' =>

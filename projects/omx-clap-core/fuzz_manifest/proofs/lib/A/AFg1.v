@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 20 address literal(s) rewritten, module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one long conjunction every goal gets only the facts that it needs. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -273,6 +277,8 @@ pose proof (AFfl.ext_rounded B ly S rd0 M kk Hk) as (ER & NN1 & NN2 & NN3). pose
 pose proof HI as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & ZK & _). clear - G1 G4 G5 ER NN1 NN2 NN3 EP ZK.
 unfold AFgm.N8v. rewrite EP. ceil. unfold zone3, zone3cases, in_app in *. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma p_facts : 4096 + 16 <= pa /\ pa + N8v <= ASAN_CEIL /\ pa mod 16 = 0 /\ pa mod 8 = 0 /\ 8 <= N8v /\ nn <= N8v < nn + 8 /\ N8v mod 8 = 0 /\
 1 <= LENv <= 30 /\ 0 <= IMv - 0xa2f80 <= 8 * 0x7fff /\ IMv mod 8 = 0 /\ SHADOW_OFF + 514 <= SPv /\ SPv + CNT8v <= kHighMemBeg /\ SPv mod 2 = 0 /\
 CNT8v = (nn + 7) / 8.
@@ -437,17 +443,11 @@ fold sp0. rewrite !unsigned_lit_small by lia.
 clear - S1 S2 hT1 hT2 hC1 hC2 hS1 hS2 hSP1 hSP2 hK1 hK2 hK3 hP1 hP2 hNB1 hSB1 P1 P2 P5 EP ER NN1 Usp DCT DCS DTS DCP DTP DSP CR CR0.
 unfold TFIB_TP, TFIB_TSD, t_qc, t_unwinding, t_stats in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hT1, hC1, hK1.
-repeat split;
-first [ clear DCT DCS DTS DCP DTP DSP hT1 hC1 hK1; lia
-| clear - hT1 CR0; lia
-| clear - hC1 CR0; lia
-| clear - hK1 hK3 EP ER NN1 P5 CR0; lia
-| clear - hC1 hC2 hT1 hT2 DCT; lia
-| clear - hC1 hC2 S1 S2 hS1 hS2 Usp DCS; lia
-| clear - hT1 hT2 S1 S2 hS1 hS2 Usp DTS; lia
-| clear - hC1 hC2 hK1 hK2 hK3 EP ER NN1 P5 DCP; lia
-| clear - hT1 hT2 hK1 hK2 hK3 EP ER NN1 P5 DTP; lia
-| clear - S1 S2 hS1 hS2 Usp hK1 hK2 hK3 EP ER NN1 P5 DSP; lia ].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon; the last set is for goals that need the equations of quotients and remainders *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - S1 hC1 hS1 hT1; YM05.lf_lia_nodiv |
+  clear - EP ER NN1 hK1 hK3; YM05.lf_lia_nodiv | clear - DCS DCT DTS S1 S2; YM05.lf_lia_nodiv |
+  clear - DCP DSP DTP EP ER NN1 S1 S2 hK3; lia ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms AFgm.FFM).
 Proof.

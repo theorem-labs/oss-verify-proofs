@@ -26,7 +26,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ---- pure steps of fm's model (copies of lib/Prog/readings_scan.v:12-16, 230-235, 276-291, 318-350, kept here so
+(* ---- pure steps of fm's model (copies of lib/Prog/readings_scan.v:20-24, 242-247, 288-303, 330-362, kept here so
    this file does not load the plain engine) ---- *)
 Lemma lp_bas : forall (t : list Z) p, (p < length t)%nat -> skipn p t = byte_at t p :: skipn (S p) t.
 Proof.

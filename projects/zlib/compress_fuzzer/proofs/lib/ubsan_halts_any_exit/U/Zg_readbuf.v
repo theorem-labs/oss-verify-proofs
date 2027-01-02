@@ -18,6 +18,15 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 
+(* lia case-splits on every disjunctive arithmetic fact in the context; each block-separation fact
+   (apart = one of two orders) doubles the work of every lia call. They stay folded, so lia ignores
+   them during the long step and call sequences; the few side goals that need them use alia. *)
+Local Ltac alia := unfold apart in *; lia.
+(* Disjointness from a footprint of several blocks: split into one goal per block; each one needs at
+   most one separation fact, so try lia alone, then lia with one fact unfolded at a time. *)
+Local Ltac alia1 := first [ lia | match goal with H : apart _ _ _ _ |- _ => unfold apart in H; lia end ].
+Local Ltac alia_split := cbn [disjoint_from]; repeat split; alia1.
+
 
 
 Lemma skipn_cons_nth_z : forall (l : list Z) k d, (k < length l)%nat -> skipn k l = nth k l d :: skipn (S k) l.
@@ -345,30 +354,30 @@ Proof using HADL.
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; rewrite Z.mod_small by lia; lia);
         assert (Hmod2 : more <= cs_avail_in (ds_strm X) -> more mod 4294967296 = rb_len X more)
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; rewrite Z.mod_small by lia; lia);
-        first [ rewrite (Hmod1 ltac:(lia)) | rewrite (Hmod2 ltac:(lia)) ]).
+        first [ rewrite (Hmod1 ltac:(lia)) | rewrite (Hmod2 ltac:(lia)) ]; clear Hmod1 Hmod2).
   all: (assert (Hnpos : 0 < rb_len X more) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         assert (Hnle : rb_len X more <= cs_avail_in (ds_strm X)) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         assert (Hnm : rb_len X more <= more) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         pose proof (bv_unsigned_in_range 64 sp) as Hspr; unfold bv_modulus in Hspr; cbn in Hspr;
         destruct (lo_w L Hlay) as (w1 & _ & w2 & _);
         destruct (io_ni _ _ _ _ H9) as (IN0 & _ & IN1);
-        pose proof (io_iw _ _ _ _ H9) as IW; unfold apart in IW;
+        pose proof (io_iw _ _ _ _ H9) as IW;
         unfold zlength in IN1, H19, IW;
         pose proof (din_bytes m L inp (cs_next_in (ds_strm X)) (rb_len X more) H2 H17 ltac:(lia) ltac:(unfold zlength; lia)) as Hsrc0;
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
           pose proof (dwin_munch m mm L X _ (st_win _ _ _ _ Hd) MUs WMo ltac:(cbn [disjoint_from]; lia)) as Hw1 end;
         destruct (u8arr_split3 _ (dl_Aw L) _ (Z.to_nat off) (Z.to_nat (rb_len X more)) Hw1 ltac:(rewrite av8_length; lia)) as (O1 & O2 & O3); clear MUs; let T := type of Hrw0c in assert (Hbox : boxedP T) by exact Hrw0c; let T1 := type of O1 in assert (Ob1 : boxedP T1) by exact O1; let T3 := type of O3 in assert (Ob3 : boxedP T3) by exact O3).
   all: (call (memcpy_Zk _ _ _);
-        [ eapply bytes_at_transport; [ exact Hsrc0 | exact MU3 | rewrite zb8_length, arr_slice_length'; rewrite Z2Nat.id by lia; cbn [disjoint_from]; destruct IW; lia ]
+        [ eapply bytes_at_transport; [ exact Hsrc0 | exact MU3 | rewrite zb8_length, arr_slice_length'; rewrite Z2Nat.id by lia; cbn [disjoint_from]; alia ]
         | rewrite zb8_length, arr_slice_length'; reflexivity
         | replace D with (dl_Aw L + Z.of_nat (Z.to_nat off)) by (rewrite Z2Nat.id by lia; lia); exact O2
-        | destruct IW; lia
+        | alia
         | assumption
         | lia | lia | lia
         | idtac ]).
   all: (match goal with H : forall A cs, boxedP (rw_cells _ _ _ _) -> _ |- _ => rename H into Hxfer end; match goal with H : forall A bs, boxedP (u8arr _ _ _ _) -> _ |- _ => rename H into Hxfu end;
         lazymatch type of Hbox with boxedP (rw_cells _ _ _ ?cs) =>
-          assert (Hrw2 := Hxfer _ cs Hbox ltac:(cbn [disjoint_from cells_size csize]; unfold zlength in *; lia));  pose proof Hrw2 as Hrw2c end; 
+          assert (Hrw2 := Hxfer _ cs Hbox ltac:(cbn [disjoint_from cells_size csize]; unfold zlength in *; alia));  pose proof Hrw2 as Hrw2c end;
         assert (O1x := Hxfu _ _ Ob1 ltac:(cbn [disjoint_from]; rewrite ?length_firstn, ?length_skipn, ?av8_length; lia));
         assert (O3x := Hxfu _ _ Ob3 ltac:(cbn [disjoint_from]; rewrite ?length_firstn, ?length_skipn, ?av8_length; lia));
         apply rw_cells_of_u8arr in O1x; apply rw_cells_of_u8arr in O3x;
@@ -377,11 +386,11 @@ Proof using HADL.
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; f_equal; lia);
         assert (Es2 : more <= cs_avail_in (ds_strm X) -> wz more = wz (rb_len X more))
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; f_equal; lia);
-        first [ rewrite (Es1 ltac:(lia)) | rewrite (Es2 ltac:(lia)) ]).
-  all: (lay_open Hlay; pose proof (lo_sw L Hlay) as LSW; pose proof (lo_Ss L Hlay) as LSs; pose proof (lo_Sw L Hlay) as LSw; unfold apart in LSW, LSs, LSw).
+        first [ rewrite (Es1 ltac:(lia)) | rewrite (Es2 ltac:(lia)) ]; clear Es1 Es2).
+  all: (lay_open Hlay; pose proof (lo_sw L Hlay) as LSW; pose proof (lo_Ss L Hlay) as LSs; pose proof (lo_Sw L Hlay) as LSw).
   all: (destruct Hd as [HdA HdB HdC HdD Hdlt Hddt Hdbt Hdblc Hdheap Hddep Hdwin Hdprev Hdhead Hdpend Hdlens Hdlay];
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-          pose proof (dsA_munch m mm L X _ HdA MU3 WMo ltac:(cbn [disjoint_from]; lia)) as HdA2 end).
+          pose proof (dsA_munch m mm L X _ HdA MU3 WMo ltac:(cbn [disjoint_from]; alia)) as HdA2 end).
   all: (destruct HdA2 as (hA1 & hA2 & hA3 & hA4 & hA5 & GA); unfold dsA_cells in GA).
   all: (destruct (lo_s L Hlay) as (As1 & As2 & _ & _);
         assert (AL2 : Z.land (dl_As L) 7 = 0) by (replace 7 with (Z.ones 3) by reflexivity; rewrite Z.land_ones by lia; change (2^3) with 8; lia);
@@ -435,7 +444,7 @@ Proof using HADL.
     repeat (refine (f_equal2 (@cons cell) _ _); [ first [ reflexivity | (do 2 f_equal; lia) | (do 2 f_equal; first [rewrite Htie | match goal with |- ?G => fail 2 "EL" G end]; unfold zb8; rewrite (adler32_upd_spec (cs_adler (ds_strm X)) D); [ reflexivity | apply Z.eqb_eq in Ewt1; pose proof (H16 Ewt1); lia | lia | apply slice_range_rb; [exact Hrng | lia | lia | unfold zlength; lia] ]) ] | ]); first [reflexivity | refine (f_equal2 (@cons cell) _ _); [ do 2 f_equal | reflexivity ] ]) | _ => idtac end.
   all: lazymatch goal with |- din ?m2 _ _ => (
     unfold din in H2 |- *; eapply bytes_at_transport; [ exact H2 | match goal with H : munch _ _ m2 |- _ => exact H end | ];
-    rewrite zb8_length; cbn [disjoint_from]; lia) | _ => idtac end.
+    rewrite zb8_length; alia_split) | _ => idtac end.
   all: lazymatch goal with |- DST ?m2 _ (set_strm ?s ?c) => (
     apply (DST_set_strm dsB m2 L s c (fun h => h));
     assert (Hd0 : DST m L X) by (constructor; assumption);
@@ -510,7 +519,7 @@ Lemma read_buf_out_spec : forall (L : dlay) (X : deflate_state) (inp : list Z) (
           F (wz Z_READ_BUF) fc None m (seg_rom usegs)).
 Proof using HADL.
   intros L X inp rest0 lo more D ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m H1 H2 H3 HOUT H4 H5 H6 H7 H8 H9 HLEN H12 H14 H15 H16 H17 H18 H19 H20 H21.
-  pose proof (io_no _ _ _ _ H9) as INO. pose proof (io_io _ _ _ _ H9) as IIO. pose proof (io_os _ _ _ _ H9) as IOS. pose proof (io_ow _ _ _ _ H9) as IOW. pose proof (io_op _ _ _ _ H9) as IOP. pose proof (io_oh _ _ _ _ H9) as IOH. pose proof (io_ob _ _ _ _ H9) as IOB. unfold apart in IIO, IOS, IOW, IOP, IOH, IOB.
+  pose proof (io_no _ _ _ _ H9) as INO. pose proof (io_io _ _ _ _ H9) as IIO. pose proof (io_os _ _ _ _ H9) as IOS. pose proof (io_ow _ _ _ _ H9) as IOW. pose proof (io_op _ _ _ _ H9) as IOP. pose proof (io_oh _ _ _ _ H9) as IOH. pose proof (io_ob _ _ _ _ H9) as IOB.
   unfold Z_READBUF_STACK in H6.
   unfold dlay_below in H8. destruct H8 as (B1 & B2 & B3 & B4 & B5 & B6 & B7).
   zstep.
@@ -580,30 +589,30 @@ Proof using HADL.
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; rewrite Z.mod_small by lia; lia);
         assert (Hmod2 : more <= cs_avail_in (ds_strm X) -> more mod 4294967296 = rb_len X more)
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; rewrite Z.mod_small by lia; lia);
-        first [ rewrite (Hmod1 ltac:(lia)) | rewrite (Hmod2 ltac:(lia)) ]).
+        first [ rewrite (Hmod1 ltac:(lia)) | rewrite (Hmod2 ltac:(lia)) ]; clear Hmod1 Hmod2).
   all: (assert (Hnpos : 0 < rb_len X more) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         assert (Hnle : rb_len X more <= cs_avail_in (ds_strm X)) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         assert (Hnm : rb_len X more <= more) by (unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; lia);
         pose proof (bv_unsigned_in_range 64 sp) as Hspr; unfold bv_modulus in Hspr; cbn in Hspr;
         destruct (lo_w L Hlay) as (w1 & _ & w2 & _);
         destruct (io_ni _ _ _ _ H9) as (IN0 & _ & IN1);
-        pose proof (io_iw _ _ _ _ H9) as IW; unfold apart in IW;
+        pose proof (io_iw _ _ _ _ H9) as IW;
         unfold zlength in IN1, H19, IW, IIO;
         pose proof (din_bytes m L inp (cs_next_in (ds_strm X)) (rb_len X more) H2 H17 ltac:(lia) ltac:(unfold zlength; lia)) as Hsrc0;
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-          assert (Hw1 : u8arr usegs mm (dl_NO L) (outv rest0 (ds_strm X))) by (unfold dout in HOUT; eapply u8arr_transport; [ exact HOUT | exact MUs | exact WMo | rewrite outv_length by lia; cbn [disjoint_from]; lia ]) end;
+          assert (Hw1 : u8arr usegs mm (dl_NO L) (outv rest0 (ds_strm X))) by (unfold dout in HOUT; eapply u8arr_transport; [ exact HOUT | exact MUs | exact WMo | rewrite outv_length by lia; cbn [disjoint_from]; alia ]) end;
         destruct (u8arr_split3 _ (dl_NO L) _ (length (cs_out_rev (ds_strm X))) (Z.to_nat (rb_len X more)) Hw1 ltac:(rewrite outv_length; lia)) as (O1 & O2 & O3); clear MUs; let T := type of Hrw0c in assert (Hbox : boxedP T) by exact Hrw0c; let T1 := type of O1 in assert (Ob1 : boxedP T1) by exact O1; let T3 := type of O3 in assert (Ob3 : boxedP T3) by exact O3).
   all: (call (memcpy_Zk _ _ _);
-        [ eapply bytes_at_transport; [ exact Hsrc0 | exact MU3 | rewrite zb8_length, arr_slice_length'; rewrite Z2Nat.id by lia; cbn [disjoint_from]; destruct IIO; lia ]
+        [ eapply bytes_at_transport; [ exact Hsrc0 | exact MU3 | rewrite zb8_length, arr_slice_length'; rewrite Z2Nat.id by lia; cbn [disjoint_from]; alia ]
         | rewrite zb8_length, arr_slice_length'; reflexivity
         | replace D with (dl_NO L + Z.of_nat (length (cs_out_rev (ds_strm X)))) by lia; exact O2
-        | destruct IIO; lia
+        | alia
         | assumption
         | lia | lia | lia
         | idtac ]).
   all: (match goal with H : forall A cs, boxedP (rw_cells _ _ _ _) -> _ |- _ => rename H into Hxfer end; match goal with H : forall A bs, boxedP (u8arr _ _ _ _) -> _ |- _ => rename H into Hxfu end;
         lazymatch type of Hbox with boxedP (rw_cells _ _ _ ?cs) =>
-          assert (Hrw2 := Hxfer _ cs Hbox ltac:(cbn [disjoint_from cells_size csize]; unfold zlength in *; lia));  pose proof Hrw2 as Hrw2c end; 
+          assert (Hrw2 := Hxfer _ cs Hbox ltac:(cbn [disjoint_from cells_size csize]; unfold zlength in *; alia));  pose proof Hrw2 as Hrw2c end;
         assert (O1x := Hxfu _ _ Ob1 ltac:(cbn [disjoint_from]; rewrite ?length_firstn, ?length_skipn, ?outv_length by lia; lia));
         assert (O3x := Hxfu _ _ Ob3 ltac:(cbn [disjoint_from]; rewrite ?length_firstn, ?length_skipn, ?outv_length by lia; lia));
         apply rw_cells_of_u8arr in O1x; apply rw_cells_of_u8arr in O3x;
@@ -612,11 +621,11 @@ Proof using HADL.
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; f_equal; lia);
         assert (Es2 : more <= cs_avail_in (ds_strm X) -> wz more = wz (rb_len X more))
           by (intros; unfold rb_len; destruct (more <? cs_avail_in (ds_strm X)) eqn:E; [ apply Z.ltb_lt in E | apply Z.ltb_ge in E ]; f_equal; lia);
-        first [ rewrite (Es1 ltac:(lia)) | rewrite (Es2 ltac:(lia)) ]).
-  all: (lay_open Hlay; pose proof (lo_sw L Hlay) as LSW; pose proof (lo_Ss L Hlay) as LSs; pose proof (lo_Sw L Hlay) as LSw; unfold apart in LSW, LSs, LSw).
+        first [ rewrite (Es1 ltac:(lia)) | rewrite (Es2 ltac:(lia)) ]; clear Es1 Es2).
+  all: (lay_open Hlay; pose proof (lo_sw L Hlay) as LSW; pose proof (lo_Ss L Hlay) as LSs; pose proof (lo_Sw L Hlay) as LSw).
   all: (destruct Hd as [HdA HdB HdC HdD Hdlt Hddt Hdbt Hdblc Hdheap Hddep Hdwin Hdprev Hdhead Hdpend Hdlens Hdlay];
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-          pose proof (dsA_munch m mm L X _ HdA MU3 WMo ltac:(cbn [disjoint_from]; lia)) as HdA2 end).
+          pose proof (dsA_munch m mm L X _ HdA MU3 WMo ltac:(cbn [disjoint_from]; alia)) as HdA2 end).
   all: (destruct HdA2 as (hA1 & hA2 & hA3 & hA4 & hA5 & GA); unfold dsA_cells in GA).
   all: (destruct (lo_s L Hlay) as (As1 & As2 & _ & _);
         assert (AL2 : Z.land (dl_As L) 7 = 0) by (replace 7 with (Z.ones 3) by reflexivity; rewrite Z.land_ones by lia; change (2^3) with 8; lia);
@@ -670,10 +679,10 @@ Proof using HADL.
     assert (Hd0 : DST m L X) by (constructor; assumption);
     eapply DST_agree; [ exact Hd0 | ];
     eapply ag_blocks_munch; [ exact Hlay | match goal with H : munch _ _ m2 |- _ => exact H end | match goal with H : wmono _ _ m2 |- _ => exact H end | | | | | ];
-    cbn [disjoint_from]; lia) | _ => idtac end.
+    alia_split) | _ => idtac end.
   all: lazymatch goal with |- din ?m2 _ _ => (
     unfold din in H2 |- *; eapply bytes_at_transport; [ exact H2 | match goal with H : munch _ _ m2 |- _ => exact H end | ];
-    rewrite zb8_length; cbn [disjoint_from]; lia) | _ => idtac end.
+    rewrite zb8_length; alia_split) | _ => idtac end.
   all: lazymatch goal with |- dout ?m2 _ _ _ => (
     replace (rb_len X more =? 0) with false by (symmetry; apply Z.eqb_neq; lia);
     unfold dout; rewrite outv_emit by (rewrite arr_slice_length'; lia);

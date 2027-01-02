@@ -14,6 +14,8 @@
    plain SRr at wle and is lifted ONCE at the top (YGcfRhLift.ra_rh_of_SRr) into the walk's SRr' SEGS RZ_cf; put
    reallocs when it grows (a crossing call), so from put #1 on the joins are ps_commonR at wle' SEGS RZ_cf, the
    stretches and branches run at that relation, and the continuations KH / KT conclude SRr'. *)
+(* Modified by Theorem Labs, 2026-12: facts on numbers alone are proved without the context; slow calls of lia get only
+   the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -276,7 +278,7 @@ paj_run_tok_x_inv RUNI HS HJ SHOK HPM PS_Bspan.
   cbn [ss_mem]. intros a (r & Hin & Ha). cbn [In] in Hin.
   repeat (destruct Hin as [<- | Hin];
     [ cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Ha; rewrite ?Usp in Ha;
-      first [lia | unfold awr_byte; left; lia] | ]).
+      first [lia | unfold awr_byte; left; (clear - Hd0 HSTK' Ha Ho2 Ho; lia)] | ]).
   try destruct Hin. }
 prreg HS (1%bv : bv 5) Rra. prreg HS (2%bv : bv 5) Rsp. prreg HS (3%bv : bv 5) Rgp. prreg HS (4%bv : bv 5) Rtp.
 assert (E34 : ew E 34 = Z_to_bv 64 (PS_R (spZ regs))).
@@ -439,7 +441,7 @@ add_reg HS (fframe_reg 39 512).
 { cbn [all_disjoint ss_mem]. unfold extent_disjoint. cbn [YP09.r_base YP09.r_lo YP09.r_hi rframe_region fframe_reg].
   lazymatch goal with |- context [base_val E2 (Some 241%nat)] => change (Some 241%nat) with (Some (A_OBJ 0)) | _ => idtac end.
   lazymatch goal with |- context [base_val E2 (Some 253%nat)] => change (Some 253%nat) with (Some (A_OBJ 12)) | _ => idtac end.
-  rewrite ?R39, ?R34, ?R2, ?RG, ?RC. repeat split; lia. }
+  rewrite ?R39, ?R34, ?R2, ?RG, ?RC. repeat split; (clear - HSTK' HR HFceil HSPc DG DC; lia). }
 (* F's shadow bytes *)
 norm_ss HS.
 add_reg HS (fshadow_reg 513).
@@ -450,7 +452,7 @@ add_reg HS (fshadow_reg 513).
   lazymatch goal with |- context [base_val E2 (Some 241%nat)] => change (Some 241%nat) with (Some (A_OBJ 0)) | _ => idtac end.
   lazymatch goal with |- context [base_val E2 (Some 253%nat)] => change (Some 253%nat) with (Some (A_OBJ 12)) | _ => idtac end.
   rewrite ?R513, ?R39, ?R34, ?R2, ?RG, ?RC. unfold kLowMemEnd, SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *.
-  repeat split; lia. }
+  repeat split; (clear - HFa1 HSHFr HSTK' HR HCEIL HSPc HPAB IG IC; lia). }
 norm_ss HS.
 idtac "REGIONS-ADDED".
 (* run: the header (magic, the frame's descriptor, the pc), the shadow f1 f1 f1 f1 f8 f3 f3 f3, the opening-quote
@@ -464,7 +466,7 @@ pnt_run_to_inv NTRUNTOI HS HJ2 HPM (AF_put_string + 276).
             | unfold awr_byte; left; lia
             | unfold awr_byte, in_frames; right; right; right; exists 0, pos; split; [left; reflexivity|];
               unfold in_zr; cbn [fst snd]; change (fs_frame_bytes 0) with 64; change (64 / 8) with 8;
-              first [left; fold F; lia | right; fold F; rewrite <- HSHF; lia] ] | ]).
+              first [left; fold F; lia | right; fold F; rewrite <- HSHF; (clear - Ha; lia)] ] | ]).
   try destruct Hin. }
 idtac "RUN-DONE".
 try (match goal with H : frame_of ?Ex ?rsx ?m1 ?m2 |- _ => idtac "FRAME-HYP" H; fail end).
@@ -481,7 +483,8 @@ assert (E2E : forall k, (k < 35)%nat -> ew E2 k = ew E k).
 assert (EE : forall k (r : bv 5), (k < 32)%nat -> Z.of_nat k = bv_unsigned r -> ew E k = getr regs r).
 { intros k r Hk Hr. subst E. unfold ps_E. rewrite Eimg_low by (unfold A_TEXT; lia).
   exact (ew_Ereg_nat regs _ k r Hr). }
-assert (RA0 : getr (ms_regs ms0) 10 = w64 o) by (rewrite A0, E2E, (EE 10%nat 10%bv) by (lia || reflexivity); exact H10).
+assert (RA0 : getr (ms_regs ms0) 10 = w64 o) by (rewrite A0, E2E, (EE 10%nat 10%bv) by (clear; (lia || reflexivity));
+exact H10).
 assert (RA1 : getr (ms_regs ms0) 11 = w64 (ps_str 65)).
 { rewrite A1, (HEI2 243%nat ltac:(unfold A_TEXT, A_LIM; lia)). unfold ps_str, w64. change (A_OBJ 2) with 243%nat.
   f_equal; try (f_equal; vm_compute; reflexivity). }
@@ -491,9 +494,12 @@ lazymatch type of Ra1 with context [BASE + ?k] =>
   rewrite Hk276 in Ra1 end.
 assert (RSP : getr (ms_regs ms0) 2 = w64 (PS_R (spZ regs))) by (rewrite Sp1; exact E2_34).
 assert (RS0 : getr (ms_regs ms0) 8 = w64 (spZ regs)).
-{ rewrite S01, E2E, (EE 2%nat 2%bv) by (lia || reflexivity). unfold spZ, w64. rewrite Z_to_bv_bv_unsigned. reflexivity. }
-assert (RGP : getr (ms_regs ms0) 3 = w64 (as_gp B)) by (rewrite Gp1, E2E, (EE 3%nat 3%bv) by (lia || reflexivity); exact Hgp).
-assert (RTP : getr (ms_regs ms0) 4 = w64 (as_tp B)) by (rewrite Tp1, E2E, (EE 4%nat 4%bv) by (lia || reflexivity); exact Htp).
+{ rewrite S01, E2E, (EE 2%nat 2%bv) by (clear; (lia || reflexivity)). unfold spZ, w64. rewrite Z_to_bv_bv_unsigned.
+reflexivity. }
+assert (RGP : getr (ms_regs ms0) 3 = w64 (as_gp B)) by (rewrite Gp1, E2E, (EE 3%nat 3%bv) by
+(clear; (lia || reflexivity)); exact Hgp).
+assert (RTP : getr (ms_regs ms0) 4 = w64 (as_tp B)) by (rewrite Tp1, E2E, (EE 4%nat 4%bv) by
+(clear; (lia || reflexivity)); exact Htp).
 pose proof (AF_ps_ret_k 276 ltac:(lia) ltac:(reflexivity)) as (H276 & H276b).
 pose proof STK_ps_facts as (SK1 & SK2 & SK3 & SK4 & SK5 & SK6).
 idtac "PUT1-REGS-DONE".
@@ -561,7 +567,8 @@ assert (HLEDc : prh_ledger B ly S2 Hp W (ms_mem ms0) Lam peak (WriterApp.w_cnt s
 idtac "LED-DONE".
 assert (HOUTc : prhWriter_out W (ms_mem ms0) Lam o buf st).
 { assert (Hcase : WriterApp.w_cap st <> 0 -> In (buf, WriterApp.w_cap st) Lam).
-  { intros Hc0. destruct Hout0 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hz0 & _) | (_ & HinL & _)]); [lia | exact HinL]. }
+  { intros Hc0. destruct Hout0 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hz0 & _) | (_ & HinL & _)]);
+  [(clear - Hz0 Hc0; lia) | exact HinL]. }
   apply (prhW_out_kept W mem Lam o buf st W (ms_mem ms0) ly S2 Hp _ Hout0 HARc).
   - intros Hc0. pose proof (ps_led_blocks B _ _ _ _ _ _ _ _ _ _ HLEDc) as Hall2.
     exact (proj1 (Forall_forall _ _) Hall2 _ (Hcase Hc0)).
@@ -577,19 +584,22 @@ lazymatch type of HS with st_ok _ _ (setpc ?ssx _) _ =>
   lazymatch rv with Some ?rg =>
     assert (HSV : region_ok SEGS E2 (mrestrict (w_H W) (ms_mem ms0)) rg)
       by exact (st_ok_region_nth SEGS E2 _ _ 3 rg HS ltac:(vm_compute; reflexivity)) end end.
-assert (R2' : bv_unsigned (ew E2 2) = spZ regs) by (rewrite E2E, (EE 2%nat 2%bv) by (lia || reflexivity); reflexivity).
+assert (R2' : bv_unsigned (ew E2 2) = spZ regs) by (rewrite E2E, (EE 2%nat 2%bv) by (clear; (lia || reflexivity));
+reflexivity).
 assert (Rng : forall x : bv 64, 0 <= bv_unsigned x < 2 ^ 64).
 { intros x. pose proof (bv_unsigned_in_range 64 x) as Hx. unfold bv_modulus in Hx. exact Hx. }
 assert (VRA : val_mem SEGS (mrestrict (w_H W) (ms_mem ms0)) (spZ regs + -8) 8 (raZ regs)).
 { apply (slot_of_region SEGS E2 _ (spZ regs) _ (-104) 0 (-104) 0 (-8) (SOff 1 0) (raZ regs) HSV R2').
   - cbn [In]. tauto.
-  - cbn [sv_denot]. rewrite E2E, (EE 1%nat 1%bv) by (lia || reflexivity). unfold raZ. rewrite Z.add_0_r, Z_to_bv_bv_unsigned.
+  - cbn [sv_denot]. rewrite E2E, (EE 1%nat 1%bv) by (clear; (lia || reflexivity)). unfold raZ.
+  rewrite Z.add_0_r, Z_to_bv_bv_unsigned.
     reflexivity.
   - exact (Rng _). }
 assert (VS0 : val_mem SEGS (mrestrict (w_H W) (ms_mem ms0)) (spZ regs + -16) 8 (s0Z regs)).
 { apply (slot_of_region SEGS E2 _ (spZ regs) _ (-104) 0 (-104) 0 (-16) (SOff 8 0) (s0Z regs) HSV R2').
   - cbn [In]. tauto.
-  - cbn [sv_denot]. rewrite E2E, (EE 8%nat 8%bv) by (lia || reflexivity). unfold s0Z. rewrite Z.add_0_r, Z_to_bv_bv_unsigned.
+  - cbn [sv_denot]. rewrite E2E, (EE 8%nat 8%bv) by (clear; (lia || reflexivity)). unfold s0Z.
+  rewrite Z.add_0_r, Z_to_bv_bv_unsigned.
     reflexivity.
   - exact (Rng _). }
 pose proof (rdword_of_vm _ _ _ _ VRA (Rng _)) as RDRA. pose proof (rdword_of_vm _ _ _ _ VS0 (Rng _)) as RDS0.
@@ -616,7 +626,8 @@ assert (Hlit_img : in_img SEGS (ps_str 65)).
   - unfold kept_img in Himg. destruct Himg as (_ & _ & Hall).
     destruct (Hall (ps_str 65) Hx65) as (Hro & _). exact (in_roP_img _ Hro). }
 assert (Hcase : WriterApp.w_cap st <> 0 -> In (buf, WriterApp.w_cap st) Lam).
-{ intros Hc0. destruct Hout0 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hz0 & _) | (_ & HinL & _)]); [lia | exact HinL]. }
+{ intros Hc0. destruct Hout0 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & [(Hz0 & _) | (_ & HinL & _)]);
+[(clear - Hz0 Hc0; lia) | exact HinL]. }
 assert (HWM1 : Z.of_nat (length (WriterApp.w_text st)) + 1 + 1 <= prhWriter_WMAX).
 { pose proof (wstr_len2 bs). lia. }
 assert (HHOME1 : prhWriter_src_home B ly S2 Lam buf (WriterApp.w_cap st) (ps_str 65) 1).
@@ -624,7 +635,7 @@ assert (HHOME1 : prhWriter_src_home B ly S2 Lam buf (WriterApp.w_cap st) (ps_str
   destruct (Z.eq_dec (WriterApp.w_cap st) 0) as [Hz0 | Hnz]; [left; exact Hz0 | right].
   destruct (HLB _ _ (Hcase Hnz)) as (Hk0 & HinB & _).
   destruct (Z_lt_le_dec (ps_str 65) buf) as [Hl | Hge]; [left; lia|].
-  destruct (Z_lt_le_dec (ps_str 65) (buf + WriterApp.w_cap st)) as [Hl2 | Hge2]; [|right; lia].
+  destruct (Z_lt_le_dec (ps_str 65) (buf + WriterApp.w_cap st)) as [Hl2 | Hge2]; [|right; (clear - Hge2; lia)].
   exfalso. pose proof (@cf_head_nonneg cp) as Hch0.
   assert (Hin_blk : buf - cf_head <= ps_str 65 < buf - cf_head + req_size (WriterApp.w_cap st + cf_head)).
   { unfold req_size. destruct (Z.eqb_spec (WriterApp.w_cap st + cf_head) 0); lia. }
@@ -644,8 +655,8 @@ assert (HSAV0 : Forall (fun p => rdword (aview SEGS (w_H W) (ms_mem ms0)) (spZ r
   match goal with |- val_mem _ _ (_ + ?od) 8 (bv_unsigned (getr regs (Z_to_bv 5 ?r))) =>
     apply (slot_of_region SEGS E2 _ (spZ regs) _ (-104) 0 (-104) 0 od (SOff (Z.to_nat r) 0) _ HSV R2');
     [ cbn [In]; repeat first [left; reflexivity | right]
-    | cbn [sv_denot]; rewrite E2E by (cbv; lia);
-      rewrite (EE (Z.to_nat r) (Z_to_bv 5 r)) by first [cbv; lia | vm_compute; reflexivity];
+    | cbn [sv_denot]; rewrite E2E by (cbv; (clear; lia));
+      rewrite (EE (Z.to_nat r) (Z_to_bv 5 r)) by first [vm_compute; reflexivity | cbv; lia];
       rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity
     | exact (Rng _) ] end. }
 idtac "CHAIN-ARG-DONE".
@@ -659,7 +670,7 @@ assert (HF56c : rdword (aview SEGS (w_H W) (ms_mem ms0)) (F + 56) = Some FL).
   apply (kept_of_frame E2 _ (w_H W) mem2 (ms_mem ms0) (fun x => x = F + 64 - 8 + i) HFr0); [|reflexivity].
   intros x ->. split; [clear - Hi HFceil HCEIL0 HF4096; lia|].
   nwrA R513 R39 R34 R2 ltac:(fun Hx => unfold shadow_addr, SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *;
-    clear - Hx Hi HSHFr HFceil HSPc HR HSTK' HCEIL0 HF4096 HFa1 HSHF; lia). }
+    clear - HSHF HFa1 Hi Hx HSTK' HR HFceil HSPc; lia). }
 assert (HCOM0 : ps_common XR pos [] ly S2 Hp W (ms_mem ms0) (with_vm_backing (m_vm_lazy md2) mat0 md2) 0).
 { unfold XR, ps_common, ps_saved_ok, ps_okeep. unfold x_R, x_n, x_SHF, x_FL, x_F, x_FP. unfold x_sp.
   cbn [x_d x_ly x_S x_Hp x_W x_regs x_mem x_md x_o x_s x_bs x_buf x_st x_Lam x_peak x_ran x_most x_own x_rpsm x_rpx
@@ -800,7 +811,8 @@ assert (Hss : s <= s < s + (Z.of_nat (length bs) + 1)) by lia.
 destruct (HRA3 s Hss) as (sv0 & Hsv0 & Hsok0).
 idtac "S0-FACTS-DONE".
 (* seat s[0]'s shadow address (atom 70), its shadow byte (71) and the byte (72) *)
-assert (Ep_11 : ew Ep 11 = Z_to_bv 64 s) by (rewrite Epold, E2E, (EE 11%nat 11%bv) by (lia || reflexivity); exact H11).
+assert (Ep_11 : ew Ep 11 = Z_to_bv 64 s) by (rewrite Epold, E2E, (EE 11%nat 11%bv) by (clear; (lia || reflexivity));
+exact H11).
 assert (Ep_32 : ew Ep 32 = Z_to_bv 64 PS_SB) by (rewrite Epold by lia; exact E2_32).
 set (SHS := PS_SB + s / 8).
 assert (HSHSv : shadow_of_addr SHADOW_OFF s = SHS) by (unfold shadow_of_addr, SHS, PS_SB; reflexivity).
@@ -852,10 +864,13 @@ assert (Ephi : forall k, (67 <= k)%nat -> ew Ep k = ew E2 k).
 { intros k Hk. subst Ep. apply ew_havoc_above. rewrite ?length_map. unfold CLOB. cbn [length]. lia. }
 assert (R2q : base_val Eq (Some 2%nat) = spZ regs) by (cbn [base_val]; rewrite Eqold, Epold by lia; exact R2').
 assert (R34q : base_val Eq (Some 34%nat) = PS_R (spZ regs))
-  by (cbn [base_val]; rewrite Eqold, Epold, E2_34 by lia; apply unsigned_lit_small; lia).
-assert (R39q : base_val Eq (Some 39%nat) = F) by (cbn [base_val]; rewrite Eqold, Epold, E2_39 by lia; apply unsigned_lit_small; lia).
+  by (cbn [base_val]; rewrite Eqold, Epold, E2_34 by (clear; lia); apply unsigned_lit_small;
+  (clear - Ho HSTK' HR HCEIL HSPc; lia)).
+assert (R39q : base_val Eq (Some 39%nat) = F) by (cbn [base_val]; rewrite Eqold, Epold, E2_39 by (clear; lia); apply
+unsigned_lit_small; (clear - HF4096 HFceil HCEIL; lia)).
 assert (R513q : base_val Eq (Some 513%nat) = SHF)
-  by (cbn [base_val]; rewrite Eqhi, Ephi, E513 by lia; apply unsigned_lit_small; unfold SHADOW_OFF, kHighMemBeg in HSHFr; lia).
+  by (cbn [base_val]; rewrite Eqhi, Ephi, E513 by (clear; lia); apply unsigned_lit_small; unfold SHADOW_OFF, kHighMemBeg
+  in HSHFr; (clear - HSHFr; lia)).
 assert (R70q : base_val Eq (Some 70%nat) = SHS)
   by (cbn [base_val]; rewrite E70; apply unsigned_lit_small; unfold SHADOW_OFF, kHighMemBeg in HSHSr; lia).
 assert (R11q : base_val Eq (Some 11%nat) = s) by (cbn [base_val]; rewrite Eq_11; apply unsigned_lit_small; lia).
@@ -868,7 +883,7 @@ assert (HLOC : (s + (Z.of_nat (length bs) + 1) <= kLowShadowBeg \/ kHighMemBeg <
 { unfold ASAN_CEIL in *. split; [exact Hsapp|]. split; [exact HsF|]. split; [exact HsC|].
   split; [exact (proj1 HSHFr)|]. split; [exact (proj2 HSHFr)|]. split; [exact HSHSr|].
   split; [rewrite HSHF; reflexivity|]. split; [reflexivity|]. split; [exact HFq|]. split; [lia|].
-  split; [unfold kLowShadowBeg, kHighMemBeg in HFa1 |- *; lia|]. split; [lia | exact (proj1 HR)]. }
+  split; [unfold kLowShadowBeg, kHighMemBeg in HFa1 |- *; (clear - HFa1; lia)|]. split; [lia | exact (proj1 HR)]. }
 idtac "S0-LOC".
 destruct HLOC as (HL1 & HL2 & HL3 & HL4 & HL5 & HL6 & HL7 & HL8 & HL9 & HL10 & HL11 & HL12 & HL13).
 rewrite <- restrict_mkst_fx in HS.
@@ -904,11 +919,14 @@ add_reg HS (YP09.mkRegion (Some 11%nat) 0 1 0 0 [YP09.mkChunk 0 (CVal 1 (SOff 72
 norm_ss HS.
 idtac "S0-REGIONS".
 (* the env's values of the registers the joins read *)
-assert (Q2 : ew Eq 2 = getr regs 2) by (rewrite Eqold, Epold, E2E, (EE 2%nat 2%bv) by (lia || reflexivity); reflexivity).
-assert (Q3 : ew Eq 3 = getr regs 3) by (rewrite Eqold, Epold, E2E, (EE 3%nat 3%bv) by (lia || reflexivity); reflexivity).
-assert (Q4 : ew Eq 4 = getr regs 4) by (rewrite Eqold, Epold, E2E, (EE 4%nat 4%bv) by (lia || reflexivity); reflexivity).
+assert (Q2 : ew Eq 2 = getr regs 2) by (rewrite Eqold, Epold, E2E, (EE 2%nat 2%bv) by (clear; (lia || reflexivity));
+reflexivity).
+assert (Q3 : ew Eq 3 = getr regs 3) by (rewrite Eqold, Epold, E2E, (EE 3%nat 3%bv) by (clear; (lia || reflexivity));
+reflexivity).
+assert (Q4 : ew Eq 4 = getr regs 4) by (rewrite Eqold, Epold, E2E, (EE 4%nat 4%bv) by (clear; (lia || reflexivity));
+reflexivity).
 assert (Q10 : ew Eq 10 = getr regs 10)
-  by (rewrite Eqold, Epold, E2E, (EE 10%nat 10%bv) by (lia || reflexivity); reflexivity).
+  by (rewrite Eqold, Epold, E2E, (EE 10%nat 10%bv) by (clear; (lia || reflexivity)); reflexivity).
 assert (Q34 : ew Eq 34 = Z_to_bv 64 (PS_R (spZ regs))) by (rewrite Eqold, Epold by lia; exact E2_34).
 assert (Q39 : ew Eq 39 = Z_to_bv 64 F) by (rewrite Eqold, Epold by lia; exact E2_39).
 assert (Q513 : ew Eq 513 = Z_to_bv 64 SHF) by (rewrite Eqhi, Ephi by lia; exact E513).
@@ -935,7 +953,7 @@ let nwrQ := fun _ => (let a := fresh "a" in let r := fresh "r" in let Hin := fre
       first [ clear - Hx; lia
             | left; clear - Hx; lia
             | right; left; clear - Hx; lia
-            | right; right; clear - Hx HSHFr; unfold SHADOW_OFF, kHighMemBeg in *; lia ] | ]);
+            | right; right; clear - Hx HSHFr; unfold SHADOW_OFF, kHighMemBeg in *; (clear - HSHFr Hx; lia) ] | ]);
   try destruct Hin) in
 let pcom := fun _ => (let H := fresh "HCOMn" in
   eassert (H : ps_commonR (wle' SEGS RZ_cf) _ _ _ _ _ _ _ _ _ _);
@@ -970,7 +988,7 @@ let leafZ := fun _ => (idtac "C0Z";
         vm_compute; reflexivity) end;
     eapply (KT pos 0%nat [[34]] ly3 S3 Hp3 W3); unfold ps_tail;
     split; [exact HCOMc|];
-    split; [lia|];
+    split; [(clear; lia)|];
     split; [change (x_bs XR) with bs; rewrite Hbs; reflexivity|];
     split; [rewrite G2, Q34; reflexivity|];
     split; [rewrite G3, Q3; reflexivity|];
@@ -979,9 +997,9 @@ let leafZ := fun _ => (idtac "C0Z";
             reflexivity|];
     split; [rewrite G9, Q34; reflexivity|];
     split; [rewrite G19, Q10; exact H10|];
-    split; [rewrite G18, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; lia|];
+    split; [rewrite G18, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; (clear; lia)|];
     split; [rewrite G20, Eq_11; unfold w64, x_n; f_equal; change (x_bs XR) with bs; change (x_s XR) with s;
-            rewrite Hbs; cbn [length Z.of_nat]; lia|];
+            rewrite Hbs; cbn [length Z.of_nat]; (clear; lia)|];
     split; [rewrite G21, Q39; reflexivity|];
     split; [rewrite G22, Q513; reflexivity|];
     rewrite G24, Q39; reflexivity ]) in
@@ -1010,13 +1028,14 @@ let leafNZ := fun _ => (idtac "C0NZ";
     assert (HeF : sv_denot Eq (SOff 39 0) = Z_to_bv 64 F)
       by (cbn [sv_denot]; rewrite Q39, unsigned_lit_small, Z.add_0_r by (clear - HF4096 HFceil HCEIL0; lia); reflexivity);
     assert (HeL : forall k, sv_denot Eq (SOff 243 (ps_lit k)) = Z_to_bv 64 (ps_str k))
-      by (intros k; cbn [sv_denot]; rewrite (HEIq 243%nat ltac:(unfold A_TEXT, A_LIM; lia)); unfold ps_str; reflexivity);
+      by (intros k; cbn [sv_denot]; rewrite (HEIq 243%nat ltac:(unfold A_TEXT, A_LIM; (clear; lia))); unfold ps_str;
+      reflexivity);
     lazymatch goal with |- context [BASE + ?k] =>
       replace k with (AF_put_string + 384) by (unfold AF_put_string; rewrite (proj2 B_entry_put_string);
         vm_compute; reflexivity) end;
     eapply (KH pos 0%nat 0%nat [[34]] ly3 S3 Hp3 W3); unfold ps_head;
     split; [exact HCOMc|];
-    split; [change (x_bs XR) with bs; lia|];
+    split; [change (x_bs XR) with bs; (clear - Hlen0; lia)|];
     split; [reflexivity|];
     (* ps_lregs, one nested conjunction *)
     split;
@@ -1032,10 +1051,10 @@ let leafNZ := fun _ => (idtac "C0NZ";
       split; [rewrite G22, Q513; reflexivity|];
       rewrite G23, Eq_32; reflexivity
     |];
-    split; [rewrite G18, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; lia|];
+    split; [rewrite G18, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; (clear; lia)|];
     split; [rewrite G20, Eq_11, unsigned_lit_small by (clear - Hs; lia); unfold w64; f_equal;
-            change (x_s XR) with s; cbn [Z.of_nat]; lia|];
-    split; [rewrite G24, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; lia|];
+            change (x_s XR) with s; cbn [Z.of_nat]; (clear; lia)|];
+    split; [rewrite G24, Eq_11; unfold w64; f_equal; change (x_s XR) with s; cbn [Z.of_nat]; (clear; lia)|];
     split; [rewrite G25, E72, Hc0b; reflexivity|];
     (* ps_rblock, the last conjunct *)
     unfold ps_rblock;
@@ -1077,7 +1096,7 @@ pnt_run_to_inv NTRUNTOIR HS HJ3 HPM (AF_put_string + 384);
         exfalso;
         assert (Hlt : s mod 8 < sv0) by (unfold saddr_ok in Hsok0; clear - Hsok0 Hsvnz; lia);
         lazymatch goal with Hc : branch_taken BC_LT _ _ = false |- _ =>
-          rewrite (ps_slow_lt Eq s sv0 Eq_11 E71) in Hc by (clear - Hs Hsv0r Hsvnz Hlt; lia); discriminate Hc end ] ]
+          rewrite (ps_slow_lt Eq s sv0 Eq_11 E71) in Hc by (clear - Hs Hsv0r Hlt; lia); discriminate Hc end ] ]
   | (* the shadow byte is zero: the load at + 0x128 *)
     pnt_run_to_inv NTRUNTOIR HS HJ3 HPM (AF_put_string + 384);
     [ awrRun () | pcom (); pnt_branch BRR HS; [leafZ () | leafNZ ()] ] ] ].

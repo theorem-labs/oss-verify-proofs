@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSnp.v, with its module paths and module names changed; 226 of its 275 lines of code are new or changed and 213 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Rt/RtPFCmd.v, with its module paths and module names changed; 13 of its 32 lines of code are new or changed and 256 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamDef.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* THE SEAM'S FAMILY, and why the seam's statement has the shape it has.
 
@@ -30,13 +31,13 @@
    The post's FP state is existential, as the shared snprintf contract's text already states it: fa0
    is caller-saved and printf_core writes it through pop_arg for a double argument, so the released
    theorem states only `reg_get Ft k = reg_get F k` for k <> 10 and `frm0 fc'`
-   (G_vfprintf_snf.v:69-70), while the harness's `cfg_at` pins both to the ambient FPState.  The
+   (G_vfprintf_snf.v:71-72), while the harness's `cfg_at` pins both to the ambient FPState.  The
    seam hands over exactly GXA's two facts about the new FPState (FMgxaSeamFP.v fp_clause_of_gxa).
    Decision: the GXA-route contracts take this post; the pinned form stays
    only as fm's own instance, whose chain steps a walk that executes no FP instruction.
 
    The family is refined (pf_family_ro) because GXA reads the format as image data
-   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:210 and vf_ready_a:221), and it reads
+   (`65536 <= A /\ A + |fmt| <= sym 0x22e18`, G_vfprintf_snf.v:212 and vf_ready_a:221), and it reads
    the slack word past each string, so pf_family's `amem_range w (|s| + 1)` must cover `str_end w s`.
    Both constrain only f and ws, which the family sees, so they stay on this side of the seam. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.

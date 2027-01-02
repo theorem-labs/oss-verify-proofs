@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFiu.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFiu.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFiu.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -254,6 +257,8 @@ Lemma WINM_WIN : forall a, WINM a -> WIN false a.
 Proof. intros a H. unfold WINM, WIN, WINT in *. destruct H as [H|H]; [left; exact H | right; left; right; right; right; exact H]. Qed.
 Definition WSKELM : list (option nat * Z * Z) := [(Some 2%nat, - ASTACK, 0); (Some 32%nat, t_unwinding, t_unwinding + 1)].
 Definition WSKELM1 : list (option nat * Z * Z) := [(Some 2%nat, - ASTACK, - IFRAME); (Some 2%nat, -64, 0); (Some 32%nat, t_unwinding, t_unwinding + 1)].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKELM_WINM : forall (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t WSKELM ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WINM a.
@@ -265,6 +270,8 @@ repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => dest
 cbn [fst snd base_val] in Hr; rewrite HE in Hr by zlia; rewrite ?E2, ?EaT in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by zlia;
 unfold sp0 in *; zlia.
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma WSKELM1_WINM1 : forall (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t WSKELM1 ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WINM1 a.
@@ -348,6 +355,7 @@ destruct (F9 _ Hx) as [N1 N2]; pose proof (HCdisj _ Hx) as HC;
 clear - Hi Hk LEN DR' HKR N1 N2 HC T7' T4' Hlo_ Hhi_ F1 F2 F3 F4 F5 F6 F7 F8;
 unfold WINM1, IFRAME in *; numconst; rewrite unsigned_lit_small by zlia; zlia ].
 Definition SKEL_TAILM : list (option nat * Z * Z * Z * Z) := skeleton (tl MREG0).
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tail_ext_okM : forall (E : env) r,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In (skel r) SKEL_TAILM ->
 let b := base_val E (YP09.r_base r) in

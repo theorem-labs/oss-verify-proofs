@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZChecksum ZChkArith.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZChecksum.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Lemma u8_range : forall b : byte, (0 <= bv_unsigned b < 256)%Z.
 Proof. intro b. pose proof (bv_unsigned_in_range 8 b) as H. unfold bv_modulus in H. cbn in H. lia. Qed.
@@ -71,10 +72,3 @@ Proof.
   - rewrite <- (Z.mod_add x (-1) 65521) by lia.
     symmetry. apply Z.mod_small. lia.
 Qed.
-
-
-
-
-
-
-

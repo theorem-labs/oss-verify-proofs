@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: by a Theorem Labs lane, the reserved segments and the RW window are scene's own, measured from the pinned image's PT_LOADs page-rounded: [(0x10000,0x22000); (0x32000,0x69000); (0x9b000,0x2000); (0x9d000,0x55c000)], sum 0x5e9000; RW window from the first RW segment 0x9b000 to the hull 0x5f9000; the split between the two RW segments is 0x9d000 (the donor cgif's values here were 0x30000 / 0x6d000 / 0x9d000 / 0x9f000 / 0x5eb000 / 0x5fb000, quoted only for provenance; they are not facts about scene, and scene's values are the ones in the definitions below). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AB1h.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan-UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AB1h.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AB1h.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of YB13.v, not a second scan of the same bytes. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -14,6 +15,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK1a YK
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require Import YB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK0c YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require Import YB12.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.AU Require YB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -77,7 +79,7 @@ Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact YB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5619712%N.

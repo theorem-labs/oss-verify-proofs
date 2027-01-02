@@ -1,26 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/LibA/CTreeA.v, SHA-256
+   638db4943f2f4ade8d60c12a446e691cd0909af85f4e13cb826dfe4017533b91; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Classical IndefiniteDescription.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Exec ITree CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More ITree
+  CTree.
+Import MemAnd3More.Mem MemAnd3More.Exec ITree CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  StepFAndExecF ITreeA.
+Import AcctCore StepFAndExecF.ExecF ITreeA.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-(* allowed-axiom cure: the informative excluded middle and functional
-   choice, proved from Stdlib.Logic.Classical_Prop.classic and
-   Stdlib.Logic.IndefiniteDescription.constructive_indefinite_description only (the repository's allowlist), in place of
-   ClassicalDescription / ClassicalChoice. Local: no importer sees these names. The same block, byte for byte, in every text. *)
-Local Lemma excluded_middle_informative : forall P : Prop, {P} + {~ P}.
-Proof.
-  intro P.
-  assert (E : exists b : bool, if b then P else ~ P).
-  { destruct (classic P) as [p|np]; [exists true; exact p | exists false; exact np]. }
-  destruct (constructive_indefinite_description _ E) as [[|] H].
-  - left; exact H.
-  - right; exact H.
-Qed.
 Local Lemma choice : forall {A B : Type} (R : A -> B -> Prop),
   (forall x : A, exists y : B, R x y) -> exists f : A -> B, forall x : A, R x (f x).
 Proof.
@@ -80,9 +88,6 @@ Lemma implFC_choice_l : forall {R} RNG (a b : ctree R) Q ms, implFC RNG a Q ms -
 Proof. intros. cbn. apply evtF_done. left. assumption. Qed.
 Lemma implFC_choice_r : forall {R} RNG (a b : ctree R) Q ms, implFC RNG b Q ms -> implFC RNG (CChoice a b) Q ms.
 Proof. intros. cbn. apply evtF_done. right. assumption. Qed.
-
-Lemma implFC_from_evtF : forall {R} RNG (c : ctree R) Q ms, evtF segs RNG (fun ms' => implFC RNG c Q ms') ms -> implFC RNG c Q ms.
-Proof. intros R RNG c Q ms H. eapply implFC_evtF; [exact H|]. intros ms' H'. exact H'. Qed.
 
 Lemma implFC_bind_cong : forall {A B} (c : ctree A) RNG (k1 k2 : A -> ctree B) (Q : B -> footprint -> machine_state -> Prop) ms,
   (forall r RNG' ms', implFC RNG' (k1 r) Q ms' -> implFC RNG' (k2 r) Q ms') ->

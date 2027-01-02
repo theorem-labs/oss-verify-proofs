@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs Z_itab_exit Z_itab_offs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -19,7 +22,6 @@ Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
   rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
 
-(* [comment removed for export] *)
 Lemma itab_nosym : forall X low cnt wk tb m o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 o13 o14 o15
     (x1 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   rw_cells psegs m (bv_unsigned (tx_sp X) + -192) low -> Z.of_nat (cells_size low) = 26 ->
@@ -42,7 +44,6 @@ Proof.
   pose proof (it_saved_bound _ m SAV) as BSP. unfold ofs_junk in OFSC.
   pose proof (av16_zlength cnt 16 ltac:(lia)) as L16c. pose proof (av16_zlength wk 288 ltac:(lia)) as L16w.
   pose proof (av32_zlength tb 1444 ltac:(lia)) as L32.
-  (* [comment removed for export] *)
   pose proof (isA_munch (tx_m0 X) m _ _ _ (ist_A _ _ _ IST0) MU WM ltac:(unfold tx_W1; cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as GA.
   pose proof (isT_munch (tx_m0 X) m _ _ _ (ist_T _ _ _ IST0) MU WM ltac:(unfold tx_W1; cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as GT.
   pose proof (ilens_munch (tx_m0 X) m _ _ _ (ist_lens _ _ _ IST0) MU WM ltac:(unfold tx_W1; cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as Gl.
@@ -56,7 +57,6 @@ Proof.
   unfold isA, isA_cells in GA. change (is_next (tx_s X)) with (tx_table X) in GA.
   set (A := il_As (tx_L X) + 1384) in *.
   unfold PC_IT_NOSYM. zs. zs. zs. zs.
-  (* [comment removed for export] *)
   pose proof (TYT (tx_table X)) as Rc0.
   pose proof (u32arr_store_ok_part _ A _ (tx_table X) 0 2 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
@@ -67,9 +67,7 @@ Proof.
   clear Gc L32. store_done. rename Gc' into Gc.
   pose proof (av32_zlength (arr_set tb (tx_table X) (put_h0 (arr_get tb (tx_table X)) 320)) 1444 ltac:(lia)) as L32.
   pose proof (put_h0_range (arr_get tb (tx_table X)) 320 Rc0) as Rc1.
-  (* [comment removed for export] *)
   zs.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part _ A _ (tx_table X) 2 2 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le2 ?w)) _) =>
@@ -81,9 +79,7 @@ Proof.
   set (tb1 := arr_set tb (tx_table X) (code_pack 64 1 0)) in Gc.
   pose proof (av32_zlength tb1 1444 ltac:(lia)) as L32. pose proof (arr_len_set tb (tx_table X) (code_pack 64 1 0)) as LT1. fold tb1 in LT1.
   assert (TYT1 : ty32 tb1) by (apply ty32_set; [exact TYT| apply code_pack_ty]).
-  (* [comment removed for export] *)
   zs. zs.
-  (* [comment removed for export] *)
   pose proof (TYT1 (tx_table X + 1)) as Rc0.
   pose proof (u32arr_store_ok_part _ A _ (tx_table X + 1) 0 2 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
@@ -104,7 +100,6 @@ Proof.
   rewrite put2_pack in Gc by lia. change (320 mod 256) with 64 in Gc. change (320 / 256) with 1 in Gc. clear Rc0 Rc1.
   set (tb2 := arr_set tb1 (tx_table X + 1) (code_pack 64 1 0)) in Gc.
   pose proof (av32_zlength tb2 1444 ltac:(lia)) as L32. pose proof (arr_len_set tb1 (tx_table X + 1) (code_pack 64 1 0)) as LT2. fold tb2 in LT2.
-  (* [comment removed for export] *)
   zs. zs. zs. unfold tx_bitsA. destruct (tx_dsel X) eqn:ED; zs.
   all: subst A; subst tb2; subst tb1.
   all: lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mf _) =>

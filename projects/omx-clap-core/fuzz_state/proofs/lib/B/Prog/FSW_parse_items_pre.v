@@ -10,6 +10,8 @@
                      write window closed (stage B's member arm stores nothing), its continuation also getting the
                      memory unchanged at every address (pi_init needs the frame / q / v bytes across it).
    rule 24: proves no function (kind: stage / call-step lemmas). *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders; one symbolic state is computed before the run that reads it. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -44,6 +46,8 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ================= closed write windows (image-free) ================= *)
 (* a region with its write window closed *)
 Definition pre_ro (r : YP09.region) : YP09.region :=
@@ -64,6 +68,8 @@ Variable B : asyms.
 Hypothesis HSS : FsShadowSyms B.
 Hypothesis HSW : @skip_ws_spec fx rc SK tfibsegs B.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* ---- STAGE A with s5: FSW_parse_items.pi_stageA's statement and proof, the continuation also getting s5 ---- *)
 Lemma pi_stageA5 : forall ly S U (W : world tfibsegs) regs mem md ch FP q ot v text len p (tb : list byte) tcap d STK
   (Q : world tfibsegs -> config -> Prop),
@@ -183,6 +189,8 @@ apply (KC (ms_regs ms) (ms_mem ms) mat); [| | | exact HJ | exact HARU].
 Qed.
 
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ---- skip_ws #1 with s5: FSW_parse_items_sw.pi_sw1's statement and proof over pi_stageA5 ---- *)
 Lemma pi_sw1_s5 : forall ly S U (W : world tfibsegs) regs mem md ch q ot v text len p (tb : list byte) tcap d STK
   (ws rest : list Z) c live peak cnt fail (Q : world tfibsegs -> config -> Prop),
@@ -439,6 +447,8 @@ End W5.
 Section WB5. Context {fx : YK11.FPState} {rc : YM05.RunCeil} (SK : YI16.sink_head).
 Variable B : asyms.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma pi_stageB_member_ro : forall ly S W0 mem0 md0 own lyc Sc Uc (W : world tfibsegs) regs0 regsR memR mdR
   (STK ot sp0 : Z) (FP : list (Z * Z)) kj q v p e d kids keys n cap c
   (Q : world tfibsegs -> config -> Prop),
@@ -594,6 +604,8 @@ lazymatch type of HSc with st_ok _ _ ?s0 _ =>
 clear HSc. rename HSc2 into HSc.
 change memR with (ms_mem (mkst regsR (Z_to_bv 64 0x84f5c) memR (seg_rom tfibsegs))) in HJ, HARU, SHOK.
 (* ---- 0x84f5c .. 0x84fac: the shadow checks, the end test, the cursor byte, jal grow ---- *)
+lazymatch type of HSc with st_ok _ _ ?s0 _ =>
+  let s1 := eval vm_compute in s0 in change s0 with s1 in HSc end. (* the run reads a normal form of the state *)
 fsw_aj_run_to_tokU pitems_tbl_ok HSc HJ HARU SHOK fs_Bspan A_grow.
 { lazymatch goal with |- awr_ok ?sg ?bb ?Ee ?rs ?a1 ?a2 ?a3 ?a4 ?a5 ?a6 ?a7 ?a8 =>
     let rs' := eval vm_compute in rs in change (awr_ok sg bb Ee rs' a1 a2 a3 a4 a5 a6 a7 a8) end.

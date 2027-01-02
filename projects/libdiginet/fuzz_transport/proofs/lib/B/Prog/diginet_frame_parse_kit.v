@@ -13,6 +13,8 @@
 (* Modified by Theorem Labs, 2026-10: the image-free helpers, the runtime-cell, aview / garr8, footprint-range and shadow lemmas of that walk (cv_u64 .. cv_stk_present, without its allocator-trace, int and permutation lemmas) taken for libdiginet/fuzz_frame's walk of diginet_frame_parse in image A: module paths changed, cv_ renamed fp_, the image's frame_seg_covers and frame_cells in place of uci_seg_covers and uci_cells. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of lib/A/Prog/diginet_frame_parse_kit.v for fuzz_frame.asan-ubsan: module paths changed (the image-B core's lib/B/YB1v.v, YE2k.v, YCbq.v / YC5d.v; lib/B/Img0.v and AsanCells.v; lib/B/Prog/DgnFrameCg.v, LeafCgKit.v, LeafCgFacts.v, LeafCgGlue.v), the image module named BImg; no statement changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_frame_parse_kit: the helpers lib/B/Prog/diginet_frame_parse_walk.v uses at fuzz_frame.asan-ubsan's image:
    footprint runs carried into SRr (fp_run), the registers of the state a run reaches (fp_regs_of), aview read as
    mrd and garr8, the two runtime cells the walk reads (fp_cells2), and the shadow facts of a range (fp_addressable,
@@ -33,7 +35,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require LeafCgKit LeafCgFacts LeafCgGlue.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module BImg := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.

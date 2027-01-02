@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma lxor_eqb, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -44,13 +45,6 @@ Lemma cell_write_same_at : forall M a b (w : nat) v,
   b = a -> 0 <= a -> a + Z.of_nat w <= 2 ^ 64 ->
   cell s6_segs (wbytes M (zw b) (Z_to_le_bytes w v)) a w v.
 Proof. intros M a b w v -> Ha Hw. apply cell_write_same; assumption. Qed.
-
-Lemma lxor_eqb : forall a b, (Z.lxor a b =? 0) = (a =? b).
-Proof.
-  intros a b. destruct (Z.eqb_spec a b) as [->|NE].
-  - rewrite Z.lxor_nilpotent. reflexivity.
-  - apply Z.eqb_neq. intros E. apply NE. apply Z.lxor_eq_0_iff. exact E.
-Qed.
 
 Lemma lxor_ltb1 : forall a b, 0 <= a -> 0 <= b -> (Z.lxor a b <? 1) = (a =? b).
 Proof.

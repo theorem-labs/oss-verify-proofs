@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput: the start-up section takes the kernel build, exec file name and launch flags, with QpvH.launch_ok in place of entry_stack_fits; the channel-reader premise (rdr = true); the CONFIG_RSEQ flag of the start-up layer: HS2s, the stage-1 and stage-2 hand-off states and the certificates taken at the run's rseq value RZK; AH and ASP read from argH0's four stack ranges). *)
+(* Modified by Theorem Labs, 2026-12: reads the stage-2 certificates from QS9D_v.v and Q9mX_v.v. *)
 
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -51,6 +52,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import Q72M. From OSSVerify.P
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QwDM. From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require Q9mX.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import Q9mX. From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require QS9D.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QS9D.
+From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require Import QS9D_v Q9mX_v.
 From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require QF1K.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QF1K. From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require QDRB.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QDRB. From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require Qz8O.

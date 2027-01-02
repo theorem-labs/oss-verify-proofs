@@ -43,7 +43,7 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Rt Require MemchrDef AcpySameDef.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Rt Require
   StackMalloc0 StackMalloc3 StackMalloc6 StackFree6S StackFree6Tbl McUnowned SetShadow Strlen Memchr AcpySame.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Prog Require
-  DiscoImg DiscoLaws DiscoImgFacts DiscoImgSnp DiscoDcro DiscoDuniv JsonScalarImg CtrlParseImg
+  DiscoImg DiscoLaws DiscoImgFacts DiscoImgSnp DiscoDcro DiscoDuniv JsonScalarImg JsonScalarPb CtrlParseImg
   ClassifyCore ClassifyCoreWalk CtrlParse CtrlParseWalk ReacPortsParse KindOfLink1 ReacArbitrate ReacRivalKindOf
   ReacSenderKind ReacMasterOnlyCadenceNs ReacRateSnap SbDec SbDecPb ReacBoxNamePb ReacDiscoTableObserve_W
   ReacHuntObserveAll DiscoAmem DiscoEntTop DiscoEntWalk TjTop.
@@ -264,7 +264,7 @@ Lemma dl_tchkt : tcheck_table_spec (PI := PI) TB.
 Proof. dl_env. eapply CheckTable.pb_check_table; eassumption. Qed.
 
 Lemma dl_tjsc : tjson_scalar_spec (PI := PI) TB.
-Proof. dl_env. eapply JsonScalar.pb_json_scalar; eassumption. Qed.
+Proof. dl_env. eapply JsonScalarPb.pb_json_scalar; eassumption. Qed.
 
 Lemma dl_tjtok : tjtok_is_spec (PI := PI) TB.
 Proof. dl_env. eapply JtokIs.pb_jtok_is; eassumption. Qed.

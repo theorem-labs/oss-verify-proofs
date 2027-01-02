@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma loc56_recast, which no proof uses, is taken out; the faster step
+   tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -18,6 +20,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_iimgA ZA_itab_kit Z_infl_ifaceA Z_itabA_defs Z_itabA_ldefs Z_itabA_exit Z_itabA_trip.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -36,15 +39,6 @@ Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
   rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
 
-Lemma loc56_recast : forall (m : mem) A c24 c32 c40 c48 (j56 : list byte) post,
-  rw_cells bsegs m A (c24 :: c32 :: c40 :: c48 :: CB 8 j56 :: post) -> rw_cells bsegs m A (c24 :: c32 :: c40 :: c48 :: C8 (le_bytes_to_word j56) :: post).
-Proof.
-  intros m A c24 c32 c40 c48 j56 post H. pose proof H as [[W _] _].
-  cbn [cells_wf] in W. destruct W as (W1 & W2 & W3 & W4 & L56 & W6).
-  apply (rw_cells_recastG bsegs m A _ _ H).
-  - cbn [cells_wf]. repeat split; try assumption; exact I.
-  - cbn [cells_bytes cbytes]. rewrite (le8_le_bytes_to_word j56 L56). reflexivity.
-Qed.
 Lemma loc64_recast : forall (m : mem) A c16 c24 c32 c40 c48 c56 (j64 : list byte) post,
   rw_cells bsegs m A (c16 :: c24 :: c32 :: c40 :: c48 :: c56 :: CB 8 j64 :: post) -> rw_cells bsegs m A (c16 :: c24 :: c32 :: c40 :: c48 :: c56 :: C8 (le_bytes_to_word j64) :: post).
 Proof.
@@ -72,7 +66,7 @@ Lemma itab_init : forall X root max min cnt ofs wk tb (m : mem) j32 j40 j64 j80 
   it_loop_ok (Z.to_nat (tx_codes X + 1)) (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) 288 320 1444
              (itm_st0 min (tx_table X) root cnt tb wk) = true ->
   ZA_itab_safe29.it_loop29 (Z.to_nat (tx_codes X + 1)) (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max)
-             (itm_st0 min (tx_table X) root cnt tb wk) = true ->   (* [B14] lext (B) *)
+             (itm_st0 min (tx_table X) root cnt tb wk) = true ->   (* the loop's LENS and CODES bounds *)
   tx_call X = it_fin (tx_table X) root (tx_bits X)
                 (it_loop_n (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) (tx_codes X + 1) (itm_st0 min (tx_table X) root cnt tb wk)) ->
   evt bsegs (itab_postA X)

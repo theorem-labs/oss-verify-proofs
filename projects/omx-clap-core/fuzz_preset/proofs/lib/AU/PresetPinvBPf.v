@@ -10,6 +10,7 @@
    The image facts are decided by vm_compute over the cell list PINV_IVS: the cells lie in the image hull, avoid the
    unit's owned statics, errno and the driver's write windows, and the start-up certificate knows each of them at its
    image value. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -204,7 +205,7 @@ Qed.
 
 (* ---------------------------------------------------------------------- *)
 (* 3. The start-up handoff (donor YD2k.v:58-70, 113-174). The start-up certificate knows each PINV cell at its start
-      value: kn_read (lib/Reusable/YA0j.v:23) reads it as the literal of PINV_CELLS, whatever form the certificate
+      value: kn_read (lib/Reusable/YA0j.v:26) reads it as the literal of PINV_CELLS, whatever form the certificate
       gives it (KImg for the image bytes, KZero for .bss, KWord). ho_read_byte turns that into the bytes of the
       start-up reader, and YD2i.v's MR -> m1 transfer into the bytes of the start-up world.
       The cells are the interface's ONE list PINV_IVS (lib/AU/PresetCfnB.v), each with its width; the start value is
@@ -310,7 +311,7 @@ split; [split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]
 - intros k Hk. exact (cell_rd G_FAIL_AT 8 SIZE_MAX ltac:(in_cells) k Hk).
 - left. reflexivity.
 - intros k Hk. exact (cell_rd G_RAN_OUT 1 0 ltac:(in_cells) k Hk).
-(* #102: the two new ledger cells at their start values (PresetCfnB.v ledger_rest :297-300) *)
+(* #102: the two new ledger cells at their start values (PresetCfnB.v ledger_rest :298-301) *)
 - exists SIZE_MAX. split; [unfold SIZE_MAX; lia|]. intros k Hk. exact (cell_rd G_MOST 8 SIZE_MAX ltac:(in_cells) k Hk).
 - exists 0. split; [left; reflexivity|]. intros k Hk. exact (cell_rd G_OWN_RAN_OUT 1 0 ltac:(in_cells) k Hk).
 - pose proof (cell_rd A_THREADED 1 0 ltac:(in_cells) 0%nat ltac:(lia)) as X. cbn [Z.of_nat] in X.

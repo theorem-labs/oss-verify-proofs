@@ -1,13 +1,14 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -164,7 +165,7 @@ Qed.
 Lemma slot_rel_pre : forall G K S L0 A0 mem0 md0 L A mem md Kc regs,
   slot_rel G K S L0 A0 mem0 md0 L A mem md ->
   S - K <= spZ regs - Kc -> spZ regs <= S -> spZ regs mod 16 = 0 -> alloc_ceiling + Kc <= spZ regs -> spZ regs < 2 ^ 63 ->
-  getr regs 4 = Z_to_bv 64 (ms_tp B) -> lib.Reusable.YK0s.ret_ok (getr regs 1) ->
+  getr regs 4 = Z_to_bv 64 (ms_tp B) -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1) ->
   call_pre_k B MR Kc L A regs mem md.
 Proof.
   intros G K S L0 A0 mem0 md0 L A mem md Kc regs (M1 & W1 & B1 & I1 & _ & _ & _ & _ & _ & SW1) H1 H2 H3 H4 H5 Htp Hra.

@@ -191,3 +191,28 @@ proofs:
     (projects/cgif/cgif_rgb_fuzzer/proofs/), libreac/fuzz_disco (projects/libreac/fuzz_disco/proofs/),
     omx-clap-core/fuzz_state (projects/omx-clap-core/fuzz_state/proofs/) and plugin-hostd/fuzz_reply
     (projects/plugin-hostd/fuzz_reply/proofs/)'
+  - 'the start-up checker''s test of whether a store touches a group of facts, in lib/Reusable/YK0d.v, and its tests that
+    keep or compare the facts of two states in one pass, in YK09.v, YA0e.v and PlanRegen.v there and in their twins
+    lib/BudgetWit/AW/YA0e_w.v and PlanRegen_w.v, taken from the files of the
+    same names of another project. SHA-256 of these source files:
+    YK0d.v 14278feb683b148483aef5f3893e45921342e8607e66e2a4239e0df7ff60a3d8,
+    YK09.v 2574341918266ac093e156e2b82dd41dd398ae4f2736f8ae921bafd9f0cc6dd1,
+    YA0e.v bffd3d8d8e16e2f4b9b6a3693c0eeed0b6c33e87b1aa73149fdfe5f77bffdbdf,
+    PlanRegen.v cf3045a2e50b27b0a6eb1c9761fcb1c443a7a2d73164054d72542762be29d0ab'
+  - 'the start-up certificate checked by the arms of its first case split, in lib/Reusable/YB1mX.v, lib/B/YB1mP0.v,
+    YB1mP1.v and the YB1m0 and YB1m1 files, their twins in lib/A/ and lib/BudgetWit/AW/, and the marked case split in
+    the files of the start-up run''s first case split, taken from AB1mX.v, AB1mP0.v, AB1mP1.v, AB01p0.v, AB01p1.v and the
+    AB1m0 and AB1m1 files of another project. SHA-256 of these source files:
+    AB1mX.v 5ebdc10483f30c5f68f18e5524247d8d7646b015ddd0c46818790e4d61cdcce2,
+    AB1mP0.v 8a4d80a545fbfc2f5454a350f72bdb9b3dcf8155dbafc28628350a3decc64a70,
+    AB1mP1.v 686c46e9b583532db7ddd86dca40c6d3886be2afde0e772cfd47a939da26a370,
+    AB01p0.v 07950d976a304de0da53a99a8119c9737e11c95d662687ab1795c1e8f168da89,
+    AB01p1.v 7960e544b4f7401ae916e1fa379a71e51650a28b9c3eda51e6383d17ce3e7615,
+    AB1m0.v 363ed59701591b4956eacfc1904d3f088425a87ca4ee63f7bbf4d2ccca6b34ba,
+    AB1m0_0.v c5177f65f5e802a220ebff964636ab98ec1aaa278bd1f4ec7cfafffc1a79c5f4,
+    AB1m0_1.v df032a2861e86a5c18f662c95eec11ab86f858ca9a58e761a639931ef9ef3bdb,
+    AB1m0_2.v 53c1d8aa8fcf76739fe659304a5191a952759ecf60da1cd6395da942b16a2fe5,
+    AB1m1.v 32094027143441306fc4071e0cc9dc386f1462aa3e9eefce38ac8405119d1ed6,
+    AB1m1_0.v f5e5c3392b93ac269978d52c711929e7df88b751879124bded3853a5611619e0,
+    AB1m1_1.v ad206169c946a7a19e5553abe072fda5c0fc6e0b13c544bbe36f4b8825697e3b,
+    AB1m1_2.v 3bc3b77c83526bfdc6430285e1ce3c9e0066a8a93e2e883a02b966d14afca3d0'

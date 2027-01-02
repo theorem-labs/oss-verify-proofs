@@ -5,10 +5,10 @@
 # pinned by version (TOOLCHAIN), as the Rocq actions' launcher builds in this image if the person declines the mirror,
 # from stage 1's main pull request until the checker pull request moves it onto checker, and if the launcher cannot
 # move onto checker, from the move of shared on, for good; otherwise only ExceptionList's `cc -static` uses it.
-# buildpack-deps:noble with the Ubuntu packages those actions run and pgvector, a user for each id a runner gives an
-# action, and an /etc/hosts. It adds no program that the repository pins (gitleaks, Go, shellcheck, uv), and it holds
-# no third-party Python package: each enters the action that needs it from the repository's own pin, so a test of a
-# group that lacks a package fails where it imports it.
+# buildpack-deps:noble with the Ubuntu packages those actions run, a user for each id a runner gives an action, and an
+# /etc/hosts. It adds no program that the repository pins (gitleaks, Go, shellcheck, uv), and it holds no third-party
+# Python package: each enters the action that needs it from the repository's own pin, so a test of a group that lacks a
+# package fails where it imports it.
 # .github/workflows/images.yml builds it with this folder as the build context, and pushes it to
 # ghcr.io/theorem-labs/oss-verify-tests:
 #
@@ -16,14 +16,10 @@
 #
 # Every input is pinned: the base image by digest, Ubuntu's packages and the git-core PPA by the dated snapshot
 # UBUNTU_SNAPSHOT of snapshot.ubuntu.com and snapshot.ppa.launchpadcontent.net, the C toolchain by each package's version
-# at the snapshot TOOLCHAIN_SNAPSHOT, and pgvector by the SHA-256 of its release tarball. UBUNTU_SNAPSHOT moves with
-# UBUNTU, to a time after the new base's build, because apt does not downgrade a package UBUNTU holds; TOOLCHAIN_SNAPSHOT
-# stays, and the toolchain's versions with it.
+# at the snapshot TOOLCHAIN_SNAPSHOT. UBUNTU_SNAPSHOT moves with UBUNTU, to a time after the new base's build, because
+# apt does not downgrade a package UBUNTU holds; TOOLCHAIN_SNAPSHOT stays, and the toolchain's versions with it.
 ARG UBUNTU=buildpack-deps:noble@sha256:95775b359277925d6ddb41faf9d36b86c56d7f5c1141b80bb8107be119e54c5c
 ARG UBUNTU_SNAPSHOT=20261217T000000Z
-# PostgreSQL's major version, which names its packages and folders, and the pgvector release built against it
-ARG PG_MAJOR=16
-ARG PGVECTOR_VERSION=0.8.7
 
 # Ubuntu's archive as it was at UBUNTU_SNAPSHOT, and nothing newer, in place of the base's own source: apt then reads
 # no index of the live archive, from which it would take any newer version of a package. apt checks every index
@@ -37,35 +33,8 @@ RUN printf '%s\n' 'Types: deb' "URIs: https://snapshot.ubuntu.com/ubuntu/${UBUNT
       'Check-Valid-Until: no' 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
       > /etc/apt/sources.list.d/ubuntu.sources
 
-# pgvector PGVECTOR_VERSION for the image's PostgreSQL PG_MAJOR, built in a stage of its own so that the image takes no
-# build tool. noble's PostgreSQL 16 pgvector package is 0.6.0, which has no halfvec type, and the repository's dev/stream
-# tests make halfvec columns; the PostgreSQL that those tests read in pr.yml is pgvector/pgvector's image, which builds
-# 0.8.7 from its source against PostgreSQL 16. The source is the release tarball of the tag v0.8.7 (commit
-# f37c13f68b57d2c3472b2214fbcff699d6d34876), checked by its SHA-256, which a new PGVECTOR_VERSION changes too. pg_config
-# and PGXS are in postgresql-client-PG_MAJOR, and the server's headers in postgresql-server-dev-PG_MAJOR of the same
-# version, the snapshot's version of the image's postgresql-PG_MAJOR. apt installs the first and only downloads the
-# second, which dpkg-deb unpacks: its dependencies clang-17 and llvm-17-dev, 127 MB to download, serve only the JIT
-# bitcode, which `with_llvm=no` leaves out. `OPTFLAGS=` drops pgvector's default -march=native, so vector.so runs on every
-# x86-64 runner. The headers' version goes to /server-dev-version, which the image's check holds equal to its
-# postgresql-PG_MAJOR's.
-FROM ubuntu AS pgvector
-ARG PG_MAJOR PGVECTOR_VERSION
-RUN export DEBIAN_FRONTEND=noninteractive; \
-    apt-get -o APT::Update::Error-Mode=any update; \
-    apt-get install -y --no-install-recommends "postgresql-client-$PG_MAJOR"; \
-    cd /tmp; \
-    apt-get download "postgresql-server-dev-$PG_MAJOR=$(dpkg-query -W -f='${Version}' "postgresql-client-$PG_MAJOR")"; \
-    dpkg-deb -x "postgresql-server-dev-${PG_MAJOR}"_*.deb /; \
-    dpkg-deb -f "postgresql-server-dev-${PG_MAJOR}"_*.deb Version > /server-dev-version; \
-    curl -fsSL -o pgvector.tar.gz "https://github.com/pgvector/pgvector/archive/refs/tags/v$PGVECTOR_VERSION.tar.gz"; \
-    echo 'cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85  pgvector.tar.gz' | sha256sum --check --strict -; \
-    mkdir pgvector; \
-    tar -xzf pgvector.tar.gz -C pgvector --strip-components=1; \
-    make -C pgvector -j"$(nproc)" PG_CONFIG="/usr/lib/postgresql/$PG_MAJOR/bin/pg_config" with_llvm=no OPTFLAGS= \
-      DESTDIR=/pgvector install
-
 FROM ubuntu
-ARG UBUNTU_SNAPSHOT PG_MAJOR PGVECTOR_VERSION
+ARG UBUNTU_SNAPSHOT
 
 # The launcher's C toolchain, each package by its name and the version the image holds, which the image's check holds
 # it to: gcc and cpp, whose links give /usr/bin/cc, gcc and cpp, gcc-13 and cpp-13 with their drivers and compilers,
@@ -96,15 +65,12 @@ ARG TOOLCHAIN="\
 # The packages the repository's tests and the shared pool's actions run: first the others at UBUNTU_SNAPSHOT's version,
 # then, after the removal of the third-party Python packages below, the C toolchain (TOOLCHAIN) from its snapshot alone,
 # which no later install moves, so that the toolchain's record of what it removed holds nothing that the removal of the
-# third-party Python packages takes on any base. python3 is the interpreter of the lock's wheels, a test that needs
-# PostgreSQL with pgvector starts its own server, systemd gives systemctl, which a test runs on a root of its own with
-# no systemd running, llvm-18 gives llvm-objdump-18 and llvm-nm-18, and gpgv checks the signature of a Debian
-# snapshot's InRelease in the publishing gate runner's tests (tools/publish/tests/test_gate_job_image_runner.py). The
-# step names each one they need, also one UBUNTU already holds, so that a new UBUNTU that drops it still gets it.
-# PostgreSQL makes no cluster of its own, since a test makes its cluster under /tmp as the action's user. Ubuntu puts
-# PostgreSQL's programs in /usr/lib/postgresql/PG_MAJOR/bin and puts on PATH only a wrapper of its clients, which looks
-# for a cluster, so the step links the programs a test runs into /usr/local/bin. It links /usr/bin/python3 there too:
-# the shared pool's golden checks run the image's CPython as /usr/local/bin/python3.
+# third-party Python packages takes on any base. python3 is the interpreter of the lock's wheels, systemd gives
+# systemctl, which a test runs on a root of its own with no systemd running, llvm-18 gives llvm-objdump-18 and
+# llvm-nm-18, and gpgv checks the signature of a Debian snapshot's InRelease in the publishing gate runner's tests
+# (tools/publish/tests/test_gate_job_image_runner.py). The step names each one they need, also one UBUNTU already holds,
+# so that a new UBUNTU that drops it still gets it. The step links /usr/bin/python3 into /usr/local/bin: the shared
+# pool's golden checks run the image's CPython as /usr/local/bin/python3.
 # git comes from the git-core PPA at the same snapshot, as GitHub's runners take it. noble's git 2.43 knows no
 # `git --no-lazy-fetch`, stops at `--end-of-options` after reset's options, and, with lazy fetching off
 # (GIT_NO_LAZY_FETCH=1, which the tests' git calls set), stops with "could not fetch ... from promisor remote" at an
@@ -125,7 +91,7 @@ RUN --mount=type=bind,source=git-core-ppa.asc,target=/tmp/git-core-ppa.asc \
     --mount=type=bind,source=third-party.py,target=/tmp/third-party.py \
     export DEBIAN_FRONTEND=noninteractive; \
     read -ra pinned <<< "$TOOLCHAIN"; \
-    packages=(python3 "postgresql-$PG_MAJOR" \
+    packages=(python3 \
       git jq zstd openssl patch ripgrep dash util-linux xz-utils bzip2 pigz systemd llvm-18 gpgv); \
     installed() { dpkg-query -W -f='${db:Status-Status} ${Package} ${Version}\n' | sed -n 's/^installed //p' | LC_ALL=C sort; }; \
     gone() { installed | LC_ALL=C join -v1 "$1" -; }; \
@@ -137,8 +103,6 @@ RUN --mount=type=bind,source=git-core-ppa.asc,target=/tmp/git-core-ppa.asc \
     pin=/tmp/git-core-ppa.pref; \
     printf '%s\n' 'Package: *' 'Pin: release o=LP-PPA-git-core' 'Pin-Priority: -1' '' \
       'Package: git git-man' 'Pin: release o=LP-PPA-git-core' 'Pin-Priority: 500' > "$pin"; \
-    mkdir -p /etc/postgresql-common/createcluster.d; \
-    printf 'create_main_cluster = false\n' > /etc/postgresql-common/createcluster.d/oss-verify-tests.conf; \
     apt=(-o "Dir::Etc::SourceList=$ppa" -o "Dir::Etc::Preferences=$pin"); \
     apt-get "${apt[@]}" -o APT::Update::Error-Mode=any update; \
     apt-get "${apt[@]}" install -y --no-install-recommends "${packages[@]}"; \
@@ -163,17 +127,13 @@ RUN --mount=type=bind,source=git-core-ppa.asc,target=/tmp/git-core-ppa.asc \
     if [ -s "$removed" ]; then sed "s/^/the toolchain's install removed /" "$removed"; else echo "the toolchain's install removed no package"; fi; \
     held "the toolchain's install" < "$removed"; \
     rm -rf /var/lib/apt/lists/* "$ppa" "$pin" "$toolchain" "$parts" /tmp/installed; \
-    test ! -e "/var/lib/postgresql/$PG_MAJOR/main"; \
-    for program in initdb pg_ctl postgres psql; do ln -s "/usr/lib/postgresql/$PG_MAJOR/bin/$program" /usr/local/bin/; done; \
     ln -s /usr/bin/python3 /usr/local/bin/python3
 
-# pgvector's module and its extension's control and SQL files, from the stage pgvector.
-COPY --from=pgvector /pgvector/usr/lib/postgresql/${PG_MAJOR}/lib/vector.so /usr/lib/postgresql/${PG_MAJOR}/lib/
-COPY --from=pgvector /pgvector/usr/share/postgresql/${PG_MAJOR}/extension/ /usr/share/postgresql/${PG_MAJOR}/extension/
-
-# A user and a group for each id a runner runs its action as, since PostgreSQL's initdb stops when it cannot look up the
-# user it runs as. The home is /tmp, the action's own scratch. RUNNER_UID_BASE and MAX_RUNNERS are the first id and the
-# number of runners of the build service's action sandbox, so the image serves every runner index a pool may have.
+# A user and a group for each id a runner runs its action as; the check below holds that the id names them. The home is
+# /tmp, the action's own scratch. RUNNER_UID_BASE and MAX_RUNNERS are the first id and the number of runners of the
+# build service's action sandbox, so the image serves every runner index a pool may have. The one known need for these
+# users was PostgreSQL's initdb, which stops when it cannot look up the user it runs as, and this image no longer holds
+# PostgreSQL.
 ARG RUNNER_UID_BASE=3000
 ARG MAX_RUNNERS=80
 RUN for i in $(seq 0 $((MAX_RUNNERS - 1))); do \
@@ -190,7 +150,6 @@ COPY hosts /etc/hosts
 
 # The image's checks, with no network, each as an action runs: as each runner's id, with PATH alone in its environment
 # as a test runs, or with no PATH as the shared pool runs its other actions. Each failure fails the build:
-#   - pgvector was built against the headers of the image's own postgresql-PG_MAJOR version;
 #   - the C toolchain: /usr/bin/cc leads to gcc-13's driver; each package TOOLCHAIN records is installed at the version
 #     it records, which the check prints, or the check names the package and both versions; the check prints each
 #     package that the toolchain's install removed, as /usr/share/oss-verify-tests/toolchain-removed lists it; and each
@@ -203,8 +162,6 @@ COPY hosts /etc/hosts
 #     reports a blob missing, and without it git fetches the blob lazily and prints it. A chain of partial clones would
 #     tell no git apart: upload-pack fetches nothing lazily unless GIT_NO_LAZY_FETCH=0 is set, in 2.43 and in later git
 #     alike;
-#   - initdb makes a cluster under /tmp, postgres serves it on 127.0.0.1, and there CREATE EXTENSION vector makes
-#     pgvector PGVECTOR_VERSION, and a halfvec column is made, filled and read with the extension's distance operator;
 #   - git, jq, zstd, openssl, patch, rg, readelf, dash, flock, xz, bzip2, pigz, systemctl, llvm-objdump-18,
 #     llvm-nm-18, gpgv, cc, find, sed and sort run;
 #   - as the shared pool runs an action: cc builds static.c, bound from the build context, by the launcher's command,
@@ -215,15 +172,11 @@ COPY hosts /etc/hosts
 #   - python3 and /usr/local/bin/python3, each run as an action runs it, find no module, package or .pth file in a
 #     folder of the path for third-party packages (dist-packages or site-packages; third-party.py check): the image
 #     holds no third-party Python package.
-RUN --network=none --mount=type=bind,from=pgvector,source=/server-dev-version,target=/tmp/server-dev-version \
-    --mount=type=bind,source=third-party.py,target=/tmp/third-party.py \
+RUN --network=none --mount=type=bind,source=third-party.py,target=/tmp/third-party.py \
     --mount=type=bind,source=static.c,target=/tmp/static.c \
     action() { setpriv --reuid "$id" --regid "$id" --clear-groups env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin "$@"; }; \
     shared() { setpriv --reuid "$id" --regid "$id" --clear-groups env -i OSSV_SHARED_EPOCH=0 "$@"; }; \
     golden=(/usr/bin/env PYTHONSAFEPATH=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp /usr/local/bin/python3 -B); \
-    built="$(cat /tmp/server-dev-version)"; \
-    server="$(dpkg-query -W -f='${Version}' "postgresql-$PG_MAJOR")"; \
-    [ "$built" = "$server" ] || { echo "pgvector was built against postgresql-server-dev-$PG_MAJOR $built, and the image's postgresql-$PG_MAJOR is $server" >&2; exit 1; }; \
     driver="$(readlink -f /usr/bin/cc)"; \
     [ "$driver" = /usr/bin/x86_64-linux-gnu-gcc-13 ] || { echo "/usr/bin/cc leads to $driver, not gcc-13's driver /usr/bin/x86_64-linux-gnu-gcc-13" >&2; exit 1; }; \
     for pinned in $TOOLCHAIN; do \
@@ -281,14 +234,6 @@ RUN --network=none --mount=type=bind,from=pgvector,source=/server-dev-version,ta
         git -C "$d/clone" cat-file -p "$blob"; \
         rm -rf "$d"')"; \
       [ "$got" = lazy ] || { echo "uid $id: git's lazy fetch printed '$got', want 'lazy'" >&2; exit 1; }; \
-      got="$(action sh -euc ' \
-        d="$(mktemp -d /tmp/pg.XXXXXX)"; \
-        initdb --no-sync --no-instructions --auth=trust -D "$d/data" > "$d/initdb.log" || { cat "$d/initdb.log" >&2; exit 1; }; \
-        pg_ctl -D "$d/data" -l "$d/server.log" -w -o "-c listen_addresses=127.0.0.1 -c port=54329 -c unix_socket_directories=$d" start > /dev/null || { cat "$d/server.log" >&2; exit 1; }; \
-        psql -X -h 127.0.0.1 -p 54329 -d postgres -v ON_ERROR_STOP=1 -Atq -c "CREATE EXTENSION vector" -c "CREATE TABLE h (e halfvec(2))" -c "INSERT INTO h VALUES (array[1,2]::halfvec)" -c "SELECT current_user, extversion, e <-> array[4,6]::halfvec FROM h, pg_extension WHERE extname = '\''vector'\''"; \
-        pg_ctl -D "$d/data" -w -m fast stop > /dev/null; \
-        rm -rf "$d"')"; \
-      [ "$got" = "runner-$i|$PGVECTOR_VERSION|5" ] || { echo "uid $id: PostgreSQL answered '$got', want 'runner-$i|$PGVECTOR_VERSION|5'" >&2; exit 1; }; \
       got="$(shared /bin/sh -euc ' \
         d="$(mktemp -d /tmp/shared.XXXXXX)"; \
         cd "$d"; \
@@ -308,8 +253,7 @@ RUN --network=none --mount=type=bind,from=pgvector,source=/server-dev-version,ta
       action bash -euo pipefail -c "$programs" > /dev/null; \
     done; \
     action python3 --version; \
-    action postgres --version; \
     action bash -euo pipefail -c "$programs"; \
     action python3 /tmp/third-party.py check; \
     shared "${golden[@]}" /tmp/third-party.py check; \
-    echo "ids $RUNNER_UID_BASE to $id: each resolves, runs python3 3.12, runs git 2.44 or later with a lazy fetch, serves PostgreSQL with pgvector $PGVECTOR_VERSION and halfvec on 127.0.0.1 and runs each program; with no PATH, each builds and runs a static C program with the launcher's flags, lists .v files as the token scan does, and runs /usr/local/bin/python3 3.12 from /usr, which finds git; python3 and /usr/local/bin/python3 find no third-party Python"
+    echo "ids $RUNNER_UID_BASE to $id: each resolves, runs python3 3.12, runs git 2.44 or later with a lazy fetch and runs each program; with no PATH, each builds and runs a static C program with the launcher's flags, lists .v files as the token scan does, and runs /usr/local/bin/python3 3.12 from /usr, which finds git; python3 and /usr/local/bin/python3 find no third-party Python"

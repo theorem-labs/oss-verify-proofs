@@ -3,19 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0h.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN01 and 13 other modules in place of removed files with the same code; Reusable.YK02 and 15 other modules in place of removed files that only loaded them; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0f YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0a YO0c YN01 YN2e YN2j.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0f YO0d YK11 YK0h YK0i YK14 YK1b YK15
+  YK0n YK0v YK02 YP0n YM06 YO0a YO0c YN01 YN2e YN2j YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH03 YH02 YN0g YN0d YN0j YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -350,7 +347,7 @@ cbn [base_val r_base r_lo r_hi ew E0 R_stack R_got R_guard R_pgsz R_ctxA R_ctxB 
 Qed.
 Hypothesis Hauxp : word_mem src0segs mem (LIBC + 8) (cx 44%nat).
 (** The type words and the vector's extent, over ONE [rs], stated exactly as [YO0d.auxv_pre]'s
-    own conjuncts state them (YO0d.v:89 and :92).  OLD: [forall k, (k < 10)%nat -> ... nth k
+    own conjuncts state them (YO0d.v:90 and :93).  OLD: [forall k, (k < 10)%nat -> ... nth k
     AUXV_TYPES 0] with the extent as the literal [160] inside [Hav_range].  NEW: the bound is
     [length (auxv_types rs)] = [auxv_count rs] = 27 or 29 (model 75d69e00
     theories/LinuxProcessSem/StackLayout.v:276, the terminator inside the count) and the extent
@@ -367,9 +364,9 @@ Hypothesis Hauxv : exists rs : bool,
     MACHINE-CHECKED, all by [reflexivity]: [nth 26 (auxv_types false) 0 = 0],
     [nth 26 (auxv_types true) 0 = 27], pairs 0-25 equal in both layouts,
     [length (auxv_types false) = 27] and [.. true) = 29].
-    [ss_am0] is a CLOSED term that [Eval vm_compute] must reduce (YN0j.v:98 and the states below),
-    so it encodes exactly ONE layout, while [Hauxv] -- following [auxv_pre], which [YL0n.v:134]
-    instantiates at [kb_rseq (in_kernel inp)] -- admits both, and Statements.v:18-19 quantifies over
+    [ss_am0] is a CLOSED term that [Eval vm_compute] must reduce (YN0j.v:144 and the states below),
+    so it encodes exactly ONE layout, while [Hauxv] -- following [auxv_pre], which [YL0n.v:138]
+    instantiates at [kb_rseq (in_kernel inp)] -- admits both, and Statements.v:19-20 quantifies over
     every process input.  So no region is true for both and nothing here chooses between them.
     TWO SENTENCES, AND THEY ARE NOT THE SAME KIND OF CLAIM.
     MEASURED: [0 = nth 26 (auxv_types rsk) 0] is A real obstruction -- both sides are a

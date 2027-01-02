@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_entry.v, with its module paths, addresses and numbers changed; 1150 of its 1185 lines of code are new or changed and 49 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 (* The plain-image walk of receive (fuzz/fuzz_transport.c:995-1025 of the harness fix, c47f6290) at 0x14afc,
    556 bytes, against receive_c.v's receive_contract (receive_holds). It is an SR walk in four parts (the donor's
    flow, libdiginet/fuzz_decode lib/Prog/LLVMFuzzerTestOneInput.v):
@@ -851,6 +853,8 @@ Proof.
   apply K.
 Qed.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [negb andb orb].
 (* ---------------------------------------------------------------- 0x14b50-0x14bfc: op_begin, g_rx_send, the branch *)
 Lemma r_b50 : memset_contract -> diginet_session_poll_contract -> m_rx_contract -> diginet_session_rx_contract ->
   settle_contract ->

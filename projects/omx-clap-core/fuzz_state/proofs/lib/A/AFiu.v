@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFiu.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; four lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no lemma removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -246,11 +251,14 @@ Definition WINM (a : Z) : Prop := (sp0 - ASTACK <= a < sp0) \/ (T + t_unwinding 
 Definition WINM1 (a : Z) : Prop :=
 (sp0 - ASTACK <= a < sp0 - IFRAME) \/ (sp0 - 64 <= a < sp0) \/ (T + t_unwinding <= a < T + t_unwinding + 1).
 Lemma WINM1_WINM : forall a, WINM1 a -> WINM a.
-Proof. intros a H. unfold WINM1, WINM, IFRAME, ASTACK in *. zlia. Qed.
+Proof using DPOST kz l mem0 n off v.
+intros a H. unfold WINM1, WINM, IFRAME, ASTACK in *. clear - H; zlia. Qed.
 Lemma WINM_WIN : forall a, WINM a -> WIN false a.
 Proof. intros a H. unfold WINM, WIN, WINT in *. destruct H as [H|H]; [left; exact H | right; left; right; right; right; exact H]. Qed.
 Definition WSKELM : list (option nat * Z * Z) := [(Some 2%nat, - ASTACK, 0); (Some 32%nat, t_unwinding, t_unwinding + 1)].
 Definition WSKELM1 : list (option nat * Z * Z) := [(Some 2%nat, - ASTACK, - IFRAME); (Some 2%nat, -64, 0); (Some 32%nat, t_unwinding, t_unwinding + 1)].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKELM_WINM : forall (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t WSKELM ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WINM a.
@@ -265,13 +273,14 @@ Qed.
 Lemma WSKELM1_WINM1 : forall (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t WSKELM1 ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WINM1 a.
-Proof.
+Proof using DPOST Hcl Hcnt Hkz Hsp Hv Hv2 IMG LY Nrange l mem0 off.
 intros E a t HE Hin Hr. pose proof derived_ranges as DR. pose proof high_facts as HF'.
 unfold WSKELM1 in Hin. cbn [In] in Hin. unfold WINM1.
 ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, t_cache, t_unwinding, kThreadObjSize, aHAV, IFRAME in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite HE in Hr by zlia; rewrite ?E2, ?EaT in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by zlia;
-unfold sp0 in *; zlia.
+cbn [fst snd base_val] in Hr; rewrite HE in Hr by (clear; zlia); rewrite ?E2, ?EaT in Hr; unfold w64 in Hr; rewrite
+?unsigned_lit_small in Hr by (clear - HF'; zlia);
+unfold sp0 in *; (clear - Hr; zlia).
 Qed.
 Lemma windows_WINM : forall (E : env) rs a,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) ->
@@ -287,7 +296,7 @@ Lemma windows_WINM1 : forall (E : env) rs a,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) ->
 forallb (fun t => existsb (win_sub t) WSKELM1 || (snd t <=? snd (fst t))) (windows rs) = true ->
 in_wrange E rs a -> WINM1 a.
-Proof.
+Proof using DPOST Hcl Hcnt Hkz Hsp Hv Hv2 IMG LY Nrange l mem0 off.
 intros E rs a HE Hb Hw. destruct (in_wrange_windows E rs a Hw) as (b & lo & hi & Hin & Hr).
 pose proof (proj1 (forallb_forall _ _) Hb _ Hin) as Ht. cbn beta in Ht. apply Bool.orb_prop in Ht as [Ht|Ht].
 - apply existsb_exists in Ht as (u & Hinu & Hsub). exact (WSKELM1_WINM1 E a u HE Hinu (win_sub_sound E a _ u Hsub Hr)).
@@ -297,7 +306,8 @@ Lemma frame_WINM1 : forall (E : env) rs (m m' : word -> option byte),
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) ->
 forallb (fun t => existsb (win_sub t) WSKELM1 || (snd t <=? snd (fst t))) (windows rs) = true ->
 frame_of E rs m m' -> forall x : word, ~ WINM1 (bv_unsigned x) -> m' x = m x.
-Proof. intros E rs m m' HE Hb HF x Hx. apply HF. intros Hw. apply Hx. exact (windows_WINM1 E rs _ HE Hb Hw). Qed.
+Proof using DPOST Hcl Hcnt Hkz Hsp Hv Hv2 IMG LY Nrange l mem0 off.
+intros E rs m m' HE Hb HF x Hx. apply HF. intros Hw. apply Hx. exact (windows_WINM1 E rs _ HE Hb Hw). Qed.
 Definition at_STM (ss : sstate) (W' : world tfibsegs) (c' : config) : Prop :=
 W' = W /\ exists ms mat (E' : env),
 c' = mkCfg ms (with_vm_backing (m_vm_lazy md0) mat md0) /\
@@ -361,15 +371,19 @@ destruct r as [bs lo hi wlo whi cs]. unfold skel in Hin. cbn [YP09.r_base YP09.r
 let sk := eval vm_compute in SKEL_TAILM in change SKEL_TAILM with sk in Hin. cbn [In] in Hin.
 repeat match type of Hin with _ \/ _ => destruct Hin as [Hin|Hin]; [injection Hin as <- <- <- <- <-|] | False => destruct Hin end.
 all: cbn [base_val].
-all: rewrite ?HE by (clear - HE; cbv; zlia); rewrite ?E2, ?EaT, ?EaC, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB, ?EaPV; unfold w64;
-rewrite ?unsigned_lit_small by (clear - DR F1 F2 F3 F4 F5 F6 F7 F8; numconst; try unfold T in *; zlia).
+all: rewrite ?HE by (clear - HE; cbv; (clear; zlia)); rewrite ?E2, ?EaT, ?EaC, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB,
+?EaPV; unfold w64;
+rewrite ?unsigned_lit_small by (clear - DR F1 F2 F3 F4 F5 F6 F7 F8; numconst; try unfold T in *;
+(clear - F7 F1 DR; zlia)).
 all: lazymatch goal with |- (?b + ?hi' <= ?s \/ ?s' <= ?b' + ?lo') /\ ?B /\ ?C /\ (?whi' <= ?wlo' \/ ?D) /\ ?R =>
-enough (RF : (b + hi' <= s \/ s' <= b' + lo') /\ B /\ C /\ (b + whi' <= b + wlo' \/ D) /\ R) by (clear - RF; destruct RF as (X1 & X2 & X3 & X4 & X5); refine (conj X1 (conj X2 (conj X3 (conj _ X5)))); clear - X4; unfold TFIB_IMG_LO, TFIB_IMG_END in *; zlia) end.
+enough (RF : (b + hi' <= s \/ s' <= b' + lo') /\ B /\ C /\ (b + whi' <= b + wlo' \/ D) /\ R) by
+(clear - RF; destruct RF as (X1 & X2 & X3 & X4 & X5); refine (conj X1 (conj X2 (conj X3 (conj _ X5)))); clear - X4;
+unfold TFIB_IMG_LO, TFIB_IMG_END in *; (clear - X4; zlia)) end.
 all: first [ apply zone_lit; clear - DR; numconst; unfold TFIB_TSD, TFIB_TP; zlia
 | apply zone_SH; clear - DR; numconst; zlia
 | apply zone_K; clear - DR; numconst; zlia
 | apply zone_T; clear - DR F1 F2; numconst; try unfold T in *; zlia
-| apply zone_C; clear - DR F7 F8; numconst; zlia
+| apply zone_C; clear - DR F7 F8; numconst; (clear; zlia)
 ].
 Qed.
 Local Ltac ladder_close HS HEn1 EnKL :=
@@ -464,11 +478,13 @@ lazymatch type of HS1 with Forall _ (?r0 :: ?tail) -> _ =>
 assert (KEPT : Forall (region_kept tfibsegs E0 (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) mem1)) (r0 :: tail));
 [ constructor;
 [ eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0 - 64) _ Hfr'' Hpr); cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi];
-rewrite E2; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, sp0, ASTACK, TFIB_IMG_END, kHighMemBeg, kHighMemEnd in *; intros a Ha; cbn beta; zlia
+rewrite E2; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, sp0, ASTACK, TFIB_IMG_END, kHighMemBeg, kHighMemEnd in *; intros a
+Ha; cbn beta; (clear - Hlo T7 Usp Ha; zlia)
 | apply Forall_forall; intros r Hr;
 apply (in_map skel) in Hr; replace (map skel tail) with SKEL_TAILM in Hr by (vm_compute; reflexivity);
 pose proof (tail_ext_okM E0 r (fun k _ => eq_refl) Hr) as (X1 & X2 & X3 & X4 & X5 & X6);
-eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0) _ Hfr' Hpr); intros a Ha; cbn beta; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END in *; zlia ]
+eapply (kept_of_frame E0 _ _ (fun a => sp0 - ASTACK <= a < sp0) _ Hfr' Hpr); intros a Ha; cbn beta; unfold zone3,
+TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END in *; (clear - X1 X2 X3 Ha X4; zlia) ]
 | specialize (HS1 KEPT); clear KEPT ]
 end.
 assert (PRES1 : forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H W) mem1 a).
@@ -481,12 +497,12 @@ apply (st_ok_add_region _ _ _ (YP09.mkRegion (Some 2%nat) (- ASTACK) (- IFRAME) 
 rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2; unfold IFRAME;
 split; [addr_tac|]; split; [addr_tac|]; split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(addr_tac) | apply PRES1; addr_tac] | constructor]
 | apply all_disjoint_of_forall; intros r' [<-|Hr'];
-[ unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; unfold IFRAME; zlia
+[ unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; unfold IFRAME; (clear; zlia)
 | apply (in_map skel) in Hr';
 lazymatch type of Hr' with In _ (map skel ?tl) => replace (map skel tl) with SKEL_TAILM in Hr' by (vm_compute; reflexivity) end;
 pose proof (tail_ext_okM En1 r' HEn1 Hr') as (X1 & X2 & X3 & X4 & X5 & X6);
 unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2;
-unfold IFRAME, ASTACK, sp0 in *; zlia ] ].
+unfold IFRAME, ASTACK, sp0 in *; (clear - X1; zlia) ] ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS1.
 assert (OBJ0 : val_mem tfibsegs (mrestrict (w_H W) mem1) (sp0 - 2128) 8 (sp0 - 2112)).
 { eapply val_mem_frame; [intros k Hk; apply Hfr; rewrite ?R2, ?unsigned_lit_small by addr_tac; addr_tac|].
@@ -506,22 +522,23 @@ apply (st_ok_add_region _ _ _ (YP09.mkRegion (Some 2%nat) (- 2128) (- 2112) 0 0
 [ | reflexivity
 | unfold YP09.region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val ms_mem];
 rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2;
-split; [addr_tac|]; split; [addr_tac|]; split; [intros o Ho; zlia |];
+split; [addr_tac|]; split; [addr_tac|]; split; [intros o Ho; (clear - Ho; zlia) |];
 apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]];
 [ eapply (chunk_ok_val tfibsegs En1 _ _ (-2128) 8 (SOff 2 (-2112)) (sp0 - 2112));
-[cbn [sv_denot]; rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2; denot_tac | addr_tac | cbn; zlia | eapply val_mem_addr; [exact OBJ0 | addr_tac]]
+[cbn [sv_denot]; rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2; denot_tac | addr_tac | cbn; (clear; zlia) | eapply
+val_mem_addr; [exact OBJ0 | addr_tac]]
 | eapply (chunk_ok_val tfibsegs En1 _ _ (-2120) 8 (SOff aLEN 0) (Z.of_nat (length tr)));
 [cbn [sv_denot]; rewrite (HEn1 aLEN (ltHAV aLEN eq_refl)); unfold aLEN; rewrite (eq_refl : ew E0 36 = w64 (Z.of_nat (length tr))); denot_tac
-| pose proof tr_length; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); zlia
-| cbn; zlia | eapply val_mem_addr; [exact OBJ1 | addr_tac]] ]
+| pose proof tr_length; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); (clear - H; zlia)
+| cbn; (clear; zlia) | eapply val_mem_addr; [exact OBJ1 | addr_tac]] ]
 | apply all_disjoint_of_forall; intros r' [<-|[<-|Hr']];
-[ unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; unfold IFRAME, ASTACK; zlia
-| unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; zlia
+[ unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; unfold IFRAME, ASTACK; (clear; zlia)
+| unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; (clear; zlia)
 | apply (in_map skel) in Hr';
 lazymatch type of Hr' with In _ (map skel ?tl) => replace (map skel tl) with SKEL_TAILM in Hr' by (vm_compute; reflexivity) end;
 pose proof (tail_ext_okM En1 r' HEn1 Hr') as (X1 & X2 & X3 & X4 & X5 & X6);
 unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite (HEn1 2%nat (ltHAV 2 eq_refl)), E2;
-unfold IFRAME, ASTACK, sp0 in *; zlia ] ].
+unfold IFRAME, ASTACK, sp0 in *; (clear - X1; zlia) ] ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS1.
 rewrite <- (restrict_mkst_fx (w_H W)) in HS1. rewrite R1. clear HS. rename HS1 into HS.
 assert (MEQ : forall x : word, ~ WINM1 (bv_unsigned x) -> mem1 x = mem1 x) by (intros; reflexivity).

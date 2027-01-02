@@ -13,7 +13,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AciLocaleSA
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipAvailPrepareA GzipAvailStartA
   GzipAvailOuterA GzipRuntimePinA WriterDirectA.
 Import ListNotations. Local Open Scope Z_scope.
-Module P:=GzipAvailPrepareA. Module F:=GzipAvailFrameA. Module O:=GzipAvailOuterA. Module C:=GzCallInstSA.
 Local Notation wz:=(Z_to_bv 64). Local Notation count b:=(Z.of_nat (length b)). Local Notation mem:=(word->option byte).
 Local Notation weak:=(GzCallA.gz_locale_pinA psegsAS AciLocaleSA.LOCP_SA).
 Local Notation strong:=(GzipRuntimePinA.pin psegsAS AciLocaleSA.LOCP_SA).
@@ -30,45 +29,45 @@ Definition written m p base pending eof :=
 Section Finish.
 Context {rc:runConstT} (resv:list (Z*Z)).
 Lemma handle_kept D T L R m mf st d lb lib fk ra sp tp fc lo B low high start n table p g bi obj self nin :
-  F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B ->
-  P.blocks table lib p g bi obj self -> P.fields m p g nin (ab3_addr obj) ->
+  GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B ->
+  GzipAvailPrepareA.blocks table lib p g bi obj self -> GzipAvailPrepareA.fields m p g nin (ab3_addr obj) ->
   lo<=low -> ab3_addr obj<=start -> start+n<=ab3_addr obj+ab3_size obj -> amem_rng start n ->
-  munch (F.writes low high tp start n) m mf -> wmono psegsAS m mf -> P.fields mf p g nin (ab3_addr obj).
+  munch (GzipAvailFrameA.writes low high tp start n) m mf -> wmono psegsAS m mf -> GzipAvailPrepareA.fields mf p g nin (ab3_addr obj).
 Proof.
   intros [(_ & _ & _ & _ & _ & _ & _ & _ & floor & _) (thread & _)] region before bottom left right app mu wm.
   destruct region as [_ above below _ _ addr hsize hbase hend apart _].
   change (ATOP+4096<=lo) in floor. pose proof (@ATOP_lo rc).
   assert (fixed:0<AddrAS.img_hi /\ TrampSysStmt.SYS_END AddrAS.d_fabsent<=AddrAS.img_hi /\
-     errno_addr (wz C.gzc_RATPA)+4<=AddrAS.img_hi /\ AddrAS.img_hi<=SHB)
+     errno_addr (wz GzCallInstSA.gzc_RATPA)+4<=AddrAS.img_hi /\ AddrAS.img_hi<=SHB)
     by (repeat split;first [apply Z.leb_le;reflexivity|apply Z.ltb_lt;reflexivity]).
   assert (same:forall a cs,p<=a -> a+Z.of_nat (cells_size cs)<=p+248 ->
       rw_cells psegsAS m a cs -> rw_cells psegsAS mf a cs).
   { intros a cs l r cell. eapply rw_cells_transport;[exact cell|exact mu|exact wm|].
-    unfold F.writes,TrampSysStmt.errno_ivl;rewrite thread;cbn [disjoint_from];intuition lia. }
+    unfold GzipAvailFrameA.writes,TrampSysStmt.errno_ivl;rewrite thread;cbn [disjoint_from];intuition lia. }
   destruct before as [block fd cap buf retry eof next avail]. constructor.
   { eapply gz_blkA_munch;[lia| |exact block|exact mu]. intros y band.
-    unfold F.writes,TrampSysStmt.errno_ivl;rewrite thread;cbn [outside];unfold amem_rng,HIGHMEM_LO,SHB in *;intuition lia. }
+    unfold GzipAvailFrameA.writes,TrampSysStmt.errno_ivl;rewrite thread;cbn [outside];unfold amem_rng,HIGHMEM_LO,SHB in *;intuition lia. }
   all:eapply same;[lia|cbn [cells_size csize];lia|eassumption].
 Qed.
 
 Definition all_flags (p:Z) := [(p+76,p+92);(p+136,p+148)].
 Lemma accept_flags D T L R m mf st d lb lib fk ra sp tp fc lo B table p g bi obj self bytes :
-  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
-  P.blocks table lib p g bi obj self -> count bytes<=ab3_size obj ->
+  0<D -> GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  GzipAvailPrepareA.blocks table lib p g bi obj self -> count bytes<=ab3_size obj ->
   rw_cells psegsAS m (ab3_addr obj) [CB (length bytes) bytes] -> shz psegsAS m (ab3_addr obj) (count bytes) ->
   gz_blkA m p -> munch (all_flags p) m mf -> wmono psegsAS m mf -> mem_inv psegsAS mf ->
-  F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
+  GzipAvailFrameA.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
   rw_cells psegsAS mf (ab3_addr obj) [CB (length bytes) bytes] /\ shz psegsAS mf (ab3_addr obj) (count bytes) /\ gz_blkA mf p.
 Proof.
   intros deep call pin region fit data clean blk mu wm valid.
   destruct region as [_ above below _ selfmem addr hsize hbase hend apart _].
   pose proof call as [(_ & _ & _ & _ & _ & sys & errno & _ & floor & _) (thread & _)].
-  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
-  assert (fixed:0<AddrAS.img_hi /\ errno_addr (wz C.gzc_RATPA)+4<=AddrAS.img_hi)
+  destruct (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
+  assert (fixed:0<AddrAS.img_hi /\ errno_addr (wz GzCallInstSA.gzc_RATPA)+4<=AddrAS.img_hi)
     by (repeat split;first [apply Z.leb_le;reflexivity|apply Z.ltb_lt;reflexivity]).
-  pose proof (O.heap_store resv D T L R st d lb lib fk lo B ra sp tp fc m mf lo (p+76) 72 self
+  pose proof (GzipAvailOuterA.heap_store resv D T L R st d lb lib fk lo B ra sp tp fc m mf lo (p+76) 72 self
     (DslZlibS.zt_errno (DState.d_t d)) deep call pin (Z.le_refl _) selfmem ltac:(lia) ltac:(lia) ltac:(lia)) as restore.
-  rewrite O.state_same in restore. destruct restore as (after & pinned & keep).
+  rewrite GzipAvailOuterA.state_same in restore. destruct restore as (after & pinned & keep).
   - eapply munch_weaken;[|exact mu]. intros x off;unfold all_flags;cbn [outside] in *;intuition lia.
   - exact wm.
   - exact valid.
@@ -84,11 +83,11 @@ Proof.
       unfold SHB,HIGHMEM_LO in *;intuition lia.
 Qed.
 Lemma accept D T L R m mf st d lb lib fk ra sp tp fc lo B table p g bi obj self bytes :
-  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
-  P.blocks table lib p g bi obj self -> count bytes<=ab3_size obj ->
+  0<D -> GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp ->
+  GzipAvailPrepareA.blocks table lib p g bi obj self -> count bytes<=ab3_size obj ->
   rw_cells psegsAS m (ab3_addr obj) [CB (length bytes) bytes] -> shz psegsAS m (ab3_addr obj) (count bytes) ->
   gz_blkA m p -> munch (stores p) m mf -> wmono psegsAS m mf -> mem_inv psegsAS mf ->
-  F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
+  GzipAvailFrameA.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m tp->strong mf tp) /\
   rw_cells psegsAS mf (ab3_addr obj) [CB (length bytes) bytes] /\ shz psegsAS mf (ab3_addr obj) (count bytes) /\ gz_blkA mf p.
 Proof.
   intros depth entry pin blocks size data clean blk changes mono valid.
@@ -118,7 +117,7 @@ Qed.
 Definition accepted_flag (again:bool) D T L R st d lb lib fk ra sp tp fc lo B p base pending flag (old:list byte)
     (m0 mf:mem) phase (bytes:list byte) :=
   written mf p base pending flag /\ rw_cells psegsAS mf (p+76) [C4 (wz (if again then 1 else 0))] /\
-  F.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m0 tp->strong mf tp) /\
+  GzipAvailFrameA.pre resv D T L R mf st d lb lib fk ra sp tp fc lo B /\ weak mf tp /\ (strong m0 tp->strong mf tp) /\
   rw_cells psegsAS mf base [CB (length old) bytes] /\ shz psegsAS mf base (count old) /\ gz_blkA mf p /\
   munch (terminal_stores p again++phase) m0 mf /\ wmono psegsAS m0 mf.
 
@@ -126,8 +125,8 @@ Definition accepted := accepted_flag false.
 
 Lemma complete_flag (again:bool) D T L R st d lb lib fk ra sp tp fc lo B table p g bi obj self (old bytes:list byte)
     m0 m mb mf phase pending flag :
-  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp -> (strong m0 tp -> strong m tp) ->
-  P.blocks table lib p g bi obj self -> count old<=ab3_size obj -> length bytes=length old ->
+  0<D -> GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp -> (strong m0 tp -> strong m tp) ->
+  GzipAvailPrepareA.blocks table lib p g bi obj self -> count old<=ab3_size obj -> length bytes=length old ->
   rw_cells psegsAS m (ab3_addr obj) [CB (length old) bytes] -> shz psegsAS m (ab3_addr obj) (count old) ->
   gz_blkA m p -> munch phase m0 m -> wmono psegsAS m0 m ->
   rw_cells psegsAS mb (p+88) [C4 (wz flag)] -> rw_cells psegsAS mb (p+76) [C4 (wz (if again then 1 else 0))] -> munch (flag_window p again) m mb -> wmono psegsAS m mb ->
@@ -157,8 +156,8 @@ Proof.
 Qed.
 Lemma complete D T L R st d lb lib fk ra sp tp fc lo B table p g bi obj self (old bytes:list byte)
     m0 m mb mf phase pending flag :
-  0<D -> F.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp -> (strong m0 tp -> strong m tp) ->
-  P.blocks table lib p g bi obj self -> count old<=ab3_size obj -> length bytes=length old ->
+  0<D -> GzipAvailFrameA.pre resv D T L R m st d lb lib fk ra sp tp fc lo B -> weak m tp -> (strong m0 tp -> strong m tp) ->
+  GzipAvailPrepareA.blocks table lib p g bi obj self -> count old<=ab3_size obj -> length bytes=length old ->
   rw_cells psegsAS m (ab3_addr obj) [CB (length old) bytes] -> shz psegsAS m (ab3_addr obj) (count old) ->
   gz_blkA m p -> rw_cells psegsAS m (p+76) [C4 (wz 0)] -> munch phase m0 m -> wmono psegsAS m0 m ->
   rw_cells psegsAS mb (p+88) [C4 (wz flag)] -> munch [(p+88,p+92)] m mb -> wmono psegsAS m mb ->

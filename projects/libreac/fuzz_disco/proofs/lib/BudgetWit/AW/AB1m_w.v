@@ -5,10 +5,10 @@
 (* Modified by Theorem Labs, 2026-10: startup_cert is checked in parts that compile in parallel (Reusable/YB1mW.v, AB1mK.v, AB1mP.v, AB1mA.v, AB1mB.v, AB1mC.v, AB1mS.v); no statement changed. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1m.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the repair of the file it is made from merged in, with the twins' module names (suffix _w). *)
-(* Theorem Labs, 2026-11: this twin's startup_cert is checked whole by one vm_cast at YA02_w.LIMIT over
-   YA0c_w, as libreac/fuzz_identity's BudgetWit/AW/AB1m_w.v checks it, and A/AB1m.v no longer checks it in
-   parts. vm_cast_no_check skips only the check when the tactic runs; the kernel checks the cast by vm conversion
-   at Qed, so startup_cert is proved here. *)
+(* Modified by Theorem Labs, 2026-12: its definitions moved to AB1m_wd.v, and startup_cert takes its two closed checks from AB1m_w0.v and AB1m_w1.v, one per CONFIG_RSEQ flag. *)
+(* Theorem Labs, 2026-12: this twin's startup_cert is checked by one vm_cast per CONFIG_RSEQ flag at YA02_w.LIMIT
+   over YA0c_w, in AB1m_w0.v and AB1m_w1.v. vm_cast_no_check skips only the check when the tactic runs; the kernel
+   checks the cast by vm conversion at Qed, so each flag's lemma is proved there. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -36,15 +36,8 @@ Local Set Warnings "-abstract-large-number".
 Import ListNotations.
 Import AX2. Import AX2S. Import APG. Import APSG. Import APSXG.
 Open Scope Z_scope.
-Definition BFUEL : nat := 400000%nat.
-Definition KC0 : nat := 0%nat.
-Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
-Lemma IT0_ok : itab_sound TSEGS IT0.
-Proof. apply mk_itab_ranges_sound. Qed.
-Definition hole_le_tfib (h1 h2 : nat) : bool := true.
-Definition startup_shape : shape :=
-(SCase (EVar 6) 10 (SAlt2 (SAlt2 (SHole 8) (SHole 9)) (SAlt2 (SHole 0) (SHole 1))) (SCase (EVar 6) 1802 (SAlt2 (SAlt2 (SHole 24) (SHole 25)) (SAlt2 (SHole 16) (SHole 17))) (SAlt2 (SHole 36) (SHole 32)))).
+From OSSVerify.Proofs.libreac.fuzz_disco.lib.BudgetWit.AW Require Export AB1m_wd.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib.BudgetWit.AW Require Import AB1m_w0 AB1m_w1.
 (* THE CERTIFICATE OVER A FREE CONFIG_RSEQ FLAG.  The flag is [kb_rseq] of the run's own
    kernel record, which [Run.valid_input] leaves free, so the plan term
    [init_acs_of_g (rseq_z rs) TFIB] is open; [destruct] on the free boolean gives two closed
@@ -56,7 +49,7 @@ Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02_w.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof. intros rs. destruct rs; [exact startup_cert_1 | exact startup_cert_0]. Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

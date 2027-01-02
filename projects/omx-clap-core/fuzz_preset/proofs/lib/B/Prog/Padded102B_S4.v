@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/PjStringCommon.v, with its module paths and module names changed; 334 of its 385 lines of code are new or changed and 285 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): padded's
    segment S4 (row PDB-S4 of the internal working note, not in this delivery), B' 0x830f0 -> 0x83118: the UBSan
    check of b + size and the call __asan_memset (b + size, fill, 16), from the cut PD_SET to the cut PD_EPI, where S6
@@ -8,14 +9,14 @@
    rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists) - this file proves one
    segment lemma of it (kind: segment lemma).
    INPUTS: the frozen interface lib/B/Prog/Padded102B.v (Padded102B.v (sha256 f44e9f62a63a; internal record); its
-   Section d's Context lines, local notations and the runtime row AI_set (:174) are copied below); the listing
+   Section d's Context lines, local notations and the runtime row AI_set (:175) are copied below); the listing
    lib/B/Listing_prog.v 8bcc2c9e7809 :1688-1694 (slots 1673-1679 of the whole-program listing = B' 0x830f0-0x83108:
    `not a0, s0`; `bltu a0, s2, 0x83138`; `add a0, s0, s2`; `li a2, 16`; `mv a1, s1`; PCall AS___asan_memset;
    `j 0x83118`); its PAListing instance PL_prog_B (lib/B/PAImg_prog.v 4392ab2c09ba :179; the image instance PI_prog_B
    is NOT used: the file stays over Section d's PA, as Padded102B.v does).
    THE WALK: the shared seat pd_seat_stmt at PD_SET; the runner to the bltu; its taken arm (the trap at PD_TRAP)
-   refuted by pd4_ovf_false (Padded102B.v :142 pd_ovf_false with size <= 2 ^ 47 for size < 2 ^ 32: the cut bounds size
-   by alloc_ceiling); the runner to the call; YGcallMxmn.v (2ca1815f60a8) :310 aj_intrin_at_xm OSet for __asan_memset (b + size,
+   refuted by pd4_ovf_false (Padded102B.v :143 pd_ovf_false with size <= 2 ^ 47 for size < 2 ^ 32: the cut bounds size
+   by alloc_ceiling); the runner to the call; YGcallMxmn.v (2ca1815f60a8) :311 aj_intrin_at_xm OSet for __asan_memset (b + size,
    fill, 16) with the row AI_set; pd_base rebuilt at the return (pd4_base_kept: the memset writes
    [b + size, b + size + 16) and the callee's ESTACK window only); the shared seat at PD_RETS; the runner to PD_EPI;
    there pd_at_epi is rebuilt and the S6 premise applied.
@@ -135,7 +136,7 @@ Context {PA : PAImg B_prog_listing}.
 Variable B : asyms.
 #[local] Notation ARc := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
 #[local] Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARc).
-(* Padded102B.v :174, the runtime row this segment crosses, the Section hypothesis verbatim *)
+(* Padded102B.v :175, the runtime row this segment crosses, the Section hypothesis verbatim *)
 Hypothesis AI_set : aintrin_realizes_xm SEGS B ARc OSet (SIGMA AS___asan_memset).
 
 (* ---- views ---- *)
@@ -349,7 +350,7 @@ cbn [ms_regs restrict mkst] in Q10.
 rewrite (pd4_sv_add E 8 18 b sz (eq_trans (EW 8%nat 8%bv eq_refl ltac:(lia)) R8) (eq_trans (EW 18%nat 18%bv eq_refl ltac:(lia)) R18) ltac:(lia) ltac:(lia) ltac:(lia)) in Q10.
 prreg HS (11%bv : bv 5) Q11. prreg HS (12%bv : bv 5) Q12. prreg HS (1%bv : bv 5) Q1.
 prreg HS (2%bv : bv 5) Q2. prreg HS (3%bv : bv 5) Q3. prreg HS (4%bv : bv 5) Q4.
-(* the call: YGcallMxmn.v :310 aj_intrin_at_xm OSet, d = b + size, x = fill, n = 16, the row AI_set *)
+(* the call: YGcallMxmn.v :311 aj_intrin_at_xm OSet, d = b + size, x = fill, n = 16, the row AI_set *)
 eapply SRr_bind.
 { eapply (aj_intrin_at_xm SEGS B PST ARc LAWS Hsegs OSet (SIGMA AS___asan_memset) AI_set W (ms_regs ms2) (ms_mem ms2)
     STK_padded sp0 [] (din_ly D) (din_S D) (din_Hp D) (din_W D) (din_mem D) (din_md D) [] ly S Hp _ k

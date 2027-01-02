@@ -19,6 +19,7 @@
    hdr_tfa_cf takes is carried into tail_at_pinv_B's last conjunct (lane MnPrefix).
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -78,7 +79,7 @@ Hypothesis HNR : NR inp.
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
 
-(* YD2g.v:55 EL6, restated over this Section's names *)
+(* YD2g.v:58 EL6, restated over this Section's names *)
 Lemma EL6_h : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).
@@ -88,7 +89,7 @@ rewrite Hargv in Hz. pose proof (u64_range sp).
 unfold z_rand in *. rewrite u64_lit by lia. lia.
 Qed.
 
-(* YD2g.v:86 *)
+(* YD2g.v:87 *)
 Lemma tail_after_cf : forall ss rs E (W : world tfibsegs) ms md ly S (pb : sptr) cap data ms' mat,
 forallb drv_win_ok rs = true -> wr_below_sp (ss_facts ss) rs = true ->
 (exists c1 c2 rest, ss_mem ss = YP09.mkRegion (Some 0%nat) (-65536) (-128) (-65536) (-128) c1
@@ -138,7 +139,7 @@ split; [| split; [exact HXS | split; [exact HMN | exact Hcr]]].
 exact (Hfinv_run (w_H W) E rs (ms_mem ms) (ms_mem ms') usp 0 0 HFr Hok E0' Ulo HPI).
 Qed.
 
-(* YD2g.v:126 *)
+(* YD2g.v:127 *)
 Theorem tfib_hdr_at_cf : forall ws (W : world tfibsegs) ms md ly S data (pb : sptr) cap,
 fs_lookup (in_fs inp) p = Some data -> dlen data < cap ->
 st_ok tfibsegs (havoc EL K_M1 ws) S_HDR (restrict (w_H W) ms) ->
@@ -261,7 +262,7 @@ E'0 HS6 HF5 HFr5 E'41 E'42 HR4 HAI5 HAR4 HRK HTOP Hbl Hcap ltac:(unfold dlen; li
 Qed.
 End d.
 
-(* YD2g.v:235 *)
+(* YD2g.v:236 *)
 Theorem tfib_hdr_cf (B : asyms) (iface_room_np : astate -> Prop) (NR : ProcInput -> Prop) (HB : TfibSyms B)
 (SHORT : short_leaf_tfa_cf B iface_room_np) (OVERRUN : overrun_leaf_tfa_cf B iface_room_np)
 (POSTP : post_P_tfa_cf (LS := LS) B iface_room_np NR) : hdr_tfa_cf (LS := LS) B iface_room_np NR.

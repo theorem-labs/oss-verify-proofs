@@ -375,7 +375,7 @@ def cmd_release_tree(a):
     if os.path.lexists(os.path.join(root, ".jj")) and not os.path.lexists(os.path.join(root, ".git")):
         print("oft release-tree: run this in a git checkout", file=sys.stderr)
         return 1
-    return release_tree.run(root, kept_public=a.kept_public, public_tree=a.public_tree)
+    return release_tree.run(root, kept_public=a.kept_public, public_tree=a.public_tree, proof_reads=a.proof_reads)
 
 
 def cmd_port_layout(a):
@@ -514,7 +514,7 @@ def main(argv=None):
     li.add_argument("--skeleton", action="store_true",
                     help="accept a tree with no facts yet (no release.yaml, no projects/)")
     li.add_argument("--release", action="store_true",
-                    help="what only a release must satisfy: no placeholder digest or commit (all zeros), complete "
+                    help="what only a release must satisfy: complete "
                          "build records (the rest of rule records: every lint compares each build record with its "
                          "project.yaml's pins and judges the sources of the port patches), and, read from GitHub, the "
                          "model the checker image pins (model) and every pinned commit on a branch or tag of its "
@@ -665,6 +665,7 @@ def main(argv=None):
                     help="public main's head H, a tree-ish that the checkout's git holds (the platform release's cut): "
                          "the search of what the release discloses reads no file whose blob H holds at the same path, "
                          "as git diff compares them, and reads every render and write of the cut")
+    rt.add_argument("--proof-reads", metavar="FILE", help="proof read records with the index's modes and blob ids")
     rt.set_defaults(fn=cmd_release_tree)
 
     po = sub.add_parser("port-layout", help="move an old-layout tree (proofs/, counterexamples/, findings/, patches/) "
@@ -871,10 +872,9 @@ def main(argv=None):
                          "as notes/compute-ledger.tsv or notes/idle-stop.tsv (repeat for each); without one, "
                          "vcpu_hours is not measured")
     cs.add_argument("--vm-deletions", action="append", default=[], metavar="FILE",
-                    help="a compute inventory that records each VM deletion as gone=MM-DDTHH:MMZ in its labels, such "
-                         "as the one bin/ossv-vm kept (repeat for each): a deletion less than 45 minutes after a VM "
-                         "life's last sample ends the life there; without one, the time after a life's last sample "
-                         "is not measured")
+                    help="a compute inventory that records each VM deletion as gone=MM-DDTHH:MMZ in its labels "
+                         "(repeat for each): a deletion less than 45 minutes after a VM life's last sample ends the "
+                         "life there; without one, the time after a life's last sample is not measured")
     cg.set_defaults(fn=cmd_change_ledger)
 
     a = p.parse_args(argv)

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1l.v, with its module paths changed; every one of its 1 image numerals names the same object in omx-clap-core/fuzz_preset's ASan build as in cgif_file_fuzzer.asan's (a Theorem Labs lane's checker e55e1b52a8a0, all SAME-* verdicts). *)
 (* Modified by Theorem Labs, 2026-10-29: hand-edited for route R1 ('the start-up invariant SINV0 carries memnorm to the hand-off'; R1 blob 43b4d1fe4e96); a re-relocation of this file from cgif must be checked against that edit. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack). *)
+(* Modified by Theorem Labs, 2026-12: the words that are read from the image are computed by vm_compute. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -111,7 +112,8 @@ Proof.
 (* [asan_startup_init] is applied by unification: its Section grew ([kb], [execfn], [apc]
    and the launch premises), and the entry pc [apc] is fixed by the goal. *)
 eapply asan_startup_init;
-try solve [ assumption | reflexivity
+try solve [ assumption
+| lazymatch goal with |- fetch_word _ _ = Some _ => vm_compute end; reflexivity | reflexivity
 | exact tfib_img_facts | exact tfib_wx | exact tfib_in_hull | exact tfib_res_len
 | exact tfib_hull_ok | exact tfib_shadow_ok | exact tfib_res_cover | exact tfib_segs_wr
 | exact tfib_Xenv | exact tfib_Fe1 | exact tfib_Fe2 | exact tfib_Fe3 | exact tfib_Ee

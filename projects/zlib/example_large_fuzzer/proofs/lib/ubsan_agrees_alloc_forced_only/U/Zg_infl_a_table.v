@@ -1,13 +1,17 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_infl_a_table.v,
+   SHA-256 49de6ec3508ea379c013a29361ebf31861a4c7eeb39c56d0d1b47174ad2e86cc, with the same code but for load lines; the
+   faster step tactics of Lib/WalkStore.v are loaded; comments that say nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Zh_kit Z_ukit Z_infl_c_pure Z_infl_t_iface Zg_infl_t_iface.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_TABLE RefInflateSafeOK RefInflateSafeOK2 RefInflateSafeOK3 RefInflateSafeH.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,23 +24,20 @@ Lemma shl3 : forall x, x ≪ 3 = 8 * x.
 Proof. intros x. rewrite Z.shiftl_mul_pow2 by lia. change (2 ^ 3) with 8. lia. Qed.
 
 Definition PC_TABLE_J : Z := 0x1fa5c.
-Definition PC_TABLE_DRY : Z := 0x216a8.   (* [comment removed for export] *)
+Definition PC_TABLE_DRY : Z := 0x216a8.
 
-(* [comment removed for export] *)
 Definition TBQ (X : ictx) (x26 : word) (r1 : iregs) (q : iscrh) : Prop :=
   h11 q = wz (ir_bits r1) /\ h14 q = wz (il_NI (ix_L X) + ir_next r1) /\ h12 q = wz (ir_have r1) /\ h22 q = wz (ir_hold r1)
   /\ h13 q = wz (il_S (ix_L X)) /\ h9 q = wz (il_NO (ix_L X) + ir_put r1) /\ h10 q = wz (-2) /\ h26 q = x26.
 
-Definition PC_TABLE_L : Z := 0x1f6f8.   (* [comment removed for export] *)
+Definition PC_TABLE_L : Z := 0x1f6f8.
 
-(* [comment removed for export] *)
 Definition TBL (X : ictx) (x26 : word) (r0 r : iregs) (q : iscrh) : Prop :=
   h12 q = wz (ir_have r) /\ h15 q = wz (il_NI (ix_L X) + ir_next r) /\ h5 q = wz (il_NI (ix_L X) + ir_next r)
   /\ h11 q = wz (ir_bits r) /\ h17 q = wz (ir_bits r) /\ h22 q = wz (ir_hold r)
   /\ h24 q = wz (ir_have r0) /\ h25 q = wz (il_NI (ix_L X) + ir_next r0) /\ h18 q = wz (ir_bits r0)
   /\ h13 q = wz (il_S (ix_L X)) /\ h9 q = wz (il_NO (ix_L X) + ir_put r) /\ h10 q = wz (-2) /\ h26 q = x26.
 
-(* [comment removed for export] *)
 Lemma table_loop : forall f X s c r0 r q x26 ms,
   ILOOPh X (mkW s c r) PC_TABLE_L q ms -> TBL X x26 r0 r q ->
   ix_ok X -> REGS c r -> pulled r0 r -> 0 <= ir_have r0 < 2^31 -> 0 <= ir_bits r0 ->
@@ -54,32 +55,27 @@ Proof.
   assert (HAV : ir_have r < 2^31) by lia.
   unfold PC_TABLE_L. ix_open XO.
   zs. br_cases K.
-  - (* [comment removed for export] *)
-    assert (NXT : 0 <= ir_next r < arr_len (ix_input X)) by (rewrite <- Pin; lia).
+  - assert (NXT : 0 <= ir_next r < arr_len (ix_input X)) by (rewrite <- Pin; lia).
     destruct (pull_step c r r HREGS (proj1 RB) (pulled_refl r Rh (conj RB RH)) ltac:(lia) ltac:(lia)) as (HREGS1 & HPL1 & E1 & E2 & E5 & E6 & E3 & E4 & E7 & E8 & E9 & RH1).
     pose proof (pulled_trans r0 r (RefInflateArmLib.pullr c r) HB0 HPL0 HPL1) as HPL01.
     pose proof (u8ro_read usegs _ _ _ (ir_next r) _ (wa (il_NI (ix_L X) + ir_next r)) IN (av8_nth _ _ _ NXT) ltac:(lia) eq_refl) as RD.
     zs. zs. zs. br_cases KG; [| exfalso; lia].
     zs. zs. zs. clear RD. zs. zs. zs. zs. rewrite <- Pin. rewrite !pull_shift by lia. zs. zs. zs. zs. zs. br_cases K3.
-    + (* [comment removed for export] *)
-      rewrite (NB_pull f 14 s c r) by lia.
+    + rewrite (NB_pull f 14 s c r) by lia.
       eapply IH; [ eapply ILOOPh_intro; try reflexivity
                  | unfold TBL; hred; rewrite E1, E2, E5, E6, E3; repeat split; ireg
                  | exact XO | exact HREGS1 | exact HPL01 | exact HAV0 | exact HB0 | exact Pin | exact Pin1 | rewrite E6; lia | rewrite E6; rewrite Nat2Z.inj_succ in Hf; lia ].
       eapply IMEM_regs; [exact HMEM| symmetry; assumption..].
-    + (* [comment removed for export] *)
-      rewrite (NB_pull f 14 s c r) by lia. rewrite (NB_done f 14 s c (RefInflateArmLib.pullr c r)) by (rewrite E6; lia).
+    + rewrite (NB_pull f 14 s c r) by lia. rewrite (NB_done f 14 s c (RefInflateArmLib.pullr c r)) by (rewrite E6; lia).
       zs. apply evt_done. left. eexists (RefInflateArmLib.pullr c r), _. split; [reflexivity|]. split.
       * eapply ILOOPh_intro; try reflexivity. eapply IMEM_regs; [exact HMEM| symmetry; assumption..].
       * unfold TBQ. hred. rewrite E1, E2, E5, E6, E3. repeat split; ireg.
-  - (* [comment removed for export] *)
-    rewrite (NB_dry f 14 s c r) by lia.
+  - rewrite (NB_dry f 14 s c r) by lia.
     do 10 zs. rewrite land_ones32, shl3 by lia.
     apply evt_done. right. exists r. split; [reflexivity|].
     eapply ILEAVE_intro; ired; [ireg .. |]. eapply IMEML_of_IMEM; [exact HMEM| reflexivity..].
 Qed.
 
-(* [comment removed for export] *)
 Lemma table_nb14 : forall X s c r x26 x12 ms,
   ILOOP X (mkW s c r) PC_TABLE x26 x12 ms -> ix_ok X -> REGS c r -> PATG X (mkW s c r) -> ir_bits r < 14 ->
   evt usegs (NBGq X s c (NEEDBITS 14 (mkW s c r)) PC_TABLE_J (TBQ X x26)) ms.
@@ -97,7 +93,6 @@ Proof.
     | exact HREGS | exact (pulled_refl r Rh (conj RB RH)) | lia | lia | exact Pin | exact Pin1 | exact MFB | cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; lia ].
 Qed.
 
-(* [comment removed for export] *)
 Lemma tb_f1 : forall h, Z.land h 31 = h mod 2^5.
 Proof. intros h. change 31 with (Z.ones 5). apply Z.land_ones. lia. Qed.
 Lemma tb_f2 : forall h, 0 <= h < 2^64 -> Z.land (h ≪ 54) 18446744073709551615 ≫ 59 = h mod 2^10 / 2^5.
@@ -122,7 +117,6 @@ Local Ltac close_mem j0 jf FRM STK ZS GA GT Gl Gw Gc Gwin ARRS LAY IN OUT MU WM 
   | constructor; inorm; [unfold isA, isA_cells; inorm; close_cells GA| exact GT| exact Gl| exact Gw| exact Gc| exact Gwin| exact ARRS| exact LAY]
   | exact IN | unfold iout; exact OUT | eassumption | exact MU | exact WM ].
 
-(* [comment removed for export] *)
 Lemma table_fin : forall flush X s c r q x26 ms,
   ix_flush X = flush ->
   ILOOPh X (mkW s c r) PC_TABLE_J q ms -> TBQ X x26 r q ->
@@ -146,15 +140,13 @@ Proof.
   unfold tb_s2, tb_s, tb_r. cbn [is_nlen is_ndist is_ncode iset_ncode iset_ndist iset_nlen iset_have iset_mode].
   set (fa := ir_hold r mod 2^5) in *. set (fb := ir_hold r mod 2^10 / 2^5) in *. set (fc := ir_hold r mod 2^14 / 2^10) in *.
   do 8 zs. zs. br_cases K1.
-  { (* [comment removed for export] *)
-    replace (286 <? fa + 257) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
+  { replace (286 <? fa + 257) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
     do 7 zs. itr_groups MUf WMf.
     apply evt_done. do 2 eexists. eapply ILOOP_intro; ired; [ireg .. |].
     close_mem j0 jf FRM STK ZS GA GT Gl Gw Gc Gwin ARRS LAY IN OUT MU WM. }
   replace (286 <? fa + 257) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
   zs. zs. br_cases K2.
-  { (* [comment removed for export] *)
-    replace (30 <? fb + 1) with true by (symmetry; apply Z.ltb_lt; lia).
+  { replace (30 <? fb + 1) with true by (symmetry; apply Z.ltb_lt; lia).
     do 7 zs. itr_groups MUf WMf.
     apply evt_done. do 2 eexists. eapply ILOOP_intro; ired; [ireg .. |].
     close_mem j0 jf FRM STK ZS GA GT Gl Gw Gc Gwin ARRS LAY IN OUT MU WM. }

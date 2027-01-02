@@ -4,7 +4,7 @@
    (fuzz/fuzz_preset.c LLVMFuzzerTestOneInput :679-707) on the bytes the driver hands it for input inp. Both builds
    share it: the ASan heap ghost H (lib/A/Prog/ALedger.v:28-36, a ledger entry (a, k) is the chunk (a - 16, k + 16))
    and the plain chunks (lib/Prog/Ledger.v:35-44) hold the same requests, because every pj_parse contract states
-   jr_run jr_strtod (zb tb) (lib/A/Prog/pj_parse_c.v:59, lib/Prog/CF/pj_parse_c.v:51). sm is the build's
+   jr_run jr_strtod (zb tb) (lib/A/Prog/pj_parse_c.v:59, lib/Prog/pj_parse_c.v:50). sm is the build's
    jr_strtod (lib/A/Prog/ReaderRes.v:55, lib/Prog/ReaderRes.v:58: the same text).
 
    WHAT A POSITION IS. hrun sm x is the list of the run's allocator calls that change the heap, in order, as heap

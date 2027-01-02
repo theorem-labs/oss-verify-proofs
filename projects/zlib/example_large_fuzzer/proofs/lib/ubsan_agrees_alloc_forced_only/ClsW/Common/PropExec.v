@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Common/PropExec.v,
+   SHA-256 f58852cad9c4f657561ed5f4b323135b658415e71e9ffb7e30d473e1dbd3cbad, with the same code but for load lines. *)
 (** * Common.PropExec — propositional symbolic-execution engine.
 
     Image-INDEPENDENT proof infrastructure: a propositional single-step

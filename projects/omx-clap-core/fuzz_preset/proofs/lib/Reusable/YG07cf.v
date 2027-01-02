@@ -3,6 +3,7 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: WfP_cf_add_sec proves WfP_cf's new field wfc_qsize (the queues do not change). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG07cf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), malloc_cf's law. cgif's YG07.v
    (malloc_gen :292, malloc_ok :470) restated over WfP_cf (YG01cf.v), atok_cf (YGcfTok.v) and malloc_cf
    (YG00cf.v), with the cache path of YG06bcf.v. malloc_gen_cf has NO event premise: cgif's regime_ok /
@@ -18,13 +19,13 @@
    The class-full arm returns PNull WITHOUT a refused request, so cgif's `fst r = PNull -> ns = false`
    (YG0u.v:24) becomes a disjunction with that arm's flag.
    The two event-keyed lemmas of YG07.v are NOT restated, because both are FALSE for this instance:
-   - nrecZ_small (YG07.v:267), `nrecZ s c + 10248 <= 65536`: preset's class 17 carries up to 4.89e6 records
+   - nrecZ_small (YG07.v:247), `nrecZ s c + 10248 <= 65536`: preset's class 17 carries up to 4.89e6 records
      and fuzz_reply's class 1 carries 63,352,651. Its one consumer, malloc_gen's BigP step (YG07.v:304-306,
      :370, :386), has no counterpart: BigP is not an invariant of the cf instance, and the free-array
      CAPACITY it stood for is nrec_bound_cf (YG01cf.v), `4 * records <= kFreeArrayMax`, from class_size c >= 32
      and rg_mapped_user <= kFreeArrayOffset. The populate step itself needs no record bound: one populate
      carves at most 10,240 records (YG06bcf.v, populate_cf_ok).
-   - sec_arr_small (YG07.v:273), `length (st_sec_arr s) < kPtrArrayEntriesPerCommit` from st_nev <= EV_MAX.
+   - sec_arr_small (YG07.v:253), `length (st_sec_arr s) < kPtrArrayEntriesPerCommit` from st_nev <= EV_MAX.
      Its consumers use the field wfc_sec_live (sec_live_bound_cf, YG01cf.v), `<= cf_sec_live_max`, with
      CfParams' cf_sec_live_commit (cf_sec_live_max < kPtrArrayEntriesPerCommit) for the single commit.
    The state-only lemmas of YG07.v (depot_put_ok, nth_error_app_l, nth_error_lt, blocks_bytes_set,

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_session_submit_seg_kit: the image-free pieces of the walk of diginet_session_submit on
    fuzz_transport.asan (lib/A/Prog/diginet_session_submit_cg.v states the contract at 0x89ef0).
 
@@ -23,7 +26,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 
 (* ------------------------------------------------------------------ *)
 (* The model                                                           *)

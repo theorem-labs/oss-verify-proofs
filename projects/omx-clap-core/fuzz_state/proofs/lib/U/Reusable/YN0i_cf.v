@@ -3,27 +3,30 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0i.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the revision's mmap; grant_ok's Linux placement test; the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the vDSO pair and its reserved region; the page-rounded brk); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/U/Reusable/YN0i_cf.v). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.PlaceGap and 28 other modules in place of removed files with the same code; Reusable.YK02 and 26 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: a member of a short list is found by steps along the list, not by intuition or
+   tauto. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02 YP0n YM06 YK1j YM00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g_cf YP01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH03 YH02 YN3b YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO10 YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf
-YN2j_cf YN2h YN2n YN2i YN2k YN2m_cf YN2l_cf
-YN0j_cf YN0h_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO10
+  YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf YN2b YN2e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN2j_cf YN2h YN2n YN2i YN2k YN2m_cf YN2l_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN0j_cf YN0h_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import PlaceGap.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import PlaceGap.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -532,7 +535,8 @@ destruct Hr as [->|[->|[->|[->|[->|Hr]]]]]; [right; exists 2%nat | right; exists
 try (split; [cbn; tauto | reflexivity]).
 right. exists (Z.to_nat r). split; [|lia].
 assert (H : (18 <= Z.to_nat r <= 27)%nat) by lia. revert H. generalize (Z.to_nat r) as m. intros m H.
-do 18 (destruct m as [|m]; [lia|]). do 10 (destruct m as [|m]; [cbn; tauto|]). lia. }
+do 18 (destruct m as [|m]; [lia|]). do 10 (destruct m as [|m]; [cbn; repeat (first [left; reflexivity | right])|]). lia.
+}
 destruct CASE as [-> | (k & Hk & ->)].
 - replace (Z_to_bv 5 4) with (4%bv : bv 5) by (apply bv_eq; reflexivity). rewrite H4. cbn [sv_denot]. symmetry. exact P6.
 - specialize (Hc k Hk). apply sv_eqb_eq in Hc. rewrite Hc. cbn [sv_denot]. rewrite Z.add_0_r, Z_to_bv_bv_unsigned.
@@ -2122,8 +2126,14 @@ destruct (old_ptrs L eq_refl ltac:(intros; reflexivity)) as (O36 & O40 & O41).
 destruct (post_fail0 B X R U L A mem md HI XC AMA BND MID src0_ENC src0_ENS src0_ERRIMG src0_SNC Xs
 ER EAr EMt EB CR Esh Eama sp (ms_mem ms4) md) as (MID' & AMA' & BND');
 [rewrite AMS_eq; unfold AMS; lia | exact F4 | | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity |].
-+ eapply (ctx11_intro E2 ss_vF1E ms4 Xs L 4 5 6); [exact HS7 | (eapply sv_sec; [eassumption | lia]) | exact Ein | exact MA | reflexivity | cbn; tauto | cbn; tauto | exact MB | reflexivity
-| cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | exact MC | reflexivity | cbn; tauto |].
++ eapply (ctx11_intro E2 ss_vF1E ms4 Xs L 4 5 6); [exact HS7 | (eapply sv_sec; [eassumption | lia]) | exact Ein | exact
+MA | reflexivity | cbn; repeat (first [left; reflexivity | right]) | cbn; repeat (first [left; reflexivity | right]) |
+exact MB | reflexivity
+| cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | exact MC | reflexivity |
+cbn; repeat (first [left; reflexivity | right]) |].
 * rewrite Efh'. exact (sv_cx E2 33 HA02 ltac:(lia)).
 * unfold amv. rewrite EAr, Eam. exact (sv_cx E2 36 HA02 ltac:(lia)).
 * rewrite Eamc'. exact (sv_cx E2 37 HA02 ltac:(lia)).
@@ -2231,8 +2241,14 @@ destruct (old_ptrs L' eq_refl L'reg) as (O36 & O40 & O41).
 destruct (post_resv_fail B X R U L A mem md HI XC AMA BND MID src0_ENC src0_ENS src0_ERRIMG src0_SNC Xs a md1 LXs PL
 (conj eq_refl (conj Mh1 (conj Mlz1 (conj Mmat1 eq_refl)))) sp (ms_mem ms7)) as (MID' & AMA' & BND' & LE' & NM);
 [rewrite AMS_eq; unfold AMS; lia | intros x Hx Hn; apply (F7 x Hx); intros [[Hw|Hw]|Hw]; apply Hn; [left; exact Hw | right; left; exact Hw | right; right; exact Hw] | |].
-* fold L'. eapply (ctx11_intro E3 ss_vF2E ms7 (resv_st Xs) L' 4 5 6); [exact HS11 | (eapply sv_sec; [eassumption | lia]) | exact Ein | exact MA | reflexivity | cbn; tauto | cbn; tauto | exact MB | reflexivity
-| cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | cbn; tauto | | exact MC | reflexivity | cbn; tauto |].
+* fold L'. eapply (ctx11_intro E3 ss_vF2E ms7 (resv_st Xs) L' 4 5 6);
+[exact HS11 | (eapply sv_sec; [eassumption | lia]) | exact Ein | exact MA | reflexivity | cbn; repeat
+(first [left; reflexivity | right]) | cbn; repeat (first [left; reflexivity | right]) | exact MB | reflexivity
+| cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | cbn; repeat
+(first [left; reflexivity | right]) | | cbn; repeat (first [left; reflexivity | right]) | | exact MC | reflexivity |
+cbn; repeat (first [left; reflexivity | right]) |].
 -- change (st_free_meta_head (resv_st Xs)) with (st_free_meta_head Xs). rewrite Efh', Efh. rewrite (sv_cx E3 33 HA03 ltac:(lia)). cbn [cx]. rewrite Efh. reflexivity.
 -- unfold amv. change (st_areas (resv_st Xs)) with (st_areas Xs). change (st_avail_meta (resv_st Xs)) with (st_avail_meta Xs). rewrite EAr, Eam.
 change (match st_areas A with [] => VZ 0 | _ :: _ => VP (st_avail_meta A) end) with (amv A). rewrite O36. exact (sv_cx E3 36 HA03 ltac:(lia)).

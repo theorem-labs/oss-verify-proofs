@@ -15,6 +15,18 @@ import unittest
 from oft import binary_code, facts, keys, layout
 from oft.tests.helpers import tree
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = ("fixtures/tree",)
+TEST_NAMED = ("/tools/oft/binary_code.py",)
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(binary_code.__file__)))
 SHA = "5bfde43310ed9ace655eed147acc43fc7553d2ed0e0058ccb7f569cc98f2dfb9"
 SOURCE = "source/checksum_fuzzer.c"

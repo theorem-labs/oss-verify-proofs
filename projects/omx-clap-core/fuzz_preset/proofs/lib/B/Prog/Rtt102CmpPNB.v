@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 949 of its 1032 lines of code are new or changed and 695 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Rtt102CmpPNA.v; 42 of its 1033 lines of code are new or changed and 41 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* B' TWIN (asan-ubsan d663f82d7f488d30, unstripped twin c90d4fa54d43160b) of lib/A/Prog/Rtt102CmpPNA.v, by a name map:
    round_trip_text's body on image B is image A's instruction sequence with only pc-relative immediates changed
    (capstone over both twins' symtab bodies; every call site at the same offset), so the twin is the A' file with
@@ -61,11 +63,11 @@
    PresetFreeFo.pj_frees_wdoc_t (under pj_wf jr_strtod t, rtt_pre's) gives fo t, cmp_out's DOC_D conjunct. The Some
    arm's K0-CAP pj_ncapR is cmp_out's last conjunct.
    THE TWO PRE-CUT PREMISES ARE GONE (cmp_pn takes none):
-   - K0-SRC-CEIL: the cut's src_rd (PRH_Base.v:1660) asks `p + Z.of_nat (length l) <= YM05.alloc_ceiling`, no `+ 8`.
+   - K0-SRC-CEIL: the cut's src_rd (PRH_Base.v:1921) asks `p + Z.of_nat (length l) <= YM05.alloc_ceiling`, no `+ 8`.
      At text = q it is the named assert HSRC_CEIL: the text block (q - cf_head, capw + cf_head) is live (prh_ledger's
-     harness block), so AR_laws_x's alx_blocks (YCbqG.v:114-117, ARx_blocks_law: p + req_size n <= alloc_ceiling)
+     harness block), so AR_laws_x's alx_blocks (YCbqG.v:116-119, ARx_blocks_law: p + req_size n <= alloc_ceiling)
      gives q - cf_head + req_size (capw + cf_head) <= alloc_ceiling, req_size n >= n, and len < capw (rtt_at_cmp,
-     Rtt102Cut.v:575).
+     Rtt102Cut.v:690).
    - K0-UNIV-END: the cut's tparse_noting_specX (PRH_FnCheck.v:596-730) takes no membership of the cursor end
      (PRH_FnCheck.v:615-616: prh_univ_closure's clause 4b holds the cursor traces at every word).
    THE WILD BUDGET: the text's entry room `wild_room (as_universe B) [] (prh_wk F_parse_noting) (st_depot S)` (= 2) is
@@ -907,8 +909,8 @@ destruct (alx_blocks SEGS B ARx LAWS ly S Hp W mem md (q - cf_head) (capw + cf_h
   as (_ & Hq4096 & Hqceil & _).
 assert (Hrqw : capw + cf_head <= req_size (capw + cf_head))
   by (pose proof (req_size_pos (capw + cf_head)) as Hr; clear - Hr Hcw0 Hch; lia).
-(* K0-SRC-CEIL RETIRED: the cut's src_rd (PRH_Base.v:1660) bounds the text's own bytes by the ceiling, and the text
-   block is live: alx_blocks (YCbqG.v:114-117) ends it at or below the ceiling, and len < capw (rtt_at_cmp) *)
+(* K0-SRC-CEIL RETIRED: the cut's src_rd (PRH_Base.v:1921) bounds the text's own bytes by the ceiling, and the text
+   block is live: alx_blocks (YCbqG.v:116-119) ends it at or below the ceiling, and len < capw (rtt_at_cmp) *)
 assert (HSRC_CEIL : q + LEN D <= YM05.alloc_ceiling) by (clear - Hqceil Hrqw HLENW; lia).
 (* parse_noting's WILD ROOM (its 2 = prh_wk F_parse_noting): the text's entry room less the rendering's RTT_WK_T,
    Rtt102Cut.rtt_wild_room at rtt_at_cmp's last conjunct *)

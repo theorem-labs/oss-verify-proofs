@@ -1,22 +1,51 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/U7AdlerB.v, SHA-256
+   d5a2f8a0b2a608d121024f315bdf384e4087d2d18fd885e799e9ea0ec35a0476; stated over the image's own segments in place of
+   one run's; names of files that are joined now; one lemma stands in another file, stated for every list of registers.
+   *)
+(* Modified by Theorem Labs, 2026-12: one short name that nothing uses left out; loads and names of other files brought
+   up to date. *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
+
 From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import AgentLib.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SumWalkTac.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import FuzzLib FuzzZ FuzzCk FuzzMem U7AdlerBase U7Adler_code FuzzAdlerLib U7AdlerA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables CkModel CkMathCrc CkMathAdler CkWalk.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_StepTac. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_StepTac.StepTac.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOkAnd2More.
+Import StoreOkAnd2More.Hoare.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndChecksumLemmas. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndChecksumLemmas.WalkTac.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasics. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasics.Frame.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasics. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasics.RefMemcpyLib.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.AgentLib.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndChecksumLemmas. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndChecksumLemmas.SumWalkTac.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FuzzZAnd2More.
+Import FuzzZAnd2More.FuzzLib.
+Import FuzzZAnd2More.FuzzZ.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FuzzMem.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.U7AdlerBase.
+Require
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.U7Adler_codeAndU7_code_21000_21d00.
+Import U7Adler_codeAndU7_code_21000_21d00.U7Adler_code.
+Import FuzzZAnd2More.FuzzAdlerLib.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.U7AdlerA.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LiaFast.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks.CkTables.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks.CkModel.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks.CkMathCrc.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks.CkMathAdler.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks.CkWalk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require U7Adler_general.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -45,18 +74,18 @@ Qed.
 Lemma CKR_ULE : incl CKR ULE. Proof. incl_dec. Qed.
 Lemma CKR_ULB' : incl CKR ULB. Proof. incl_dec. Qed.
 
+Import U7Adler_general.U7AdlerB.
 Section UADLB.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
   Variables (m rom : word -> option byte) (adr0 len0 : Z).
   Hypothesis Himg : img_ok m.
-  Hypothesis Hrd : forall i, 0 <= i < len0 -> exists b : byte, rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (adr0 + i)) 1 = Some [b].
+  Hypothesis Hrd : forall i, 0 <= i < len0 -> exists b : byte, rdn USEGS m (Z_to_bv 64 (adr0 + i)) 1 = Some [b].
   Hypothesis Hnw : adr0 + len0 < two64.
   Hypothesis Ha0 : 0 <= adr0.
   Hypothesis Hl0 : 0 <= len0.
 
-  #[local] Abbreviation BA := (byte_at (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m).
-  #[local] Abbreviation BS := (bytes_at (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m).
-  #[local] Abbreviation PL := (bytes_at (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m adr0 (Z.to_nat len0)).
+  #[local] Abbreviation BS := (bytes_at USEGS m).
+  #[local] Abbreviation PL := (bytes_at USEGS m adr0 (Z.to_nat len0)).
 
   Ltac solve_ka := first [ assumption | apply lkeeps_refl | solve_lkeeps
                          | eapply lkeeps_trans; [eassumption|]; first [assumption | solve_lkeeps | eapply lkeeps_trans; eassumption] ].
@@ -78,25 +107,12 @@ Context {RCa1 : RunCtx}.
         apply rd_amag; exact Himg
       | exact amag_bs_v ]
     | step_simpl; gres ].
-  Ltac ld_slot F D vv E :=
-    chain_step;
-    [ reflexivity
-    | eapply step_ld with (v := vv);
-      [ exact F | reflexivity | exact D
-      | gres; imm_norm; rwR; rewrite ?zv_addi;
-        match goal with |- rdn _ _ (Z_to_bv 64 ?x) _ = _ =>
-          match type of E with rdn _ _ (Z_to_bv 64 ?y) _ = _ => replace x with y by lia end end;
-        exact E
-      | apply bytes_le_to_Z_8 ]
-    | step_simpl; gres ].
 
   Ltac kept K H r := rewrite (K r) by (cbv; (first [solve [liafast_keep_section; tauto] | tauto])); exact H.
   Ltac ck16 H := pose proof H as CK; unfold CK16, NEG in CK;
     destruct CK as (C10 & C15 & C16 & C17 & C5 & C6 & C7 & C28 & C29 & C30 & C31 & C8 & C9 & C18 & C19 & C20).
 
-  Lemma lkeeps_UKP : forall l r1 r2, lkeeps l r1 r2 -> incl UKP l -> lkeeps UKP r1 r2.
-  Proof. intros l r1 r2 H Hi x Hx. apply H, Hi, Hx. Qed.
-  Ltac toKP H := apply (lkeeps_UKP _ _ _ H); incl_dec.
+  Ltac toKP H := apply (lkeeps_incl UKP _ _ _ H); incl_dec.
   Ltac kp_chain := repeat match goal with
     | |- lkeeps UKP ?a ?a => apply lkeeps_refl
     | |- lkeeps UKP _ (regupd _ _ _) => solve_lkeeps
@@ -109,7 +125,7 @@ Context {RCa1 : RunCtx}.
   Lemma uck_run : forall regs (p c A B : Z),
     getr regs 11 = Z_to_bv 64 p -> getr regs 12 = Z_to_bv 64 c ->
     getr regs 14 = Z_to_bv 64 A -> getr regs 13 = Z_to_bv 64 B ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x180c4 : word) m rom) (mkst r (0x18108 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x180c4 : word) m rom) (mkst r (0x18108 : word) m rom)
       /\ CK16 r /\ getr r 21 = Z_to_bv 64 15
       /\ getr r 11 = Z_to_bv 64 p /\ getr r 12 = Z_to_bv 64 c
       /\ getr r 14 = Z_to_bv 64 A /\ getr r 13 = Z_to_bv 64 B
@@ -142,8 +158,8 @@ Context {RCa1 : RunCtx}.
   Section BLK.
     Variable spv : Z.
     Hypothesis Hspv : 0 <= spv /\ spv + 24 <= two64.
-    Hypothesis Hs16 : rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (spv + 16)) 8 = Some (W8 (Z_to_bv 64 NEG5552)).
-    Hypothesis Hs8 : rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (spv + 8)) 8 = Some (W8 (Z_to_bv 64 5552)).
+    Hypothesis Hs16 : rdn USEGS m (Z_to_bv 64 (spv + 16)) 8 = Some (W8 (Z_to_bv 64 NEG5552)).
+    Hypothesis Hs8 : rdn USEGS m (Z_to_bv 64 (spv + 8)) 8 = Some (W8 (Z_to_bv 64 5552)).
 
     Lemma ublk_loop : forall (c : nat) regs (i : nat) (ab : Z * Z) (rem : Z),
       CK16 regs -> getr regs 2 = Z_to_bv 64 spv ->
@@ -153,7 +169,7 @@ Context {RCa1 : RunCtx}.
       getr regs 13 = Z_to_bv 64 (snd (adler_blocks i ab PL)) ->
       0 <= fst ab <= 65535 -> 0 <= snd ab <= 65535 ->
       rem = len0 - 5552 * Z.of_nat i -> 5552 * Z.of_nat (S c) <= rem < 5552 * Z.of_nat (S c) + 5552 ->
-      exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17f50 : word) m rom) (mkst r (0x180b8 : word) m rom)
+      exists r, msteps USEGS (mkst regs (0x17f50 : word) m rom) (mkst r (0x180b8 : word) m rom)
         /\ getr r 14 = Z_to_bv 64 (fst (adler_blocks (i + S c) ab PL))
         /\ getr r 13 = Z_to_bv 64 (snd (adler_blocks (i + S c) ab PL))
         /\ getr r 11 = Z_to_bv 64 (adr0 + 5552 * Z.of_nat (i + S c))
@@ -166,7 +182,7 @@ Context {RCa1 : RunCtx}.
         set (ab1 := adler_blocks i ab PL) in *.
         pose proof (adler_blocks_bound16 i (fst ab) (snd ab) PL Hab1 Hab2) as Hb16.
         rewrite <- surjective_pairing in Hb16. fold ab1 in Hb16. destruct Hb16 as [HbA HbB].
-        eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x17f68 : word) m rom)
+        eapply (runs_trans USEGS _ (fun r => mkst r (0x17f68 : word) m rom)
                  (fun r => getr r 26 = Z_to_bv 64 (q + Z.of_nat 0)
                            /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab1 (BS q 0)))
                            /\ getr r 13 = Z_to_bv 64 (snd (adler_fold ab1 (BS q 0)))
@@ -208,9 +224,9 @@ Context {RCa1 : RunCtx}.
           stepb_ft F_17f9c D_17f9c ltac:(condZ).
           apply mst_refl.
         + gres. rewrite A3. replace (i + 1)%nat with (S i) by lia.
-          rewrite (adler_blocks_bytes_S (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m i ab adr0 (Z.to_nat len0)) by lia. reflexivity.
+          rewrite (adler_blocks_bytes_S USEGS m i ab adr0 (Z.to_nat len0)) by lia. reflexivity.
         + gres. rewrite B3. replace (i + 1)%nat with (S i) by lia.
-          rewrite (adler_blocks_bytes_S (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m i ab adr0 (Z.to_nat len0)) by lia. reflexivity.
+          rewrite (adler_blocks_bytes_S USEGS m i ab adr0 (Z.to_nat len0)) by lia. reflexivity.
         + gres. rewrite E11. zbv.
         + gres. rewrite E12. zbv.
         + eapply lkeeps_trans; [exact K1|].
@@ -220,7 +236,7 @@ Context {RCa1 : RunCtx}.
         set (ab1 := adler_blocks i ab PL) in *.
         pose proof (adler_blocks_bound16 i (fst ab) (snd ab) PL Hab1 Hab2) as Hb16.
         rewrite <- surjective_pairing in Hb16. fold ab1 in Hb16. destruct Hb16 as [HbA HbB].
-        eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x17f68 : word) m rom)
+        eapply (runs_trans USEGS _ (fun r => mkst r (0x17f68 : word) m rom)
                  (fun r => getr r 26 = Z_to_bv 64 (q + Z.of_nat 0)
                            /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab1 (BS q 0)))
                            /\ getr r 13 = Z_to_bv 64 (snd (adler_fold ab1 (BS q 0)))
@@ -266,9 +282,9 @@ Context {RCa1 : RunCtx}.
         assert (Hsh2 : Z.shiftr (rem - 5552) 4 < two64).
         { rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 4) with 16. apply Z.div_lt_upper_bound; lia. }
         assert (A3' : getr r3 14 = Z_to_bv 64 (fst (adler_blocks (S i) ab PL))).
-        { rewrite A3, (adler_blocks_bytes_S (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m i ab adr0 (Z.to_nat len0)) by lia. reflexivity. }
+        { rewrite A3, (adler_blocks_bytes_S USEGS m i ab adr0 (Z.to_nat len0)) by lia. reflexivity. }
         assert (B3' : getr r3 13 = Z_to_bv 64 (snd (adler_blocks (S i) ab PL))).
-        { rewrite B3, (adler_blocks_bytes_S (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m i ab adr0 (Z.to_nat len0)) by lia. reflexivity. }
+        { rewrite B3, (adler_blocks_bytes_S USEGS m i ab adr0 (Z.to_nat len0)) by lia. reflexivity. }
         destruct (IH r3 (S i) ab (rem - 5552) HCK3
                     ltac:(kept K13 R2 (2%bv : reg)) ltac:(kept K13 R23 (23%bv : reg)) ltac:(kept K13 R24 (24%bv : reg))
                     E11 E12 A3' B3' Hab1 Hab2 ltac:(lia) ltac:(lia))
@@ -292,13 +308,13 @@ Context {RCa1 : RunCtx}.
     getr regs 13 = Z_to_bv 64 (snd (adler_fold ab (BS q n))) ->
     0 < rest < 16 -> adr0 <= q -> q + Z.of_nat n + rest <= adr0 + len0 ->
     0 <= fst ab <= 65535 -> 0 <= snd ab <= 65535 -> Z.of_nat n + rest <= NMAX ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x18220 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x18220 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (Z.lor ((snd (adler_fold ab (BS q (n + Z.to_nat rest))) mod BASE) * 2 ^ 16)
                                       (fst (adler_fold ab (BS q (n + Z.to_nat rest))) mod BASE))
       /\ lkeeps UKP regs r.
   Proof.
     intros regs ab q n rest R11 R12 R14 R13 Hrest Hq Hfit Hab1 Hab2 Hn.
-    eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x18224 : word) m rom)
+    eapply (runs_trans USEGS _ (fun r => mkst r (0x18224 : word) m rom)
              (fun r => getr r 10 = Z_to_bv 64 (NEG 1)
                        /\ getr r 11 = Z_to_bv 64 (q + Z.of_nat n)
                        /\ getr r 12 = Z_to_bv 64 (Z.of_nat (S (Z.to_nat (rest - 1))))
@@ -327,7 +343,7 @@ Context {RCa1 : RunCtx}.
     getr regs 13 = Z_to_bv 64 (snd (adler_fold ab (BS q n))) ->
     0 <= rest < 16 -> adr0 <= q -> q + Z.of_nat n + rest <= adr0 + len0 ->
     0 <= fst ab <= 65535 -> 0 <= snd ab <= 65535 -> Z.of_nat n + rest <= NMAX ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x18218 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x18218 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (Z.lor ((snd (adler_fold ab (BS q (n + Z.to_nat rest))) mod BASE) * 2 ^ 16)
                                       (fst (adler_fold ab (BS q (n + Z.to_nat rest))) mod BASE))
       /\ lkeeps UKP regs r.
@@ -336,7 +352,7 @@ Context {RCa1 : RunCtx}.
     destruct (Z.eq_dec rest 0) as [-> | Hne].
     - pose proof (sums_range64' ab (BS q n) Hab1 Hab2 (bytes_at_bytes _ _ _ _)
                     ltac:(rewrite Zlen_bytes_at; lia)) as [HA HB].
-      eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x18240 : word) m rom)
+      eapply (runs_trans USEGS _ (fun r => mkst r (0x18240 : word) m rom)
                (fun r => getr r 14 = Z_to_bv 64 (fst (adler_fold ab (BS q n)))
                          /\ getr r 13 = Z_to_bv 64 (snd (adler_fold ab (BS q n))) /\ lkeeps UKP regs r)).
       { eexists. split.
@@ -350,7 +366,7 @@ Context {RCa1 : RunCtx}.
       + eapply msteps_trans; [exact M3 | exact M4].
       + rewrite V4. replace (n + Z.to_nat 0)%nat with n by lia. reflexivity.
       + kp_chain.
-    - eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x18220 : word) m rom)
+    - eapply (runs_trans USEGS _ (fun r => mkst r (0x18220 : word) m rom)
                (fun r => getr r 11 = Z_to_bv 64 (q + Z.of_nat n)
                          /\ getr r 12 = Z_to_bv 64 rest
                          /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab (BS q n)))
@@ -369,7 +385,7 @@ Context {RCa1 : RunCtx}.
     getr regs 11 = Z_to_bv 64 adr0 -> getr regs 12 = Z_to_bv 64 len0 ->
     getr regs 14 = Z_to_bv 64 (lo16 a) -> getr regs 13 = Z_to_bv 64 (hi16 a) ->
     len0 < 16 -> len0 <> 1 ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (adler32_z_model a PL)
       /\ lkeeps UKP regs r.
   Proof.
@@ -382,7 +398,7 @@ Context {RCa1 : RunCtx}.
     set (ab := (lo16 a, hi16 a)) in *.
     destruct (Z.eq_dec len0 0) as [Hz | Hnz].
     -
-      eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x17e88 : word) m rom)
+      eapply (runs_trans USEGS _ (fun r => mkst r (0x17e88 : word) m rom)
                (fun r => getr r 14 = Z_to_bv 64 (fst (adler_fold ab PL))
                          /\ getr r 13 = Z_to_bv 64 (snd (adler_fold ab PL)) /\ lkeeps UKP regs r)).
       { eexists. split.
@@ -394,7 +410,7 @@ Context {RCa1 : RunCtx}.
       cbv beta. intros r1 (S14 & S13 & K1).
       destruct (usmod_run m rom Himg r1 _ _ S14 S13 ltac:(lia) HB) as (r2 & M2 & V2 & K2).
       exists r2. split; [exact M2 | split; [exact V2 | kp_chain]].
-    - eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x17e6c : word) m rom)
+    - eapply (runs_trans USEGS _ (fun r => mkst r (0x17e6c : word) m rom)
                (fun r => getr r 12 = Z_to_bv 64 (NEG 1)
                          /\ getr r 11 = Z_to_bv 64 (adr0 + Z.of_nat 0)
                          /\ getr r 10 = Z_to_bv 64 (adr0 + Z.of_nat 0 + Z.of_nat (S (Z.to_nat (len0 - 1))))
@@ -428,7 +444,7 @@ Context {RCa1 : RunCtx}.
     getr regs 11 = Z_to_bv 64 adr0 -> getr regs 12 = Z_to_bv 64 len0 ->
     getr regs 14 = Z_to_bv 64 (lo16 a) -> getr regs 13 = Z_to_bv 64 (hi16 a) ->
     16 <= len0 < NMAX ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (adler32_z_model a PL)
       /\ lkeeps UKP regs r.
   Proof.
@@ -452,7 +468,7 @@ Context {RCa1 : RunCtx}.
     assert (Hsh : Z.shiftr len0 4 < 347).
     { rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 4) with 16. apply Z.div_lt_upper_bound; lia. }
     assert (Hsh0 : 0 <= Z.shiftr len0 4) by (apply Z.shiftr_nonneg; lia).
-    eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x180c4 : word) m rom)
+    eapply (runs_trans USEGS _ (fun r => mkst r (0x180c4 : word) m rom)
              (fun r => getr r 11 = Z_to_bv 64 (adr0 + Z.of_nat 0)
                        /\ getr r 12 = Z_to_bv 64 (16 * Z.of_nat (S k) + len0 mod 16)
                        /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab (BS adr0 0)))
@@ -484,7 +500,7 @@ Context {RCa1 : RunCtx}.
     getr regs 11 = Z_to_bv 64 adr0 -> getr regs 12 = Z_to_bv 64 len0 ->
     getr regs 14 = Z_to_bv 64 (lo16 a) -> getr regs 13 = Z_to_bv 64 (hi16 a) ->
     len0 <> 1 -> len0 < NMAX ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x17e44 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (adler32_z_model a PL)
       /\ lkeeps UKP regs r.
   Proof.
@@ -497,7 +513,7 @@ Context {RCa1 : RunCtx}.
 
   Lemma ulong_head : forall regs,
     getr regs 12 = Z_to_bv 64 len0 -> NMAX <= len0 ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17e44 : word) m rom) (mkst r (0x17f38 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x17e44 : word) m rom) (mkst r (0x17f38 : word) m rom)
       /\ CK16 r /\ getr r 21 = Z_to_bv 64 NEG5552 /\ getr r 22 = Z_to_bv 64 4096 /\ getr r 23 = Z_to_bv 64 65328
       /\ lkeeps ULH1 regs r.
   Proof.
@@ -539,13 +555,13 @@ Context {RCa1 : RunCtx}.
   Lemma ulong_body : forall regs (a spv : Z),
     CK16 regs -> getr regs 2 = Z_to_bv 64 spv ->
     0 <= spv /\ spv + 24 <= two64 ->
-    rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (spv + 16)) 8 = Some (W8 (Z_to_bv 64 NEG5552)) ->
-    rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (spv + 8)) 8 = Some (W8 (Z_to_bv 64 5552)) ->
+    rdn USEGS m (Z_to_bv 64 (spv + 16)) 8 = Some (W8 (Z_to_bv 64 NEG5552)) ->
+    rdn USEGS m (Z_to_bv 64 (spv + 8)) 8 = Some (W8 (Z_to_bv 64 5552)) ->
     getr regs 23 = Z_to_bv 64 65328 ->
     getr regs 11 = Z_to_bv 64 adr0 -> getr regs 12 = Z_to_bv 64 len0 ->
     getr regs 14 = Z_to_bv 64 (lo16 a) -> getr regs 13 = Z_to_bv 64 (hi16 a) ->
     NMAX <= len0 ->
-    exists r, msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) (mkst regs (0x17f44 : word) m rom) (mkst r (0x18290 : word) m rom)
+    exists r, msteps USEGS (mkst regs (0x17f44 : word) m rom) (mkst r (0x18290 : word) m rom)
       /\ getr r 10 = Z_to_bv 64 (adler32_z_model a PL)
       /\ lkeeps UKP regs r.
   Proof.
@@ -559,7 +575,7 @@ Context {RCa1 : RunCtx}.
     set (c := Z.to_nat (nb - 1)).
     assert (Hc : Z.of_nat (S c) = nb) by (subst c; lia).
     assert (Hnbl : Zlen PL / NMAX = nb) by (rewrite Zlen_bytes_at; unfold NMAX; subst nb; f_equal; lia).
-    eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x17f50 : word) m rom)
+    eapply (runs_trans USEGS _ (fun r => mkst r (0x17f50 : word) m rom)
              (fun r => CK16 r /\ getr r 2 = Z_to_bv 64 spv
                        /\ getr r 23 = Z_to_bv 64 AMAGICv /\ getr r 24 = Z_to_bv 64 65521
                        /\ getr r 11 = Z_to_bv 64 (adr0 + 5552 * Z.of_nat 0) /\ getr r 12 = Z_to_bv 64 len0
@@ -584,7 +600,7 @@ Context {RCa1 : RunCtx}.
     assert (Hrem : 0 <= rem < 5552) by (subst rem; lia).
     replace (len0 - 5552 * Z.of_nat (S c)) with rem in N2 by reflexivity.
     assert (Hrest : skipn (Z.to_nat (NMAX * nb)) PL = BS p (Z.to_nat rem)).
-    { rewrite <- Hc. rewrite (adler_rest_bytes (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m adr0 (Z.to_nat len0) (S c)) by lia.
+    { rewrite <- Hc. rewrite (adler_rest_bytes USEGS m adr0 (Z.to_nat len0) (S c)) by lia.
       subst p rem. f_equal. unfold NMAX. lia. }
     destruct (Z.eq_dec rem 0) as [Hz | Hnz].
     -
@@ -592,7 +608,7 @@ Context {RCa1 : RunCtx}.
       { rewrite Zlen_bytes_at. lia. }
       { rewrite Hnbl, Hrest, Hz. reflexivity. }
       cbv zeta. rewrite Hnbl, <- Hc, Nat2Z.id. fold ab. fold ab1.
-      eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x18288 : word) m rom)
+      eapply (runs_trans USEGS _ (fun r => mkst r (0x18288 : word) m rom)
                (fun r => getr r 14 = Z_to_bv 64 (fst ab1) /\ getr r 13 = Z_to_bv 64 (snd ab1) /\ lkeeps UKP r1 r)).
       { eexists. split.
         - eapply msteps_trans; [exact M2|].
@@ -608,7 +624,7 @@ Context {RCa1 : RunCtx}.
       cbv zeta. rewrite Hnbl, <- Hc, Nat2Z.id. fold ab. fold ab1.
       destruct (Z.lt_ge_cases rem 16) as [Hsmall | Hbig].
       +
-        eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x18220 : word) m rom)
+        eapply (runs_trans USEGS _ (fun r => mkst r (0x18220 : word) m rom)
                  (fun r => getr r 11 = Z_to_bv 64 (p + Z.of_nat 0)
                            /\ getr r 12 = Z_to_bv 64 rem
                            /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab1 (BS p 0)))
@@ -629,7 +645,7 @@ Context {RCa1 : RunCtx}.
         assert (Hq2 : 1 <= rem / 16) by (apply Z.div_le_lower_bound; lia).
         set (k := Z.to_nat (rem / 16 - 1)).
         assert (Hk : Z.of_nat (S k) = rem / 16) by (subst k; lia).
-        eapply (runs_trans (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) _ (fun r => mkst r (0x180c4 : word) m rom)
+        eapply (runs_trans USEGS _ (fun r => mkst r (0x180c4 : word) m rom)
                  (fun r => getr r 11 = Z_to_bv 64 (p + Z.of_nat 0)
                            /\ getr r 12 = Z_to_bv 64 (16 * Z.of_nat (S k) + rem mod 16)
                            /\ getr r 14 = Z_to_bv 64 (fst (adler_fold ab1 (BS p 0)))

@@ -20,11 +20,11 @@
    FOOTPRINT: split_W below is the plain write list (:106-109) without its first two ranges. The first,
    [sp - SPLIT_STACK, sp), is the stack window, which apost_base keeps by STK_reac_declared_vlan_split. The second,
    the errno cell [tp - 164, tp - 160), is as_errno B here, which the kit treats as runtime scratch (ascratch,
-   lib/Reusable/YG0d.v:216-217): the journal exempts it and does not keep it (lib/Reusable/YCbq.v:489, :497), and a
+   lib/Reusable/YG0d.v:216-217): the journal exempts it and does not keep it (lib/Reusable/YCbq.v:491, :499), and a
    range of it in the footprint would break every caller's composition, because awr_byte admits a callee's
-   footprint byte only in a block, a frame, the caller's real stack or a program static (YCbq.v:604-613, :972).
+   footprint byte only in a block, a frame, the caller's real stack or a program static (YCbq.v:606-615, :976).
    ERRNO: the plain post keeps the errno cell at ev (:122). The A post has no errno conjunct of its own: its sa_kept
-   gives it, because the errno cell is an image byte (api_env, YCbq.v:1110-1111), outside the stack window and off
+   gives it, because the errno cell is an image byte (api_env, YCbq.v:1114-1115), outside the stack window and off
    both footprint ranges (parent and vid lie in a side-stack frame, a heap block or the real stack above sp, and no
    image byte is any of these). The walk proves it kept: strtol runs only on a tail of 1 to 13 digits (dot[1] is a
    digit, every tail byte is a digit, length s < 16 and di >= 1), so __intscan sets neither EINVAL nor ERANGE, and
@@ -32,8 +32,8 @@
    build's argument, CMD's __intscan_c.v: s10_errno str ev = ev when s10_nd str <> 0 and s10_inrange str); strrchr,
    strlen and the checked memcpy keep every byte outside their windows and destinations, name_ok by its own
    sa_kept. The plain errno_ok premise (:85-87) goes: row 3's template asks rd32 of the errno cell at the call,
-   which the walk gets from the kit's AR_errno_present (YCbq.v:1136) under errno_rom segs B (YCbq.v:1113-1114), an
-   image fact the walk takes as a Section hypothesis, as the kit's own Section d0 takes api_env (YCbq.v:1162).
+   which the walk gets from the kit's AR_errno_present (YCbq.v:1140) under errno_rom segs B (YCbq.v:1117-1118), an
+   image fact the walk takes as a Section hypothesis, as the kit's own Section d0 takes api_env (YCbq.v:1166).
    strtol's string does not hold the errno cell (row 3's template asks it): every arm of sa_loc keeps the segment
    off it.
    No abort site (provenance/evidence/image-tables/program.asan.tsv line 31).
@@ -102,6 +102,7 @@
      name_ok_contract (lib/A/Prog/name_ok_c.v) at name_ok's entry and stack (image A 0x89d58).
    They are NOT premises of this contract: the statement does not mention them. (Theorem Labs, 2026-11: as the line below says, the comments are the A file's, except one range in the ERRNO sentence: of api_env in lib/Reusable/YCbq.v, the A file cites the first three lines and this file only the two errno conjuncts.) *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/reac_declared_vlan_split_c.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

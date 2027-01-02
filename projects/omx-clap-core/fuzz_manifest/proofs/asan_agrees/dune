@@ -2,4 +2,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.omx_clap_core.fuzz_manifest.asan_agrees)
  (package rocq-oss-verify-omx-clap-core-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.omx_clap_core.fuzz_manifest OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.omx_clap_core.fuzz_manifest OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib))

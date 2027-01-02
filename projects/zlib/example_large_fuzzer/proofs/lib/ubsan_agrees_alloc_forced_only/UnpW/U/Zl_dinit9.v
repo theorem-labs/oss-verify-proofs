@@ -1,6 +1,3 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -11,7 +8,15 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import ZInst. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import ZTarget ZApiL ZHarnessL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import ZInstL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import ZTargetL. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Target. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Driver. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import Prog.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.P Require Import Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Layout Exit Printf_lib Printf_stdio_iface Zlib_iface Zl_iface Driver_iface Drv_kit Zh_kit Z_dview Z_drep Z_dkit. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Printf_pieces. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U Require Import Z_zrd Z_trees_iface Z_dend Z_dinit_kit Zl_dinit9_model Zl_dreset9 Z_dendk Zl_dinit9_pieces Zl_dinit9_tail Zg_defl_pathi Zl_zrd Z_ukit.
-From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Deflate. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflateInitLib RefDeflSafeI5b. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import HarnessSmall HarnessLarge ZApiInst ZApiInstL DeflateTaintRel. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZTaint ZTaintL BoundPat ZPat. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface
+  DeflateState Deflate.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import
+  RefDeflateInitLib RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import HarnessSmall
+  HarnessLarge ZApiInst ZApiInstL DeflateTaintRel.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import ZTaint ZTaintL
+  BoundPat.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import StoreFast.
@@ -72,11 +77,9 @@ Section DINIT.
     pose proof (munch_refl [(lo, bv_unsigned sp); (S, S + 112)] m) as MU. pose proof (wmono_refl usegs m) as WM.
     cbv [deflate_initL zl_dstate zl_dwin zl_dprev zl_dhead zl_dpend the_zapiL ZApiInstL.zinstL].
     unfold implM. iprefix. unfold Z_DEFLATEINIT_, A_ZVERSION, ZS_SIZEOF, ZApiL.Z_BEST_COMPRESSION, wint, MallocRep.wz in *.
-    (* [comment removed for export] *)
     zstep. zstep. zstep. zstep. zstep. zstep. zstep.
-    (* [comment removed for export] *)
     carve_frame 80%nat STK.
-    do 10 zstep. (* 1.4 UBSan: + sd s7,8(sp) *)
+    do 10 zstep.
     zstep. zstep. zstep. if_false.
     zstep. zstep. if_false.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
@@ -86,19 +89,15 @@ Section DINIT.
     cbn [length] in VER.
     zstep. zstep. zstep. if_false.
     zstep. zstep. if_false.
-    (* [comment removed for export] *)
     ustep 0x16754. ustep 0x16754.
-    (* [comment removed for export] *)
     zs. zs. zs. if_true.
     zs. zs. zs. zs. zs. zs. if_false.
     zs. zs. zs. zs. zs. if_true.
-    (* [comment removed for export] *)
     zs. if_false. zs. zs. if_true. zs. zs. zs. zs. if_false. zs. zs. if_false. zs. zs. if_false.
     zs. zs. zs. if_false. zs. zs. zs. if_false. zs. zs. zs. zs. if_false.
-    zs. zs. zs. zs. zs. if_true. zs. zs. zs. zs. zs. zs. zs. zs. (* 1.4 UBSan: + mv a2,s2 *)
+    zs. zs. zs. zs. zs. if_true. zs. zs. zs. zs. zs. zs. zs. zs.
     clear GOT VER.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into mA end.
-    (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
       assert (ENV0 : lx_env mm s [] LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv canary) end.
     { eapply (lx_env_munch [(lo, bv_unsigned sp); (S, S + 112)] m _); [exact HFRAME| exact ENV| exact MU| exact WM| eassumption| rewrite E80; exact STK| rewrite E80; lia| |].
@@ -126,15 +125,13 @@ Section DINIT.
                   ltac:(intros a Ha; cbn in Ha; apply stack_client; [lia| cbn [rin_ivs]; tauto])) as FR1.
     clear ZS FR.
     destruct r1 as [ps|].
-    - (* [comment removed for export] *)
-      destruct RES1 as (As & jks & -> & BRs & HP1 & CBs).
+    - destruct RES1 as (As & jks & -> & BRs & HP1 & CBs).
       pose proof (box _ CBs) as CBX. pose proof (box _ BRs) as BRX.
       destruct BRs as (BRs1 & BRs2 & _ & BRs3 & BRs4).
       assert (EUs : bv_unsigned (wz As) = As) by (apply unsigned_lit; lia).
       assert (ENV1 : lx_env m1 st1 [(ps, As, 5968)] LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv1 canary).
       { eapply (lx_env_heap mA m1 s st1); [exact ENV0| rewrite E80; exact HPR1| exact HP1| exact MI1| rewrite E80; exact ST1| exact ERR1| exact AUX1]. }
-      (* [comment removed for export] *)
-      (* 1.4 UBSan: deflateInit2_ calls memset(s, 0, 5968) (zmemzero of the whole state) right after the zalloc, before any
+      (* deflateInit2_ calls memset(s, 0, 5968) (zmemzero of the whole state) right after the zalloc, before any
          store into it; the recast then starts from the all-zero block jkz. *)
       unfold implM. iprefix.
       zs. zs. zs. if_false.
@@ -172,10 +169,8 @@ Section DINIT.
            ds_lit_bufsize ds_sym_next ds_sym_end ds_opt_len ds_static_len ds_matches ds_insert ds_bi_buf ds_bi_valid ds_high_water] in GA, GD.
       pose proof (agree_on_refl (As + 212) (As + 5881) mz) as AGs.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mz) as MU1. pose proof (wmono_refl usegs mz) as WM1.
-      (* [comment removed for export] *)
       ustep 0x16754. zs. ustep 0x16754.
-      do 30 zs. (* 1.4 UBSan: the reordered stores, from li a2,23 to the second jalr *)
-      (* [comment removed for export] *)
+      do 30 zs. (* the stores, from li a2,23 to the second jalr *)
       lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into mE2 end.
       assert (ENV2 : lx_env mE2 st1 ([(ps, As, 5968)]) LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv1 canary)
         by (eapply (dinit_env_munchH mz mE2); [exact ENV1z| exact MU1| exact WM1| eassumption| left; reflexivity| rewrite E80; lia| lia| lia| lia]).
@@ -214,7 +209,6 @@ Section DINIT.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mP2) as MU2. pose proof (wmono_refl usegs mP2) as WM2.
       unfold implM. iprefix.
       do 7 zs.
-      (* [comment removed for export] *)
       lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into mE3 end.
       assert (ENV3 : lx_env mE3 st2 ((oblk rw Aw 65536) ++ [(ps, As, 5968)]) LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv2 canary)
         by (eapply (dinit_env_munchH mP2 mE3); [exact ENV2p| exact MU2| exact WM2| eassumption| apply in_or_app; left; apply in_or_app; right; left; reflexivity| rewrite E80; lia| lia| lia| lia]).
@@ -257,7 +251,6 @@ Section DINIT.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mP3) as MU3. pose proof (wmono_refl usegs mP3) as WM3.
       unfold implM. iprefix.
       do 7 zs.
-      (* [comment removed for export] *)
       lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into mE4 end.
       assert (ENV4 : lx_env mE4 st3 ((oblk rp Ap 65536 ++ oblk rw Aw 65536) ++ [(ps, As, 5968)]) LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv3 canary)
         by (eapply (dinit_env_munchH mP3 mE4); [exact ENV3p| exact MU3| exact WM3| eassumption| apply in_or_app; left; apply in_or_app; right; left; reflexivity| rewrite E80; lia| lia| lia| lia]).
@@ -303,7 +296,6 @@ Section DINIT.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mP4) as MU4. pose proof (wmono_refl usegs mP4) as WM4.
       unfold implM. iprefix.
       do 9 zs.
-      (* [comment removed for export] *)
       lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into mE5 end.
       assert (ENV5 : lx_env mE5 st4 ((oblk rh Ah 65536 ++ oblk rp Ap 65536 ++ oblk rw Aw 65536) ++ [(ps, As, 5968)]) LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv4 canary)
         by (eapply (dinit_env_munchH mP4 mE5); [exact ENV4p| exact MU4| exact WM4| eassumption| apply in_or_app; left; apply in_or_app; right; left; reflexivity| rewrite E80; lia| lia| lia| lia]).
@@ -350,22 +342,20 @@ Section DINIT.
       tr_blk HPR5 GA4 GA5 (ps, As, 5968) INs5. tr_blk HPR5 GD4 GD5 (ps, As, 5968) INs5. tr_up HPR5 ZS4 ZS5. tr_up HPR5 FR4 FR5.
       clear GA4 GD4 ZS4 FR4.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mP5) as MU5. pose proof (wmono_refl usegs mP5) as WM5.
-      (* [comment removed for export] *)
-      (* 1.4 UBSan: gzhead is no longer stored (sd zero,56(s1) is gone); the memset left it 0 *)
+      (* gzhead is not stored: the memset left it 0 *)
       assert (EGZ : jw jkz 56 = wz 0) by (apply jw_zero; [lia| intros k Hk; apply HZz; lia]).
       rewrite EGZ in GA5.
       eapply (dinit9_tail FREE HND HBR HBD HFRAME HTRI R RD ra sp gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m s LB S ni ai ti no ao to p1 p2 lo B canary
                 ps As jkz mz rw rp rh rb Aw Ap Ah Ab jkw jkp jkh jkb mP2 mP3 mP4 mP5 st5 errv5 dt0 p30 adl0 resv0 _);
         [ exact SIF | exact LOSP | exact SP16 | exact FRM | exact ENV5p | exact PR5p | exact ESOs5 | exact EFAs5 | exact (unbox _ CBXz) | exact (unbox _ BRX) | exact AGs5p
         | exact BKrw5p | exact BKrp5p | exact BKrh5p | exact BUFrw | exact BUFrp | exact BUFrh | exact BUFrb | exact GA5 | exact GD5 | exact ZS5 | exact FR5 ].
-    - (* [comment removed for export] *)
-      destruct RES1 as (-> & HP1).
+    - destruct RES1 as (-> & HP1).
       assert (ENV1 : lx_env m1 st1 [] LB (wz (bv_unsigned sp + -80)) (wz RATP) B lo errv1 canary).
       { eapply (lx_env_heap mA m1 s st1); [exact ENV0| rewrite E80; exact HPR1| exact HP1| exact MI1| rewrite E80; exact ST1| exact ERR1| exact AUX1]. }
       cbn [ret lops Target.ops]. apply implM_ret.
       pose proof (munch_refl [] m1) as MU1. pose proof (wmono_refl usegs m1) as WM1.
       zs. zs. zs. if_true.
-      zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. (* 1.4 UBSan: + ld s7 *)
+      zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs.
       release_frame FR1 ST1 (bv_unsigned sp).
       apply evt_done. unfold deflateInit9_post. do 15 eexists. exists F, fc, m1.
       split; [reflexivity|]. cbv beta iota.

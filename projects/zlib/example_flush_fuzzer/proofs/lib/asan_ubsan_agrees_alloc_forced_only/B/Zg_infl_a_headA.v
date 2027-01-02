@@ -1,8 +1,8 @@
-(* reloc-zl14c a1b9be5d3419445bf43a93dd0dce9cbe *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments no longer have
+   tags of work steps. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +18,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_bkit ZA_kit Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_adler32 Z_infl_a_headA Zg_infl_defsA Zg_infl_a_head1A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -120,7 +121,7 @@ Proof.
     change (Z.ones 4) with 15 in RL4.
     assert (RS4 : 0 <= Z.shiftr (ir_hold r) 4) by (apply Z.shiftr_nonneg; lia).
     change (ir_hold (drop4 r)) with (Z.shiftr (ir_hold r) 4). rewrite (EB4 _ RS4).
-    zs. zs. set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *. zs. zs. br_cases K2.   (* [B14] 0xa0e28 srli, 0xa0e2c andi, 0xa0e30 li 7, 0xa0e34 bltu 7 < l4 -> 0xa0e6c *)
+    zs. zs. set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *. zs. zs. br_cases K2.   (* 0xa0e28 srli, 0xa0e2c andi, 0xa0e30 li 7, 0xa0e34 bltu 7 < l4 -> 0xa0e6c *)
     +
       replace (15 <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
       zs. zs. zs. zs. zs. if_true. zs. zs. zs.
@@ -134,11 +135,11 @@ Proof.
       * cbn [wof]. eapply PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr| bk_keep].
     + rewrite Pwb. replace (15 <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
 
-      zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia.   (* [B14] 0xa0e38..0xa0e48 the state's shadow; 0xa0e50 ld, 0xa0e54 lw a5 = wbits *)
-      zs. zs. rewrite ?sx32_wz by lia. br_true.   (* [B14] 0xa0e58 addi a4 = len, 0xa0e5c bnez a5: wbits <> 0, to 0xa0e64 *)
-      zs. rewrite ?sx32_wz by lia. br_false.   (* [B14] 0xa0e64 bltu a5, a4: wbits 15 < len = l4 + 8 <= 15 never *)
-      zs.   (* [B14] 0xa0e68 jal 0xa1f84 *)
-      zs. br_true.   (* [B14] 0xa1f84 bnez a5: wbits <> 0, past the store to 0xa1f98 *)
+      zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia.   (* 0xa0e38..0xa0e48 the state's shadow; 0xa0e50 ld, 0xa0e54 lw a5 = wbits *)
+      zs. zs. rewrite ?sx32_wz by lia. br_true.   (* 0xa0e58 addi a4 = len, 0xa0e5c bnez a5: wbits <> 0, to 0xa0e64 *)
+      zs. rewrite ?sx32_wz by lia. br_false.   (* 0xa0e64 bltu a5, a4: wbits 15 < len = l4 + 8 <= 15 never *)
+      zs.   (* 0xa0e68 jal 0xa1f84 *)
+      zs. br_true.   (* 0xa1f84 bnez a5: wbits <> 0, past the store to 0xa1f98 *)
 
       zs. zs. zs. zs. zs. if_false. zs. zs. zs. zs. zs.
       pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs.
@@ -249,7 +250,7 @@ Proof.
     change (Z.ones 4) with 15 in RL4.
     assert (RS4 : 0 <= Z.shiftr (ir_hold r) 4) by (apply Z.shiftr_nonneg; lia).
     change (ir_hold (drop4 r)) with (Z.shiftr (ir_hold r) 4). rewrite (EB4 _ RS4).
-    zs. zs. set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *. zs. zs. br_cases K2.   (* [B14] 0xa0e28 srli, 0xa0e2c andi, 0xa0e30 li 7, 0xa0e34 bltu 7 < l4 -> 0xa0e6c *)
+    zs. zs. set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *. zs. zs. br_cases K2.   (* 0xa0e28 srli, 0xa0e2c andi, 0xa0e30 li 7, 0xa0e34 bltu 7 < l4 -> 0xa0e6c *)
     +
       replace (15 <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
       zs. zs. zs. zs. zs. if_true. zs. zs. zs.
@@ -263,11 +264,11 @@ Proof.
       * cbn [wof]. eapply PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr| bk_keep].
     + rewrite Pwb. replace (15 <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
 
-      zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia.   (* [B14] 0xa0e38..0xa0e48 the state's shadow; 0xa0e50 ld, 0xa0e54 lw a5 = wbits *)
-      zs. zs. rewrite ?sx32_wz by lia. br_true.   (* [B14] 0xa0e58 addi a4 = len, 0xa0e5c bnez a5: wbits <> 0, to 0xa0e64 *)
-      zs. rewrite ?sx32_wz by lia. br_false.   (* [B14] 0xa0e64 bltu a5, a4: wbits 15 < len = l4 + 8 <= 15 never *)
-      zs.   (* [B14] 0xa0e68 jal 0xa1f84 *)
-      zs. br_true.   (* [B14] 0xa1f84 bnez a5: wbits <> 0, past the store to 0xa1f98 *)
+      zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia.   (* 0xa0e38..0xa0e48 the state's shadow; 0xa0e50 ld, 0xa0e54 lw a5 = wbits *)
+      zs. zs. rewrite ?sx32_wz by lia. br_true.   (* 0xa0e58 addi a4 = len, 0xa0e5c bnez a5: wbits <> 0, to 0xa0e64 *)
+      zs. rewrite ?sx32_wz by lia. br_false.   (* 0xa0e64 bltu a5, a4: wbits 15 < len = l4 + 8 <= 15 never *)
+      zs.   (* 0xa0e68 jal 0xa1f84 *)
+      zs. br_true.   (* 0xa1f84 bnez a5: wbits <> 0, past the store to 0xa1f98 *)
 
       zs. zs. zs. zs. zs. if_false. zs. zs. zs. zs. zs.
       pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs.

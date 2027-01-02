@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: restates text of proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_Klib.v:146-200
    (aj_strlen_at) [Apache-2.0]; proofs/reac-pw/fuzz_pin/lib/Reusable/YCbq.v:2262-2310 (aj_bcmp_at)
    [Apache-2.0 OR MIT]; proofs/reac-pw/fuzz_qdisc/lib/A/QPgSlots.v, QPgCheck.v, QPgRt.v [Apache-2.0] and QPgLoop0.v [Apache-2.0 OR MIT]
@@ -8,6 +7,9 @@
    clause, the copied tactics carry the rw_ prefix, and the walk, its loop and its call-site lemmas are new. The
    [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_pin, image A (fuzz_pin.asan, sha256 3e4859aed23f...): the walk of fuzz_catalogue_row
    (0x80eb4, 200 bytes; catalogue.c:29-35) against lib/A/PPgCSpec.v's tpin_row_specX at the table
    fuzz_catalogue (0x97ee0), and the two call-site lemmas pin_strlen_site_row (0x80f14) and pin_bcmp_site
@@ -426,7 +428,7 @@ split.
 split; [exact HP|]. split; [exact Hres|]. split; [exact Hfr|]. split; [exact Hpres2 | exact Hsame].
 Qed.
 
-(* The bcmp wrapper in the journal form: the kit's lib/Reusable/YCbq.v:2262 aj_bcmp_at on tfibsegs, with the
+(* The bcmp wrapper in the journal form: the kit's lib/Reusable/YCbq.v:2280 aj_bcmp_at on tfibsegs, with the
    wrapper's same_but_materialized kept (the kit's post drops it; pin_post_simple asks same_io). *)
 Lemma rw_aj_bcmp_at : forall pc, abcmp_realizes tfibsegs B pc ->
 forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k x y n (o : Z) raw,

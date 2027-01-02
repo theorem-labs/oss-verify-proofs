@@ -25,6 +25,8 @@
    Numerals: 300 / 304 (DERIVED: listing slot differences times 4, pj_free_lcut.v PJF_LC), 128 (LENGTH: pj_free's
    frame), 56 / 8 / 32 (LENGTH: struct pj, a key pointer, the keys field); 2 ^ 46 / 2 ^ 47 / 2 ^ 45 / 4096 (DERIVED
    bounds of the seat's atoms); atom numbers 32 .. 34 (the first atoms after the registers). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI08.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
@@ -63,6 +65,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the seated state at +0xf0: s0 = v (atom 8), s7 = the shadow offset (atom 23), s9 = 8 i (atom 25);
    s3 / s1 / s2 = v + 24 / v + 32 / v + 40, s11 / s4 / s6 their ASan cells, s5 = 56; v's keys word at v + 32: atom 32
    (an object, ks = true) or the literal 0 (an array); for an object also keys + 8 i (atom 33, an alias of keys + s9)

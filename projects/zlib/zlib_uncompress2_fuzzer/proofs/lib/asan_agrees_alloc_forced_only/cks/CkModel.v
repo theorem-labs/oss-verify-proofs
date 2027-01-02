@@ -1,6 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/cks/CkModel.v, SHA-256
+   36fdd43f3a3141d30a17709104ea2225488946bd8f5c9841ad842a462fbbe586; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.cks Require Import CkTables.
@@ -9,6 +16,8 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition M32  : Z := 4294967295.
 Definition POLY : Z := 3988292384.
 Definition X0   : Z := 2147483648.
@@ -18,61 +27,10 @@ Definition NMAX : Z := 5552.
 Definition Zlen {A} (l : list A) : Z := Z.of_nat (length l).
 
 
-Definition bstep (b : Z) : Z :=
-  if Z.odd b then Z.lxor (Z.shiftr b 1) POLY else Z.shiftr b 1.
-
-Fixpoint mm_loop (i : nat) (a b p : Z) : Z :=
-  let hit := Z.testbit a (Z.of_nat i) in
-  let p' := if hit then Z.lxor p b else p in
-  if hit && (a mod 2 ^ (Z.of_nat i) =? 0) then p'
-  else match i with
-       | O => p'
-       | S i' => mm_loop i' a (bstep b) p'
-       end.
-
-Definition multmodp (a b : Z) : Z := mm_loop 31 a b 0.
-
-
-Fixpoint x2n_loop (fuel : nat) (n k p : Z) : Z :=
-  match fuel with
-  | O => p
-  | S f =>
-      if n =? 0 then p
-      else x2n_loop f (Z.shiftr n 1) (k + 1)
-             (if Z.odd n then multmodp (x2n (k mod 32)) p else p)
-  end.
-
-Definition x2nmodp (n k : Z) : Z := x2n_loop 64 n k X0.
-
-Lemma x2n_loop_done : forall f k p, x2n_loop f 0 k p = p.
-Proof. intros [|f] k p; reflexivity. Qed.
-
-Lemma x2n_loop_step : forall f n k p, n <> 0 ->
-  x2n_loop (S f) n k p
-  = x2n_loop f (Z.shiftr n 1) (k + 1) (if Z.odd n then multmodp (x2n (k mod 32)) p else p).
-Proof. intros f n k p Hn. cbn [x2n_loop]. destruct (Z.eqb_spec n 0); [lia|reflexivity]. Qed.
-
-
-Definition crc32_combine64 (crc1 crc2 len2 : Z) : Z :=
-  Z.lxor (multmodp (x2nmodp len2 3) crc1) (Z.land crc2 M32).
-Definition crc32_combine (crc1 crc2 len2 : Z) : Z := crc32_combine64 crc1 crc2 len2.
-Definition crc32_combine_gen64 (len2 : Z) : Z := x2nmodp len2 3.
-Definition crc32_combine_gen (len2 : Z) : Z := crc32_combine_gen64 len2.
-Definition crc32_combine_op (crc1 crc2 op : Z) : Z :=
-  Z.lxor (multmodp op crc1) (Z.land crc2 M32).
-
-
 Definition crc_byte (c b : Z) : Z :=
   Z.lxor (Z.shiftr c 8) (ctab (Z.land (Z.lxor b c) 255)).
 
 Definition crc_bytes (c : Z) (bs : list Z) : Z := fold_left crc_byte bs c.
-
-Lemma crc_bytes_nil : forall c, crc_bytes c [] = c.
-Proof. reflexivity. Qed.
-Lemma crc_bytes_cons : forall c b bs, crc_bytes c (b :: bs) = crc_bytes (crc_byte c b) bs.
-Proof. reflexivity. Qed.
-Lemma crc_bytes_app : forall c bs1 bs2, crc_bytes c (bs1 ++ bs2) = crc_bytes (crc_bytes c bs1) bs2.
-Proof. intros. unfold crc_bytes. apply fold_left_app. Qed.
 
 Definition crc_word1 (x : Z) : Z := Z.lxor (Z.shiftr x 8) (ctab (Z.land x 255)).
 Definition crc_word (x : Z) : Z := crc_word1 (crc_word1 (crc_word1 (crc_word1 x))).
@@ -141,8 +99,6 @@ Definition crc32_z_model (adr c : Z) (bs : list Z) : Z :=
   let cr := if Zlen bs <? 23 then (c0, bs) else crc_braid_phase adr c0 bs in
   Z.lxor (crc_bytes (fst cr) (snd cr)) M32.
 
-Definition crc32_model := crc32_z_model.
-
 
 Definition lo16 (a : Z) : Z := Z.land a 65535.
 Definition hi16 (a : Z) : Z := Z.land (Z.shiftr a 16) 65535.
@@ -155,8 +111,6 @@ Fixpoint adler_fold (ab : Z * Z) (bs : list Z) : Z * Z :=
   | x :: r => let a := fst ab + x in adler_fold (a, snd ab + a) r
   end.
 
-Lemma adler_fold_nil : forall ab, adler_fold ab [] = ab.
-Proof. reflexivity. Qed.
 Lemma adler_fold_cons : forall a b x r,
   adler_fold (a, b) (x :: r) = adler_fold (a + x, b + (a + x)) r.
 Proof. reflexivity. Qed.
@@ -198,20 +152,4 @@ Definition adler32_z_model (adler : Z) (bs : list Z) : Z :=
            adler_comb (fst ab2 mod BASE) (snd ab2 mod BASE)
     end.
 
-Definition adler32_model := adler32_z_model.
 
-
-Definition adler32_combine_model (adler1 adler2 len2 : Z) : Z :=
-  if len2 <? 0 then M32
-  else
-    let rem := len2 mod BASE in
-    let sum1 := Z.land adler1 65535 in
-    let sum2 := (rem * sum1) mod BASE in
-    let sum1 := sum1 + (Z.land adler2 65535 + BASE - 1) in
-    let sum2 := sum2 + (Z.land (Z.shiftr adler1 16) 65535
-                        + Z.land (Z.shiftr adler2 16) 65535 + BASE - rem) in
-    let sum1 := csub sum1 in
-    let sum1 := csub sum1 in
-    let sum2 := if 2 * BASE <=? sum2 then sum2 - 2 * BASE else sum2 in
-    let sum2 := csub sum2 in
-    adler_comb sum1 sum2.

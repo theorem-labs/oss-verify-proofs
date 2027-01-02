@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the HIDDEN-HEAD layer.
    The ghost set Hp of YGcfNames.v section 3 (hidden block bases; a hidden head [p, p + cf_head) has shadow
    shUserPoison) moves only at the harness's two shadow calls. This file gives:
      - the contracts of __asan_poison_memory_region (p, cf_head) and __asan_unpoison_memory_region (p, cf_head)
       over ARcf (apoison_realizes_cf / aunpoison_realizes_cf), their pcs taken from the per-image CfImg
       fields cf_pc_poison / cf_pc_unpoison, never literals;
-     - laws (a) - (e) of YGcfNames.v:278-293 (hp_malloc_cf, ahead_poison_law, ahead_unpoison_law,
+     - laws (a) - (e) of YGcfNames.v:279-294 (hp_malloc_cf, ahead_poison_law, ahead_unpoison_law,
        realloc_cf_hp_post_ok, realloc_cf_hp_post_null) as Definitions, each proved as <name>_proof.
    Ported from a Theorem Labs lane's fuzz_manifest/lib/A/FMupoison.v and FMpoisonS.v: upoison_ok_one
    (:202) -> hp_live_one, ARU_poison_step (:263) -> ahead_poison_law, ARU_unpoison_step (:333) ->
@@ -46,10 +48,10 @@ Variable segs : list Segment.
 Variable B : asyms.
 
 (* AR_head_frame_law_cf, the frame law with Hp moving, is defined in YG0dcf.v (moved there
-   verbatim from this file, :63-74) because it is the 15th field of AR_laws_cf. *)
+   verbatim from this file, :65-76) because it is the 15th field of AR_laws_cf. *)
 
 (* ---------------------------------------------------------------------------- *)
-(* 3. Laws (a) - (e) of YGcfNames.v:278-293.                                     *)
+(* 3. Laws (a) - (e) of YGcfNames.v:279-294.                                     *)
 (* (a) malloc_cf success: Hp is unchanged (one Hp in pre and post), and a block   *)
 (*     that was not live before is not in Hp, so its whole user range has shadow  *)
 (*     0 and the harness may write its head before hiding it.                     *)
@@ -199,7 +201,7 @@ Proof.
 intros ly S q (k & Hk & Hs & -> & Hn). exists (ck_req k). split; [|exact Hn].
 apply ablocks_In_hp. exists k. repeat split; auto.
 Qed.
-(* Port of upoison_ok_one (FMupoison.v:203): a live block of at least cf_head bytes may be hidden. *)
+(* Port of upoison_ok_one (FMupoison.v:213): a live block of at least cf_head bytes may be hidden. *)
 Lemma hp_live_one : forall ly S p n, In (p, n) (ablocks B ly S) -> cf_head <= req_size n -> hp_live_cf B ly S p.
 Proof.
 intros ly S p n Hb Hn. apply ablocks_In_hp in Hb as (k & Hk & Hs & Hp & Hr). exists k. subst. unfold ck_n.

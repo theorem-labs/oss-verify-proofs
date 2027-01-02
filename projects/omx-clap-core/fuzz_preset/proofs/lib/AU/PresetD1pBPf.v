@@ -46,6 +46,8 @@
    a8's malloc_cf_keeps_pristine_except is a theorem (YGcfPristine.v:382), so no leaf takes it as a premise any more
    (CwRunqA). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 6 comments. *)
+(* Modified by Theorem Labs, 2026-12: 12 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -113,7 +115,7 @@ Qed.
 Section pf.
 (* ---------------------------------------------------------------------- *)
 (* 1. The leaves, by their owners' statement names (each a closed Prop). *)
-(* CwPreA (lib/AU/PresetD1preB.v): YD1n.v:25, YD1i.v:106 / :112, YD27.v:405 / :411 / :465 / :568 / :862 / :870. *)
+(* CwPreA (lib/AU/PresetD1preB.v): YD1n.v:25, YD1i.v:106 / :112, YD27.v:407 / :413 / :467 / :570 / :864 / :872. *)
 Hypothesis Hmalloc_site : PresetD1preB.tfib_malloc_site_cf_B.
 Hypothesis Hmemcpy_site : PresetD1preB.tfib_memcpy_site_cf_B.
 Hypothesis Hread_check : PresetD1preB.tfib_read_check_cf_B.
@@ -123,7 +125,7 @@ Hypothesis Hcannot_open : PresetD1preB.tfib_cannot_open_cf_B.
 Hypothesis Husage : PresetD1preB.tfib_usage_cf_B.
 Hypothesis Hshort_leaf : PresetD1preB.tfib_short_leaf_cf_B.
 Hypothesis Hoverrun_leaf : PresetD1preB.tfib_overrun_leaf_cf_B.
-(* CwSites (lib/AU/PresetD1sitesB.v): YD1i.v:62 / :79, YD27.v:672. *)
+(* CwSites (lib/AU/PresetD1sitesB.v): YD1i.v:62 / :79, YD27.v:674. *)
 Hypothesis Hfree_site : PresetD1sitesB.free_site_cf_B.
 Hypothesis Hfree_null_site : PresetD1sitesB.free_null_site_cf_B.
 (* the same two sites over drv_pre_cf without memnorm, for the short / overrun leaves' free after the fwrite diagnostic
@@ -131,12 +133,12 @@ Hypothesis Hfree_null_site : PresetD1sitesB.free_null_site_cf_B.
 Hypothesis Hfree_nomn_site : PresetD1sitesB.free_site_nomn_cf_B.
 Hypothesis Hfree_null_nomn_site : PresetD1sitesB.free_null_site_nomn_cf_B.
 Hypothesis Hexit_leaf : PresetD1sitesB.exit_leaf_cf_B.
-(* CwLoopA (lib/AU/PresetD1rB.v): YD1r.v:1054 tfib_loop_L. *)
+(* CwLoopA (lib/AU/PresetD1rB.v): YD1r.v:1082 tfib_loop_L. *)
 Hypothesis Hloop_L_x : PresetD1rB.loop_L_x_B.
-(* CwRunqm (lib/AU/PresetD2eB.v): YD2e.v:655 tfib_run_QM. *)
+(* CwRunqm (lib/AU/PresetD2eB.v): YD2e.v:680 tfib_run_QM. *)
 Hypothesis Hrunqm : PresetD2eB.runqm_cf_B.
-(* CwRunqA (lib/AU/PresetD2runQB.v, PresetD2runB.v): YD2d.v:388, YD2c.v:159, YD2g.v:235, YD22.v:45, YD1z.v:479,
-   YD26.v:320 / :326. *)
+(* CwRunqA (lib/AU/PresetD2runQB.v, PresetD2runB.v): YD2d.v:390, YD2c.v:161, YD2g.v:237, YD22.v:46, YD1z.v:479,
+   YD26.v:321 / :327. *)
 Hypothesis Hrun_Q : PresetD2runQB.tfib_run_Q_cf_B.
 Hypothesis Hpost_P : PresetD2runB.tfib_post_P_cf_B.
 Hypothesis Hhdr : PresetD2runB.tfib_hdr_cf_B.
@@ -144,7 +146,7 @@ Hypothesis Hrd0_dir : PresetD2runB.tfib_rd0_dir_cf_B.
 Hypothesis Hrd0_file : PresetD2runB.tfib_rd0_file_cf_B.
 Hypothesis Hfile_arm : PresetD2runB.tfib_file_arm_cf_B.
 Hypothesis Hdir_arm : PresetD2runB.tfib_dir_arm_cf_B.
-(* CwPinvA (lib/AU/PresetPinvB.v, PresetPinvBcf.v): YD2k.v:113 tfib_finv_handoff, YD2a.v:386 tfib_arm_argv2, and the
+(* CwPinvA (lib/AU/PresetPinvB.v, PresetPinvBcf.v): YD2k.v:113 tfib_finv_handoff, YD2a.v:468 tfib_arm_argv2, and the
    three PINV frame results RUNQM takes. *)
 Hypothesis Hhandoff : PresetPinvB.tfib_finv_handoff_pinv_B.
 Hypothesis Harm_argv2 : PresetPinvBcf.tfib_arm_argv2_cf_B.

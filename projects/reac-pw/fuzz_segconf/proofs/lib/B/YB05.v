@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the plan is fuzz_segconf.asan-ubsan's own: cgif_file_fuzzer's start-up plan (proofs/cgif/cgif_file_fuzzer/lib/YB05.v at theorem-labs/oss-verify-proofs@6b32741d849a) relocated to this image by remap.py (asan-kit, 2d846496640d) with port_core 7a74e72920e6's elfmap map (elfmap.py 4d51ec1c0069), every relocated address checked by symbol and offset in both images (268 code, 4 data), its itab ranges from itabranges.py --rule text (the .text whole: (0x31f60, 113453)), and each registration arm's tail measured by plantail.py probef (f8aa639d5cc7) and written by insert --replace-tail --from-probe: all 50 arms [XMemset*86, PMmap at internal_mmap+4 0x68a9c (ra MmapOrDie+0x90 0x6a1f8), XMemset*3] in place of the donor's [XMemset*4]; module paths changed (Requires placed in lib/Reusable / lib/B) *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges], the range of the whole text, is taken out, because the
+   start-up run reads the table of YB01rb.v now. *)
 (* Read from: fuzz_segconf.asan-ubsan (reac-pw/fuzz_segconf asan-ubsan) sha256 c3796c0b38f3666f32a3ecff43c9fdb55ead356833af6013a07c404bd0254509; unstripped twin sha256 80e82127e8ca1e8b2ee142f113e0e529fd7b8052d654e8dfc120fd8d4ae40a21 *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -10943,4 +10945,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x31f60, 113453%nat)]%Z.

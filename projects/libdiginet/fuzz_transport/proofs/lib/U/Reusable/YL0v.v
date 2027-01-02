@@ -6,19 +6,15 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the string-tail block top; fpf_memchr's zeta-reduction of runs_main's lets; fpf_memchr's argv spelling; fpf_memchr's argv spelling and stack_tail_end at the call sites; the string scans over the runs ProcInput owns; YN3v.bytes_at_app named where YN3e's section shadows it); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 5 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 2 comments. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k
-  YK0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP08.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03 YP0f YP04.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO05 YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04.
 From OSSVerify.libdiginet.fuzz_transport.images Require Import Ubsan.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
@@ -438,8 +434,8 @@ pose proof (runs_at_nth _ (ms_mem ms) _ bi _ _ HR eq_refl) as HBb;
 (* YN3e's repacked runs_main opens with `let ztop := ... in let av := in_argv inp in ...`,
    which the old (two sp argv envp rnd) form did not have.  A delta-list `cbn [...]` does not
    zeta-reduce, so the list never exposed its cons cells, `nth_error l i` could not compute,
-   and runs_at_nth's `eq_refl` (:436-437) failed - surfacing at the CALL SITES
-   (YL0w:105, YL0x:86, YL0y:77 and twins) and never here.  Flags stated explicitly. *)
+   and runs_at_nth's `eq_refl` (:432-433) failed - surfacing at the CALL SITES
+   (YL0w:101, YL0x:82, YL0y:73 and twins) and never here.  Flags stated explicitly. *)
 cbn beta zeta iota delta [nth_error runs_main app] in HBs, HBb;
 lazymatch type of HBs with YP03.bytes_at _ ?a _ =>
 assert (Hp : bv_unsigned (ew E n) = a) by
@@ -636,7 +632,7 @@ apply (bytes_at_wbytes_out m (zsp + woff + Z.of_nat (length s)) bs) in HKb;
 replace d2 with (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) in * by (f_equal; evalE; lia);
 (* `bytes_at_app` must be NAMED. YN3e's Section e carries `Local Set Default Proof Using "All"`
    over (inp, mbase, sp, brk, rnd, Hsp, Hva, Hve, Hvl, Hlau), so YN3e.bytes_at_app discharges
-   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:23), so it
+   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:19), so it
    shadows the parameter-free YN3v.bytes_at_app this tactic's four `_`s were written against.
    Measured at a build-cluster round: HKb and the posed `bytes_at_wbytes_same` both have
    exactly the types bytes_at_app wants, and the application still fails. *)

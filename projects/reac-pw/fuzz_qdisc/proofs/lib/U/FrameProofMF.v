@@ -4,12 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/AsanTop.v, with its module paths and module names changed; 12 of its 37 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the allocation mode the allocator record carries (a refused munmap leaves a leaked map)). *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI06 and 5 other modules in place of removed files with the
+   same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_pw.fuzz_qdisc Require Statements.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH02 YI06 YI14. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI16. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI5b YI5c YL01. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL0g. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0i YL0k YL0s. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YN33.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import FrameSlotGMF FrameProof. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import ZTraceSpec. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import ZComplete ZAllocator ZAllocatorMF SlotTopG Contract FrameAPI AllocCut BlocksNodup FrameSlotG Img0 ReallocCert.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YI06 YI14 YI16. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YL01 YL0g YL0i. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import FrameSlotGMF FrameProof. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import ZTraceSpec. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import ZComplete ZAllocator ZAllocatorMF SlotTopG. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import Contract. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import FrameAPI AllocCut. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib Require Import BlocksNodup. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U Require Import FrameSlotG Img0 ReallocCert.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Lib Require Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.R Require Import Cfg.
 Import ListNotations.

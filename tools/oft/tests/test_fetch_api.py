@@ -15,6 +15,22 @@ from oft import facts, fetch
 from oft.tests.helpers import tree
 from oft.tests.test_fetch_check import HAVE_ZSTD, make_release
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (".",)
+NO_ACTION_SKIP_REASONS = ("zstd is not installed",)
+
 
 def run(fn, *args, **kw):
     out = io.StringIO()

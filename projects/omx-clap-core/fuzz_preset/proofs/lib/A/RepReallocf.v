@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepReallocf.v (blob c0799ff25ac8) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb), from cgif_file_fuzzer asan-ubsan ce511d541cda (pin 1c29845fe605), the cf layer at part 3c; module paths changed; 4 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -45,6 +47,8 @@ Ltac regv HS r :=
 
 Section s. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ask_of_amreal : forall {R : Type} (snap : astate) (ncap : Z) (K : Z -> itree astate R) W c Q,
   amreal tfibsegs (IAsk (KMmapSec ncap) snap K) W c Q -> SRr tfibsegs W c (RepMmapcf.mmap_node_post snap ncap K Q).
 Proof. intros R snap ncap K W c Q H. exact H. Qed.
@@ -319,5 +323,4 @@ exact (RAcs r Hr).
 Qed.
 
 End s.
-Print Assumptions realloc_node.
 Check @realloc_node.

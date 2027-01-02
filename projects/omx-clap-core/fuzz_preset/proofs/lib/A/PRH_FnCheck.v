@@ -20,7 +20,7 @@
    its entry state on both images: A 0x81f78, B 0x82084), check_no_overread's three copy mallocs, and the rest - comes
    from P8's preset_room through the driver's slot (the driver-contract owner).
    NOT HERE: LLVMFuzzerTestOneInput, whose statement is the driver-contract owner's preset_lib_contract_x (lib/A/PresetCfnA.v); its
-   callee interface (afn_spec_cf, PresetCfnA.v:1025-1036) takes these texts: the same pre (afn_pre + the universe closure
+   callee interface (afn_spec_cf, PresetCfnA.v:1027-1038) takes these texts: the same pre (afn_pre + the universe closure
    + frames bound + read-only view + live room + room_live_cf + own pre) and post (the journal post with Hp in Q).
    IMAGE-PARAMETRIC: the image is the listing class (YC4aP PAImg L); each entry is pa_sigma AS_<fn>; no image constant.
    ALLOCATOR-PARAMETRIC: ARx is an explicit argument.
@@ -463,7 +463,7 @@ Definition ck_out_ok (STK : Z) (ly : alayout) (S : astate) (W : world segs) (reg
    NAMED FACT F-DEAD (why the REAL-STACK case is not admitted; the B' walker's G9, checked 2026-10-29): the only caller
    handing these texts a doc is LLVMFuzzerTestOneInput, and its fk = 0 arm (doc on the real stack) is UNREACHABLE.
    (1) The frame-area call is made: AR_const_law (alx_const: rd32 (as_uar_cell B) 1; A 0xaa8c0) takes the option
-   word's beqz past the real-stack skip. (2) It returns a frame: the engine's aj_stack_malloc_at_x (YGcallSx.v:67,
+   word's beqz past the real-stack skip. (2) It returns a frame: the engine's aj_stack_malloc_at_x (YGcallSx.v:159,
    S1) under count_cid 1 (frames S) < fs_frames 1 - at the entry frames S = [], so
    count_cid 1 [] = 0 < 8192 - gives a0 = frame_addr lyc 1 pos with (1, pos) in frames S2. (3) The frame is not 0:
    AR_frames_law_x (alx_frames) gives in_app (frame_addr lyc 1 pos) (fs_frame_bytes 1), and in_app starts with
@@ -1351,11 +1351,11 @@ Definition tcheck_as_written_specX (CTX0 : list (list Z)) : Prop :=
      the internal working note, not in this delivery, its HPOS row and closing paragraph): THE RUN POSITION AT ENTRY, whose next event is
      expected ()'s scratch malloc, in a run of at most 4 calls. It is NOT a consequence of the other premises (none
      names a run position). The hull at this call's allocator calls comes from THE HULL BUDGET above, not from it
-     (caw_pre_hull with PresetHullPay.hull_ok_of_budget, Caw102A_WA0.v:453-457 / :479-483). The caller supplies it:
+     (caw_pre_hull with PresetHullPay.hull_ok_of_budget, Caw102A_WA0.v:459-463 / :485-489). The caller supplies it:
      the driver walk of LLVMFuzzerTestOneInput at its check_as_written call (Ent102L3A.v:435 / Ent102L3B.v:446) through
-     Ent102OfPost.tcheck_as_written_grantX_of_post (Ent102OfPost.v:651-657), from Ent102GrantA.tcheck_as_written_grantX's
+     Ent102OfPost.tcheck_as_written_grantX_of_post (Ent102OfPost.v:652-658), from Ent102GrantA.tcheck_as_written_grantX's
      run, position and `(length rp_os <= 4)%nat` (Ent102GrantA.v:172, :182-185); caw_pre (Caw102A_Base / Caw102B) carries
-     it as a conjunct. The text is proved at drv3_check_as_written_A / _B (Ent102DrvTopA3.v:625 / Ent102DrvTopB3.v:479). *)
+     it as a conjunct. The text is proved at drv3_check_as_written_A / _B (Ent102DrvTopA3.v:627 / Ent102DrvTopB3.v:481). *)
   (exists (rp_sm : list Z -> Z * Z) (rp_x : list Z) (rp_os : list (option nat * option nat * option nat)) (rp_i : nat)
      (rp_H0 : list Z) (rp_hist : list YG00.chunk),
      (length rp_os <= 4)%nat /\ PresetRoomPos.iface_room_pos rp_sm rp_x rp_os rp_i rp_H0 rp_hist S /\

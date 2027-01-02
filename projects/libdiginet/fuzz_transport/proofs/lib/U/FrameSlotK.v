@@ -3,15 +3,10 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_transport Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH02 YI06 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YL0g.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL0i YL0k YL0s.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN03 YN2b.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09 YI16 YL0g YN03 YN2b
+  DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH02 YI06 YI14 YI5b YI5c YL0i YL0k
+  YL0s YN33.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import ZTraceSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import ZComplete ZAllocator Contract FrameAPI FrameSlotG
   SlotKept SlotTopK.

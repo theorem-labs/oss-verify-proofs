@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import LmatchModel FillWinModel.
@@ -88,43 +89,6 @@ Proof.
   rewrite E2. unfold insert_string. destruct s; reflexivity.
 Qed.
 
-
-
-
-Lemma set_match_start_twice : forall s a b, set_match_start (set_match_start s a) b = set_match_start s b.
-Proof. intros; destruct s; reflexivity. Qed.
-Lemma set_match_start_self : forall s, set_match_start s (ds_match_start s) = s.
-Proof. intros; destruct s; reflexivity. Qed.
-
-Lemma longest_match_body_shape : forall s0 v cur cl bl nm lim se1 se,
-  exists v', fst (fst (fst (fst (fst (fst (longest_match_body (set_match_start s0 v) cur cl bl nm lim se1 se)))))) = set_match_start s0 v'.
-Proof.
-  intros. unfold longest_match_body.
-  destruct (_ || _); [| destruct (_ <? _)%Z; [destruct (_ <=? _)%Z|]]; cbn -[Z.ltb Z.eqb Z.leb wrap32 arr_get Z.land Z.sub Z.add lm_cmp_loop];
-  repeat (first [rewrite set_match_start_twice | destruct (_ <? _)%Z | destruct (negb _)]); cbn -[Z.ltb Z.eqb Z.leb wrap32 arr_get Z.land Z.sub Z.add lm_cmp_loop];
-  try rewrite set_match_start_twice; eauto.
-Qed.
-
-Lemma longest_match_loop_shape : forall f s0 v cur cl bl nm lim se1 se,
-  exists v', fst (longest_match_loop f (set_match_start s0 v) cur cl bl nm lim se1 se) = set_match_start s0 v'.
-Proof.
-  induction f as [|f IH]; intros; [cbn; eauto|].
-  cbn [longest_match_loop].
-  destruct (longest_match_body_shape s0 v cur cl bl nm lim se1 se) as [v1 E1].
-  destruct (longest_match_body (set_match_start s0 v) cur cl bl nm lim se1 se) as [[[[[[s1 bl1] a1] b1] c1] d1] cont]. cbn in E1. subst s1.
-  destruct cont; [apply IH | cbn; eauto].
-Qed.
-
-Lemma longest_match_shape : forall s cur, exists v, fst (longest_match s cur) = set_match_start s v.
-Proof.
-  intros s cur. unfold longest_match.
-  match goal with |- context [longest_match_loop ?f s ?a ?b ?c ?d ?e ?g ?h] =>
-    destruct (longest_match_loop_shape f s (ds_match_start s) a b c d e g h) as [v' E];
-    rewrite set_match_start_self in E;
-    destruct (longest_match_loop f s a b c d e g h) as [s' bl] end.
-  cbn in E. subst s'. exists v'. destruct (_ <=? _); reflexivity.
-Qed.
-
 Definition lm_pre (s : deflate_state) (cur : Z) : Prop :=
   0 <= cur < 2 ^ 32
   /\ 1 <= (if ds_good_match s <=? ds_prev_length s then Z.shiftr (ds_max_chain_length s) 2 else ds_max_chain_length s)
@@ -209,4 +173,3 @@ Lemma deflate_fast_loop_step : forall f s flush,
      | LRet bs => (s', Some bs)
      end).
 Proof. intros; reflexivity. Qed.
-

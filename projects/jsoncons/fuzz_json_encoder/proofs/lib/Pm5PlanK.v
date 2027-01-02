@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from this unit's Pm5CertK_root.v, Pm5CertK_201.v and Pm5CertK_202.v for LPS 727298f3: their recorded start-up plans moved here unchanged as planK_root_rec, planK_201_rec and planK_202_rec, checked as their renumbering by PlanRegenK.psh (variables from 11 up moved by 4), with the checker chkK and the hand-off table solver tlook, kmeet, solve, tget and shape_of added; taken from projects/jsoncons/fuzz_json_cursor/proofs/lib/Pm9PlanK.v, lines 5-13, 21-717. *)
+(* Modified by Theorem Labs, 2026-12: collK, one run of PlanCollectK.v, stands in place of the checker chkK and the solver solve; tlook and kmeet are in PlanCollectK.v. *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.jsoncons.fuzz_json_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_json_encoder.lib Require Import AxSymExec3K AsanPlanCoreK AsanPlanK AsanPlanFastK AsanNodesExtraDefsK AsanInitK Pm5DefsK Pm5ResK PlanRegenK.
+From OSSVerify.Proofs.jsoncons.fuzz_json_encoder.lib Require Import AxSymExec3K AsanPlanCoreK AsanPlanK AsanPlanFastK PlanCollectK AsanNodesExtraDefsK AsanInitK Pm5DefsK Pm5ResK PlanRegenK.
 Import ListNotations. Import AX2K. Import APCK. Import APK.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -574,30 +575,10 @@ Definition planK_root : plan := psh vsh planK_root_rec.
 Definition planK_201 : plan := psh vsh planK_201_rec.
 Definition planK_202 : plan := psh vsh planK_202_rec.
 
-(* the checker at a flag, a hand-off table and a start state *)
-Definition chkK (r : Z) (HS : nat -> option acs) (cs : acs) (p : plan) : cres :=
-  APKF.check_fast ASEGS0 IT0 ASAN0 NX0 AsanInitK.LIMIT r XN0 XE0 XB0 HS KC0 BFUEL FUEL None cs p.
-
-(* THE HAND-OFF TABLE SOLVER.  A run stops at the first hand-off it cannot pass:
-   CErr 4 = no entry for hole h yet (record the state that reached it); CErr 3 at
-   PHandoff h = the entry is not entailed by another branch's state (keep only the
-   knowledge both carry).  [entails] (AsanPlanCoreK) compares every other field for
-   EQUALITY, so a hole two branches reach with different registers or maps cannot
-   be solved here and the certificate below it fails loudly. *)
-Fixpoint tlook (T : list (nat * acs)) (h : nat) : option acs :=
-  match T with [] => None | (h', c) :: T' => if Nat.eqb h h' then Some c else tlook T' h end.
-Definition kmeet (ch cs : acs) : acs := set_kn ch (filter (fun K => existsb (kentry_eqb K) (kn cs)) (kn ch)).
-Fixpoint solve (n : nat) (r : Z) (cs0 : acs) (p : plan) (T : list (nat * acs)) : list (nat * acs) :=
-  match n with
-  | O => T
-  | S n' =>
-      match chkK r (tlook T) cs0 p with
-      | CErr 4 (PHandoff h) cs => solve n' r cs0 p ((h, cs) :: T)
-      | CErr 3 (PHandoff h) cs =>
-          solve n' r cs0 p (map (fun hc => if Nat.eqb (fst hc) h then (h, kmeet (snd hc) cs) else hc) T)
-      | _ => T
-      end
-  end.
+(* One run of a start-up plan at a flag from a start state: the checker's result, and the hand-off table that the
+   run fills (PlanCollectK.v). *)
+Definition collK (r : Z) (cs : acs) (p : plan) : cres * list (nat * acs) :=
+  APKC.coll_fast ASEGS0 IT0 ASAN0 NX0 AsanInitK.LIMIT r XN0 XE0 XB0 KC0 BFUEL FUEL None cs p [].
 Definition tget (T : list (nat * acs)) (h : nat) : acs :=
-  match tlook T h with Some c => c | None => init_acs_of 0 ASAN0 end.
+  match APKC.tlook T h with Some c => c | None => init_acs_of 0 ASAN0 end.
 Definition shape_of (c : cres) : shape := match c with COk s => s | _ => SHole 999 end.

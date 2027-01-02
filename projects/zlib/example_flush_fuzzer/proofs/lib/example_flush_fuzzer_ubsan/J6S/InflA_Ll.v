@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma cd_S1_alt, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith.
 From Stdlib Require Import NArith.
 From Stdlib Require Import List.
@@ -714,12 +715,6 @@ Definition codelens_core_stmt (v : icv) : Prop :=
 End FXG.
 Strategy expand [ll_call].
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-Lemma cd_S1_alt : forall s (t : Z * arr * Z * Z * arr),
-  iset_work (iset_codes (iset_next (if 120 =? 120 then iset_lenbits (iset_next (iset_lenbits (iset_lencode s (CDyn 0)) 7) 0) (it_bits t)
-                                     else iset_distbits (iset_next (iset_lenbits (iset_lencode s (CDyn 0)) 7) 0) (it_bits t)) (it_table t)) (it_tbl t)) (it_work t)
-  = cd_S1 s t.
-Proof. intros s t. cbn [Z.eqb]. unfold cd_S1. destruct s; reflexivity. Qed.
 
 (* zlib 1.4: the LENLENS call site also stores distcode (sd a1,128(s0)), and the bits pointer is As+136 *)
 Lemma ll_S1_alt : forall s (t : Z * arr * Z * Z * arr),
@@ -1661,4 +1656,3 @@ End Arm.
 End FXG.
 End InflA_Lenlens4.
 Export InflA_Lenlens4.
-

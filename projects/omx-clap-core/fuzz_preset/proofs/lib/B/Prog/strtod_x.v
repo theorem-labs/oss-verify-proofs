@@ -33,44 +33,44 @@ Lemma wview_agree : forall (m m' : word -> option byte) x, m' x = m x -> wview r
 Proof. intros m m' x H. unfold wview. rewrite H. reflexivity. Qed.
 
 Lemma mrd_agree : forall (m m' : word -> option byte) x, m' x = m x ->
-  lib.Lib.Mem.mrd rsegs m' x = lib.Lib.Mem.mrd rsegs m x.
-Proof. intros m m' x H. unfold lib.Lib.Mem.mrd. rewrite H. reflexivity. Qed.
+  OSSVerify.Common.Lib.Mem.mrd rsegs m' x = OSSVerify.Common.Lib.Mem.mrd rsegs m x.
+Proof. intros m m' x H. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite H. reflexivity. Qed.
 
 Lemma bytes_at_agree : forall (m m' : word -> option byte) A bs,
-  lib.Lib.Mem.bytes_at rsegs m A bs ->
+  OSSVerify.Common.Lib.Mem.bytes_at rsegs m A bs ->
   (forall x, A <= x < A + Z.of_nat (length bs) -> m' (Z_to_bv 64 x) = m (Z_to_bv 64 x)) ->
-  lib.Lib.Mem.bytes_at rsegs m' A bs.
+  OSSVerify.Common.Lib.Mem.bytes_at rsegs m' A bs.
 Proof.
   intros m m' A bs (Ha & Hl & Hr) Hag. split; [exact Ha|]. split; [exact Hl|].
-  intros i Hi. unfold lib.Lib.Mem.wa in *. rewrite (mrd_agree m m') by (apply Hag; lia). exact (Hr i Hi).
+  intros i Hi. unfold OSSVerify.Common.Lib.Mem.wa in *. rewrite (mrd_agree m m') by (apply Hag; lia). exact (Hr i Hi).
 Qed.
 
 Lemma wr_at_agree : forall (m m' : word -> option byte) A n,
-  lib.Lib.Mem.wr_at rsegs m A n ->
+  OSSVerify.Common.Lib.Mem.wr_at rsegs m A n ->
   (forall x, A <= x < A + n -> m' (Z_to_bv 64 x) = m (Z_to_bv 64 x)) ->
-  lib.Lib.Mem.wr_at rsegs m' A n.
+  OSSVerify.Common.Lib.Mem.wr_at rsegs m' A n.
 Proof.
   intros m m' A n (Ha & Hl & Hw) Hag. split; [exact Ha|]. split; [exact Hl|].
-  intros i Hi. unfold lib.Lib.Mem.wa in *. rewrite (wview_agree m m') by (apply Hag; lia). exact (Hw i Hi).
+  intros i Hi. unfold OSSVerify.Common.Lib.Mem.wa in *. rewrite (wview_agree m m') by (apply Hag; lia). exact (Hw i Hi).
 Qed.
 
 Lemma rw_cells_agree : forall (m m' : word -> option byte) A cs,
-  lib.Lib.Step.rw_cells rsegs m A cs ->
-  (forall x, A <= x < A + Z.of_nat (lib.Lib.Cells.cells_size cs) -> m' (Z_to_bv 64 x) = m (Z_to_bv 64 x)) ->
-  lib.Lib.Step.rw_cells rsegs m' A cs.
+  OSSVerify.Common.Lib.Step.rw_cells rsegs m A cs ->
+  (forall x, A <= x < A + Z.of_nat (OSSVerify.Common.Lib.Cells.cells_size cs) -> m' (Z_to_bv 64 x) = m (Z_to_bv 64 x)) ->
+  OSSVerify.Common.Lib.Step.rw_cells rsegs m' A cs.
 Proof.
   intros m m' A cs [[Hwf Hb] Hw] Hag. split; [split; [exact Hwf|]|].
-  - apply (bytes_at_agree m); [exact Hb|]. rewrite lib.Lib.Cells.cells_bytes_length by exact Hwf. exact Hag.
+  - apply (bytes_at_agree m); [exact Hb|]. rewrite OSSVerify.Common.Lib.Cells.cells_bytes_length by exact Hwf. exact Hag.
   - exact (wr_at_agree m m' A _ Hw Hag).
 Qed.
 
 Lemma stk_agree : forall (m m' : word -> option byte) lo hi,
-  lib.Lib.Frame.stk rsegs m lo hi ->
+  OSSVerify.Common.Lib.Frame.stk rsegs m lo hi ->
   (forall x, lo <= x < hi -> m' (Z_to_bv 64 x) = m (Z_to_bv 64 x)) ->
-  lib.Lib.Frame.stk rsegs m' lo hi.
+  OSSVerify.Common.Lib.Frame.stk rsegs m' lo hi.
 Proof.
   intros m m' lo hi (H1 & H2 & H) Hag. split; [exact H1|]. split; [exact H2|].
-  intros a Ha. unfold lib.Lib.Mem.wa in *.
+  intros a Ha. unfold OSSVerify.Common.Lib.Mem.wa in *.
   rewrite (wview_agree m m'), (mrd_agree m m') by (apply Hag; exact Ha). exact (H a Ha).
 Qed.
 
@@ -104,23 +104,23 @@ Definition strtod_post_x (regs : bvmap 5 word) (s e : Z) (txt : list Z) (mem : w
     (forall k : bv 5, bv_unsigned k <> 10 -> bv_unsigned k <> 14 -> bv_unsigned k <> 15 ->
        reg_get (@fp_regs fx') k = reg_get (@fp_regs fx) k) /\
     YO0d.regs_preserved regs regs' /\ getr regs' 1 = getr regs 1 /\
-    lib.Lib.Step.rw_cells rsegs mem' e [lib.Lib.Cells.C8 (Z_to_bv 64 (s + c))] /\
-    lib.Lib.Step.rw_cells rsegs mem' STRTOD_ERRNO [lib.Lib.Cells.C4 ev'] /\
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem' e [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 (s + c))] /\
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem' STRTOD_ERRNO [OSSVerify.Common.Lib.Cells.C4 ev'] /\
     (forall a, 0 <= a < 2 ^ 64 -> ~ strtod_scratch regs e a ->
        mbyte rsegs mem' a = mbyte rsegs mem a /\ (writable_at rsegs mem a <-> writable_at rsegs mem' a)) /\
     (forall a, YO0d.present mem a -> YO0d.present mem' a) /\
     (forall a, writable_at rsegs mem a -> writable_at rsegs mem' a) /\
-    lib.Lib.Mem.mem_inv rsegs mem' /\ MemNorm.task_mem rsegs mem' /\
-    lib.Lib.Frame.stk rsegs mem' (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs).
+    OSSVerify.Common.Lib.Mem.mem_inv rsegs mem' /\ MemNorm.task_mem rsegs mem' /\
+    OSSVerify.Common.Lib.Frame.stk rsegs mem' (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs).
 
 Definition strtod_contract_x : Prop :=
   forall (W : world rsegs) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model)
          (s e : Z) (txt : list Z) (ejunk canary ev : word),
     getr regs 10 = Z_to_bv 64 s -> getr regs 11 = Z_to_bv 64 e -> getr regs 4 = Z_to_bv 64 STRTOD_TP ->
-    lib.Lib.Mem.bytes_at rsegs mem s (map (Z_to_bv 8) (txt ++ [0])) ->
+    OSSVerify.Common.Lib.Mem.bytes_at rsegs mem s (map (Z_to_bv 8) (txt ++ [0])) ->
     Forall (fun c => FmtFp_facts3.is_numch c = true) txt -> Z.of_nat (length txt) < 2^30 ->
-    lib.Lib.Step.rw_cells rsegs mem e [lib.Lib.Cells.C8 ejunk] ->
-    lib.Lib.Frame.stk rsegs mem (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs) ->
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem e [OSSVerify.Common.Lib.Cells.C8 ejunk] ->
+    OSSVerify.Common.Lib.Frame.stk rsegs mem (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs) ->
     STRTOD_GLOBALS_TOP <= YO0d.spZ regs - STRTOD_K -> YO0d.spZ regs < 2^62 ->
     4096 <= s -> s + Z.of_nat (length txt) + 1 <= 2^62 ->
     ((s + Z.of_nat (length txt) + 1 <= STRTOD_IMG_LO \/ STRTOD_GLOBALS_TOP <= s)
@@ -128,10 +128,10 @@ Definition strtod_contract_x : Prop :=
      \/ YO0d.spZ regs <= s) ->
     (STRTOD_GLOBALS_TOP <= e /\ e + 8 <= YO0d.spZ regs - STRTOD_K \/ YO0d.spZ regs <= e) -> e + 8 <= 2^62 ->
     (e + 8 <= s \/ s + Z.of_nat (length txt) + 1 <= e) ->
-    lib.Lib.Step.rw_cells rsegs mem STRTOD_GOT_GUARD [lib.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)] ->
-    lib.Lib.Step.rw_cells rsegs mem STRTOD_GUARD [lib.Lib.Cells.C8 canary] ->
-    lib.Lib.Step.rw_cells rsegs mem STRTOD_ERRNO [lib.Lib.Cells.C4 ev] ->
-    lib.Lib.Mem.mem_inv rsegs mem -> MemNorm.task_mem rsegs mem -> frm_zero (@fp_csr fx) ->
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem STRTOD_GOT_GUARD [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)] ->
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem STRTOD_GUARD [OSSVerify.Common.Lib.Cells.C8 canary] ->
+    OSSVerify.Common.Lib.Step.rw_cells rsegs mem STRTOD_ERRNO [OSSVerify.Common.Lib.Cells.C4 ev] ->
+    OSSVerify.Common.Lib.Mem.mem_inv rsegs mem -> MemNorm.task_mem rsegs mem -> frm_zero (@fp_csr fx) ->
     (forall a, strtod_vis regs s e txt a -> w_H W (Z_to_bv 64 a) = false) ->
     ainv mem md -> (forall a, strtod_scratch regs e a -> ~ aown a) ->
     SRr rsegs W (mkCfg (@mkst fx regs (Z_to_bv 64 STRTOD) mem (seg_rom rsegs)) md)
@@ -149,20 +149,20 @@ Proof.
   set (mr := mrestrict (w_H W) mem).
   assert (AG : forall a, strtod_vis regs s e txt a -> mr (Z_to_bv 64 a) = mem (Z_to_bv 64 a)).
   { intros a Ha. unfold mr, mrestrict. rewrite (VIS a Ha). reflexivity. }
-  assert (BYr : lib.Lib.Mem.bytes_at rsegs mr s (map (Z_to_bv 8) (txt ++ [0]))).
+  assert (BYr : OSSVerify.Common.Lib.Mem.bytes_at rsegs mr s (map (Z_to_bv 8) (txt ++ [0]))).
   { apply (bytes_at_agree mem); [exact BY|]. intros x Hx. apply AG. left.
     rewrite length_map, length_app in Hx. cbn [length] in Hx. lia. }
-  assert (SLOTr : lib.Lib.Step.rw_cells rsegs mr e [lib.Lib.Cells.C8 ejunk]).
+  assert (SLOTr : OSSVerify.Common.Lib.Step.rw_cells rsegs mr e [OSSVerify.Common.Lib.Cells.C8 ejunk]).
   { apply (rw_cells_agree mem); [exact SLOT|]. intros x Hx. apply AG. right. left. right. left. cbn in Hx. lia. }
-  assert (STr : lib.Lib.Frame.stk rsegs mr (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs)).
+  assert (STr : OSSVerify.Common.Lib.Frame.stk rsegs mr (YO0d.spZ regs - STRTOD_K) (YO0d.spZ regs)).
   { apply (stk_agree mem); [exact ST|]. intros x Hx. apply AG. right. left. left. exact Hx. }
-  assert (GGr : lib.Lib.Step.rw_cells rsegs mr STRTOD_GOT_GUARD [lib.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)]).
+  assert (GGr : OSSVerify.Common.Lib.Step.rw_cells rsegs mr STRTOD_GOT_GUARD [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)]).
   { apply (rw_cells_agree mem); [exact GG|]. intros x Hx. apply AG. right. right. left. cbn in Hx. lia. }
-  assert (QQr : lib.Lib.Step.rw_cells rsegs mr STRTOD_GUARD [lib.Lib.Cells.C8 canary]).
+  assert (QQr : OSSVerify.Common.Lib.Step.rw_cells rsegs mr STRTOD_GUARD [OSSVerify.Common.Lib.Cells.C8 canary]).
   { apply (rw_cells_agree mem); [exact QQ|]. intros x Hx. apply AG. right. right. right. cbn in Hx. lia. }
-  assert (ERRr : lib.Lib.Step.rw_cells rsegs mr STRTOD_ERRNO [lib.Lib.Cells.C4 ev]).
+  assert (ERRr : OSSVerify.Common.Lib.Step.rw_cells rsegs mr STRTOD_ERRNO [OSSVerify.Common.Lib.Cells.C4 ev]).
   { apply (rw_cells_agree mem); [exact ERR|]. intros x Hx. apply AG. right. left. right. right. cbn in Hx. lia. }
-  assert (MIr : lib.Lib.Mem.mem_inv rsegs mr).
+  assert (MIr : OSSVerify.Common.Lib.Mem.mem_inv rsegs mr).
   { intros x b Hb. unfold mr, mrestrict in Hb. destruct (w_H W x); [discriminate | exact (MI x b Hb)]. }
   assert (TMr : MemNorm.task_mem rsegs mr).
   { intros x b Hb. unfold mr, mrestrict in Hb. destruct (w_H W x); [discriminate | exact (TM x b Hb)]. }
@@ -174,7 +174,7 @@ Proof.
     (reg_get regs 30) (reg_get regs 31) fp_regs fp_csr mr s e txt ejunk canary ev
     Ha0 Ha1 Htp BYr NUM LEN SLOTr STr GT SPH S4 SE HT HE SE8 SEP GGr QQr ERRr MIr TMr FRM) as EV.
   destruct EV as (fin & RUN & POST).
-  assert (EV : lib.Lib.Exec.evt rsegs
+  assert (EV : OSSVerify.Common.Lib.Exec.evt rsegs
             (fun ms' => strtod_post (reg_get regs 1) (reg_get regs 2) (reg_get regs 3) (reg_get regs 4)
                (reg_get regs 8) (reg_get regs 9) (reg_get regs 18) (reg_get regs 19) (reg_get regs 20)
                (reg_get regs 21) (reg_get regs 22) (reg_get regs 23) (reg_get regs 24) (reg_get regs 25)
@@ -200,7 +200,7 @@ Proof.
     rewrite MU.
     - unfold mr, mrestrict. rewrite Hh. reflexivity.
     - rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia).
-      cbn [lib.Lib.Frame.outside]. unfold strtod_scratch in NS. tauto. }
+      cbn [OSSVerify.Common.Lib.Frame.outside]. unfold strtod_scratch in NS. tauto. }
   assert (VISK : forall a, strtod_scratch regs e a -> M' (Z_to_bv 64 a) = m' (Z_to_bv 64 a)).
   { intros a Ha. unfold M', munrestrict. rewrite (VIS a (or_intror (or_introl Ha))). reflexivity. }
   assert (GROWF : forall x, mem x <> None -> M' x <> None).

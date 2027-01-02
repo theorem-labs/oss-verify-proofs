@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: the call loop takes the float-state invariant P of lib/A/AD1w.v lib_site_x: each call of LLVMFuzzerTestOneInput may return at another float state fx' with P fx', and the loop goes on at fx'. calls_loop is split at the call into lib_call and after_call (the driver walk between two calls, stated at an arbitrary float state) and proved by induction over the calls left at every float state with P (ms_at, st_ok_ms_at). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AD1r.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> TfibSyms and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ flag and the auxv; the launch's ProcInput (kernel build, exec file name, SIGPIPE disposition) and entry; the channel-reader premise; the stack strings at the top of the stack VMA). *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; statements and proof scripts unchanged. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -161,6 +162,12 @@ Proof. intros ch l1 l2 T. unfold wr. rewrite map_app. apply t_emit_app. Qed.
 Lemma map_single {X Y : Type} : forall (f : X -> Y) (l : list X) (y : Y), map f l = [y] -> exists x, l = [x] /\ f x = y.
 Proof. intros f [|x [|x' l]] y H; cbn in H; try discriminate H. injection H as <-. exists x. split; reflexivity. Qed.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.A Require Import AE2k AD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 (* The machine state ms with the float registers and the float CSR of fx'. The lemmas of Section f below walk the
    driver code between two calls of LLVMFuzzerTestOneInput at an arbitrary float state, which they keep unchanged
    (st_ok fixes ms_fregs and ms_fcsr): that code reads and writes no float register. After a call that returns at fx',

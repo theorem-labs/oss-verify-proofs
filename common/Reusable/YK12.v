@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-12: made from projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/YK12.v at
    a8cc535bbc1c7a8e3dd54171328c87334bfc5f9a, SHA-256 d4fca1caf47fe5c518090fcf94929baee29d5c4c612ea402e8e9c5fe2ef45c78;
    its module paths are those of the shared proof library, and 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Common.Reusable Require YZ00.
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -96,10 +97,11 @@ Qed.
 Section c.
 (* Every lemma of this section takes the whole declared prefix of its variables, in
    order, so callers can apply it positionally whatever its proof happens to use --
-   the same convention, and for the same reason, as YP08.v:486-487.  Without this,
-   discharge keeps only the variables a given proof USES, and the positional
-   call sites in a target's Reusable/YA02.v are written for
-   the full prefix and silently land arguments in the wrong slots. *)
+   the same convention, and for the same reason, as Section [t] of YP08.v.  Without this,
+   discharge keeps only the variables a given proof USES, and the positional calls of
+   [read_auxv_word], [u_cat_argv_ptr], [read_argv_null] and [at_random_off] in a target's
+   Reusable/YA02.v, and of [read_envp_ptr_k], [read_envp_null] and [cat_envp_ptr_nz] in its Reusable/YA0a.v,
+   which are written for the full prefix, silently land arguments in the wrong slots. *)
 Local Set Default Proof Using "All".
 Variable segs : list Segment.
 Variable v : VaSize.

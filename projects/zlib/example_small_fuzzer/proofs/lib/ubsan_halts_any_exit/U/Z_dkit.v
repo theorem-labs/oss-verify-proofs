@@ -1,14 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the tactic rd_lo4, which no proof uses, is removed; files of asan_halts_any_exit
+   are loaded in place of their namesakes in plain_halts_any_exit and ubsan_halts_any_exit; the lemmas le4_refl_wz and
+   rw_cells_read_lo4, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep F_memcpy F_memset.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Import DeflateState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import DeflateState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -184,7 +187,7 @@ Ltac io_open IO :=
   let a := fresh "IOi" in let b := fresh "IOo" in
   pose proof (io_ni _ _ _ _ IO) as a; pose proof (io_no _ _ _ _ IO) as b.
 
-Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.slia ::=
+Ltac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Step.slia ::=
   first [ exact I | k1_zsep_fast
         | solve [ repeat (match goal with |- _ /\ _ => split end);
                   first [ exact I | k1_zsep_fast | lia | zsep ] ]
@@ -276,10 +279,6 @@ Ltac tr_groups MUf WMf :=
       end
   end.
 
-
-Lemma le4_refl_wz : forall (w : word) v, w = wz v -> le4 w = le4 (wz v).
-Proof. intros w v ->. reflexivity. Qed.
-
 Ltac cell_eq :=
   first [ reflexivity
         | f_equal; lia
@@ -298,35 +297,6 @@ Ltac cells_sim_tac :=
   end.
 
 Ltac close_cells H := eapply rw_cells_sim; [exact H| cells_sim_tac].
-
-
-Lemma rw_cells_read_lo4 : forall m A cs k v a,
-  rw_cells usegs m A cs -> cell_at cs k = Some (C8 v) -> a = wa (A + Z.of_nat k) ->
-  ov_read_bytes usegs m a 4 = Some (le4 v).
-Proof.
-  intros m A cs k v a [[Hwf Hb] _] Hc ->.
-  destruct (cell_at_split _ _ _ (C8 v) Hc) as (pre & post & E & Hsz & _). subst cs.
-  apply cells_wf_app in Hwf. destruct Hwf as [Wpre _].
-  rewrite cells_bytes_app in Hb. cbn [cells_bytes cbytes] in Hb.
-  rewrite (bytes_at_ov_read usegs m A _ k 4 Hb).
-  2:{ rewrite !length_app, length_le8, (cells_bytes_length pre Wpre). lia. }
-  rewrite skipn_app, skipn_all2 by (rewrite (cells_bytes_length pre Wpre); lia).
-  rewrite (cells_bytes_length pre Wpre), Hsz, Nat.sub_diag. cbn [app]. rewrite skipn_O.
-  rewrite firstn_app, length_le8. change (4 - 8)%nat with 0%nat. rewrite firstn_O, app_nil_r. reflexivity.
-Qed.
-
-Ltac rd_lo4 H kn :=
-  lazymatch type of H with
-  | rw_cells ?segs ?m ?A ?cs =>
-      let c := eval cbv beta iota zeta delta [cell_at csize Nat.eqb Nat.ltb Nat.leb Nat.sub Nat.add] in (cell_at cs kn) in
-      lazymatch c with
-      | Some (C8 ?v) =>
-          let k := eval vm_compute in (Z.of_nat kn) in
-          let RD := fresh "RD" in
-          pose proof (rw_cells_read_lo4 m A cs kn v (wa (A + k)) H ltac:(cells_cbv; reflexivity) ltac:(reflexivity)) as RD
-      end
-  end.
-
 
 Lemma sx32_wz : forall v, - 2^31 <= v < 2^31 -> sx32 (wz v) = wz v.
 Proof.

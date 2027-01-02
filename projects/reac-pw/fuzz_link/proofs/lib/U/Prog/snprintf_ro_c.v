@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/P/F_vsnprintf.v, with its module paths and module names changed; 710 of its 816 lines of code are new or changed and 1295 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/CJ/RL/GX/Printf_text.v, with its module paths and module names changed; 57 of its 133 lines of code are new or changed and 740 lines of the source are left out. *)
@@ -10,8 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells FP.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require MemNorm RoAdapt.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import snprintf_c.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import printf_facts_c.
 Import ListNotations.

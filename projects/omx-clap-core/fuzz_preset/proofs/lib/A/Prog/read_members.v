@@ -16,6 +16,11 @@
    dclr (dgrow s1), because ds_eintr (dgrow s1) reduces to ds_eintr s1. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_drain_tophead.v, with its module paths and module names changed; 2374 of its 2506 lines of code are new or changed and 4077 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia is not tried on goals of one form that it never proves here; a
+   member of a short list is found by steps along the list, not by intuition or tauto; facts on numbers alone are proved
+   without the context; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* omx-clap-core/fuzz_preset, read_members on the #102 pins, image A' (asan, bin/fuzz_preset/fuzz_preset.asan
    sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, the #102 pin A' of the pau-preset-102
    SHA256SUMS): the walk of read_members (entry
@@ -72,6 +77,9 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+Local Ltac lia_here := lazymatch goal with (* goals that it never proves here *)
+  | |- Z.of_nat _ = bv_unsigned _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 Section k. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {PI : PrhImg} {RL : PrhRoomLive}.
 Context {L : ptable asym} {PA : PAImg L}.
 Local Notation segs := pa_segs.
@@ -86,6 +94,8 @@ Definition rm_keys : list (Z * Z) :=
      (0x11100, 5); (0x11120, 6); (0x11140, 6); (0x11160, 5); (0x11180, 8); (0x111a0, 5)].
 End k.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lia_here.
 (* read_members' offset in the listing (DERIVED: its slot times 4, PAImg_prog A_entry_read_members) *)
 Definition AF_rm : Z := 4 * Z.of_nat (A_prog_slot AS_read_members).
 (* the shadow base atom (an extra env slot, 32) and the span the token engine checks it against *)
@@ -821,7 +831,7 @@ Proof.
 intros regsF H r Hr. apply H. unfold rm_allB. apply in_map. unfold acallee_saved in Hr.
 destruct Hr as [-> | [-> | [-> | [-> | [-> | Hr]]]]]; [cbn; tauto .. |].
 assert (r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/ r = 23 \/ r = 24 \/ r = 25 \/ r = 26 \/ r = 27) by lia.
-repeat (destruct H0 as [-> | H0]; [cbn; tauto|]). subst r. cbn; tauto.
+repeat (destruct H0 as [-> | H0]; [cbn; repeat (first [left; reflexivity | right])|]). subst r. cbn; tauto.
 Qed.
 (* a member is NULL or below alloc_ceiling *)
 Lemma rm_res_low : forall z, rm_res z -> 0 <= z /\ z + 56 <= YM05.alloc_ceiling.
@@ -2642,7 +2652,7 @@ assert (HFR9 : Forall (fun sr => val_mem SEGS (mrestrict (w_H W3) (ms_mem ms1)) 
         [ cbn [In]; repeat first [left; reflexivity | right]
         | rewrite (gs_denot_off E2 q (bv_unsigned (getr regs r)) 0);
           [ rewrite Z.add_0_r; reflexivity
-          | rewrite (EE q r) by (lia || reflexivity); symmetry; apply Z_to_bv_bv_unsigned ]
+          | rewrite (EE q r) by (clear; (lia || reflexivity)); symmetry; apply Z_to_bv_bv_unsigned ]
         | apply bv_unsigned_in_range ] end |]).
   destruct Hsr. }
 assert (Hsv9 : val_mem SEGS (mrestrict (w_H W3) (ms_mem ms1)) (spZ regs - 112) 8 0).
@@ -2700,4 +2710,3 @@ End w.
 Set Printing Implicit.
 Check read_members_holds.
 Unset Printing Implicit.
-Print Assumptions read_members_holds.

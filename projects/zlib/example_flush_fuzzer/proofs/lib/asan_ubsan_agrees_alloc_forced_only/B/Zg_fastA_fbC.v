@@ -1,8 +1,8 @@
-(* reloc-zl14c e6f46347f1c9bfc0b08f051f8afb913d *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; `Proof using` keeps the
+   variables of the statement of fastA_fbC; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -20,6 +20,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_env Z_defl_iface Z_lmatchA Z_lmatchA2 Z_bkit Z_trees_iface Z_flushpendA2 Z_slowA_defs Z_slowA_pass Z_slowA_kit2 Z_slowA_fbA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Zg_defl_ifaceA Zg_defl_iface2A Zg_fastA_defs Zg_fastA_kit Zg_fastA_kit2 Zg_fastA_kit3 Zg_fastA_hash Zg_fastA_fbA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -226,7 +227,7 @@ Lemma fastA_fbC : forall (T : TSet) (Σc : rts RT) (k : Z) (Y : deflate_state),
                               else finish_done))
                     (flush_block_only Y 1)) ->
   FKSC RT Σ0 PMc L flush inp rest0 lo sp_ gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 j0 me T Σc k Y.
-Proof.
+Proof using AF AL BEL FDO FLP INO IO LAY LO LOS MST ONO SPH TRFBLK.
   intros T Σc k Y FOK FE LBS WSX RAO WRP ROOMF CRED KRET. unfold FKSC, ftcR. intros x5 x6 x7 x14 x15 x16 x17 x20 x21 x23 x24 x27 x28 x29 x30 x31 F fc m j32 zp1 zp2 zp3 zresv c SINV Hc.
   assert (WRF : ds_wrap (flush_block_only Y 1) = ds_wrap Y).
   { destruct (OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z.RefDeflSafeLF.PF_fields _ _ (OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P.Z_slow_frame.PF_fbo Y 1))

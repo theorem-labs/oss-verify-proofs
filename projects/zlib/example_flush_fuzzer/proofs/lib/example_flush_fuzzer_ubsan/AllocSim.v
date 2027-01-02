@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK02.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-10, 16-16, 24-30, 44-57, 67-105, 154-161, 309-313, 322-329, 332-332, 380-400, 426-426, 430-430, 527-554, 578-581, 583-594, 599-602, 605-605, 640-650, 677-677, 770-795, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 6 lemmas that no proof uses are taken out; files that nothing here uses are no
+   longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Mm.Mmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim PropExec CatSim CatExec WallSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim PropExec CatSim CatExec WallSim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -107,63 +109,6 @@ Definition brk_grow_ok (h : VmMaps) (req r : word) : bool :=
 Definition brk_r_ok (h : VmMaps) (req r : word) : Prop :=
   Mmap.brk_r_ok (vm_model h) req r = true.
 
-
-
-
-
-
-
-
-
-
-
-Lemma brk_grants_query : forall r old, brk_grants (Z_to_bv 64 0) r old = [].
-Proof.
-  intros r old. unfold brk_grants, brk_is_grow, w_is0.
-  rewrite bv_eqb_refl. reflexivity.
-Qed.
-
-
-
-Lemma brk_unmaps_keep : forall old, brk_unmaps old old = [].
-Proof.
-  intros old. unfold brk_unmaps. cbv zeta.
-  destruct (0 <? bv_unsigned old)%Z eqn:E; [|reflexivity].
-  unfold brk_page_range. rewrite Z.ltb_irrefl. reflexivity.
-Qed.
-
-
-
-
-
-Lemma page_round_up_Z_aligned : forall z,
-  (0 <= z)%Z -> (z mod page_size = 0)%Z -> page_round_up_Z z = z.
-Proof.
-  intros z Hz Hmod. unfold page_round_up_Z, page_size in *.
-  pose proof (Z.div_mod z 4096 ltac:(lia)) as Hdiv.
-  replace (z + 4096 - 1)%Z with
-    (4095 + (z / 4096) * 4096)%Z by lia.
-  rewrite Z.div_add by lia.
-  rewrite Z.div_small by lia. lia.
-Qed.
-
-Lemma page_round_up_Z_bounds : forall z,
-  (0 <= z)%Z ->
-  (z <= page_round_up_Z z <= z + page_size - 1)%Z.
-Proof.
-  intros z Hz. unfold page_round_up_Z, page_size.
-  pose proof (Z.div_mod (z + 4096 - 1) 4096 ltac:(lia)) as Hdiv.
-  pose proof (Z.mod_pos_bound (z + 4096 - 1) 4096 ltac:(lia)) as Hmod.
-  lia.
-Qed.
-
-
-
-
-
-
-
-
 Definition growable (reserved : list (word * word)) (lim top : Z) (t r : word)
     : Prop :=
   r <> Z_to_bv 64 0 /\ (bv_unsigned r + bv_unsigned t < 2 ^ 64)%Z /\
@@ -193,42 +138,6 @@ Definition T2 (want : word) (bufs : list (list byte)) (r2 : word)
     : (list (list byte) * word) -> Prop :=
   fun o => (r2 = want /\ o = (bufs, Z_to_bv 64 0))
         \/ (r2 <> want /\ o = ([], Z_to_bv 64 4)).
-
-
-
-
-Lemma region_free_above : forall (l : list (word * word)) (lo n : word),
-  Forall (fun p => (bv_unsigned (fst p) + bv_unsigned (snd p)
-                    <= bv_unsigned lo)%Z) l ->
-  region_free l lo n = true.
-Proof.
-  induction l as [|[a sz] l IH]; intros lo n Hf; [reflexivity|].
-  inversion Hf as [|? ? Ha Hl]; subst. cbn [fst snd] in Ha.
-  cbn [region_free]. unfold iv_overlap.
-  assert (E : (bv_unsigned lo <? bv_unsigned a + bv_unsigned sz)%Z = false)
-    by (apply Z.ltb_ge; lia).
-  rewrite E. cbn [andb negb]. apply IH. exact Hl.
-Qed.
-
-
-
-
-Lemma brk_model_next_query : forall h r,
-  r = vm_brk h ->
-  brk_model_next h (Z_to_bv 64 0) r
-  = mkVmMapsFull (vm_reserved h) (vm_maps h) (vm_noaccess h)
-      (vm_start_brk h) r (vm_limit h) (vm_mmap_base h) (vm_init_sp h).
-Proof.
-  intros h r ->. unfold brk_model_next, brk_maps_next.
-  rewrite Z.ltb_irrefl, andb_false_r.
-  rewrite brk_grants_query, brk_unmaps_keep. reflexivity.
-Qed.
-
-
-
-
-
-
 
 Section WithSegs.
 Variable segs : list Segment.

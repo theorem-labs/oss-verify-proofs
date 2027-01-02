@@ -2,13 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the table pattern of proofs/omx-clap-core/fuzz_state/lib/A/AB1k.v (RELOC's port of
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), as in lane CRT's FSW_crt_tbl.v, for pj_get_str's text range. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, READER lane (a Theorem Labs lane): the decode table of pj_get_str's own text, for the walk's symbolic runs
    (FSW_K.v fsw_run_AJU / fsw_run_to_AJU take `table_ok tfibsegs tbl`). The range is RELOC's AB1w.v names:
-   tfib_A_pj_get_str = 0x83868 .. tfib_E_pj_get_str = 0x838e8, 128 bytes. build_table steps pc + 4 (Reusable/YP02.v:19-22), so the
-   count is in 32-bit words: 32. MEASURED on the pinned fs.asan (sha256 64b53ff86172bb07...): pj_get_str has st_size 128 and
-   32 instructions, every one 4 bytes (objdump word widths), so it has no compressed instruction and every instruction it
-   executes is a table entry. Its calls leave the range; the walk runs each segment up to its call, and the call step
-   takes over there. rule 24: no function proved (a decode table). *)
+   tfib_A_pj_get_str = 0x83868 .. tfib_E_pj_get_str = 0x838e8, 128 bytes. build_table steps pc + 4
+   (common/Reusable/YP02.v), so the count is in 32-bit words: 32. MEASURED on the pinned fs.asan (sha256
+   64b53ff86172bb07...): pj_get_str has st_size 128 and 32 instructions, every one 4 bytes (objdump word widths), so it
+   has no compressed instruction and every instruction it executes is a table entry. Its calls leave the range; the walk
+   runs each segment up to its call, and the call step takes over there. rule 24: no function proved (a decode table).
+   *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

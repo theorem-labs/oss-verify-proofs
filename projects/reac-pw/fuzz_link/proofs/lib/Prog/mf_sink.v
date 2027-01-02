@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/RL/G/G_printf_snsink.v, with its module paths, module names and addresses changed; 110 of its 152 lines of code are new or changed and 129 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* reac-pw/fuzz_link, PLAIN build: the FILE sink lemmas for CJ's printf_core on link's memory FILE.
 
    The sink is `SINK_mf` of lib/Prog/mf_sink_c.v (the FILE at f, its 1024-byte buffer at f + 280),
@@ -27,7 +29,7 @@ Import OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GX.G_printf_core_common.G_pr
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GX Require Import G_printf_snfsink.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.StoreCache.LiaClosure.
+Import OSSVerify.Common.CJ.Lib.StoreCache.LiaClosure.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import mf_sink_c.
 Import ListNotations.
 Import ITree.Exc.

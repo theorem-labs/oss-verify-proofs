@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/memcpy.v for libdiginet/fuzz_frame; 24 image values moved to fuzz_frame's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -20,27 +22,27 @@ From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import memcpy_c.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require StepFast.
-#[local] Ltac2 Set OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.zstep ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.StepFast.sf_zstep.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Destzna.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.destruct_exs PO ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Destzna.dk_exs PO.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Tac.destruct_ands PO ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Destzna.dk_ands PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_exs PO ::= OSSVerify.Common.Lib.Destzna.dk_exs PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_ands PO ::= OSSVerify.Common.Lib.Destzna.dk_ands PO.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.WeqGuard.word_eq_guarded.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.WeqGuard.word_eq_guarded.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -125,7 +127,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

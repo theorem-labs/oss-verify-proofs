@@ -124,8 +124,7 @@ to `projects/toy/` and `projects/toy/prog/`, and the bytes of `toy.stripped` to 
   `TraceProps.v` (`P_toy` and `P_deadline`, two properties `list Trace.event -> Prop`) and `Extract.v`, which runs
   `Extraction` and writes `trace.ml` and `trace.mli`, as the model's own `Extract.v` writes `gwmodel.ml`: the
   registry's `exclude` names it, so no check builds it.  The three compile with the model's own command,
-  `rocq compile -w -register-all,+comment-terminator-in-string -Q theories GatewayModel`, in the pod's Rocq 9.2.  The
-  real model is this tree's `dev/gateway-model/theories/`; no test reads it.
+  `rocq compile -w -register-all,+comment-terminator-in-string -Q theories GatewayModel`, in the pod's Rocq 9.2.
 - `shape/Shape.v`, `shape/Events.v` and `shape/TrustBase.v`: the unit's shape files, stand-ins of the definitions of an
   `until-stopped` statement's shape (OSSV-976's kind doc, sections 3(a) to 3(e)), which the variants `shapes` and
   `full` lay into `projects/toy/prog/shape/`: `Shape.v` defines `assumption`, `until_stopped : Z -> list assumption ->
@@ -163,9 +162,7 @@ cp -- "$S/tree/projects/toy/prog/symbols/plain.tsv" "$F/symbols/plain.tsv"
 ```
 
 `oft symbols` printed `projects/toy/prog/symbols/plain.tsv: 8 functions, 0 data objects, 1 sections`; the file has
-1634 bytes, sha256 `a02f138f7c0737f9d1de0cf3d76598d9f22cb560cf86d53ae04a5282f1fc53ce`.  `test_symbols.py` holds it to
-what `oft symbols` writes (`Symbols.test_revision_4_round_trips`,
-`Symbols.test_a_fuzz_target_refuses_the_map_and_a_whole_program_needs_it`).
+1634 bytes, sha256 `a02f138f7c0737f9d1de0cf3d76598d9f22cb560cf86d53ae04a5282f1fc53ce`.
 
 ## toy-lld20.map
 

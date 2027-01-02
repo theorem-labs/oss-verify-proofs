@@ -7,6 +7,8 @@
    a Theorem Labs lane's lib/A/Prog/GrantEntryHead.v (a working branch) restated over PAImg pcap_listing. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths, module names and numbers changed; 1072 of its 1332 lines of code are new or changed and 1047 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* LLVMFuzzerTestOneInput on image A (fuzz_link.asan, the PUBLISHED pin, sha256 059dae63e07c...; listing
    (internal path) (internal record, sha256 e84d6f0c6974)): THE ENTRY, from the
    function's first slot to the g_names loop head LF_gl (+0x32c), the phase `lf_entry` of
@@ -830,6 +832,8 @@ Ltac lf_awr fp F SH d U60 U44 U62 U3_2 Hfb ESH :=
     [reflexivity | rewrite U3_2; lia | cbn; unfold LLVMF_STK; lia | cbn; lia |];
   apply awr_ok_nil.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma lf_entry : forall POST, FROM POST (GL 0) -> START POST.
 Proof.
 intros POST HNEXT cx HB.

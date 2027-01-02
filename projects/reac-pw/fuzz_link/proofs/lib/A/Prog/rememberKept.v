@@ -5,13 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v; 43 of its 89 lines of code are new or changed and 1259 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_link, image A: the two kept clauses of remember's Post (lib/A/Prog/remember_c.v
    `remember_acontract`), for a function whose WRITE SET IS A HEAP BLOCK.
 
    LinkWalk.v's `ashadow_kept_run` and `apost_leaf` ask `forall x, E x -> x < SHADOW_OFF` of the exception set
    E. That holds of a write set of image globals (link's G lies below kLowMemEnd = SHADOW_OFF = 0x7fff8000,
    which is why the kit states it that way), but NOT of remember's: its write set is the marks block, a block
-   of the allocator's ledger, and `amem_range` (YG0d.v:325) puts such a block either below kLowMemEnd OR above
+   of the allocator's ledger, and `amem_range` (YG0d.v:324) puts such a block either below kLowMemEnd OR above
    kHighMemBeg. What the kit's proof actually uses is only that E misses the SHADOW BAND, since the clause it
    proves is about `shadow_addr a` for a byte a of a heap block; `amem_range` gives that on both arms. These two
    lemmas are the kit's two with that weaker premise, and nothing else changed.

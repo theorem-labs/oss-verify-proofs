@@ -1,97 +1,85 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 1 section lemma. Addresses of this
+   build written as names of its symbol module, Symbols.Plain, with offsets. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/Harness_iface.v, SHA-256
+   73fd83ece9e8125f1ce033504b3199e279a271c54c0f706343c44e72e659ed4b and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/Harness_iface.v, SHA-256
+   f422ea3f6e1cc99b5c3dfdb0becc9c3e0f5bf2e55ad1d77282c9d566618dd6f7; the harness's contract: a model with choices, a
+   static buffer that a call may change; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad CMonad Stdio Harness Prog ProgC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac RegsEquivAnd2More
+  MachineStepsAndNumberGoals SysStepAndMonadX ITree Nodes Decode Arr MemAnd3More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac RegsEquivAnd2More.Image
+  MachineStepsAndNumberGoals.ZBridge
+  SysStepAndMonadX.SysStep ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr MemAnd3More.FP.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg
+  F_syscallsAndStdioFiles.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg
+  F_syscallsAndStdioFiles.StdioFiles.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require
+  Malloc_ifaceAnd2More.
+Import Malloc_ifaceAnd2More.MallocBlocks Malloc_ifaceAnd2More.Malloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRepAnd2More
+  RF_ntf_EAnd4More.
+Import RMallocRepAnd2More.RMallocRep RMallocRepAnd2More.RMallocTree RF_ntf_EAnd4More.RMalloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim
+  MallocAnd3More StdioAnd5More RSimAnd8More Prog CRSimAnd7More.
+Import Prelim MallocAnd3More.Malloc StdioAnd5More.Monad RSimAnd8More.CMonad
+  StdioAnd5More.Stdio Prog CRSimAnd7More.ProgC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Notation mem := (word -> option byte).
 
 Section CANSEC1. Context {rc : runConstT}.
-Definition PFUZZ_ENTRY : Z := 0x14d6c.
-Definition PEMPTY : Z := 0x32e90.
-Definition PGOT_ZALLOC : Z := 0x21b60.
-Definition PZCALLOC : Z := 0x147c8.
-Definition PZCFREE : Z := 0x1483c.
-Definition HBUF : Z := 0x32eb0.
-Definition HBUF_N : Z := 0x40000.
+Definition PFUZZ_ENTRY : Z := Symbols.Plain.s_LLVMFuzzerTestOneInput.
+Definition PEMPTY : Z := Symbols.Plain.Sec.s_bss_p10060.
 
 Definition HARNESS_STACK : Z := 16384.
 
-Definition harness_cells (m : mem) : Prop :=
-  rw_cells psegs m PGOT_ZALLOC [C8 (wz PZCALLOC); C8 (wz PZCFREE)].
+Definition harness_cells (m : mem) : Prop := True.
 
-Definition stderr_file0 (m : mem) : Prop :=
-  rw_cells psegs m RSTDERR (file_cells (Z_to_bv 64 5) 0 0 0 F_STDIO_WRITE RSTDERR_BUF 0 2 (wz 0) 0xffffffff (repeat (Z_to_bv 8 0) 80)).
-
-Lemma stderr_file0_file : forall m, stderr_file0 m -> stderr_file m.
-Proof. intros m H. exists (Z_to_bv 64 5), (wz 0), 0, 0, (repeat (Z_to_bv 8 0) 80). exact H. Qed.
-
+(** What a call of the harness keeps: as [rheap_pres], but for its static buffer. *)
+Definition HBUF : Z := Symbols.Plain.s__ZL6buffer.
+Definition HBUF_N : Z := 0x40000.
 Definition hbuf_addr (a : Z) : Prop := HBUF <= a < HBUF + HBUF_N.
 
 Definition harness_pres (LB : list block) (SP : Z) (m m' : mem) : Prop :=
   forall a, 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ hbuf_addr a ->
     m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None).
 
-Lemma harness_pres_refl : forall LB SP m, harness_pres LB SP m m.
-Proof. intros LB SP m a _ _ _. auto. Qed.
-
-Lemma harness_pres_trans : forall LB SP m1 m2 m3, harness_pres LB SP m1 m2 -> harness_pres LB SP m2 m3 -> harness_pres LB SP m1 m3.
-Proof.
+Lemma harness_pres_trans : forall LB SP m1 m2 m3,
+  harness_pres LB SP m1 m2 -> harness_pres LB SP m2 m3 -> harness_pres LB SP m1 m3.
+Proof using . ltac2:(PinC.pin_clear []).
   intros LB SP m1 m2 m3 H1 H2 a Ha Hc Hx. destruct (H1 a Ha Hc Hx) as [E1 W1]. destruct (H2 a Ha Hc Hx) as [E2 W2].
   split; [congruence| auto].
 Qed.
 
 Lemma harness_pres_of_heap : forall LB SP m m', rheap_pres LB SP m m' -> harness_pres LB SP m m'.
-Proof. intros LB SP m m' H a Ha Hc _. apply H; assumption. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros LB SP m m' H a Ha Hc _. apply H; assumption. Qed.
 
-Lemma harness_pres_weaken : forall LB LB' SP SP' m m',
-  harness_pres LB SP m m' -> SP <= SP' -> (forall b, In b LB' -> In b LB) -> harness_pres LB' SP' m m'.
-Proof.
-  intros LB LB' SP SP' m m' H HS HL a Ha Hc Hx. apply H; [exact Ha| | exact Hx].
-  destruct Hc as [Hc|[Hc|(b & Hb & Hr)]]; [left; lia| right; left; exact Hc| right; right].
-  exists b. split; [apply HL; exact Hb| exact Hr].
-Qed.
 
-Lemma harness_pres_bytes_at : forall LB SP m m' A bs,
-  harness_pres LB SP m m' -> bytes_at psegs m A bs -> rclient_range LB SP A (Z.of_nat (length bs)) ->
-  (A + Z.of_nat (length bs) <= HBUF \/ HBUF + HBUF_N <= A) ->
-  bytes_at psegs m' A bs.
-Proof.
-  intros LB SP m m' A bs HP (H0 & H1 & HB) HR HX. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. rewrite <- (HB i Hi). unfold mrd.
-  destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(unfold hbuf_addr; lia)) as [E _].
-  rewrite E. reflexivity.
-Qed.
-
-Lemma harness_pres_wr_at : forall LB SP m m' A n,
-  harness_pres LB SP m m' -> wr_at psegs m A n -> rclient_range LB SP A n -> (A + n <= HBUF \/ HBUF + HBUF_N <= A) -> wr_at psegs m' A n.
-Proof.
-  intros LB SP m m' A n HP (H0 & H1 & HW) HR HX. split; [exact H0|]. split; [exact H1|].
-  intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(unfold hbuf_addr; lia)) as [_ W].
-  apply W. apply HW. exact Hi.
-Qed.
-
-Lemma harness_pres_rw_cells : forall LB SP m m' A cs,
-  harness_pres LB SP m m' -> rw_cells psegs m A cs -> rclient_range LB SP A (Z.of_nat (cells_size cs)) ->
-  (A + Z.of_nat (cells_size cs) <= HBUF \/ HBUF + HBUF_N <= A) ->
-  rw_cells psegs m' A cs.
-Proof.
-  intros LB SP m m' A cs HP [[Hwf HB] HW] HR HX. split; [split; [exact Hwf|]|].
-  - eapply harness_pres_bytes_at; eauto; rewrite cells_bytes_length by assumption; assumption.
-  - eapply harness_pres_wr_at; eauto.
-Qed.
+Definition stderr_file0 (m : mem) : Prop :=
+  rw_cells psegs m RSTDERR (file_cells (Z_to_bv 64 5) 0 0 0 F_STDIO_WRITE RSTDERR_BUF 0 2 (wz 0) 0xffffffff (repeat (Z_to_bv 8 0) 80)).
 
 Section FuzzOne.
   Definition fuzz_one_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word)
@@ -126,8 +114,9 @@ Section FuzzOne.
       a0 = wz D -> a1 = wz (zlength payload) ->
       bv_unsigned ra mod 2 = 0 ->
       bv_unsigned sp <= 2^47 ->
-      ((zlength payload = 0 /\ D = PEMPTY) \/ exists b, In b LB /\ blk_addr b <= D /\ D + zlength payload <= blk_addr b + blk_size b) ->
-      implMC psegs (ProgC.fuzz_oneC payload) s
+      ((zlength payload = 0 /\ D = PEMPTY)
+       \/ exists b, In b LB /\ blk_addr b <= D /\ D + zlength payload <= blk_addr b + blk_size b) ->
+      implMC psegs (CRSimAnd7More.ProgC.fuzz_oneC payload) s
             (fuzz_one_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB AB lo m)
             (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                 F (wz PFUZZ_ENTRY) fc None m (seg_rom psegs)).

@@ -1,12 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-12: generalize the zero-fill statements over the entry and byte count. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/Contracts/Memory/FillDirect.v, SHA-256
+   104ed8d5ab488f220b4468f84ed4fad47839f9d1331415870776f106b3190b79; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec SeqExec StoreOk Hoare Frame.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Import Spatial.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Memory Require Import Fill.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec StreamSimAnd8More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec StreamSimAnd8More.CatExec
+  StreamSimAnd8More.SeqExec StreamSimAnd8More.StoreOk StreamSimAnd8More.Hoare StreamSimAnd8More.Frame.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
+Import ProtectedAnd6More.Spatial.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Memory Require SpecAndFill.
+Import SpecAndFill.Fill.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -64,7 +72,7 @@ Qed.
 Lemma lower : contract direct -> native.
 Proof.
   intros C g m r d ra R1 RA D Z N A B W.
-  destruct (Fill.invoke direct C (Build_args g m r d ra) (fill zero n))
+  destruct (SpecAndFill.Fill.invoke direct C (Build_args g m r d ra) (fill zero n))
     as (out & (g' & Run & E & Keep) & _).
   - split; [reflexivity|].
     exact (conj eq_refl (conj R1 (conj RA (conj D (conj Z (conj N (conj A (conj B W)))))))).

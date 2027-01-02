@@ -74,6 +74,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the head read (A 0x857b0-0x8580c): eight lbu of the head bytes recombined by slli / or are the head word.
    Same shape and proof as S1ReallocA's (lib/A/Prog/FuzzRealloc.v ra_hdr_sv), restated so this file depends on no
    other walk. ---- *)
@@ -175,7 +177,9 @@ assert (HH : U E (ff_hhalf (ff_hb x 56) (ff_hb x 48) (ff_hb x 40) (ff_hb x 32)) 
     + apply ff_U_hsll; [apply ff_U_hb; lia | lia | lia | lia].
     + apply ff_U_hb; lia. }
 unfold ff_hdr_sv. rewrite (ff_U_hor E _ _ ((b56 * 2 ^ 8 + b48) * 2 ^ 16 + (b40 * 2 ^ 8 + b32)) 32
-  ((b24 * 2 ^ 8 + b16) * 2 ^ 16 + (b8 * 2 ^ 8 + b0))); [| apply ff_U_hsll; [exact HH | lia | lia | lia] | exact HL | lia | lia | lia | lia].
+  ((b24 * 2 ^ 8 + b16) * 2 ^ 16 + (b8 * 2 ^ 8 + b0))); [| apply ff_U_hsll;
+  [exact HH | (clear - Hw; lia) | (clear; lia) | (clear - R32 R40 R48 R56; lia)] | exact HL | (clear - Hw; lia) |
+  (clear; lia) | (clear - R0 R8 R16 R24; lia) | (clear - R0 R8 R16 R24 R32 R40 R48 R56; lia)].
 pose proof (ff_dm w 0 8 ltac:(lia) ltac:(lia) eq_refl) as D0. pose proof (ff_dm w 8 16 ltac:(lia) ltac:(lia) eq_refl) as D8.
 pose proof (ff_dm w 16 24 ltac:(lia) ltac:(lia) eq_refl) as D16. pose proof (ff_dm w 24 32 ltac:(lia) ltac:(lia) eq_refl) as D24.
 pose proof (ff_dm w 32 40 ltac:(lia) ltac:(lia) eq_refl) as D32. pose proof (ff_dm w 40 48 ltac:(lia) ltac:(lia) eq_refl) as D40.
@@ -520,17 +524,19 @@ split.
     * cbn [base_val]. rewrite Usp. split; [lia|]. split; [lia|]. split; [|constructor].
       intros q Hq. apply (apresent_writable SEGS). apply Hpres. lia.
     * pose proof (pa_val_range (A_OBJ 0)). pose proof (pa_val_range (A_OBJ 12)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|]. split; [intros q Hq; lia|]. constructor; [|constructor].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|]. split; [intros q Hq; lia|].
+      constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff (A_OBJ 12) 0) (VAL (A_OBJ 12)));
       [apply Di; unfold A_OBJ, A_TEXT, A_LIM; lia | lia | lia |].
       rewrite Z.add_0_r. exact (val_mem_of_rdword SEGS (w_H W) mem _ _ Kgot).
     * pose proof (pa_val_range (A_OBJ 12)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|]. split; [intros q Hq; lia|]. constructor; [|constructor].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|]. split; [intros q Hq; lia|].
+      constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff 32 0) SHADOW_OFF);
       [apply Dv; [exact E32 | unfold SHADOW_OFF; lia] | unfold SHADOW_OFF; lia | lia |].
       rewrite Z.add_0_r. exact (val_mem_of_rdword SEGS (w_H W) mem _ _ Kcell).
     * pose proof (pa_val_range (A_OBJ 9)).
-      split; [lia|]. split; [rewrite ?ff_val; ff_lits; lia|].
+      split; [lia|]. split; [rewrite ?ff_val; ff_lits; (clear; lia)|].
       split; [intros q Hq; apply pst_writable_A; apply ff_live_pst; rewrite ff_live_val; rewrite <- ff_val; lia|].
       constructor; [|constructor].
       apply (chunk_ok_val SEGS E _ _ 0 8 (SOff 33 0) live); [apply Dv; [exact E33 | lia] | lia | lia |].
@@ -547,14 +553,14 @@ split.
     pose proof (Hobj 9%nat ltac:(lia)) as I9.
     rewrite !ff_val in I0, I12, I9. rewrite ?ff_val in HgcD |- *.
     ff_lits.
-    repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; (clear - Rsp Hk Hceil Hslo WS Hbceil Hoff; lia).
   + split; [|split; [exact I | exact (A_alias_hints_ok E HEI)]].
     unfold ff_facts. cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp, Up, E32, unsigned_lit_small by (unfold SHADOW_OFF; lia).
     rewrite !Uimg by (unfold A_OBJ, A_TEXT, A_LIM; lia). cbn [pa_val PI_prog_A].
     change (2 ^ 4) with 16. rewrite !Z.pow_0_r, !Z.mod_1_r.
     assert (Hp16 : p mod 16 = 0) by (replace p with ((p - 16) + 1 * 16) by lia; rewrite Z.mod_add by lia; exact Hb16).
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; try (clear - Rsp Hal16 Hb4096 Hk C1 Hbceil Hp16; lia).
 - unfold sh_ok. apply Forall_nil.
 Qed.
 
@@ -787,11 +793,11 @@ match type of HS2 with ?tq -> _ => assert (HRK : tq); [|specialize (HS2 HRK); cl
     + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; lia.
     + intros a Ha. apply (apresent_writable SEGS). apply HJpres2. lia.
   - apply (ff_kept_gen E _ _ (A_OBJ 0) (VAL (A_OBJ 0))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | | intros a Ha; lia].
-    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
   - apply (ff_kept_gen E _ _ (A_OBJ 12) (VAL (A_OBJ 12))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | | intros a Ha; lia].
-    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
   - apply (ff_kept_gen E _ _ (A_OBJ 9) (VAL (A_OBJ 9))); [apply HEI; unfold A_OBJ, A_TEXT, A_LIM; lia | |].
-    + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; lia.
+    + intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; ff_lits; (clear - Ha Hes Rsp Hshb; lia).
     + intros a Ha. apply pst_writable_A. apply ff_live_pst. rewrite ff_live_val. rewrite <- ff_val. lia.
   - apply (ff_kept_gen E _ _ 10 p); [exact Up | | intros a Ha; lia].
     intros a Ha. apply prh_mbyte_of_aview. apply Hkeep; lia. }
@@ -885,7 +891,7 @@ eapply (SRrG_bind SEGS (wle' SEGS YGcfRehidePost.RZ_cf) (wle'_trans SEGS YGcfReh
   - apply (achain_chain_pre ly _ (spZ regs) (s0Z regs) ch).
     + apply (achain_kept ly (aview SEGS (w_H W) mem) _ (spZ regs) (s0Z regs) ch (spZ regs) Hch); [lia | lia |].
       intros a Ha. apply KT; [lia | lia | | ].
-      * rewrite ff_live_val. ff_lits. lia.
+      * rewrite ff_live_val. ff_lits. clear - Rsp Ha; lia.
       * unfold SHADOW_OFF in *. lia.
     + rewrite HspT. lia.
     + unfold s0Z. rewrite Hs0T. reflexivity.
@@ -953,8 +959,9 @@ assert (KSV : forall a w v, (a = pi_g_peak /\ w = 8%nat \/ a = pi_g_count /\ w =
         | do 4 apply Exists_cons_tl; apply Exists_cons_hd
         | do 5 apply Exists_cons_tl; apply Exists_cons_hd
         | do 6 apply Exists_cons_tl; apply Exists_cons_hd ];
-        unfold in_zr; cbn [fst snd]; ff_lits; lia).
-  apply HKS; [exact Hx|]. destruct Haw as [[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[-> ->]]]]]]; ff_lits; lia. }
+        unfold in_zr; cbn [fst snd]; ff_lits; (clear - Hk; lia)).
+  apply HKS; [exact Hx|]. destruct Haw as [[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[[-> ->]|[-> ->]]]]]]; ff_lits;
+  (clear - Hk; lia). }
 assert (HG5 : prh_glob (PA := PA) W5 mem5 (Ledger.lsum (l1 ++ l2)) peak cnt fail ran most own).
 { apply (prh_glob_final_le (L := A_prog_listing) (PA := PA) W mem W5 mem5 live peak cnt fail ran
     (Ledger.lsum (l1 ++ l2)) cnt fail ran most own HGL).

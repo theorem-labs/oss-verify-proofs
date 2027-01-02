@@ -17,7 +17,7 @@
    - cno_call_mset  __asan_memset (t + n + 1, 0, 16) at 0x813f4 (callee PC_memset 0x5222c, ra 0x813f8; A's is
      (t + n, 0, 17)): AMEMSET (OSet), the same way; the post gives range_addressable over [t, t + n + 18) again.
    GUARDS (MEASURED: neutral_dis listing (internal path),
-   lines 86-119 and 236-244, re-read by this lane 2026-10-29):
+   lines 87-120 and 237-245, re-read by this lane 2026-10-29):
    - 0x813a0 `beqz a0, 0x815f4` (abort block, before_abort 0x815f4 / abort 0x815f8): UNTAKEN. cno_call_mal's post gives
      a0 = t with t <> 0 (4096 <= t: the model's malloc does not answer NULL under blocks_bytes S + (n + 18) <= LIVE_MAX,
      the call's budget premise, FSW_malloc_free.fsw_aj_malloc04U); the top file closes the taken arm at its branch.

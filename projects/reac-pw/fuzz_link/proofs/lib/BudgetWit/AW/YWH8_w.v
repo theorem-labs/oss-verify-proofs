@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PWorldH8.v, with its module paths changed; 73 of its 297 lines of code are new or changed and 183 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YWH8.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* w_H8 (YA0n.v:25) for a start-up world whose hidden set has the shape of W1's (lib/{A,B}/AD2i.v:506):
    hull1 a = hid a && negb (argH E a) && negb (sliverb sp a).  On the two shadow bands, such a set is constant on
    each 8-byte-aligned word (H1_H8), under the side conditions below.  The start-up set (lib/{A,B}/AD2i.v,
-   generated) applies H1_H8 at its W1 (AD2i.v:767) and discharges the side conditions for its own image; this file
+   generated) applies H1_H8 at its W1 (AD2i.v:1043) and discharges the side conditions for its own image; this file
    proves the lemma once, for any atable, argH, env, hand-off state, model and sp.
 
    Mirror of omx-clap-core/fuzz_manifest's lib/A/FMworldH8.v (file sha256 91a975126209; donor not released), where fm's facts about its
@@ -18,7 +19,7 @@
    - Hstk_lo, Hstk_sum: fm's uSTK_lo (:279) and uSTK_sum (:285) for stk, whose app window is [usp - 8388608, 2 ^ 47);
    - Hsp, HargH: valid_sp sp and argH above YA02.TOP sp (AD2i's Hsp and ARGH; fm: usp_range, argH0_high).
 
-   Why it holds (fm's text).  On a band byte every disjunct of vis (YA0e.v:137-143) but in_allow is decided:
+   Why it holds (fm's text).  On a band byte every disjunct of vis (YA0e.v:143-149) but in_allow is decided:
    Hband says the byte is mapped, is not noaccess and is lazy, the image hull ends below the low band, and
    TOP = usp - 8388608 lies above both bands.  So there hull1 = negb (in_allow || sliverb).  in_allow runs over
    a_vis ch (YA0e.v:124-134).  Every entry of a_vis ch has a base and a length that are multiples of 4096, except
@@ -124,7 +125,7 @@ destruct (Z.leb_spec lo z), (Z.leb_spec mid z), (Z.ltb_spec z mid), (Z.ltb_spec 
 cbn [andb orb]; first [reflexivity | exfalso; lia].
 Qed.
 
-(* W1's hidden set (AD2i.v:506): HID minus the argument area minus the sliver *)
+(* W1's hidden set (AD2i.v:507): HID minus the argument area minus the sliver *)
 Definition hull1 (A : atable) (argH : env -> word -> bool) (E : env) (ch : acs) (model : Model) (sp : word)
 : word -> bool :=
 fun a => (hid A (YA02_w.TOP sp) argH E ch model a && negb (argH E a) && negb (sliverb sp a))%bool.

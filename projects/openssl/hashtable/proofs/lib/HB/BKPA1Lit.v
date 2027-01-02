@@ -1,9 +1,10 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the recorded states are renumbered and carry the new launch facts and sizes; the plans are renumbered to the new numbering; the hand-off states are computed in the build from the producing check). *)
+(* Modified by Theorem Labs, 2026-12: [KPA1_HS] moved to BKPA1Cert.v; this file no longer needs BC4A1Lit.v and can compile beside it. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
-From OSSVerify.Proofs.openssl.hashtable.lib Require Import AxSymExec3 AsanPlanCore CxPlan BC4A1Lit HBReg.
+From OSSVerify.Proofs.openssl.hashtable.lib Require Import AxSymExec3 AsanPlanCore CxPlan HBReg.
 From OSSVerify.Proofs.openssl.hashtable.lib Require Import AsanInit HBPlanImage HBAtable HBCheck0 HBCheck1 AsanNodesIO HBCheck3 BKInv BC3A1Lit BC3A1LitK BC4e BKPa BKPA1Inv BKPA1Rng PlanRegen.
 From Corelib Require Import PrimString.
 From OSSVerify.Proofs.openssl.hashtable.lib Require Import DietCodec.  (* [comment removed for export] *)
@@ -24,5 +25,4 @@ Definition kpa1_hs101c_ (_ : unit) : acs := Eval vm_compute in hcoll APC.NX0 (bk
 Abbreviation kpa1_hs101 := (kpa1_hs101c_ tt).
 
 Definition KPA1_HS0 (h : nat) : option acs := if Nat.eqb h 101 then Some kpa1_hs101 else None.
-Definition KPA1_HS (h : nat) : option acs := if Nat.eqb h 21 then Some c4a1_hs21 else KPA1_HS0 h.
 #[global] Opaque kpa1_hs101_ kpa1_hs101c_.   (* [comment removed for export] *)

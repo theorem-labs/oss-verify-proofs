@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* reac-pw/fuzz_link image A (fuzz_link.asan, pin 059dae63e07c): the contract of the calloc wrapper
    (wrapper_calloc = __interceptor_trampoline_calloc 0x540d0, the 4-byte jump to the runtime's ___interceptor_calloc
    0x544cc), and the call rule a walk of link's own code applies at its two calloc sites, LLVMFuzzerTestOneInput 0x82c74
@@ -75,10 +79,9 @@ Lemma link_calloc_univ0 : In [DEC_A_calloc_ra0] (as_universe B).
 Proof. rewrite (tl_universe B TL). apply ACej.memZL_In. vm_compute. reflexivity. Qed.
 
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}
-  {SK : OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.YI16.sink_head}.
+  {SK : OSSVerify.Common.Reusable.YI16.sink_head}.
 (* DecodeClose.v:562 H_LINK_CALLOC04 at the trivial meter, for every sink head SK (passed by name, as
-   lib/A/PcapBFacts.v passes it to the malloc and free rules; written by its full path: lib/A/DecodeCalloc.v loads
-   lib/U/Reusable/YI16.v too, and the short name YI16 resolves to that one here). *)
+   lib/A/PcapBFacts.v passes it to the malloc and free rules; written by its full path). *)
 Definition link_acalloc04 :
   acalloc04_rule tfibsegs B (as_universe B) (@ajournal rc SK tfibsegs B) (@acall_kept rc tfibsegs B)
     (mo_ok ameter_triv) (mo_le ameter_triv) (mo_malloc ameter_triv)

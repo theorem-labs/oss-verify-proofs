@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths, names and numbers changed for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma firstn1_skipn_nth, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -61,11 +62,3 @@ Proof. intros rest0 c put i Hi. unfold iout_bytes. rewrite nth_error_app1 by (re
 Lemma iout_bytes_ext : forall rest0 c' c put, ic_outbuf c' = ic_outbuf c -> iout_bytes rest0 c' put = iout_bytes rest0 c put.
 Proof. intros rest0 c' c put E. unfold iout_bytes. rewrite E. reflexivity. Qed.
 #[local] Opaque iout_bytes.
-
-Lemma firstn1_skipn_nth : forall {A} (l : list A) k b, nth_error l k = Some b -> firstn 1 (skipn k l) = [b].
-Proof.
-  intros A l. induction l as [|x l IH]; intros k b H; destruct k; cbn in *; try discriminate.
-  - injection H as ->. reflexivity.
-  - apply IH. exact H.
-Qed.
-

@@ -44,6 +44,9 @@
    Numerals: 16 (LENGTH: the frame), 1 .. 4 (LENGTH: the UTF-8 byte counts), 127 / 2047 / 65535 / 2 ^ 21 (WORD: the arm
    bounds of the code), 512, 8 (DERIVED: shadow granule arithmetic), 665680 / 702200 (DERIVED: VAL (A_OBJ 0) / (A_OBJ 12)
    by vm_compute), 2 ^ 44, 2 ^ 46, 2 ^ 47, 2 ^ 64 (LENGTH: address-space widths). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,7 +67,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require Import Img0 Listin
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import ExsB_Callee.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34): every SK below is passed explicitly *)
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35): every SK below is passed explicitly *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -74,6 +77,8 @@ Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(tr
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the model's four arms (ExUtf8W.v u8_arm1..4) ---- *)
 Lemma exu_arm1 : forall cp, 0 <= cp < 128 -> PjGrammar.utf8 cp = [cp].
 Proof. intros cp H. unfold PjGrammar.utf8. rewrite (proj2 (Z.ltb_lt _ _) (proj2 H)). reflexivity. Qed.
@@ -671,7 +676,8 @@ Ltac exu_core nn lo hi zlo zhi :=
       | vm_compute; reflexivity
       | vm_compute; reflexivity
       | vm_compute; reflexivity
-      | first [rewrite exu_arm1 by lia | rewrite exu_arm2 by lia | rewrite exu_arm3 by lia | rewrite exu_arm4 by lia];
+      | first [rewrite exu_arm1 by (clear - Hcp; lia) | rewrite exu_arm2 by (clear - Hcp; lia)
+        | rewrite exu_arm3 by (clear - Hcp; lia) | rewrite exu_arm4 by (clear - Hcp; lia)];
         reflexivity
       | exact Hra
       | exact HJ

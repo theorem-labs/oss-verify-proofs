@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -5,7 +7,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MStat
 (* The plain walk's image-free lemmas (lists, bytes, printf text, encodings, transports). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import refuse.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env refuse_c refuse_pf_c.
@@ -19,15 +21,15 @@ Open Scope Z_scope.
     n_refusals >= 9 (here n <= 7), ~(c + 0x2e88) < 200 n and ~dst < k (the block lies inside the address space),
     n_refusals + 1 < n_refusals (n <= 7). *)
 
-Lemma task_mem_munch : forall segs W m m', U.MemNorm.task_mem segs m -> munch W m m' ->
-  (forall x : word, ~ outside W (bv_unsigned x) -> mrd segs m x <> None) -> U.MemNorm.task_mem segs m'.
+Lemma task_mem_munch : forall segs W m m', MemNorm.task_mem segs m -> munch W m m' ->
+  (forall x : word, ~ outside W (bv_unsigned x) -> mrd segs m x <> None) -> MemNorm.task_mem segs m'.
 Proof.
   intros segs W m m' T MU P x b Hx.
   destruct (outside_dec W (bv_unsigned x)) as [Ho|Ho].
   - rewrite (MU x Ho) in Hx. exact (T x b Hx).
   - specialize (P x Ho). unfold mrd in P. destruct (m x) as [b0|] eqn:E.
     + exact (T x b0 E).
-    + left. intros Hf. apply P. exact (U.MemNorm.seg_rom_unmapped segs x Hf).
+    + left. intros Hf. apply P. exact (MemNorm.seg_rom_unmapped segs x Hf).
 Qed.
 
 (** * The image (UBSan 1696d6c34ffd) *)
@@ -91,7 +93,7 @@ Proof.
   { replace (a + i) with (a + Z.of_nat (Z.to_nat i)) by lia. rewrite H by lia.
     intros C. apply nth_error_None in C. lia. }
   unfold mrd in Hr. unfold wview. destruct (m (wa (a + i))) as [b|]; [discriminate|].
-  exfalso. apply Hr. apply (U.MemNorm.seg_rom_unmapped rsegs). apply res_none.
+  exfalso. apply Hr. apply (MemNorm.seg_rom_unmapped rsegs). apply res_none.
   intros B Sz Hin. unfold wa. rewrite unsigned_lit by lia. exact (noimg_res a _ Hni B Sz Hin i Hi).
 Qed.
 
@@ -219,7 +221,7 @@ Lemma epi : forall mk Fk fck j0 j1 W (x1 y0 y1 y2 w8 w9 z0 z1 z2 z3 z4 z5 z6 z7 
 Proof.
   intros mk Fk fck j0 j1 W x1 y0 y1 y2 w8 w9 z0 z1 z2 z3 z4 z5 z6 z7 w18 u3 u4 u5 u6 FR ST MI WM MU SUB PRES FRk FEQ Q.
   nums.
-  assert (TMk : U.MemNorm.task_mem rsegs mk) by exact (task_mem_munch rsegs W m mk TM MU PRES).
+  assert (TMk : MemNorm.task_mem rsegs mk) by exact (task_mem_munch rsegs W m mk TM MU PRES).
   assert (MUk : munch (refuse_W (bv_unsigned sp) (bv_unsigned a0) rc) m mk) by exact (munch_weaken W _ m mk SUB MU).
   clear MU SUB PRES.
   do 5 zstep.

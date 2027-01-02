@@ -44,7 +44,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import host_offset_cg host_offset_seg_run.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module FCl := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TWd := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.

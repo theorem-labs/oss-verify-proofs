@@ -5,14 +5,15 @@
    proofs/cgif/cgif_file_fuzzer/lib/YCbp.v), at the calloc contract of lib/Reusable/YGCalloc.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/Reusable/YCbpCalloc.v; 108 of its 127 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* The runtime contract of the ASan interceptor of calloc, as a THIN CALLER WALK over the runtime's
    Allocator::Allocate contract, in the core form of cgif_file_fuzzer's malloc contract and malloc CALL RULE
    (Reusable/YG0d.v:253-260 amalloc_realizes over :243-252 malloc_leaf and :225-233 acall_pre;
-   Reusable/YC5d.v:56-70 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:34 SRr
-   through Reusable/YG0d.v:67 amreal, Reusable/YG0n.v:489 AR and Reusable/YG0n.v:17 aview).
+   Reusable/YC5d.v:56-70 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:37 SRr
+   through Reusable/YG0d.v:67 amreal, Reusable/YG0n.v:510 AR and Reusable/YG0n.v:19 aview).
 
    cgif's allocator model has malloc and free but no calloc (its plain and ubsan calloc lemmas are vacuous:
-   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v:479 tfib_A_calloc), so this
+   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v:474 tfib_A_calloc), so this
    contract is new.  It is written once and unit-generically: the malloc tree, the call precondition, the
    realization relation, the leaves, the trace universe, the stack-buffer predicate, the journal, the kept-frame
    predicate and the meter are Section Variables, as a Theorem Labs lane's realloc kit abstracts its own
@@ -92,7 +93,7 @@
    facts, st_nev < EV_MAX, chain_pre, the trace in the universe and the meter, and the call precondition it
    rests on (YG0d.v:225-233 acall_pre) adds only AR, aregime and qmeter.  The meta region enters one level up,
    in the program contract and the frame invariant (A/ACfn.v:45 and :56 tfib_lib_pre_x / tfib_lib_post_x,
-   A/AD1u.v:61 FINV), and is carried across a site by ameta_inv_kept (A/ACh1.v:310).  For this chain it is also
+   A/AD1u.v:66 FINV), and is carried across a site by ameta_inv_kept (A/ACh1.v:310).  For this chain it is also
    unreachable: every call the three functions make is to TryAsanInitFromRtl, GetMallocContextSize,
    StackTrace::GetCurrentPc, BufferedStackTrace::UnwindImpl, asan_calloc, Allocator::Allocate,
    AllocatorMayReturnNull, SetErrnoToENOMEM, ReportCallocOverflow or DlSymAllocator::Callocate, and the only

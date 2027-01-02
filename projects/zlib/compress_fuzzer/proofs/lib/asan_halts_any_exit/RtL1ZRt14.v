@@ -1,14 +1,14 @@
 (* SPDX-License-Identifier: MIT *)
-(** * RtL1ZRt — the (1, 15) zlib-format round trip, at compress_fuzzer's
+(** * RtL1ZRt14 — the (1, 15) zlib-format round trip, at compress_fuzzer's
       call shapes.
 
-    One of the per-level files made from a single template; keep the levels alike.
+    The files of the levels 1 to 9 differ in the level alone; keep them alike.
 
     compress_fuzzer.c [check_compress_level] at [level = d[0] % 10 = 1]:
       compress2(compr, &comprLen = compressBound(n), data, n, 1);
       uncompress(uncompr, &uncomprLen = n, compr, comprLen);
       assert(n == uncomprLen); assert(memcmp(data, uncompr, n) == 0);
-    [zr_l1z_compress_path] is that call pair in the model:
+    [zr_l1z_compress_path14] is that call pair in the model:
       * the compressor fact: ONE deflate(Z_FINISH) call at
         avail_out = deflateBound(15) = compressBound(n)
         (ZRepro.zr_compress_bound_agrees) returns Z_STREAM_END (so
@@ -19,14 +19,12 @@
         uncompress2's loop exits after it);
       * the decode-back fact: what it produced is the input, byte for
         byte (total_out = n and the memcmp).
-    [ZRepro_RoundTrip_l1z_holds] is the same at ZRepro's round_trip
-    shape (Z_FINISH, avail_out = n + 1).
 
-    Faces consumed: RtL1ZEmit.ZRepro_Emitter_l1z_holds (generated),
-    RtL1ZPump.ZRepro_Pump_l1z_holds (generated), and the
+    Faces consumed: RtL1ZEmit.ZRepro_Emitter_l1z_holds,
+    RtL1ZPump14.ZRepro_Pump_l1z_holds14, and the
     level-independent zlib inflater face,
-    Q6FaceFinal.zr_zlib_face_final applied to
-    Composite.zr_huff_dyn_leg_holds (as at every level).
+    Q6FaceFinal14.zr_zlib_face_final14 applied to
+    Composite14.zr_huff_dyn_leg_holds14 (as at every level).
 
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
@@ -35,8 +33,7 @@ Import ListNotations.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.PngModel Require Import
   Base Checksum Chunk ZBitsIn ZBitsOut InflateFast Inflate Deflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import
-  ZRepro Q6HuffResidue Q6FaceFinal Composite RtL1ZEmit RtL1ZPump.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import RtL1ZRt.
+  ZRepro Q6HuffResidue Composite RtL1ZEmit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import Composite14 Q6FaceFinal14 RtL1ZPump14 ZRepro14.
 
 Unset Lia Cache.
@@ -72,7 +69,6 @@ Proof.
            ltac:(lia) Hcap).
 Qed.
 
-(** ZRepro's round_trip shape (Z_FINISH both ways, avail_out = n + 1). *)
 
 Set Printing All.
 Set Printing Fully Qualified.

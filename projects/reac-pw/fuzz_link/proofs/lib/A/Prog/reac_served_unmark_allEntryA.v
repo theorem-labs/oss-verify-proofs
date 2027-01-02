@@ -52,6 +52,8 @@
    lib/A/Prog/PcapHarnessTail.v:37). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 524 of its 604 lines of code are new or changed and 1471 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_served_unmark_all (fuzz_link.asan 0x89ed4, listing offset AF_reac_served_unmark_all = 0x7d08) on image A:
    the FIRST ENTRY PIECE of its walk, from the contract's entry to the BRANCH cut (+0x18c `beqz s4`) of
    lib/A/Prog/reac_served_unmark_allEntryDefs.v.
@@ -300,6 +302,8 @@ Ltac um_save HRst U3_2 OLDA EREG :=
     reflexivity
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem um_entryA : um_br_obl SK B -> forall cx, um_pre SK B cx ->
   SRr pa_segs (um_W cx) (cfg_at pa_segs REAC_SERVED_UNMARK_ALL_A (um_regs cx) (um_memc cx) (um_mdc cx))
     (um_post SK B cx).

@@ -1,8 +1,8 @@
-(* reloc-zl14c b4f55bece139fa7ce71525d44b021f4e *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +18,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import D_rlkit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Z_dresetA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require DeflateReset14.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -158,8 +159,8 @@ Proof.
       apply wclient_cons; [| apply wclient_nil]. intros x Hx. right; right; left. exists (dl_As L), 5968. split; [exact INs| lia]. }
     assert (AM2 : forall m', munch [(lo, sp_ + -48); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + 5968)] m2 m' -> wmono asegs m2 m' -> ART RT Σ m')
       by (intros m' MU WM; exact (ART_of_munch RT AF Σ m2 m' _ lo ART2 LOW MU WM WC2)).
-    (* r1 (1.4): to _tr_init's entry (gzhead := 0; s1 = the level-0 matches), TRINIT on that state, the 1.4 tail stores
-       from its return (0x87540) to the merge 0x875f8, then the epilogue rk_w3 (gzio's WA_RKeep2 r2, wrap 0..1) *)
+    (* 1.4: to _tr_init's entry (gzhead := 0; s1 = the level-0 matches), TRINIT on that state, the 1.4 tail stores
+       from its return (0x87540) to the merge 0x875f8, then the epilogue rk_w3 (wrap 0..1) *)
     pose proof (rk_w2 RT AF Σ L s lo sp_ ni ai no ao p1 p2 dt p3 adl resv gp (wz TP_A) s5 s6 s7 s8 s9 s10 s11 G_LO G_LOS G_SPH LAY BEL LOW LV CHK WR LVL
                   u0 u1 u2 (wz (dl_S L + 40)) b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 F2 fc2 m2 MI2 AM2 ST2 ZS2 ZSH2 DST2) as W. unfold rkR in W.
     walk_cps W c2 Hc2' Σ MST. intros c3 Hc3. clear Hc2'.
@@ -201,7 +202,7 @@ Proof.
       - intros x Hx. unfold zs_rawA, zs_pub in Hx. cbn [cells_size csize Nat.add app] in Hx.
         split; [right; right; right; left; exists f, k; split; [exact INf| lia]| cbn [outside]; lia]. }
 
-    (* r1 (1.4): the tail, at Σ4 (TRINIT's same live list, frames and sp0) *)
+    (* 1.4: the tail, at Σ4 (TRINIT's same live list, frames and sp0) *)
     assert (LV4' : forall e, In e (dchunks L) -> In e (rt_live RT Σ4)) by (intros e He; rewrite LV4; apply LV; exact He).
     assert (LOW4 : rt_sp0 RT Σ4 - STACK_WIN <= lo) by (rewrite SP4; exact LOW).
     assert (WC4 : wclient [(lo, sp_ + -48); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + 5968)] (rt_live RT Σ4) (rt_frames RT Σ4) lo).

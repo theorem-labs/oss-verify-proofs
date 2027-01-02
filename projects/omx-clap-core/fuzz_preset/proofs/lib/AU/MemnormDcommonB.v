@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormDcommon.v (a working branch, file sha256 bc25eccdd8a2) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 2 model labels (YG00 mcheck / spin tags) kept; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102-r6h.txt (sha256 68493e550d6f; internal record) (4 lines name this file); 2 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10 (task MEMNORM): the common Deallocate arm of DGfy.v (the last batch has room) with memnorm
    kept.  [dealloc_common_em] is DGfy.dealloc_common_e with MemnormDleafB.dealloc_leaf_raw_eem
    (DGleafE.dealloc_leaf_raw_ee plus `memnorm mem -> memnorm mem'`) in place of DGleafE.dealloc_leaf_raw_ee.
@@ -13,8 +14,8 @@
    and first word and the last batch's cells WINB), DGgi.DZONE, DGgi.IZONE and the freed block's shadow
    [SPv p, + CNT8v nn); none of those zones holds a read-only byte or reaches TASK_SIZE ([memnorm_dmem_c]), from the
    seed's free_hyps record:
-   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :222,
-     DGgi.derived_ranges :305, fh_Hsp :162);
+   - a WIN byte is off the image (DGgi.WIN_zone, DGgi.v:395) and below ASAN_CEIL or kHighMemEnd (DGgi.LYB :227,
+     DGgi.derived_ranges :310, fh_Hsp :167);
    - DZONE's static part [0x17d5c8, 0x5cdd50) and IZONE lie in tfibsegs' read-write segments
      (MemnormSafeAB.mn_safe_rw); its node and store blocks are zone3 (off the image, YF0x zone3_off_img) and below
      ASAN_CEIL (LYB);

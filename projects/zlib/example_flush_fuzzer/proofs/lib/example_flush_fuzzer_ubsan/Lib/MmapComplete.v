@@ -1,19 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/Z/MmapComplete.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 22-23, 31-206, comments removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas vm_find_base_gap_available and vm_gap_available_complete, which no
+   proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.FO.P04 Require Import Mmap.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.FO.P04.Mmap.
 Unset Lia Cache.
 Unset Nia Cache.
 Import ListNotations.
 Open Scope Z_scope.
-
-
-Lemma vm_find_base_gap_available : forall h nZ a,
-  vm_find_base h nZ = Some a -> vm_gap_available h nZ = true.
-Proof. intros h nZ a H. unfold vm_gap_available. now rewrite H. Qed.
 
 Lemma vm_base_round_aligned : forall z,
   (page_round_up_Z z mod page_size = 0)%Z.
@@ -168,17 +166,4 @@ Proof.
     assert (Hg'pos : (0 < g')%Z) by (unfold page_size in Hlo; lia).
     rewrite (proj2 (Z.ltb_lt _ _) Hg'pos).
     reflexivity.
-Qed.
-
-Lemma vm_gap_available_complete : forall h nZ g,
-  (0 <= nZ)%Z ->
-  (bv_unsigned g mod page_size = 0)%Z ->
-  (0 < bv_unsigned g)%Z ->
-  (bv_unsigned g + nZ <= alloc_top h)%Z ->
-  region_free (vm_reserved h ++ vm_maps h) g (Z_to_bv 64 nZ) = true ->
-  vm_gap_available h nZ = true.
-Proof.
-  intros h nZ g Hn Hal Hpos Hhi Hfree.
-  destruct (vm_find_base_complete h nZ g Hn Hal Hpos Hhi Hfree) as [a Ha].
-  exact (vm_find_base_gap_available _ _ _ Ha).
 Qed.

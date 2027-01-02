@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the hand-off checks are evaluated on the hand-off states the start-up certificate computes for each CONFIG_RSEQ value instead of the recorded ones; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/A/TopA_cert.v, lines 12, 21-32, 37, 43, 52. *)
+(* Modified by Theorem Labs, 2026-12: a comment names AsanStartupStates.v, which now holds the hand-off states. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -19,7 +20,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 
 (* ONE EVALUATION PER CLOSED [rseq_z b]: the hand-off states are the ones
-   [AS/AsanStartupCert.v] computes at that flag, and [hs_all_ok] reads the auxv's size
+   [AS/AsanStartupStates.v] holds at that flag, and [hs_all_ok] reads the auxv's size
    [AUXSZ r = 432 + 32 * r].  [destruct b] leaves each branch closed for [vm_compute].
    Not a pin: both branches are discharged. *)
 Lemma HS_asan_ok : forall (b : bool) h ch, HS_asan (rseq_z b) h = Some ch -> hs_all_ok (rseq_z b) ch = true.

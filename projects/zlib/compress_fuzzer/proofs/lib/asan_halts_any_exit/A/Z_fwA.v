@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; the faster step tactics of
+   Lib/WalkMem.v are loaded; `Proof using` keeps the variables of the statement of G_icpt and din_icpt. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,12 +11,13 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.AS Require Im
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_fw_model Z_fw_slide Z_fw_read.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_fw_model Z_fw_slide.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface ZChecksum DeflateState DeflateLz FillWinModel DeflateSafe.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_env Z_defl_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import D_rlkit Z_fwA_defs Z_fwA_w0 Z_fwA_sloop Z_fwA_slide Z_fwA_read Z_fwA_tail Z_fwA_high.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -162,7 +165,7 @@ Lemma G_icpt : forall X (m m2 : mem) zp1 zp2 zp3 zresv dd n,
   /\ rw_cells asegs m2 S (zs_call_cells haI L (ds_strm X) zp1 zp2 zp3 zresv)
   /\ agree_iv (dl_As L) (dl_As L + 5968) m m2 /\ agree_iv (dl_Ap L) (dl_Ap L + 65536) m m2 /\ agree_iv (dl_Ah L) (dl_Ah L + 65536) m m2
   /\ agree_iv (dl_Ab L) (dl_Ab L + 65536) m m2.
-Proof.
+Proof using AF AL BEL ENV LAY LO LOS LOW LV SPH.
   intros until n. intros (AM & PRES & WMe & MI & STK & FR & ZSH & ST & ZS) (ART2 & MI2 & WM2 & STK2) PRES2 D1 D2 D3.
   unfold S, FRM in *.
   pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
@@ -210,7 +213,7 @@ Proof.
 Qed.
 Lemma din_icpt : forall (m m' : mem) dd n, din asegs m L inp -> rt_pres_ex (rt_live RT Σ) (rt_frames RT Σ) (sp_ + -320) dd n m m' ->
   dl_Aw L <= dd -> dd + n <= dl_Aw L + 65536 -> din asegs m' L inp.
-Proof.
+Proof using AL INO IO LO LOS SPH.
   intros m m' dd n D PRES D1 D2. unfold din in *. pose proof IO as IO'. destruct IO' as [NI0 _ _ _ _ SEPiw _ _ _ _ _ _ _ _ _ _ _ _]. unfold apart in SEPiw.
   apply (bytes_at_agree asegs m m' _ _ D). rewrite zb8_length. fold (zlength inp).
   destruct INO as [E|(p & pk & INp & P1 & P2)].

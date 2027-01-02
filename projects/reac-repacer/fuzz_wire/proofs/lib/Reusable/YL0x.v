@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0x.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name). *)
 (* Modified by Theorem Labs, 2026-12: other cited places in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -31,7 +32,7 @@ Variable a0 path : list byte.
 Variable tid : word.
 Variable rnd : EntryDraw.
 Hypothesis Hsp : valid_sp sp.
-(* The layout facts are stated over [in_argv inp] now (common/Reusable/YP08.v:497), so the two-element argv
+(* The layout facts are stated over [in_argv inp] now ([Hva] of common/Reusable/YP08.v), so the two-element argv
    arrives as an equation and the facts below are rewritten with it. *)
 Hypothesis Hargv : in_argv inp = [a0; path].
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -56,7 +57,7 @@ unfold diag, wr, ex, ch_stderr. rewrite msg_read_error_eq.
 assert (Hal : (2 <= length (in_argv inp))%nat) by (rewrite Hargv; cbn; lia).
 (* [layout_facts]'s dropped [< 2^63] conjunct is not needed: conjuncts 4, 6 and 7 chain
    [z_rand + 16 <= z_strs <= ztop <= SP_HI] and [SP_HI = 0x800000000000 = 2^47]
-   (common/Reusable/YP08.v:310), which the [unfold] below hands to [lia] as a literal. *)
+   (common/Reusable/YP08.v), which the [unfold] below hands to [lia] as a literal. *)
 pose proof (LF inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as L.
 (* Donor YL0v.v:305-307 discharges the over-read ceiling from [STE] with [LF]/[ZAB]. *)
 pose proof (STE inp mbase sp brk rnd Hsp Hva Hve Hvl Hlau) as Htail.

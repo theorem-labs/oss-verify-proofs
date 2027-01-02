@@ -1,36 +1,48 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2A/U2AObj.v, SHA-256
+   c9b3d3c965c4fd64da32b267ef8cdaec075e5b3aba082d9b996f13188bf8dc9a; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 (* istate_cells is the zlib 1.4 inflate_state head, 168 bytes; reqwrap = 5 and reqbits = 15 as constants, the two holes = 0 (1.4 inflateInit2_ zeroes the state). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Step Frame Arr Bytes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require RegsEquivAnd2More
+  Arr.
+Import RegsEquivAnd2More.Frame Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF
+  Shadow.
+Import StepFAndExecF.ExecF Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AArrAnd3More.
+Import U2AArrAnd3More.U2AArr.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
-
-Definition A_HARNESS : Z := 0x8cae4.
-Definition A_UNCOMPRESS2 : Z := 0x8cd44.   (* 1.4: uncompress2_z (the 1.3.1 mover had the uncompress2 wrapper, 0x8d1e0) *)
-Definition A_INFLATEINIT : Z := 0x8dd64.
-Definition A_INFLATE : Z := 0x8dd74.
-Definition A_UPDATEWINDOW : Z := 0x938dc.
-Definition A_INFLATEEND : Z := 0x93d7c.
-Definition A_ZCALLOC : Z := 0x93f88.
-Definition A_ZCFREE : Z := 0x93f98.
-Definition A_ADLER32Z : Z := 0x9512c.
-Definition A_ADLER32 : Z := 0x95af4.
-Definition A_ITABLE : Z := 0x95b00.
-Definition A_IFAST : Z := 0x969f8.
-Definition A_DISP : Z := 0x8e1e0.
-Definition A_LEAVE : Z := 0x928d0.
-Definition A_EPI : Z := 0x92bfc.
-Definition A_JTAB : Z := 0x227c0.
-Definition A_OUTBUF : Z := 0x60af00.
 
 Definition strm_cells (next_in avail_in total_in next_out avail_out total_out msg state zalloc zfree opaque data_type adler reserved : word)
     (p1 p2 p3 : word) : list cell :=

@@ -1,11 +1,23 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 9 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01 YL0g YL0b YI14 YI16.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes EntC1_Defs EntC1_Glue LLVMFuzzerTestOneInput_c EntSegA EntryDefs EntrySR EntBase EntGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01 YL0g YL0b YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import EntC1_Defs.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntC1_Glue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.LLVMFuzzerTestOneInput_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntSegA
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntryDefs
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntrySR
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntBase
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c fuzz_alloc_ran_out_c fuzz_alloc_ran_out_reset_c fuzz_alloc_most_c.
 Import ListNotations.
 Local Open Scope Z_scope.

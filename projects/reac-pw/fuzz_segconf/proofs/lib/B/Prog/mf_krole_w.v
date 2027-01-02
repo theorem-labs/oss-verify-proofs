@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v; 790 of its 852 lines of code are new or changed and 391 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, 0x86140), segment S_MF_KROLE, piece kr_s_words: the
    words loop of m_key's role branch, 0x86758 .. 0x8679c (lib/B/Prog/mf_krole_m.v KR_WORDS_stmt): pass i of five goes
    to KR_HIT, to the next pass (KR_WORDS at i + 1) or, after word 4, to KR_MISS. A sub-lane of a walk lane
@@ -993,4 +994,3 @@ End f.
 End d.
 
 About kr_s_words.
-Print Assumptions kr_s_words.

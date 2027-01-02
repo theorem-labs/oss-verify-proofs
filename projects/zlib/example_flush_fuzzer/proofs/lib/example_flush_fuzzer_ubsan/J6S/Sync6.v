@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the cell with the goal's own address is tried first, by the new tactic tcell_at;
+   the lemma rkeep_via, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -97,16 +99,6 @@ Proof using.
       unfold zlength in *. cbn [length] in *.
       destruct (b =? _); [| destruct (negb (b =? 0))]; (destruct K as [K1 K2]; [lia| lia| lia]).
     + cbn [fst snd]. unfold zlength. cbn [length]. lia.
-Qed.
-
-Lemma rkeep_via : forall (R0 R1 R2 : bvmap 5 word) (L : list reg),
-  (forall r, In r FL_KEEP -> getr R1 r = getr R0 r) ->
-  (forall r, reg_in r L = false -> getr R2 r = getr R1 r) ->
-  forallb (fun r => negb (reg_in r L)) FL_KEEP = true ->
-  forall r, In r FL_KEEP -> getr R2 r = getr R0 r.
-Proof using.
-  intros R0 R1 R2 L H1 H2 HL r Hr. rewrite <- (H1 r Hr). apply H2.
-  apply forallb_forall with (x := r) in HL; [| exact Hr]. destruct (reg_in r L); [discriminate| reflexivity].
 Qed.
 
 Lemma is_wrap_resets : forall s a w,
@@ -329,15 +321,17 @@ Section SYNC.
   Ltac fin_restored HR :=
     unfold RESTORED; repeat split;
     [ fin_one HR (8%bv : reg) | fin_one HR (9%bv : reg) | fin_one HR (18%bv : reg) | fin_one HR (19%bv : reg) | fin_one HR (20%bv : reg) | fin_one HR (21%bv : reg) ].
-  Ltac tcell H :=
-    rewrite ?word_le_Z;
+  Ltac tcell H := rewrite ?word_le_Z; tcell_go H with tcell_go H :=
     first [ exact H
           | apply cell_write_same; [lia | cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; lia]
           | eapply cell_write_other;
-            [ tcell H
+            [ tcell_go H
             | lia | cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; lia | lia
             | cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ]; lia
             | cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ]; lia ] ].
+  (** [tcell] for a cell [H] whose address is written as the goal's. *)
+  Ltac tcell_at H :=
+    lazymatch goal with |- cell _ _ ?a _ _ => lazymatch type of H with cell _ _ ?b _ _ => constr_eq a b end end; tcell H.
   Ltac sv_peel H := repeat (first [exact H | apply SV_write; [| lia| lia| lia| cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ]; lia| cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ]; lia]]).
 
   Lemma KEEP0 : KEEP mem.
@@ -1049,6 +1043,16 @@ Section SYNC.
 
   Local Ltac hide_ne := repeat match goal with H : ?a <> ?b |- _ => change (@id Prop (a <> b)) in H end.
   Local Ltac unhide_ne := repeat match goal with H : @id Prop (?a <> ?b) |- _ => change (a <> b) in H end.
+  (* lia splits on every disjunctive fact in the context (a disjunction such as an unfolded layout separation,
+     a negation, an implication); syG_ok's symbolic run needs none of them. sy_hide_all wraps them in sy_hide,
+     which lia does not look into (exact / apply still see through it), for that run. *)
+  Local Definition sy_hide (P : Prop) : Prop := P.
+  Local Ltac sy_hide_all :=
+    repeat match goal with
+    | H : ?A \/ ?B |- _ => change (sy_hide (A \/ B)) in H
+    | H : ~ ?A |- _ => change (sy_hide (~ A)) in H
+    | H : ?A -> ?B |- _ => lazymatch type of A with Prop => change (sy_hide (A -> B)) in H end
+    end.
 
   Lemma syG_ok : forall R0 m sX len,
     is6_scalars m S (ISP ZP WB) sX -> KEEP m -> ZSC m inp n (zc_strm zc) -> SV m -> (is_flags sX = is_flags s) -> (is_wrap sX = is_wrap s) -> is_wbits sX = 15 ->
@@ -1093,13 +1097,16 @@ Section SYNC.
     destruct RA as [_ RA2].
     assert (EPROG : sGf sX = (iset_mode (iset_wrap (iset_flags (iset_back (iset_sane (iset_head (iset_dmax (iset_flags (iset_havedict (iset_last (iset_mode (iset_distcode (iset_lencode (iset_bits (iset_hold (iset_next (iset_total (iset_wnext (iset_whave (iset_wsize (iset_wrap (iset_have sX 4) 5) 0) 0) 0) 0) 0) 0) 0) (CDyn 0)) (CDyn 0)) 16180) 0) 0) (-1)) 32768) 0) 1) (-1)) (is_flags sX)) 1) TYPE)) by (unfold sGf, wrG; replace (is_flags s =? -1) with false by (symmetry; apply Z.eqb_neq; exact F14); rewrite W5; reflexivity).
     rewrite EPROG. unfold zGok, wrG. replace (is_flags s =? -1) with false by (symmetry; apply Z.eqb_neq; exact F14). rewrite W5. change (Z.land 5 (-5)) with 1. change (1 =? 0) with false.
+    sy_hide_all.
     runG R0 m sX len 4 [false; false; false; false; false; true; false; true; false; false; false; false; false; false; true]
       [RVal (EVar 37%nat); RVal (EVar 39%nat); RVal (EVar 41%nat); RVal (EVar 40%nat); RVal (ELit 0x19ff8); RVal (ELit 0x1a008); RVal (EVar 33%nat); RVal (EVar 32%nat);
        RVal (EVar 43%nat); RVal (ELit 15); RVal (ELit 15); RVal (ELit 5);
        RVal (EVar 44%nat); RVal (EVar 45%nat); RVal (EVar 46%nat); RVal (EVar 47%nat); RVal (EVar 48%nat); RVal (EVar 49%nat); RVal (EVar 50%nat)] RR HRR Hfr Hms.
+    all: lazymatch goal with H : msteps _ _ _ |- _ => idtac | |- _ => unfold sy_hide in * end.
     all: try arm_side.
     all: try (rewrite (land_m2_even ra) by exact RA2; reflexivity).
     rewrite ?szwrap32_small in Hms by lia. rewrite ?FLE in Hms.
+    unfold sy_hide in *.
     lazymatch type of Hms with msteps _ _ (mkst _ _ ?M _) => exists RR, M end. split; [by_run Hms|].
     symex_reg HRR (10%bv : reg) as P10. symex_reg HRR (2%bv : reg) as P2.
     split; [rewrite P10; reflexivity|]. split; [rewrite P2; f_equal; lia|]. split; [fr_weak Hfr|].
@@ -1117,6 +1124,8 @@ Section SYNC.
     - clear - G10 G2 G1 RA SP16 HZC SP47 HTOP BOK IC STRM0 STRM63 STRM8 INP0 SOK1 SOK2 AP IMG B1 B2 IR HLD ZS FA FF SAFE MA0 Z0 Z63 S0 S63 A1 A3 A5 P96 P47 Hl I0 I63 N0 C0 C8 C16 C24 C32 C40 C48 C56 C64 C72 C80 C96 TIB. unfold ZSC, zGok.
       destruct (zc_strm zc) as [zti zto zmsg zdt zad]; cbn [zs_total_in zs_total_out zs_msg zs_adler zs_data_type] in *.
       rewrite MA0. rewrite Z.add_0_r. repeat match goal with |- _ /\ _ => split end.
+      all: try first [ tcell_at C0 | tcell_at C8 | tcell_at C24 | tcell_at C32 | tcell_at C40 | tcell_at C48 | tcell_at C56 | tcell_at C64 | tcell_at C72 | tcell_at C80 | tcell_at C96
+                 | eapply cell_mod; [tcell_at C0| first [reflexivity | apply wrap64_cell | apply mod64_cell | symmetry; apply mod64_cell | rewrite mod2_land1; reflexivity | unfold wrap64; apply wrap64_cell | symmetry; unfold wrap64; apply wrap64_cell]] ].
       all: try first [ tcell C0 | tcell C8 | tcell C24 | tcell C32 | tcell C40 | tcell C48 | tcell C56 | tcell C64 | tcell C72 | tcell C80 | tcell C96
                  | eapply cell_mod; [tcell C0| first [reflexivity | apply wrap64_cell | apply mod64_cell | symmetry; apply mod64_cell | rewrite mod2_land1; reflexivity | unfold wrap64; apply wrap64_cell | symmetry; unfold wrap64; apply wrap64_cell]] ].
   Qed.

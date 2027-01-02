@@ -3,67 +3,31 @@
 (* Modified by Theorem Labs, 2026-11. *)
 
 (* Modified by Theorem Labs, 2026-12. Share the frame and its composition proof. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Protected Regions.
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/ZCall.v, SHA-256
+   9182a619437d97312590dcd603361b6b9ae9e2aded7ba26717116818fd376598; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import ZSysLite.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require ZSysLiteAndIXfer.
+Import ZSysLiteAndIXfer.ZSysLite.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
-Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
-
-Lemma land_m16_id : forall x, x mod 16 = 0 -> Z.land x (-16) = x.
-Proof.
-  intros x Hx. rewrite <- (Z.lnot_involutive (-16)). change (Z.lnot (-16)) with (Z.ones 4).
-  rewrite <- Z.ldiff_land, Z.ldiff_ones_r by lia.
-  rewrite (Z_div_exact_2 x 16) at 2 by lia. rewrite Z.shiftl_mul_pow2 by lia.
-  rewrite Z.shiftr_div_pow2 by lia. change (2^4) with 16. lia.
-Qed.
-
-Lemma land_ones_mod : forall x n, 0 <= n -> Z.land x (Z.ones n) = x mod 2 ^ n.
-Proof. intros. apply Z.land_ones. assumption. Qed.
-
-Lemma land3_of_mod : forall x, x mod 4 = 0 -> Z.land x 3 = 0.
-Proof. intros x Hx. change 3 with (Z.ones 2). rewrite Z.land_ones by lia. exact Hx. Qed.
-Lemma land4_of_mod8 : forall x, x mod 8 = 0 -> Z.land x 4 = 0.
-Proof.
-  intros x Hx. apply Z.bits_inj'. intros n Hn. rewrite Z.land_spec, Z.bits_0.
-  destruct (Z.eq_dec n 2) as [->|Hne].
-  - replace x with ((x / 8) * 2^3) by (change (2^3) with 8; pose proof (Z_div_mod_eq_full x 8); lia).
-    rewrite Z.mul_pow2_bits by lia. cbn. reflexivity.
-  - replace (Z.testbit 4 n) with false; [apply Bool.andb_false_r|].
-    symmetry. change 4 with (2^2). apply Z.pow2_bits_false. lia.
-Qed.
-Lemma land_m4_id : forall x, x mod 4 = 0 -> Z.land x (-4) = x.
-Proof.
-  intros x Hx. rewrite <- (Z.lnot_involutive (-4)). change (Z.lnot (-4)) with (Z.ones 2).
-  rewrite <- Z.ldiff_land, Z.ldiff_ones_r by lia.
-  rewrite (Z_div_exact_2 x 4) at 2 by lia. rewrite Z.shiftl_mul_pow2 by lia.
-  rewrite Z.shiftr_div_pow2 by lia. change (2^2) with 4. lia.
-Qed.
-Lemma land_m8_id : forall x, x mod 8 = 0 -> Z.land x (-8) = x.
-Proof.
-  intros x Hx. rewrite <- (Z.lnot_involutive (-8)). change (Z.lnot (-8)) with (Z.ones 3).
-  rewrite <- Z.ldiff_land, Z.ldiff_ones_r by lia.
-  rewrite (Z_div_exact_2 x 8) at 2 by lia. rewrite Z.shiftl_mul_pow2 by lia.
-  rewrite Z.shiftr_div_pow2 by lia. change (2^3) with 8. lia.
-Qed.
-Lemma land_m32_floor : forall x, 0 <= x -> Z.land x (-32) = x - x mod 32.
-Proof.
-  intros x Hx. rewrite <- (Z.lnot_involutive (-32)). change (Z.lnot (-32)) with (Z.ones 5).
-  rewrite <- Z.ldiff_land, Z.ldiff_ones_r by lia.
-  rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia. change (2^5) with 32.
-  pose proof (Z_div_mod_eq_full x 32). lia.
-Qed.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Lemma swrap32_small : forall x, -2147483648 <= x < 2147483648 -> bv_swrap 32 x = x.
 Proof.
@@ -75,9 +39,6 @@ Proof.
   intros x Hx. unfold bv_swrap. change (bv_half_modulus 64) with 9223372036854775808.
   unfold bv_wrap. change (bv_modulus 64) with 18446744073709551616. rewrite Z.mod_small by lia. lia.
 Qed.
-
-Lemma zadd_lit_l : forall a x b, a + (x + b) = x + (a + b). Proof. intros; lia. Qed.
-Lemma zadd_lit_l0 : forall a x, a + x = x + a. Proof. intros; lia. Qed.
 
 Lemma Z_to_le_bytes_add : forall n m z,
   Z_to_le_bytes (n + m) z = Z_to_le_bytes n z ++ Z_to_le_bytes m (Z.shiftr z (8 * Z.of_nat n)).
@@ -111,15 +72,6 @@ Proof.
   apply rdn_app; [exact Hx|]. rewrite w64_add_nat. exact Hy.
 Qed.
 
-Lemma mem_u32x2_u64_zero : forall segs M a,
-  mem_u32 segs M a 0 -> mem_u32 segs M (a + 4) 0 -> 0 <= a -> a + 8 <= two64 ->
-  mem_u64 segs M a 0.
-Proof.
-  intros segs M a H1 H2 Ha Hn. unfold mem_u64, mem_u32 in *.
-  change (Z_to_le_bytes 8 0) with (Z_to_le_bytes 4 0 ++ Z_to_le_bytes 4 0).
-  apply mem_is_app; try assumption. cbn [length Z_to_le_bytes Z.of_nat]. lia.
-Qed.
-
 Definition framed (Fr : mem -> Prop) (M : mem) : Prop := Fr M.
 Definition wb_stable (Fr : mem -> Prop) (lo hi : Z) : Prop :=
   forall M a bs, framed Fr M -> lo <= a -> a + Z.of_nat (length bs) <= hi -> framed Fr (wbytes M (w64 a) bs).
@@ -129,10 +81,10 @@ Definition wb_stable2 (Fr : mem -> Prop) (lo1 hi1 lo2 hi2 : Z) : Prop :=
     framed Fr (wbytes M (w64 a) bs).
 
 Definition magree (M0 M : mem) (lo1 hi1 lo2 hi2 : Z) : Prop :=
-  Regions.two M0 M lo1 hi1 lo2 hi2.
+  ProtectedAnd6More.Regions.two M0 M lo1 hi1 lo2 hi2.
 
 Lemma magree_refl : forall M lo1 hi1 lo2 hi2, magree M M lo1 hi1 lo2 hi2.
-Proof. exact Regions.same. Qed.
+Proof. exact ProtectedAnd6More.Regions.same. Qed.
 
 Lemma wbytes_out : forall bs m a (x : word),
   0 <= a -> a + Z.of_nat (length bs) <= two64 ->
@@ -178,7 +130,7 @@ Proof.
 Qed.
 
 Definition mpost (segs : list Segment) (M X : mem) (lo1 hi1 lo2 hi2 : Z) : Prop :=
-  Regions.retained (mem_wr segs) M X (magree M X lo1 hi1 lo2 hi2).
+  ProtectedAnd6More.Regions.retained (mem_wr segs) M X (magree M X lo1 hi1 lo2 hi2).
 
 Lemma mpost_refl : forall segs M lo1 hi1 lo2 hi2, mpost segs M M lo1 hi1 lo2 hi2.
 Proof. intros. split; [apply magree_refl | auto]. Qed.
@@ -194,7 +146,7 @@ Qed.
 
 Lemma mpost_trans : forall segs M1 M2 M3 lo1 hi1 lo2 hi2,
   mpost segs M1 M2 lo1 hi1 lo2 hi2 -> mpost segs M2 M3 lo1 hi1 lo2 hi2 -> mpost segs M1 M3 lo1 hi1 lo2 hi2.
-Proof. intros segs. exact (Regions.trans_pair (mem_wr segs)). Qed.
+Proof. intros segs. exact (ProtectedAnd6More.Regions.trans_pair (mem_wr segs)). Qed.
 
 End FXG.
 Ltac zmem_transport M a bs ::=
@@ -221,17 +173,10 @@ Ltac zmem_transport M a bs ::=
             | idtac "WARNING: framed2 fact dropped at store" a; clear H ]
   | H : rdn ?segs M _ _ = Some _ |- _ => clear H
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zfold_addl :=
-  repeat match goal with
-  | |- context [?a + (?x + ?b)] =>
-      is_zlit a; is_zlit b;
-      let c := eval cbv in (a + b) in
-      rewrite (zadd_lit_l a x b); change (a + b) with c
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac znorm_tree ::=
@@ -243,14 +188,7 @@ Ltac znorm_tree ::=
   | |- context [zget ?Rb _] => tryif is_var Rb then idtac else cbv beta iota delta [zget tget]
   | |- _ => idtac
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
-
-Lemma mod8_neg_mod4 : forall s, s mod 8 = 0 -> (0 - s) mod 4 = 0.
-Proof. intros s H. pose proof (Z_div_mod_eq_full s 8). replace (0 - s) with ((- 2 * (s/8)) * 4) by lia. apply Z_mod_mult. Qed.
-Lemma mod16_mod8 : forall s k, s mod 16 = 0 -> (s + 8 * k) mod 8 = 0.
-Proof. intros s k H. pose proof (Z_div_mod_eq_full s 16). replace (s + 8 * k) with ((2 * (s/16) + k) * 8) by lia. apply Z_mod_mult. Qed.
-Lemma mod16_add : forall s k, s mod 16 = 0 -> (s + 16 * k) mod 16 = 0.
-Proof. intros s k H. pose proof (Z_div_mod_eq_full s 16). replace (s + 16 * k) with (((s/16) + k) * 16) by lia. apply Z_mod_mult. Qed.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Lemma mem_u32_magree : forall segs M0 M lo1 hi1 lo2 hi2 a e,
   magree M0 M lo1 hi1 lo2 hi2 -> mem_u32 segs M0 a e ->
@@ -306,66 +244,10 @@ Ltac zreattach HP :=
   | H : mem_u8 ?segs Mo _ _ |- _ => clear H
   | H : mem_zero ?segs Mo _ _ |- _ => clear H
   end; clear HA HW; try clear Mo end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zimport E :=
-  cbv [zget_l] in E; cbn [alookup Pos.eqb] in E;
-  repeat match goal with
-  | H : alookup ?l ?k = _ |- _ => lazymatch type of E with context [alookup l k] => rewrite H in E; cbv iota in E end
-  | H : zget ?Rb ?k = _ |- _ => lazymatch type of E with _ = zget Rb k => rewrite H in E end
-  end;
-  lazymatch type of E with
-  | _ = zget ?Rb _ => tryif is_var Rb then idtac else cbv [zget tget] in E
-  | _ => idtac
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zfold_in H := revert H; zfold; intros H.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
-
-Lemma mem_u64_magree_c : forall segs M0 M lo1 hi1 lo2 hi2 a e,
-  magree M0 M lo1 hi1 lo2 hi2 -> mem_u64 segs M0 a e ->
-  (0 <= a /\ a + 8 <= two64 /\ (a + 8 <= lo1 \/ hi1 <= a) /\ (a + 8 <= lo2 \/ hi2 <= a)) ->
-  mem_u64 segs M a e.
-Proof. intros segs M0 M lo1 hi1 lo2 hi2 a e HA H (H1 & H2 & H3 & H4). exact (mem_u64_magree segs M0 M lo1 hi1 lo2 hi2 a e HA H H1 H2 H3 H4). Qed.
-Lemma mem_is_magree_c : forall segs M0 M lo1 hi1 lo2 hi2 a bs,
-  magree M0 M lo1 hi1 lo2 hi2 -> mem_is segs M0 a bs ->
-  (0 <= a /\ a + Z.of_nat (length bs) <= two64 /\ (a + Z.of_nat (length bs) <= lo1 \/ hi1 <= a) /\ (a + Z.of_nat (length bs) <= lo2 \/ hi2 <= a)) ->
-  mem_is segs M a bs.
-Proof. intros segs M0 M lo1 hi1 lo2 hi2 a bs HA H (H1 & H2 & H3 & H4). exact (mem_is_magree segs M0 M lo1 hi1 lo2 hi2 a bs HA H H1 H2 H3 H4). Qed.
-
-End FXG.
-Ltac zderive64 HAG SF name :=
-  lazymatch type of HAG with framed _ ?Mc =>
-  lazymatch type of SF with mem_u64 ?segs ?M0 ?a ?e =>
-    pose proof (mem_u64_magree_c segs M0 Mc _ _ _ _ a e (proj1 HAG) SF ltac:(solve [zlia])) as name
-  end end.
-Ltac zderive_is HAG SF name :=
-  lazymatch type of HAG with framed _ ?Mc =>
-  lazymatch type of SF with mem_is ?segs ?M0 ?a ?bs =>
-    pose proof (mem_is_magree_c segs M0 Mc _ _ _ _ a bs (proj1 HAG) SF ltac:(solve [zlen_norm; zlia])) as name
-  end end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
-
-Lemma tset_id : forall {X} (p : positive) (x : X) t, tget p t = Some x -> tset p x t = t.
-Proof.
-  intros X p. induction p as [p IH|p IH|]; intros x [|l v r] H; cbn in H |- *; try discriminate.
-  - rewrite IH by exact H. reflexivity.
-  - rewrite IH by exact H. reflexivity.
-  - subst v. reflexivity.
-Qed.
-
-Lemma zget_tget : forall Rb k v, zget Rb k = v -> v <> 0 -> tget k Rb = Some v.
-Proof.
-  intros Rb k v H Hv. unfold zget in H. destruct (tget k Rb) as [e|]; [subst; reflexivity | subst; lia].
-Qed.
-
-Lemma zupd_app_same : forall Rb k v l, tget k Rb = Some v -> zupd Rb (l ++ [(k, v)]) = zupd Rb l.
-Proof.
-  intros Rb k v l H. induction l as [|[k' e] l IH]; cbn [zupd app].
-  - unfold zset. apply tset_id. exact H.
-  - rewrite IH. reflexivity.
-Qed.
-End FXG.

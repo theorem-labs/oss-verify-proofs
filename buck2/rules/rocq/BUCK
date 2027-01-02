@@ -1,0 +1,31 @@
+load(":defs.bzl", "rocq_static_program")
+
+[
+    export_file(
+        name = f,
+        mode = "reference",
+        visibility = ["PUBLIC"],
+    )
+    for f in [
+        "pydeps.py",
+        "retained_facts.py",
+        "rocq_dep.py",
+        "statement_code.py",
+        "unit_check.py",
+        "unit_facts.py",
+        "unpack.py",
+    ]
+]
+
+# The static launcher of the Rocq actions, which every toolchain's actions run through.
+rocq_static_program(
+    name = "launch",
+    src = "launch/launch.c",
+)
+
+# Every file of this package, from which a tool test's action takes the files that it reads (buck2/python/gen.py).
+filegroup(
+    name = "py",
+    srcs = glob(["**"], exclude = ["**/*.pyc", "**/__pycache__/**"]),
+    visibility = ["PUBLIC"],
+)

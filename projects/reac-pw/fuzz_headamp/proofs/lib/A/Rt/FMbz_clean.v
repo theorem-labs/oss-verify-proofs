@@ -4,8 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMbz_clean.v to lib/A/Rt/FMbz_clean.v, and the Requires of the moved files follow; the symbol record class BoxregSyms renamed TfibSyms (pin's lib/A/AF0m.v); the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/Rt/FMbz_clean.v; module paths changed to reac-pw/fuzz_headamp; pin's lib/A/Rt/Img0.v is this unit's lib/A/Img0.v (the one source of image A's segments, the same definition); class-5 constants kept; the comments are the donor's, verbatim, and name the donor images' addresses. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 1 comment reworded. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMbz_clean.v, through reac-pw/fuzz_pin's lib/A/Rt/FMbz_clean.v, unchanged apart from names and this unit's image and values. A lib/A/Bz body walk run on the CLEANED store, carried back to the real one.
-   Every Bz walk takes `Mem.mem_inv asegs m` (A/Bz/Lib/Mem.v:97-103): the store holds no byte at a read-only image
+   Every Bz walk takes `Mem.mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no byte at a read-only image
    address and none at or above 2^47.  AR does not say that of the real store (it reads memory only through `aview`).
    So the walk is run on `clean m`, the store with every entry at such an address dropped (`clean = mrestrict Dc`),
    where mem_inv holds by construction (mem_inv_clean), and its run is carried back:
@@ -47,17 +49,17 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_qck.
-Module LEX := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
+Module LEX := OSSVerify.Common.Lib.Exec.
 
 (* lib/Lib's walk relation is lib/A/Bz's: one step body, one image (the converse of FMrt_lift.bz_evt_lib) *)
 Lemma lib_evt_bz : forall (Q : machine_state -> Prop) ms, LEX.evt Img0.rsegs Q ms -> BzE.evt BzI.asegs Q ms.
@@ -604,7 +606,7 @@ Proof.
     + exact (MIN a Ha).
 Qed.
 
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
+Module LMS := OSSVerify.Common.Lib.MState.
 
 (* the donor-form post of a cleaned walk: FMrt_lift.rt_post_ro_win read on the walk's own end state, whose
    window facts are over the cleaned store *)

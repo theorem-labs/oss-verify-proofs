@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-31: fuzz_preset (a Theorem Labs lane, row MISS-top at field round 3 part 3c): image rows of a Theorem Labs lane's
    generic cf instance layer at B' (#102 pin fuzz_preset.asan-ubsan d663f82d7f48, twin c90d4fa54d43; image class
    AImg_cgif, lib/AU/AGif2cgif.v: im_syms := TfibSyms, im_img_cover := YF0x.img_cover).  The B' twin of
@@ -13,10 +15,10 @@
    the twin as A''s: instance 0xa8098 (_ZN6__asanL8instanceE), so the four [img_sapart_B] ranges end at or below
    inst + 720 = 0xa8368, below the store 0x17d5c8, the depot 0x18d5d8, the internal allocator [0xac900, 0x12d930) and
    its flag 0x13b188; ts_junk's window [0xa2000, IMG_TOP_B = 0x601000) (YF0m.v:1812), tiled by two segments
-   [0xa2000, 0xa4000) and [0xa4000, 0x601000) (YB13.v:97-114, found by value, junk_segs_check); the errbuf object
+   [0xa2000, 0xa4000) and [0xa4000, 0x601000) (YB13.v:98-115, found by value, junk_segs_check); the errbuf object
    cf_errbuf_obj = 0xaaf68 (error_message_buffer), 56 bytes, inside the 4th owned static extent [0xaaf50, 0x5cdd50)
    (YF0m.v:1790); the oom byte 0x12d960; errno [0x5de68c, +4); both depot zones' static part [0x17d5c8, 0x5cdd50)
-   (lib/AU/AGis.v:232, lib/AU/AGjm.v:574); the image window [0x10000, 0x601000) (YF0x.v:27 / :40).
+   (lib/AU/AGis.v:237, lib/AU/AGjm.v:606); the image window [0x10000, 0x601000) (YF0x.v:27 / :40).
    - [img_sapart_B] IMG_SAPART, [img_junk_B] IMG_JUNK, [exh_off_B] EXH_OFF, [errb_obj_owned_B] ERRB_OWN, as at B'.
    - [dzone_owned_ag_B] / [dzone_apart_ag_B]: YGcfInstHit's HDZO / HDZX; [oom_errb_apart_B]: YGcfInstMiss's HOEB;
      [ERRB_SEP_B]: ERRB_SEP_t, from which YGcfErrbSep.ERRB_SEP_ag gives ERRB_AG. *)

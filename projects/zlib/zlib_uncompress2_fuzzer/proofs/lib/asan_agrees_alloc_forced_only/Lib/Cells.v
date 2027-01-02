@@ -3,15 +3,32 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/varnish/esi_parse_fuzzer/lib/Lib/Cells.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 5 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/Cells.v, SHA-256
+   e237e1d5ff31a69987b78121370e5c4d87365567568f15ff50e2d40cb67b36a1; only the target's name and the library's path;
+   names of files that are joined now. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec MemAnd3More.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState MemAnd3More.Mem.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Inductive cell : Type :=
 | C8 (v : word)
 | C4 (v : word)
@@ -93,7 +110,7 @@ Definition cells_at (m : word -> option byte) (A : Z) (cs : list cell) : Prop :=
 Lemma cells_at_read : forall m A cs k c,
   cells_at m A cs -> cell_at cs k = Some c ->
   ov_read_bytes segs m (wa (A + Z.of_nat k)) (csize c) = Some (cbytes c).
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m A cs k c [Hwf Hb] Hc.
   destruct (cell_at_split _ _ _ c Hc) as (pre & post & Ecs & Hsz & _).
   rewrite Ecs in Hwf, Hb. apply cells_wf_app in Hwf. destruct Hwf as [Hwpre [Hwc Hwpost]].
@@ -110,7 +127,7 @@ Qed.
 Lemma cells_at_write : forall m A cs k c c',
   cells_at m A cs -> cell_at cs k = Some c -> csize c' = csize c -> cell_wf c' ->
   cells_at (write_to_mem m (wa (A + Z.of_nat k)) (cbytes c')) A (cell_upd cs k c').
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m A cs k c c' [Hwf Hb] Hc Hsz Hwf'.
   destruct (cell_at_split _ _ _ c' Hc) as (pre & post & Ecs & Hszp & Hupd).
   rewrite Hupd. rewrite Ecs in Hwf, Hb. apply cells_wf_app in Hwf. destruct Hwf as [Hwpre [Hwc Hwpost]].
@@ -132,16 +149,17 @@ Lemma cells_at_frame : forall m A cs (a : Z) bs,
   cells_at m A cs -> (0 <= a)%Z -> (a + Z.of_nat (length bs) <= 2^64)%Z ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   cells_at (write_to_mem m (wa a) bs) A cs.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros m A cs a bs [Hwf Hb] Ha Hl Hd. split; [assumption|].
   apply bytes_at_write_other; try assumption. rewrite cells_bytes_length by assumption. exact Hd.
 Qed.
 
 Lemma cells_at_bound : forall m A cs, cells_at m A cs -> (0 <= A /\ A + Z.of_nat (cells_size cs) <= 2^64)%Z.
-Proof. intros m A cs [Hwf Hb]. rewrite <- cells_bytes_length by assumption. eapply bytes_at_bound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A cs [Hwf Hb]. rewrite <- cells_bytes_length by assumption.
+  eapply bytes_at_bound; eauto. Qed.
 
 Lemma cells_at_wf : forall m A cs, cells_at m A cs -> cells_wf cs.
-Proof. intros m A cs [H _]; exact H. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m A cs [H _]; exact H. Qed.
 
 End WithSegs.
 

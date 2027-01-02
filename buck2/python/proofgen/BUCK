@@ -1,0 +1,26 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_py_check", "ossv_py_paths", "ossv_py_test")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)

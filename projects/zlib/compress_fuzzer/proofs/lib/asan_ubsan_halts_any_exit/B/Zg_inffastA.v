@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_inffast.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and numbers changed; 75 of its 99 lines of code are new or changed and 30 lines of the source are left out. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -20,6 +22,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Zg_inffastA_defs Zg_inffastA_dkit Zg_inffastA_pro Zg_inffastA_exit Zg_inffastA_brk Zg_inffastA_lit Zg_inffastA_len Zg_inffastA_head Zg_inffastA_dodist Zg_inffastA_loop.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -32,7 +35,7 @@ Section TOP.
 Variable RT : rt_sig.
 Hypothesis AF : art_facts RT.
 
-Let IM28 : imsg_ptr haII MSG_ff_invalid_literal_length_code = 0x24ce0 := eq_refl.   (* IMSGS[18] of Z_iimgA (b-series 0x24e00 - the data delta 0x80) *)
+Let IM28 : imsg_ptr haII MSG_ff_invalid_literal_length_code = 0x24ce0 := eq_refl.   (* IMSGS[18] of Z_iimgA *)
 
 Let DLOOK : forall X Σ s c r sv F fc, dlookB_stmt RT X Σ s c r sv F fc :=
   fun X Σ s c r sv F fc => ffB_dlook_ok RT AF X Σ s c r sv F fc.
@@ -115,4 +118,3 @@ Proof.
     (split; [reflexivity|]); (split; [exact Gob|]); (split; [lia|]); exact Gbytes.
 Qed.
 End TOP.
-

@@ -125,8 +125,8 @@ Hypothesis TS : TfibSyms B.
 Hypothesis S9_CF : forall ly S Hp (W : world rsegs) mem md, ARx ly S Hp W mem md -> ARcf rsegs B ly S Hp W mem md.
 (* the engine's laws (YCbqG.v AR_laws_x); at ec_ARx: YGcallcf.AR_laws_x_xs of YG0lawscf.AR_laws_ok_cf (below) *)
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
-(* CALLEE: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:280); owner: the bcmp realizer's lane, a Theorem Labs lane
-   (its po_memcmp_cf row with the nested bcmp row, Reusable/YGcallCmp.v:8-11) *)
+(* CALLEE: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:282); owner: the bcmp realizer's lane, a Theorem Labs lane
+   (its po_memcmp_cf row with the nested bcmp row, Reusable/YGcallCmp.v:10-13) *)
 Hypothesis BCMP : YGcallMxmn.abcmp_realizes_xm rsegs B ARx (A_prog_sigma AS___wrap_bcmp).
 (* CALLEE: K0's text of fuzz_alloc_live (PRH_FnAlloc.v:137); its A' walk is a Theorem Labs lane's relocation *)
 Hypothesis LIVE : tfuzz_alloc_live_specX (PI := prh_img_A) (PA := PI_prog_A) B ARx SK.
@@ -171,14 +171,14 @@ End I.
 (* ---- THE INSTANCE COROLLARY at the seam's instance (a Theorem Labs lane's request, 18:27Z): B := AD2l.TfibB, the allocator
    relation a Theorem Labs lane's ec_ARx (a working branch lib/A/Ent102CutsA.v, Section E: ARcf /\ xs_placed_cf at
    the CfParams of the seam, here CfParamsPreset.CfParams_preset), PI := prh_img_A, PA := PI_prog_A. This file does not
-   Require lib/A/Ent102CutsA.v (ec_ARx at :198), so the relation is written out with ec_ARx's body word for word (c102_ARx; ec_ARx at
+   Require lib/A/Ent102CutsA.v (ec_ARx at :204), so the relation is written out with ec_ARx's body word for word (c102_ARx; ec_ARx at
    cp := CfParams_preset, B := AD2l.TfibB, PA := PI_prog_A unfolds to it, so the consumer applies the corollary by
    conversion). TS is AD2l.TfibB_syms, S9_CF is proj1, LAWS is YGcallcf.AR_laws_x_xs of YG0lawscf.AR_laws_ok_cf.
    Only BCMP (the bcmp realizer's lane, a Theorem Labs lane) and LIVE (K0's tfuzz_alloc_live_specX; a Theorem Labs lane's A'
    relocation) remain. THE SINK HEAD IS QUANTIFIED (forall SK), not fixed at preset_sink_head: that name lives in
-   lib/A/PresetCfnA.v (:251), which did not build at the #102 pins build (log of 2026-10-29T18:44:11Z,
-   line 1945: PresetCfnA.v:418 applied prh_ledger to eleven arguments, the decff kit's has thirteen); on this tree it is in
-   the library build (lib/dune) and PRH_Refute.v:48 Requires it. The corollary at every SK includes SK := preset_sink_head;
+   lib/A/PresetCfnA.v (:252), which did not build at the #102 pins build (log of 2026-10-29T18:44:11Z,
+   line 1945: PresetCfnA.v:419 applied prh_ledger to eleven arguments, the decff kit's has thirteen); on this tree it is in
+   the library build (lib/dune) and PRH_Refute.v:49 Requires it. The corollary at every SK includes SK := preset_sink_head;
    no text's FP opens the sink (PRH_Base.v:794-795), so nothing in it depends on SK's value. ---- *)
 Definition c102_ARx {rc : YM05.RunCeil} {ci : CfImg} (ly : alayout) (S : astate) (Hp : list Z) (W : world rsegs)
   (mem : word -> option byte) (md : Model) : Prop :=

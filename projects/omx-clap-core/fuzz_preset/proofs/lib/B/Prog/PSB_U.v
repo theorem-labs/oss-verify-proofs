@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 2069 of its 2189 lines of code are new or changed and 584 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan build): the \u STRETCH of the walk, psb_u_holdsP / psb_u_holds.
    rule 24: proves no function (kind: segment lemma). psb_u_holdsP proves PSB_Base.v's psb_seg_uP (the \u escape at
    PSB_U) at an ABSTRACT memory invariant P with srr_inv_laws segs P and srr_inv_call segs P (the stretch crosses the kit-text
@@ -84,6 +86,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure layer: the text after a backslash-u, decode's and scan's one step (PjGrammar) ---- *)
 Lemma psu_skipn_cons : forall {A : Type} (l : list A) n b, nth_error l n = Some b -> skipn n l = b :: skipn (S n) l.
 Proof. intros A l. induction l as [|x l IH]; intros [|n] b H; cbn in *; try discriminate; [injection H as ->; reflexivity | apply IH; exact H]. Qed.

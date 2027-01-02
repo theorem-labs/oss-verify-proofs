@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the plan takes the run's CONFIG_RSEQ flag rz, the auxv size 432 + 32 * rz with its claim table and the key table of 27 or 29 pairs, AT_RANDOM placed after the auxv with the pad variable V_G and the strings block after it, NX0 = 10, the AT_RANDOM block's offset 24 + AUXSZ, the rz-dependent bound on e_atr8, the atable fields n_resx and p_resx for the vDSO pair counted in the ledger and in gap_ok, resx_clear as the MAP_FIXED bound, and node_munmap2; the initial knowledge claims the whole auxv readable, every pair's type word and the values the launch fixes, auxt and auxt_all). *)
+(* Modified by Theorem Labs, 2026-12: the ordered fact inclusion scan from projects/curl/fuzz_bufq/proofs/lib/R/Reusable/YK09.v retains the search fallback and proves that every accepted fact was in the original list. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType State Run.
@@ -2456,11 +2457,31 @@ end
 end
 | _ => None
 end.
+(* the facts [tk] are among [k]: one pass when they come in [k]'s order (the case at a hand-off, whose state is the
+   run's own), else by search.  [kn_incl_ok] gives back the search in either case. *)
+Fixpoint sub_kn (k tk : list kentry) {struct k} : bool :=
+match tk with
+| [] => true
+| T :: tk' => match k with [] => false | K :: k' => if kentry_eqb T K then sub_kn k' tk' else sub_kn k' tk end
+end.
+Definition kn_incl (k tk : list kentry) : bool :=
+if sub_kn k tk then true else forallb (fun K => existsb (kentry_eqb K) k) tk.
+Lemma sub_kn_ok : forall k tk, sub_kn k tk = true -> forallb (fun K => existsb (kentry_eqb K) k) tk = true.
+Proof.
+intros k. induction k as [|K k' IH]; intros [|T tk'] H; cbn [sub_kn] in H; try reflexivity; try discriminate H.
+assert (W : forall l, forallb (fun X => existsb (kentry_eqb X) k') l = true -> forallb (fun X => existsb (kentry_eqb X) (K :: k')) l = true).
+{ intros l Hl. apply forallb_forall. intros X HX. pose proof (proj1 (forallb_forall _ _) Hl X HX) as E. cbn [existsb]. rewrite E. apply orb_true_r. }
+destruct (kentry_eqb T K) eqn:E.
+- cbn [forallb]. apply andb_true_intro. split; [cbn [existsb]; rewrite E; reflexivity | exact (W _ (IH _ H))].
+- exact (W _ (IH _ H)).
+Qed.
+Lemma kn_incl_ok : forall k tk, kn_incl k tk = true -> forallb (fun K => existsb (kentry_eqb K) k) tk = true.
+Proof. intros k tk H. unfold kn_incl in H. destruct (sub_kn k tk) eqn:E; [exact (sub_kn_ok k tk E) | exact H]. Qed.
 Definition entails (cs : acs) (ch : acs) : bool :=
 (Z.eqb (pc cs) (pc ch)
 && match s_log (a_ss ch) with [] => true | _ => false end
 && list_eqb expr_eqb (s_regs (a_ss cs)) (s_regs (a_ss ch))
-&& forallb (fun K => existsb (kentry_eqb K) (kn cs)) (kn ch)
+&& kn_incl (kn cs) (kn ch)
 && list_eqb amap_eqb (a_maps cs) (a_maps ch)
 && list_eqb pair_eqb (a_vis cs) (a_vis ch)
 && list_eqb pair_eqb (a_ghost cs) (a_ghost ch)

@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/notice_seg_base.v; 308 of its 415 lines of code are new or changed and 483 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/notice_seg_acked.v, with its numbers changed; 262 of its 413 lines of code are new or changed and 264 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* notice_seg_desk: the N_DESK arm of notice's walk on fuzz_transport.asan-ubsan (lib/B/Prog/notice_cgW.v), from the
    jump `jr a0` (0x83474) with a0 = 0x83478:
      0x83478 - 0x83480  a0 = the auipc value 0x5e5478; a3 = GOT.desk (the 4-byte signed load at GOT + 208, read from
@@ -61,7 +63,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.

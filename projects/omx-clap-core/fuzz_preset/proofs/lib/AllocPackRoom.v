@@ -207,6 +207,8 @@ Definition pk_chk (A : list (list Z)) (B : list Z) : bool :=
 Lemma pk_cert : pk_chk pk_A pk_B = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* The names below are unfolded last when two terms are compared: without this the kernel computes these lists. *)
+Local Strategy 1000 [pk_A pk_B NF].
 Lemma pk_class caps : (forall k, 0 <= k < 49 -> 0 <= znth k caps) ->
   forall c, 0 <= c < 48 -> pk_D * znth c (NF caps) <= pk_lin (pk_row pk_A c) caps + znth c pk_B.
 Proof.

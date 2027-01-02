@@ -1,10 +1,57 @@
 # SPDX-License-Identifier: MIT
+import ast
 import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 
 from check_contracts import LIB, check, check_public
+
+TEST_DATA = ("/tests/zlib_controls/BUCK",)
+TEST_NAMED = (
+    ".",
+    "/BUCK",
+    "BUCK",
+    "check_contracts.py",
+)
+CUT_SKIP_REASONS = ("a cut tree: its tests/zlib_controls/BUCK calls no contracts_check",)
+
+HERE = Path(__file__).resolve().parent
+BUILD_FILE = HERE.parent / "zlib_controls" / "BUCK"
+
+
+def walked(script):
+    """The folders and the files of the library that check of script walks, each glob a literal of its text."""
+    body, = [node for node in ast.parse(script).body if isinstance(node, ast.FunctionDef) and node.name == "check"]
+    folders, files = [], []
+    for node in ast.walk(body):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("glob", "rglob", "iterdir", "walk")):
+            continue
+        base = {"source": "Contracts/", "driver": "Driver/"}[node.func.value.id]
+        pattern = {"glob": "", "rglob": "**/"}[node.func.attr] + ast.literal_eval(node.args[0])
+        folder, deep, name = pattern.rpartition("**/*.v")
+        if deep and not name:
+            folders.append((base + folder).rstrip("/"))
+        else:
+            files.append(base + pattern)
+    return sorted(folders), sorted(files)
+
+
+class Laid(unittest.TestCase):
+    def test_the_check_action_lays_what_the_check_walks(self):
+        """contracts_check's target names by hand the folders and files that check walks: check passes over a folder
+        that is not there, so one that it walks and the target does not name would go unchecked."""
+        calls = [node.value for node in ast.parse(BUILD_FILE.read_text()).body if isinstance(node, ast.Expr)
+                 and isinstance(node.value, ast.Call) and getattr(node.value.func, "id", None) == "contracts_check"]
+        if not calls:
+            self.skipTest("a cut tree: its tests/zlib_controls/BUCK calls no contracts_check")
+        call, = calls
+        named = {k.arg: ast.literal_eval(k.value) for k in call.keywords if k.arg in ("folders", "files")}
+        script = (HERE / "check_contracts.py").read_text()
+        self.assertEqual(walked(script), (sorted(named["folders"]), sorted(named["files"])))
+        wider = script.replace('*driver.glob("AU/Spec/**/*.v")', '*driver.glob("AU/Spec/**/*.v"), *driver.glob("U/Spec/**/*.v")')
+        self.assertIn("Driver/U/Spec", walked(wider)[0])
 
 
 class Contracts(unittest.TestCase):

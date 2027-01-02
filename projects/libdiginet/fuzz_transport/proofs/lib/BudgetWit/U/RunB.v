@@ -14,6 +14,8 @@
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YP0n.v, YP03.v, YP04.v, YN35.v and YN3v.v: their realizes lemmas and tactics that the driver's usage path uses, restated over BudgetWit.Rzb.rzb, for the UBSan build (image U). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the system-call ROM robustness (sys_rob) at the ecall nodes); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 and 5 other modules in place of removed files with the same code; Reusable.R.Cfg and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of a removed file that only loaded the same
+   shared file. *)
 
 (** * The run, branch and exit lemmas of [YP0n], [YP03], [YP04] and [YN35] over [rzb]
 
@@ -68,7 +70,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK0p.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK02 YK15.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM00.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.Z Require Import Placement.

@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/numberA.v, with its module paths and module names changed; 537 of its 673 lines of code are new or changed and 377 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3...): the head of
    refuse's image-B walk, from the entry (0x892f8) to the two cuts of refuse_K.v: 0x894ac (n_refusals < 8, then
    RB_PRE_stmt) and 0x89544 (n_refusals >= 8, then RB_REL_stmt). The image-B refuse walk lane of the image-B G3 walk owner, 2026-10-30;
@@ -242,6 +244,8 @@ pose proof (kept_of_frame (segs:=SEGS) _ _ _ _ _ (fun a => (sp0 - 176 <= a < sp0
   repeat (destruct Hin as [Hq | Hin]; [injection Hq as <- <- <-; cbn [base_val] in Hrr; rewrite ?U2, ?U33, ?U10 in Hrr; clear - Hrr Hs1b; lia |]);
   destruct Hin)) as UN end;
 lazymatch goal with HF : frame_of _ _ _ _, HFr : frame_of _ _ (mrestrict _ _) (mrestrict _ _), HG : mem_grows _ _ |- _ => clear HF HFr HG end.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rb_head : forall ly S W (regs : bvmap 5 word) mem md ch c line fp ln rcs f args,
 rb_cx B STK RLO RHI lit gotw guard ly S W regs mem md ch c line fp ln rcs f args ->
 SRr SEGS W (cfg_at SEGS (BASE + AF_refuse) regs mem md)

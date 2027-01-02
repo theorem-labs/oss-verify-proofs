@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFfy.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, as in proofs/libreac/fuzz_grant/lib/A/AFfy.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -56,7 +59,8 @@ intros k Hk. apply AG. revert Hc. unfold depot_cells. unfold depot_footprint, d_
 destruct (st_depot S) as [|t0 ts]; intros Hc; cbn [In] in Hc; repeat destruct Hc as [<-|Hc]; try destruct Hc; cbn in Hk |- *;
 unfold d_mu, d_map1, s_alloc, s_stored0, s_mtx0 in *; lia.
 - revert DO NB. unfold depot_ok, depot_ids, depot_traces. rewrite HD. destruct (st_depot S) as [|t0 ts]; intros DO NB.
-(* depot_ok's pre-Put branch (YG0n.v:212-214) also states that a live chunk implies a stored trace (am_alloc_depot, :214): S' has S's chunks. *)
+(* depot_ok's pre-Put branch (YG0n.v:215-217) also states that a live chunk implies a stored trace (am_alloc_depot,
+   :217): S' has S's chunks. *)
 + destruct DO as (DE0 & D1 & D2 & D3). split; [exact DE0|]. split; [|split; [exact D2 | rewrite HCK; exact D3]].
 intros b Hb k Hk. rewrite AG; [exact (D1 b Hb k Hk)|]. unfold depot_footprint, d_tab_words, d_map1 in *. left. lia.
 + destruct DO as (HNB0 & HSB0 & heads & links & D1 & D2 & D3). split; [exact HNB0|]. split; [exact HSB0|].

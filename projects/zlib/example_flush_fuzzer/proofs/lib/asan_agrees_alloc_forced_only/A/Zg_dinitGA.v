@@ -1,8 +1,8 @@
-(* reloc-zl14c d7307e7097e04e345b7bf960a7f3ae70 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas di_w1b and di_w1, which no proof uses, are taken out; comments are
+   brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -54,7 +54,7 @@ Definition diA0 (g : Z -> Z) (jks : list byte) (pS pPB pPO pGZ pW pP pH : word) 
   [C8 pS; C4 (wz (swrap32 (init_u32 g 8 0))); CB 4 (jp jks 12 4); C8 pPB; C8 (wz (init_u64 g 24 0)); C8 pPO; C8 (wz (init_u64 g 40 0)); C4 (wz (swrap32 (init_u32 g 48 0))); CB 4 (jp jks 52 4); C8 pGZ; C8 (wz (init_u64 g 64 0)); C1 (Z_to_bv 8 (init_u8 g 72 0)); CB 3 (jp jks 73 3); C4 (wz (swrap32 (init_u32 g 76 0))); C4 (wz (init_u32 g 80 0)); C4 (wz (init_u32 g 84 0)); C4 (wz (init_u32 g 88 0)); CB 4 (jp jks 92 4); C8 pW; C8 (wz (init_u64 g 104 0)); C8 pP; C8 pH; C4 (wz (init_u32 g 128 0)); C4 (wz (init_u32 g 132 0)); C4 (wz (init_u32 g 136 0)); C4 (wz (init_u32 g 140 0)); C4 (wz (init_u32 g 144 0)); CB 4 (jp jks 148 4); C8 (wz (swrap64 (init_u64 g 152 0))); C4 (wz (init_u32 g 160 0)); C4 (wz (init_u32 g 164 0)); C4 (wz (swrap32 (init_u32 g 168 0))); C4 (wz (init_u32 g 172 0)); C4 (wz (init_u32 g 176 0)); C4 (wz (init_u32 g 180 0)); C4 (wz (init_u32 g 184 0)); C4 (wz (init_u32 g 188 0)); C4 (wz (init_u32 g 192 0)); C4 (wz (swrap32 (init_u32 g 196 0))); C4 (wz (swrap32 (init_u32 g 200 0))); C4 (wz (init_u32 g 204 0)); C4 (wz (swrap32 (init_u32 g 208 0)))].
 Definition diA2 (g : Z -> Z) (jks : list byte) (pS pPB pPO pGZ pW pP pH : word) : list cell :=
   [C8 pS; C4 (wz 42); CB 4 (jp jks 12 4); C8 pPB; C8 (wz (init_u64 g 24 0)); C8 pPO; C8 (wz (init_u64 g 40 0)); C4 (wz 1); CB 4 (jp jks 52 4); C8 pGZ; C8 (wz (init_u64 g 64 0)); C1 (Z_to_bv 8 (init_u8 g 72 0)); CB 3 (jp jks 73 3); C4 (wz (swrap32 (init_u32 g 76 0))); C4 (wz 32768); C4 (wz 15); C4 (wz 32767); CB 4 (jp jks 92 4); C8 pW; C8 (wz (init_u64 g 104 0)); C8 pP; C8 pH; C4 (wz (init_u32 g 128 0)); C4 (wz 32768); C4 (wz 15); C4 (wz 32767); C4 (wz 5); CB 4 (jp jks 148 4); C8 (wz (swrap64 (init_u64 g 152 0))); C4 (wz (init_u32 g 160 0)); C4 (wz (init_u32 g 164 0)); C4 (wz (swrap32 (init_u32 g 168 0))); C4 (wz (init_u32 g 172 0)); C4 (wz (init_u32 g 176 0)); C4 (wz (init_u32 g 180 0)); C4 (wz (init_u32 g 184 0)); C4 (wz (init_u32 g 188 0)); C4 (wz (init_u32 g 192 0)); C4 (wz (swrap32 (init_u32 g 196 0))); C4 (wz (swrap32 (init_u32 g 200 0))); C4 (wz (init_u32 g 204 0)); C4 (wz (swrap32 (init_u32 g 208 0)))].
-(* r1 (1.4): the D cells in A/ZG_dinit_kit's 1.4 dsD_raw shape (87 bytes: bi_used 5944, a zero pad, high_water 5952
+(* 1.4: the D cells in A/ZG_dinit_kit's 1.4 dsD_raw shape (87 bytes: bi_used 5944, a zero pad, high_water 5952
    holding the oracle's 5944 read, slid 5960, a zero pad); the pads are zero after the zmemzero. *)
 Definition diD0 (g : Z -> Z) (jks : list byte) (pSB : word) : list cell :=
   [CB 7 (jp jks 5881 7); C8 pSB; C4 (wz (init_u32 g 5896 0)); C4 (wz (init_u32 g 5900 0)); C4 (wz (init_u32 g 5904 0)); CB 4 (jp jks 5908 4); C8 (wz (init_u64 g 5912 0)); C8 (wz (init_u64 g 5920 0)); C4 (wz (init_u32 g 5928 0)); C4 (wz (init_u32 g 5932 0)); C2 (wz (init_u16 g 5936 0)); CB 2 (jp jks 5938 2); C4 (wz (swrap32 (init_u32 g 5940 0))); CB 4 (jp jks 5944 4); C4 (wz 0); C8 (wz (init_u64 g 5944 0)); CB 4 (jp jks 5960 4); C4 (wz 0)].
@@ -94,85 +94,6 @@ Definition di_post1 (ra tp t3 t4 t5 t6 : word) (F : bvmap 5 word) (fc : bv 32) (
       /\ rw_cells asegs m1 (sp + -176) (diA_frame j0 j1 j2 j3 j4 (wz 0) (wz lv) (wz 8) (wz S) s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra)
       /\ rw_cells asegs m1 S (zs_rawJ ni ai ti no ao to p1 p2 jstate dt p3 adl resv) /\ zsh asegs m1 S 14.
 
-Lemma di_w1b : forall (ra tp x6 x7 t3 t4 t5 t6 : word) F fc (me m0 : mem) (jmsg jstate dt : word) (j0 j1 j2 j3 j4 j5 j6 j7 j8 : list byte),
-  munch [(lo, sp); (S, S + 112)] me m0 -> wmono asegs me m0 -> mem_inv asegs m0 -> stk asegs m0 lo (sp + -176) ->
-  ro_cells asegs m0 0xbc888 got_lib_cells ->
-  rw_cells asegs m0 (sp + -176) ([CB 8 j0; CB 8 j1; CB 8 j2; CB 8 j3; CB 8 j4; CB 8 j5; CB 8 j6; CB 8 j7; CB 8 j8] ++ skipn 9 (diA_frame j0 j1 j2 j3 j4 (wz 0) (wz 0) (wz 0) (wz 0) s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra)) ->
-  zsh asegs m0 S 14 -> rw_cells asegs m0 S (zs_rawI ni ai ti no ao to p1 p2 jmsg jstate dt p3 adl resv) ->
-  ro_cells asegs m0 V [C1 (Z_to_bv 8 49)] ->
-  evt asegs (di_post1 ra tp t3 t4 t5 t6 F fc me jstate dt)
-    (MS (mkR ra (wz (sp + -176)) gp tp (wz S) x6 x7 s0 s1 (wz (-6)) (wint lv) (wz 8) (wz 15) (wz 8) (wz 0) (wz V) (wz 112)
-             s2 s3 s4 s5 s6 s7 s8 s9 (wz SHB) s11 t3 t4 t5 t6)
-        F (wz 0x855dc) fc None m0 (seg_rom asegs)).
-Proof using LO LOS SPH RS SEP9 HLV HV.
-  intros until j8. intros MU WM MI STK GOTL FR ZSH ZS VBY. cbn [skipn diA_frame app] in FR. unfold di_post1, DI_RA1, e_malloc, diA_frame, got_lib_cells, wint in *.
-  replace (lv mod 2 ^ 64) with lv by (symmetry; apply Z.mod_small; lia).
-  assert (EUlv : bv_unsigned (wz lv) = lv) by (apply unsigned_lit; lia).
-  pose proof HV as (HV0 & HV1 & HV8). unfold ZA_SEGTOP in HV1.
-  pose proof (shad_range S ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR. pose proof RS as (RS1 & RS2 & RS3 & RS4 & RS5). unfold ZA_SEGTOP in RS4.
-  assert (EU176 : bv_unsigned (wz (sp + -176)) = sp + -176) by (apply unsigned_lit; lia).
-  unfold zs_rawI, zs_pub in ZS. cbn [app] in ZS.
-  zhide.
-  zstep. zstep. brF.
-  zstep. zstep. zstep. brF.
-  zstep. zstep. brF.
-  zstep. ck3. sl. zs.
-  zstep. ck3. sl. zstep. zstep. brF.
-  zstep. sl. zstep. zstep. zstep. zs.
-  ck3. sl. zs.
-  zstep. ck3. sl. zstep. zstep. brF. zstep. sl. zstep. zstep. zs.
-  zstep. zstep. if_true. zstep. if_false.
-  zstep. zstep. zstep. zstep. if_true.
-  zstep. zstep. if_false. zstep. zstep. if_false. zstep. zstep. if_false.
-  zstep. zstep. zstep. if_false.
-  zstep. zstep. zstep. if_false.
-  zstep. zstep. zstep. zstep. if_false.
-  zstep. sl. zs. zs. zs.
-  zstep. zstep. zstep. zstep. sl.
-  zstep. zs. zstep. zstep. zstep. zstep. zstep. zstep.
-  zstep. zstep. zstep. zstep.
-  apply evt_done. do 8 eexists.
-  split; [unfold ZA_ZCALLOC; reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [assumption|].
-  split; [exact FR|]. split; [unfold zs_rawJ, zs_pub, ZA_ZCALLOC, ZA_ZCFREE; cbn [app]; exact ZS| assumption].
-Qed.
-
-Lemma di_w1 : forall (ra tp t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 : word) F fc (me : mem) (jmsg jstate dt : word) (vb : byte),
-  stk asegs me lo sp -> mem_inv asegs me -> client_consts me -> ro_cells asegs me 0xbc888 got_lib_cells ->
-  ro_cells asegs me (shad V) [C1 vb] -> (bv_unsigned vb = 0 \/ 0 < bv_unsigned vb < 8) -> ro_cells asegs me V [C1 (Z_to_bv 8 49)] ->
-  zsh asegs me S 14 -> rw_cells asegs me S (zs_rawI ni ai ti no ao to p1 p2 jmsg jstate dt p3 adl resv) ->
-  evt asegs (di_post1 ra tp t3 t4 t5 t6 F fc me jstate dt)
-    (MS (mkR ra (wz sp) gp tp t0 t1 t2 s0 s1 (wz S) (wint lv) (wz V) (wz ZS_SIZEOF) a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (wz e_deflateInit_) fc None me (seg_rom asegs)).
-Proof using LO LOS SPH RS SEP9 HLV HV.
-  intros until vb. intros STK MI CC GOTL VB VBOK VBY ZSH ZS. unfold e_deflateInit_, ZS_SIZEOF in *.
-  pose proof HV as (HV0 & HV1 & HV8). unfold ZA_SEGTOP in HV1. pose proof (shad_range V ltac:(lia)) as SRV. unfold SHB, K_HIGH_SHADOW_hi in SRV.
-  pose proof (shad_range S ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR. pose proof RS as (RS1 & RS2 & RS3 & RS4 & RS5). unfold ZA_SEGTOP in RS4.
-  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; lia). assert (EU176 : bv_unsigned (wz (sp + -176)) = sp + -176) by (apply unsigned_lit; lia).
-  pose proof (munch_refl [(lo, sp); (S, S + 112)] me) as MU. pose proof (wmono_refl asegs me) as WM.
-  destruct CC as (G1 & G2 & _ & _). unfold g_GOT_shadow_offset_cell, g_shadow_memory_dynamic_address in *.
-  apply P.Z_dinit_kit.box in VBOK.
-  unfold got_lib_cells in GOTL. unfold zs_rawI, zs_pub in ZS. cbn [app] in ZS.
-  carve_frame 176%nat STK.
-  apply (rw_cells_split_CB asegs _ _ [] 176 _ [] [8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8; 8]%nat) in FR; [| reflexivity]. cbn [mk_CB_cells app] in FR.
-  zhide.
-  do 7 zstep. zstep. zstep.
-  do 12 zstep. zstep. zstep. zstep. brF.
-  zstep. zstep. clear G1. zstep.
-
-  zstep. zstep.
-  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
-    assert (VBR : ov_read_bytes asegs mm (wz (Z.shiftr V 3 + SHB)) 1 = Some [vb])
-      by (apply (ro_cells_read_at asegs mm (shad V) [C1 vb] 0%nat (C1 vb) 1); [exact VB| reflexivity| reflexivity| unfold wa, shad; f_equal; rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; lia]) end.
-  zstep. clear VBR VB. apply P.Z_dinit_kit.unbox in VBOK. assert (BB : bv_unsigned vb < 128) by lia. rewrite (sxb_small vb) by lia. zstep.
-  lazymatch type of FR with rw_cells _ _ _ (?c0 :: ?c1 :: ?c2 :: ?c3 :: ?c4 :: ?c5 :: ?c6 :: ?c7 :: ?c8 :: ?rest) =>
-    change (c0 :: c1 :: c2 :: c3 :: c4 :: c5 :: c6 :: c7 :: c8 :: rest) with ([c0; c1; c2; c3; c4; c5; c6; c7; c8] ++ rest) in FR end.
-  destruct VBOK as [H0 | H1].
-  - rewrite H0. if_false.
-    eapply di_w1b; try eassumption; first [unfold got_lib_cells; exact GOTL| unfold zs_rawI, zs_pub; cbn [app]; exact ZS].
-  - ifT. zstep. rewrite (Zland7_mod8 V) by (unfold zal in HV8; exact HV8). zstep. ifT_s.
-    eapply di_w1b; try eassumption; first [unfold got_lib_cells; exact GOTL| unfold zs_rawI, zs_pub; cbn [app]; exact ZS].
-Qed.
-
 Definition diR (x1 x4 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x21 x22 x23 x24 x25 x28 x29 x30 x31 : word) : bvmap 5 word :=
   mkR x1 (wz (sp + -176)) gp x4 x5 x6 x7 (wz (S + 48)) (wz (S + 64)) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 (wz (S + 80)) x21 x22 x23 x24 x25
       (wz SHB) (wz (Z.shiftr (S + 48) 3 + SHB)) x28 x29 x30 x31.
@@ -184,9 +105,9 @@ Hypothesis RAs : 0 < As /\ As mod 16 = 0 /\ As + 5968 <= 2^47 /\ (As + 5968 <= 0
 Hypothesis SEPs : apart S 112 As 5968.
 Hypothesis SEPzs : sh_apart S As 5968.
 
-(** r1 (1.4): from the state's zalloc return to deflateInit2_'s zmemzero call, memset(s + 8, 0, 5960) at 0x85768:
+(** 1.4: from the state's zalloc return to deflateInit2_'s zmemzero call, memset(s + 8, 0, 5960) at 0x85768:
     windowBits 15 stays (it is not 8), s7 := s + 8.  No memory is read or written.  [di_w2] goes on from the memset's
-    return 0x8576c; the consumer steps the memset between them (gzio's WA_DInit2 r1x di_w2a at wrap 1). *)
+    return 0x8576c; the consumer steps the memset between them (wrap 1). *)
 Lemma di_w2a : forall (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x23 x25 x28 x29 x30 x31 : word) F fc (me : mem),
   evt asegs (fun ms => ms = MS (diR (wz DI_RA1M) tp x5 x6 x7 (wz (As + 8)) (wz 0) (wz 5960) x13 x14 x15 x16 x17 (wz As)
                                    (wz (Z.shiftr (S + 64) 3 + SHB)) (wz 1) (wz 15) (wz (As + 8)) (wz (Z.shiftr (S + 80) 3 + SHB)) x25
@@ -229,13 +150,13 @@ Proof using AF LO LOS SPH RS SEP9 HLV HV RAs SEPs SEPzs.
   pose proof (munch_refl [(lo, sp); (S, S + 112); (As, As + 212)] me) as MU. pose proof (wmono_refl asegs me) as WM.
   unfold zs_rawJ, zs_pub, ZA_ZCALLOC, ZA_ZCFREE in ZS. cbn [app] in ZS. unfold diA0 in GA.
   zhide.
-  (* r1 (1.4): from the zmemzero's return 0x8576c; strm->state; s->strm (a2 := 56(sp) between the check and its branch) *)
+  (* 1.4: from the zmemzero's return 0x8576c; strm->state; s->strm (a2 := 56(sp) between the check and its branch) *)
   zstep. zstep. ck3. sl.
   zs.
   ck3. zstep. sl. zs.
   zstep. zstep. zstep. zstep. sl. zstep. zstep. zs.
   ck3. sl. zs.
-  (* r1 (1.4): no gzhead := Z_NULL store (the zmemzero cleared it) *)
+  (* 1.4: no gzhead := Z_NULL store (the zmemzero cleared it) *)
   zstep. ck3. sl. zs.
   zstep. zstep. zstep. zstep. sl.
   zstep. zstep. zstep. zstep. zs. zstep. zstep. sl.

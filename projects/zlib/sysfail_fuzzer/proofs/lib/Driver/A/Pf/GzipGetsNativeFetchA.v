@@ -19,11 +19,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipGetcInvoke
   GzipRuntimePinA WriterHandleA GzRdOpsNrPfA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateKeepA ShadowA.
 Import ListNotations. Local Open Scope Z_scope.
-Module C := GzCallInstSA.
-Module H := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.
-Module W := GzReadSAW2.
 Local Notation AI := AInstanceFSA.AI_SA.
-Local Notation heap := (H.AHEAP AI).
+Local Notation heap := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
 Local Notation impl := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA.
 Local Notation image := psegsAS.
 Local Notation loc := AciLocaleSA.LOCP_SA.
@@ -44,14 +41,14 @@ Definition resume := wz (AddrAS.f_gzgets+884).
 Definition frame_size : Z := 176.
 Section Caller.
 Context {rc:runConstT} (resv:list (Z*Z)).
-Local Notation pre := (@GzCallA.gz_call_preA rc image AddrAS.img_lo AddrAS.img_hi heap C.gzc_sched_repA C.gzc_rauxv_okA
-  C.gzc_sys_preA C.gzc_errno_preA C.gzc_errno_addrA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA atraces_okA (fun l=>H.aresv_ok l resv)).
-Local Notation post := (@GzCallA.gz_call_postA rc image heap (C.gzc_apresA AI) C.gzc_sched_repA C.gzc_sched_fpA
-  C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_rt_cellsA C.gzc_glob_shzA).
+Local Notation pre := (@GzCallA.gz_call_preA rc image AddrAS.img_lo AddrAS.img_hi heap GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_rauxv_okA
+  GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_RATPA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA atraces_okA (fun l=>OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok l resv)).
+Local Notation post := (@GzCallA.gz_call_postA rc image heap (GzCallInstSA.gzc_apresA AI) GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA
+  GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_cellsA GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA).
 Local Notation lift := (ZHooksS.zliftS (ModelA.amallocD resv) ModelA.afreeD ZHooksD.G0).
-Definition canonical := @GzReadSAW2C.gz_fetch_stmtSAW2K rc heap (C.gzc_apresA AI) C.gzc_sched_repA C.gzc_sched_fpA
-  C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_RATPA
-  C.gzc_rt_cellsA C.gzc_glob_shzA atraces_okA (fun l=>H.aresv_ok l resv) (C.gzc_aclientA AI) loc resv gd gi.
+Definition canonical := @GzReadSAW2C.gz_fetch_stmtSAW2K rc heap (GzCallInstSA.gzc_apresA AI) GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA
+  GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_sys_cellsA GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_RATPA
+  GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA atraces_okA (fun l=>OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok l resv) (GzCallInstSA.gzc_aclientA AI) loc resv gd gi.
 
 Definition specification depth : Prop :=
   ltac:(let old:=eval unfold canonical,GzReadSAW2C.gz_fetch_stmtSAW2K in (canonical depth) in
@@ -72,7 +69,7 @@ Theorem call_from link (aligned_link:bv_unsigned link mod 2=0) D T child L R m s
   specification child -> 0<child<=D-frame_size -> ticks<=T -> pre D T L R m st d lb lib fk ra sp tp fc lo bound ->
   mem_inv image m -> stk image m lo (bv_unsigned sp-frame_size) -> pin m tp -> handle m d lib p g ->
   0<p<2^64 -> gz_mode g=GZ_READ -> gz_have g=0 -> (gz_size g=0 -> gz_how g=LOOK /\ gz_again g=0) ->
-  GzBoundS.gz_lowU g -> GzBoundS.gz_sum g<=GzBoundS.GZ_BND+GzBoundS.GZ_STEP -> W.rd_f2sA g d ->
+  GzBoundS.gz_lowU g -> GzBoundS.gz_sum g<=GzBoundS.GZ_BND+GzBoundS.GZ_STEP -> GzReadSAW2.rd_f2sA g d ->
   (GzReadM.GZ_RD_FUEL<=fuel)%nat ->
   (forall code h gh es d' st' R' t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' fr' fc' mf lib',
     gzgets_siteP_kit.fetch_m fuel g (ZHooksS.hooksS ZHooksD.G0) (ZHooksS.gs0 d)=Prog.MRet ((code,h),gh) ->
@@ -83,7 +80,7 @@ Theorem call_from link (aligned_link:bv_unsigned link mod 2=0) D T child L R m s
     DState.d_alloc_n d'=DState.d_alloc_n d+Z.of_nat (GzRunS.gz_ntick es) -> DState.d_sched32 d'=DState.d_sched32 d -> DState.d_cfg d'=DState.d_cfg d -> DState.d_alloc_n d'=ZHooksS.gs_tick gh ->
     post child child_sp tp L R lb lib fk (fun a=>GzStateBlkA.gzfpA (table d lib) p g a \/ GzReadP.no_buf a)
       lo m st' d' mf lib' fc' bound R' -> GzCallA.gz_lkeepA d d' lib lib' ->
-    W.blk_mkeepA g h (table d lib) (table d' lib') -> W.rd_f2sA h d' -> handle mf d' lib' p h ->
+    GzReadSAW2.blk_mkeepA g h (table d lib) (table d' lib') -> GzReadSAW2.rd_f2sA h d' -> handle mf d' lib' p h ->
     Q ((code,h),d') st' R' (MS (mkR link child_sp gp tp t0' t1' t2' s0 s1 (wz code) a1' a2' a3' a4' a5' a6' a7'
       s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6') fr' link fc' None mf (seg_rom image))) ->
   impl R (lift (gzgets_siteP_kit.fetch_m fuel g) d) st Q
@@ -92,11 +89,11 @@ Theorem call_from link (aligned_link:bv_unsigned link mod 2=0) D T child L R m s
 Proof.
   intros child_sp native fits time parent valid stack locale hand pointer mode empty fresh low space state enough next.
   pose proof (proj1 parent) as (_ & _ & _ & _ & cap & sys & _).
-  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
+  destruct (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
   assert (entered:pre child ticks L R m st d lb lib fk link child_sp tp fc lo bound).
-  { eapply (GzDpostSeqA.gz_call_pre_pushA image AddrAS.img_lo AddrAS.img_hi heap C.gzc_sched_repA
-      C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_RATPA C.gzc_rt_cellsA
-      C.gzc_glob_shzA atraces_okA (fun l=>H.aresv_ok l resv) (C.gzc_pre_frameA AI _ _) C.gzc_sys_pre_lawA C.gzc_sys_pushA C.gzc_errno_pushA
+  { eapply (GzDpostSeqA.gz_call_pre_pushA image AddrAS.img_lo AddrAS.img_hi heap GzCallInstSA.gzc_sched_repA
+      GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_sys_cellsA GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_RATPA GzCallInstSA.gzc_rt_cellsA
+      GzCallInstSA.gzc_glob_shzA atraces_okA (fun l=>OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok l resv) (GzCallInstSA.gzc_pre_frameA AI _ _) GzCallInstSA.gzc_sys_pre_lawA GzCallInstSA.gzc_sys_pushA GzCallInstSA.gzc_errno_pushA
       D T child ticks L R m m st d lb lib fk ra link sp tp fc (bv_unsigned sp-frame_size) lo bound).
     - exact parent.
     - lia.
@@ -143,7 +140,7 @@ Proof.
     + exact owned.
     + try (split;[exact (proj1 pointer)|]). exact (conj (conj rh empty) (conj wq (conj ui (conj msg (conj wb (conj copy (conj low (conj space fresh)))))))).
     + exact state.
-    + first [exact locale | split;[rewrite (proj1 (proj2 parent));exact C.gzc_errno_alignA|exact locale]].
+    + first [exact locale | split;[rewrite (proj1 (proj2 parent));exact GzCallInstSA.gzc_errno_alignA|exact locale]].
     + contradiction.
     + contradiction.
   - intros [v dx] sx Rx ms [[(native_exit & value & schedule & config & alloc) fresh_result] kept_result]. cbn [fst snd] in value,schedule,config,alloc;subst v.
@@ -207,9 +204,9 @@ Proof.
   intros top q fits align size width parent pinned old hand result schedule config ticks'.
   set (X:=GzStateBlkA.gzfpA (table d lib) p g) in *.
   assert (inner:post child (wz q) tp L R lb lib fk X lo m sx dx mx libx fcx bound Rx).
-  { eapply GzDpostMonoA.gz_call_post_monoA;[apply C.gzc_apres_monoA|exact result|intros a [hit|never];tauto]. }
+  { eapply GzDpostMonoA.gz_call_post_monoA;[apply GzCallInstSA.gzc_apres_monoA|exact result|intros a [hit|never];tauto]. }
   pose proof parent as [(hp & _ & _ & _ & cap & sys & _ & _ & floor & _) (thread & _ & even & _ & limit & _)].
-  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & stack & depth). change (ATOP+4096<=lo) in floor.
+  destruct (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & stack & depth). change (ATOP+4096<=lo) in floor.
   pose proof GzRdOpsNrPfA.atop_geoA as (above & _). fold top in cap,depth.
   assert (occupied:forall x,X x -> exists k, In (GzCallA.to_ablockS k) (GzCallA.gz_blocksA lb lib fk) /\
     LibBlkMapA.ab3_addr k<=x<LibBlkMapA.ab3_addr k+LibBlkMapA.ab3_size k).
@@ -219,20 +216,20 @@ Proof.
     ltac:(unfold frame_size;lia) eq_refl (proj1 fits) align ltac:(lia) size parent (munch_refl _ _) (wmono_refl _ _) old)
     as (kept & outer).
   { intros a band hit. destruct (occupied _ hit) as (k & mapped & used).
-    destruct (C.gzc_aheap_below_lawA AI _ _ _ _ _ _ hp mapped) as (_ & _ & boundk).
+    destruct (GzCallInstSA.gzc_aheap_below_lawA AI _ _ _ _ _ _ hp mapped) as (_ & _ & boundk).
     change (LibBlkMapA.ab3_addr k+LibBlkMapA.ab3_size k<=ATOP) in boundk. fold q top in band. unfold q in band;lia. }
   { intros a band hit. destruct (occupied _ hit) as (k & mapped & used).
-    eapply (C.gzc_aheap_off_shadowA AI _ _ _ _ _ k a hp mapped);[fold top in band;unfold LayoutA.HIGHMEM_LO in above;lia|exact used]. }
+    eapply (GzCallInstSA.gzc_aheap_off_shadowA AI _ _ _ _ _ k a hp mapped);[fold top in band;unfold LayoutA.HIGHMEM_LO in above;lia|exact used]. }
   { exact inner. }
   split;[exact kept|]. split;[exact outer|]. split.
   - intros last after x band. eapply GzipReadRetryInputA.scratch_kept; [exact hp|exact hand|exact thread|exact after|now left].
   - intros t budget. subst tp. eapply (GzipReadRetryReportA.next_budget resv D T t L R Rx m mx st sx d dx lb lib libx fk ra sp fc fcx lo bound p g n ra);
       first [eassumption|lia|idtac].
-    eapply GzDpostMonoA.gz_call_post_monoA;[apply C.gzc_apres_monoA|exact outer|now left].
+    eapply GzDpostMonoA.gz_call_post_monoA;[apply GzCallInstSA.gzc_apres_monoA|exact outer|now left].
 Qed.
 
 Lemma round R m d lib p g fuel n passes left acc st ms Q :
-  handle m d lib p g -> gz_mode g=GZ_READ -> gz_have g=0 -> W.rd_f2sA g d ->
+  handle m d lib p g -> gz_mode g=GZ_READ -> gz_have g=0 -> GzReadSAW2.rd_f2sA g d ->
   impl R (lift (gzgets_siteP_kit.fetch_m fuel g) d) st
     (fun '(a,dx) sx Rx mx=>impl Rx (lift (gzgets_siteP_model.gm_kround fuel n passes left acc g a) dx) sx Q mx) ms ->
   impl R (lift (gzgets_siteP_loop.LM fuel n (S passes) left acc g) d) st Q ms.

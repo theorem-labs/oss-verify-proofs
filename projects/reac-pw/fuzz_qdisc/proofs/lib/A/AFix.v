@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFix.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFix.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in three places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; two sentences of the form `pose proof .. as _` keep the arguments of lemmas as they were; the six
+   cases are proved together, and each goal gets only the few facts that it needs. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -308,6 +312,8 @@ apply andb_prop in Hc as [Hz Hc]. apply Z.leb_le in Hz.
 apply Bool.orb_prop in Hc. unfold CZONE. destruct Hc as [Hc|Hc]; [apply Z.leb_le in Hc; zlia|].
 apply andb_prop in Hc as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2. zlia.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma CZONE_untouched : forall odd a, CZONE a ->
 0 <= a < 2 ^ 64 /\ ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + n) /\ ~ (SUv <= a < SUv + N8D / 8) /\
 ~ (sp0 - 2272 - DEP_STK <= a < sp0 - 2272) /\ ~ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) /\ ~ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
@@ -325,14 +331,29 @@ pose proof (zone3_apart_img _ _ a F7) as CI. pose proof (zone3_apart_hsh _ _ a F
 pose proof (zone3_apart_img _ _ a NBhi) as NI. pose proof (zone3_apart_hsh _ _ a NBhi) as NH.
 pose proof (zone3_apart_img _ _ a SBhi) as BI. pose proof (zone3_apart_hsh _ _ a SBhi) as BH.
 unfold CZONE, WIN, WINT, PBW, TFIB_TSD in *. numconst. unfold T, sp0 in *.
-destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI. repeat split; zlia.
-- clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH. repeat split; zlia.
+(* so that the lemma keeps the arguments that it had *)
+pose proof l as _. pose proof off as _.
+destruct DR as (D1 & _ & _ & _ & _ & D6 & D7 & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & D21 & D22
+& D23 & _).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR F4 F5; lia).
+destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]];
+[ clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI
+| clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH
+| clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH ];
+repeat split; try (intros [X|[[X|[X|[X|X]]]|[[X|X]|[_ X]]]]; revert X);
+(* each goal needs the place of a and one more fact: a range, or that two blocks lie apart *)
+first [ clear - Ha S1 T7 D1 Ub RZN D6 D23; lia
+| match goal with H : _ \/ _ |- _ => clear - Ha H S1 S3 D9 D10 D11 D12 D13 D14 Pb Ub RZN; lia end
+| match goal with H : _ -> ~ _ |- _ => clear - Ha H D6 D7 D9 D10 D11 D12 D13 D14 D21 D23; lia end
+| match goal with H : 4096 <= _ /\ _ |- _ => clear - Ha H CR D6 D7 D21 D23; lia end
+| zlia ].
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma cell_holds_agree : forall (rd rd' : reader) c,
 (forall k, 0 <= k < Z.max 1 (Z.of_nat (c_w c)) -> rd' (aeval B ly (c_at c) + k) = rd (aeval B ly (c_at c) + k)) ->
 cell_holds B ly rd c -> cell_holds B ly rd' c.
@@ -395,6 +416,7 @@ Definition DPOST3 (z : Z) (mem2 : word -> option byte) : Prop :=
 aok S (KDepot tr) z /\ depot_mem_ok B ly (depot_after z tr S) (aview tfibsegs (w_H W) mem2) /\
 Forall (cell_holds B ly (aview tfibsegs (w_H W) mem2)) (as_const B ly).
 Hypothesis Htr : In tr (as_universe B).
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma D1W_ok : tfib_depot_spec B ->
 forall (regs : bvmap 5 word) (mem : word -> option byte) (md : Model),
 getr regs 10 = Z_to_bv 64 (sp0 - IFRAME + 16) -> getr regs 11 = Z_to_bv 64 (Z.of_nat (length tr)) ->
@@ -449,6 +471,8 @@ let s1 := depot_after z t (st_popped S0 c l0) in
 set_chunks (upd_chunk (st_chunks s1) (new_chunk c o n0)) s1.
 Let Kc : chunk := new_chunk cl off n.
 Let SF (z : Z) : astate := st_final S cl l off n tr z.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma Kc_user : sptr_addr B ly (ck_user Kc) = Kv + RZ.
 Proof.
 pose proof casek_sizes as (_ & RS & _). unfold Kc, new_chunk, ck_user, ck_rz. cbn [ck_beg ck_req padd]. rewrite RS.
@@ -461,6 +485,7 @@ at_RET odd z W (mkCfg (mkst regs' (getr regs0 1) mem' (seg_rom tfibsegs)) (with_
 MPF z ->
 AR tfibsegs B ly S W mem0 md0 ->
 AR tfibsegs B ly (SF z) W mem' (with_vm_backing (m_vm_lazy md0) mat md0).
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WR_owned : forall odd a, 0 <= a < 2 ^ 64 -> (odd = true -> n mod 8 <> 0) ->
 WIN odd a \/ DZONE a \/ (SUv <= a < SUv + N8D / 8) ->
 (sp0 - ASTACK <= a < sp0) \/ aowned B ly S a.
@@ -526,6 +551,8 @@ apply NS. unfold ascratch, spZ. left. exact Hs.
 apply NS. unfold ascratch, spZ. left. exact Hs.
 - intros a Ha. exact (PRS a Ha).
 Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma Kc_fresh : forall k, In k (st_chunks S) -> sptr_eqb (ck_beg k) (ck_beg Kc) = false.
 Proof.
 intros k Hk. pose proof off_facts as (_ & _ & _ & _ & _ & NI & _).

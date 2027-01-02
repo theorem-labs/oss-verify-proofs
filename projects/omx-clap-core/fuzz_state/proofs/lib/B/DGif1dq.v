@@ -7,6 +7,9 @@
    changed bytes outside YFey's window D (the batch cells) are shown unchanged by value, from the entry state's cells and
    the cut state's cells. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one boolean check over the list of constant cells gives the value of a
+   cell, not a case split for each cell. *)
 (* AR at a drain cut, for cgif_file (DGif1d's di_requar_x / di_requar_r).
 
    The cut state is YFey.S' X P R (the transfer, then the batches P dequeued, R kept); the memory [mem'] at the cut is
@@ -43,6 +46,8 @@ Local Open Scope Z_scope.
 Ltac splits := repeat match goal with |- _ /\ _ => split end.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma combine_seq_in : forall (l : list chunk) s i x, nth_error l i = Some x -> In ((s + i)%nat, x) (combine (seq s (length l)) l).
 Proof.
 induction l as [|y t IH]; intros s i x H; [destruct i; discriminate|].
@@ -457,8 +462,12 @@ assert (CASE : (c_at c = ANum 0xa514a /\ c_w c = 2%nat) \/
 destruct CASE as [[EC EW]|AGR].
 - unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
   assert (Hv : v = AV (ANum 0)).
-  { clear - Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-    repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+  { clear - Hc. lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+    assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+      match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end.
+    pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'. cbn in K'. clear - K'.
+    destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'].
+    match goal with z : Z |- _ => destruct z; [reflexivity | discriminate K' | discriminate K'] end. }
   subst v. intros k Hk. cbn [aeval].
   exact (YFet.val_mem_aview (w_H W) mem' (TFIB_INST + o_q_cmutex + 2) 2%nat 0 k D4 Hk).
 - eapply (cell_holds_agree B ly rd); [exact OLDc|]. intros i Hi. exact (AGR i Hi).

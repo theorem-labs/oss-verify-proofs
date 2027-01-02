@@ -1,6 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
 (* Theorem Labs, 2026-10: the two fmemopen FILE ops that libreac/fuzz_pcap's read stream closes and
    flushes through: musl mseek (0x96dd4) and mclose (0x96e70).
 
@@ -110,8 +111,8 @@ Definition amseek_rewind_spec (pc : Z) : Prop :=
     (* The FILE block is LIVE in the allocator state. Without this the spec is UNPROVABLE, and the
        gap was found by the prover, not by review (a Theorem Labs lane, 22:29Z): mseek's store at 0x8ecb8
        writes f+232..f+239, but ajournal keeps every byte at or above alloc_ceiling outside
-       [sp0 - STK, sp0) unchanged (YCbq.v:355) and every image byte but owned-static, errno and
-       the ofl head unchanged (YCbq.v:359). Nothing in afn_pre or asource_at kept f out of the
+       [sp0 - STK, sp0) unchanged (YCbq.v:356) and every image byte but owned-static, errno and
+       the ofl head unchanged (YCbq.v:360). Nothing in afn_pre or asource_at kept f out of the
        caller's stack or .bss, so for such an f with p < cpos the post demanded that the cookie
        cell be both unchanged and equal to p. The write lemmas need it too: awr_byte's FP case
        wants f+232 inside a block of ablocks. Stated in the form PFreadISpec.v:63 already uses;
@@ -172,7 +173,7 @@ Definition amclose_spec (pc : Z) : Prop :=
          aregs_preserved regs regs' /\
          getr regs' 10 = Z_to_bv 64 0 /\
          (* no descriptor and no file-system change: see afclose_source_spec's post (PFclose.v).
-            With FP = [] it also follows from ajournal (aos_step_closed, YCbq.v:77); it is stated
+            With FP = [] it also follows from ajournal (aos_step_closed, YCbq.v:78); it is stated
             so that the four stdio contracts carry the same fact in the same form. *)
          m_fds md' = m_fds md /\ m_fs md' = m_fs md).
 

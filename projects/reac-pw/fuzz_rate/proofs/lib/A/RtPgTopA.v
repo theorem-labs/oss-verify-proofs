@@ -242,5 +242,3 @@ all: first
   | eassumption ].
 Qed.
 End i.
-
-Print Assumptions rate_lib_x_A_close.

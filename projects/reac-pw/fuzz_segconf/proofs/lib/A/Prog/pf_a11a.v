@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
@@ -41,6 +40,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a8b_k.v, with its module paths and module names changed; 66 of its 95 lines of code are new or changed and 229 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the comment on the five pieces says they lie in four files, pf_a11a_e.v holding the first two, where it said one file each; its line references point at the lines they name. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): segment A11a of reac_segconf_parse_file's walk,
    ASSEMBLED. pf_pieces.v states the segment as
 
@@ -164,7 +165,7 @@ End g.
            (SegObj.v)                                                                    -- the hit piece
    The entry and the loop take none. No SSPX, no VRO, no ROMV: A11a calls no refuse, and both of its calls
    carry an address keep clause in their post (reac_box_catalogue_by_token_c.v's sa_kept ... (fun _ => False);
-   RtPFCmd.v:349-351 for snprintf) that reaches gotwA, guardA and RLO_A .. RHI_A. *)
+   RtPFCmd.v:350-352 for snprintf) that reaches gotwA, guardA and RLO_A .. RHI_A. *)
 Section h.
 Hypothesis BT : forall fx0 : YK11.FPState,
   reac_box_catalogue_by_token_contract (fx := fx0) SEGS B

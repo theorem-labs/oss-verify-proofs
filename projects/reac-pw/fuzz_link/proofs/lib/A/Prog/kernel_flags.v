@@ -53,6 +53,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 574 of its 653 lines of code are new or changed and 1472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_writeHead.v, with its module names changed; 201 of its 248 lines of code are new or changed and 606 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's phase +0x194 -> +0x3b4 (a segment of kernel's walk,
    link-a/plan/kernel-lanes.md (internal record, sha256 18c8d69749d5)): THE PHASE LEMMA kn_flags, kin_poison -> kin_err.
    From +0x194 (kernel_flags_base.v kfl_start): the right redzone's 32 stores of 0xf3 into F's shadow
@@ -164,6 +166,8 @@ Local Ltac step_first HC msa msb HF3 HMn :=
       HFx ltac:(winX) HGx HF3) as HMn
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem kn_flags : forall POST, kfrom SK B POST (kin_err B) -> kfrom SK B POST (kin_poison B).
 Proof.
   intros POST HNEXT cx fpos k2 ly3 S3 W3 ms0 md0 HB HJ Hfrm HI.

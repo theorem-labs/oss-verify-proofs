@@ -1,10 +1,27 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_stored.v, SHA-256
+   5eff8bc999b8086a81d04021866fa672f3aae605d86e46446c4f3ecdc3719dd3 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_table.v, SHA-256
+   cc4212aaa853a221a3ebed7da56baedd280f7e4a8bd400bdd2ff259765a1f606; 2 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_tableAndInfPure_stored.v,
+   SHA-256 0149fffd477945ca4ce6830745b82f963137dbb1cd7c5d26cae808c2d6f32a67; one module of it, as a file of its own;
+   loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees InftreesCoverage ItCovIface InflateInv InflateInvTab.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState Inftrees InflateFastAnd2More ItCovIface InflateInvTabAndInflateInv.
+Import ZIface InflateState
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  InflateFastAnd2More.InftreesCoverage ItCovIface InflateInvTabAndInflateInv.InflateInv
+  InflateInvTabAndInflateInv.InflateInvTab.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import InfPure InfPure_w7 ItAPure ItBridgeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require InfPure_entryAnd3More
+  InfPure_w7 ItAPureAndItBridgeA.
+Import InfPure_entryAnd3More.InfPure InfPure_w7 ItAPureAndItBridgeA.ItAPure ItAPureAndItBridgeA.ItBridgeA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -29,8 +46,6 @@ Ltac prog_transfer P :=
 Definition order_f (i : Z) : Z := arr_get order_a i.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Lemma land31_mod : forall h, 0 <= h -> Z.land h 31 = h mod 32.
-Proof. intros. change 31 with (Z.ones 5). rewrite Z.land_ones by lia. reflexivity. Qed.
 Lemma bits_54_59 : forall h, 0 <= h < 18446744073709551616 ->
   Z.shiftr (Z.shiftl h 54 mod 18446744073709551616) 59 = (h / 32) mod 32.
 Proof.

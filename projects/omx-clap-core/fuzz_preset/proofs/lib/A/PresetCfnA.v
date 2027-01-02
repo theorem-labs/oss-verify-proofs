@@ -132,6 +132,9 @@
    callee contracts of section 6 depend on preset's harness code, which is being changed at six NULL sites;
    regenerate them on the new pins. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -181,13 +184,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcallStack
 (* the slot's world relation (section 5, header item (14)): YA0nH.wle' at YGcfRehidePost.RZ_cf; used qualified *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YA0nH YGcfRehidePost.
 (* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:57Z; template fuzz_state S0, lib/A/FSH_Harness.v:27-32 and
-   FSH_Gen.v:28-49). Every walk of image A imports this harness contract. A/AE2k.v:36 `#[export] Instance tfib_sink_head`
+   FSH_Gen.v:31-52). Every walk of image A imports this harness contract. A/AE2k.v:36 `#[export] Instance tfib_sink_head`
    carries image A's musl ofl_head (0x5fe5e8), and the cgif harness library files this unit keeps Import it; Reusable/
    YI5b.v:12 `#[global] Instance src0_sink_head` carries the PLAIN build's. A site that leaves SK to inference would
    get one of them: the wrong image, green and vacuous. Both are removed here, #[global] so the removal holds
    wherever this file is loaded; the two files are Required only to name the instances. Caveat: an explicit
    `Import AE2k` AFTER this file re-activates its export instance in that file, so every site passes SK with `@`.
-   The U chain's YI5b instance is of a different class (U/Reusable/YI16.v) and is not removed.
    The same holds for the PLAIN build's sink symbols: Reusable/YI5c.v:15 `#[global] Instance src0_sink` (class
    YI14.sink_syms) and :38 `src0_sink_laws` (class YI14.sink_laws) are removed too (a Theorem Labs lane's sink audit F2).
    The three Fail lines below check that no instance of the two sink classes is left; the last one states the type
@@ -251,7 +253,7 @@ Definition A_OFL_HEAD : Z := 0x5fe5e8. (* MEASURED, no generated name: twin bff8
 (* the sink head YCbqG's journal reads under fp_spares: this image's ofl_head, passed explicitly (sections 4 and 6) *)
 Definition preset_sink_head : YI16.sink_head := {| YI16.sk_ofl_head := A_OFL_HEAD |}.
 (* THE SEAM (#102, section 4): this interface is stated over tfibsegs (lib/A/AB1v.v:12, Asan.M.loaded_segments). The
-   listing class's instance PI_prog_A (lib/A/PAImg_prog.v:406) has pa_segs := Img0.rsegs, and Img0.rsegs is the same
+   listing class's instance PI_prog_A (lib/A/PAImg_prog.v:409) has pa_segs := Img0.rsegs, and Img0.rsegs is the same
    Asan.M.loaded_segments (lib/A/Img0.v), so `@pa_segs rc L PI_prog_A = tfibsegs` holds BY CONVERSION (eq_refl) on any
    facts tree; the half that does not import the image is checked here. *)
 Lemma iface_seam_segs : Img0.rsegs = tfibsegs.
@@ -523,7 +525,7 @@ Lemma iface_univ_closure_sub {ci : CfImg} : forall (B : asyms) (CTX CTX' : list 
 Proof. intros B CTX CTX' Hi H. exact (@PRH_Base.prh_univ_closure_sub preset_prh_img B ci CTX CTX' Hi H). Qed.
 
 (* LIB_ROOM m holds at EVERY state of the instance and every allowance m <= 2 ^ 36, from its state invariant alone:
-   a8's global budget bound (lib/Reusable/YG08cf.v:307 abudget_room_cf). A caller takes WfP_cf from ARcf (inside
+   a8's global budget bound (lib/Reusable/YG08cf.v:308 abudget_room_cf). A caller takes WfP_cf from ARcf (inside
    afn_pre_cf) and qloose from qtight (acall_pre_cf carries it), so neither the pre nor the post carries an allowance
    on abudget_cf (header item (12)). *)
 Lemma lib_room_of_wf : forall (cp : CfParams) U pp cc bb s m, @WfP_cf cp U pp cc bb s -> qloose s -> cf_hull_ok s -> 0 <= m <= 2 ^ 36 ->
@@ -599,7 +601,7 @@ Qed.
    PresetRoomPosKeep.rp_free_parts_big), and each call must be the next event of hruns.
    iface_room_pos is DEFINED in the leaf lib/Spec/PresetRoomPos.v (the texts carry it; the kit cannot Require this
    file), with this file's former text verbatim except its fifth conjunct, which reads PresetRunQ.hfrees_q, plus a sixth
-   and last conjunct, rp_count (PresetRoomPos.v:80-88); re-exported here as the same term. Do not define it again. *)
+   and last conjunct, rp_count (PresetRoomPos.v:81-89); re-exported here as the same term. Do not define it again. *)
 Notation iface_room_pos := PresetRoomPos.iface_room_pos.
 Definition run_allocs_follow (sm : list Z -> Z * Z) (x : list Z) (H0 : list Z) (S : astate) : Prop :=
 exists os i hist, iface_room_pos sm x os i H0 hist S /\
@@ -705,7 +707,7 @@ exact (PresetP8.no_null_preset sm x os i (YGcfRoom.room_of_cf S) H0 n (chunk_cla
 Qed.
 
 (* The NON-primary room's laws, PROVISIONAL, owner a Theorem Labs lane: they follow from its state-restored form room_live_cf
-   (lib/Reusable/YGcfRoomLive.v:1207), with the driver's live set of at most 3 blocks. One text for every
+   (lib/Reusable/YGcfRoomLive.v:1211), with the driver's live set of at most 3 blocks. One text for every
    lane (shape fixed by the parent 04:53Z): the start state, one driver malloc_cf / free_cf step, and the room of
    the driver's two frees after the last call (a8's per-free charge, YGcfRoomFree.v). *)
 Definition iface_room_np_init (NP : astate -> Prop) : Prop := NP YG00.init_state.
@@ -754,7 +756,7 @@ Context {ci : CfImg}.
 Variable sm : list Z -> Z * Z.
 (* PROVISIONAL: the NON-primary room of the instance (secondary count, error buffer, batch-class map: what a8's
    ROOM_cf_k measures, lib/Reusable/YGcfRoomKeep.v:26-28), in a form that holds at every call boundary. Owner
-   a Theorem Labs lane (room_live_cf, lib/Reusable/YGcfRoomLive.v:1207); its laws are iface_room_np_init /
+   a Theorem Labs lane (room_live_cf, lib/Reusable/YGcfRoomLive.v:1211); its laws are iface_room_np_init /
    iface_room_np_step / iface_room_np_tail (section 3b). *)
 Variable iface_room_np : astate -> Prop.
 Variable B : asyms.
@@ -903,7 +905,7 @@ YAkMemnorm.memnorm segs mem /\
    the check_round_trip walks, YGcallStackUp.astack_up_at_xwR at Crt102Arms.v:1103-1110 and Crt102B_RRT.v:1097-1102 (first by a witness, rtt_up_at_call_A /
    rtt_up_at_call_B; rc=0, Print Assumptions primitives only; control C2 without the entry fact FAILS on both
    images). NOT GUARDED (PRH_FnEx.tsame_specX's guarded twin is a different statement). Its root at main's
-   entry is lib/A/PresetD1pAPfC.v:66 H_stackup_main_A_holds (Qed, by StackUpMainA.stack_up_main_W1_A). *)
+   entry is lib/A/PresetD1pAPfC.v:67 H_stackup_main_A_holds (Qed, by StackUpMainA.stack_up_main_W1_A). *)
 (* SUPPLIED BY THE DRIVER (main / target_run slot call); the callee texts take it as a premise. *)
 YGcallStackUp.astack_up_x segs ly W (spZ regs) mem.
 (* Dropped from the donor's pre: asink_none, the free fd, ameta_inv and its parameter M. *)
@@ -1112,7 +1114,7 @@ Record preset_callee_contracts : Prop := MkCallees {
   pcc_fuzz_alloc_ran_out : forall fy : YK11.FPState,
     @PRH_FnAlloc.tfuzz_alloc_ran_out_specX fy rc CPX preset_prh_img RLX L PA B iface_ARx preset_sink_head;
   (* __asan_stack_malloc_1: the entry function's frame, from the unit's frame-area class set (AsanAPI_cf's
-     aa_stack_malloc_cf, YGcfNames.v:612; LLVMF_FS_CLASS is in it, llvmf_fs_class_ok below), and its inline
+     aa_stack_malloc_cf, YGcfNames.v:613; LLVMF_FS_CLASS is in it, llvmf_fs_class_ok below), and its inline
      release *)
   pcc_stack_malloc : forall cid, In cid (@cf_fs_classes CfParamsPreset.CfParams_preset) ->
     astack_malloc_realizes_cfm segs B cid;

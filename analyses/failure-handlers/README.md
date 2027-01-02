@@ -44,7 +44,9 @@ that moves a project's pin brings that project's `none` rows to the new pin.
 
 A row can say none while the harness's `failure_handlers` in `harness.yaml` says
 another value. Then a later judgement gave that value, and `facts.py` kept the
-row for review: the facts pull request lists it, and its reviewer keeps the row
+row, or the fuzz target was carried forward with its base's `harness.yaml`,
+which keeps the base's `failure_handlers`, while the judgement that wrote the row
+said none. The row is for review: the facts pull request lists it, and its reviewer keeps the row
 (with a revise run that gives the reason) or removes it in a reviewed commit. No
 checker reads this file. A row of a harness that is no longer a fuzz target of
 its enrollment stays too, and the facts pull request lists it the same way.

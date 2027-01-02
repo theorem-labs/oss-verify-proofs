@@ -1,0 +1,312 @@
+# public-ci.yml: the checks of the public repository, on each pull request into its main and each push to main.  In the
+# internal repository, where ci.yml decides each merge, each of its jobs is skipped.
+#
+# The base's tools judge a change, never the change's own.  RELEASE_BASE says which commit is the base.
+name: public-ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions: {}
+cache-mode: read
+concurrency:
+  group: public-ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+env:
+  # What lint lets the change touch, and whose proofs are checked: none of a `release`, and a `contributor`'s once the
+  # label allows it.  So no branch of a fork is a `release`, whoever owns it: a push and a branch of this repository
+  # take write access.
+  KIND: >-
+    ${{ github.event_name == 'push' && 'release'
+    || github.event.pull_request.head.repo.full_name == github.repository
+       && (startsWith(github.head_ref, 'release/') && 'release' || 'maintainer')
+    || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+       && 'maintainer'
+    || 'contributor' }}
+  # `base`, the base of any other change, becomes the commit directly below the release where
+  # workflow_steps/release_base.py finds a release.  $TREE is the checkout.  The base's copy of the program decides where
+  # the base holds one.  release-check.yml holds the same text (tools/oft/tests/test_release_base.py).
+  RELEASE_BASE: >-
+    refuse() { echo "::error::the release rule: $1"; exit 1; };
+    try() { for pause in 5 10 15 30 ''; do timeout -k 2 20 "${@:2}" > "$1" && return;
+    [ -z "$pause" ] || sleep "$pause"; done; return 1; };
+    if [[ "$base" =~ [1-9a-f] ]]; then
+    rule=workflow_steps/release_base.py; from=HEAD;
+    try /dev/null git -C "$TREE" fetch -q --no-tags --depth=1 --filter=blob:none origin "$base" ||
+    refuse "the base $base cannot be fetched";
+    held=$(git -C "$TREE" ls-tree "$base" -- "$rule") || refuse "the tree of the base $base cannot be read";
+    [ -z "$held" ] || from=$base;
+    [ -n "$(git -C "$TREE" ls-tree "$from" -- "$rule")" ] || refuse "$rule cannot be read at $from";
+    try "$RUNNER_TEMP/release_base.py" git -C "$TREE" show "$from:$rule" || refuse "$rule cannot be read at $from";
+    answer=$(python3 -I "$RUNNER_TEMP/release_base.py" --repo "$GITHUB_REPOSITORY" --git "$TREE" --first "$base"
+    --event "$GITHUB_EVENT_NAME" --payload "$GITHUB_EVENT_PATH") || exit 1;
+    base=$(sed -n 's/^base=//p' <<< "$answer"); pin=$(sed -n 's/^pin=//p' <<< "$answer");
+    [[ "$base $pin" =~ ^[0-9a-f]{40}\ (true|false)$ ]] || refuse "$rule at $from answered '$answer'";
+    echo "the release rule, by $rule at $from: the base is $base, and its migration pin counts: $pin"; fi
+
+jobs:
+  lint:
+    name: public lint
+    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    runs-on: ubuntu-24.04-16core
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read   # release_base.py: the pull request of a pushed release
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+      legs: ${{ steps.legs.outputs.legs }}
+    env:
+      PYTHONPATH: ${{ github.workspace }}/base/tools
+      PYTHONDONTWRITEBYTECODE: "1"   # no step leaves a file in the trees that lint reads
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        # not filter: blob:none, with which every file comes in a second and slower fetch
+        with: {path: head}
+      - name: the base, whose tools judge this change
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: head
+          # a later push to a pull request has a `before` too, the change's own earlier head, which judges no change
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          # The mark of a partial clone's packs: what they name is on origin, as it is here.  Without it, git 2.48 and
+          # later write most of the head again after each fetch without contents, for a small change too
+          # (repack_local_links of git's builtin/index-pack.c), which in a tree of this size outlasts each try.
+          for pack in head/.git/objects/pack/*.pack; do : > "${pack%.pack}.promisor"; done
+          # a commit names its parents even in a clone that is one commit deep, where HEAD^1 names nothing
+          base=${BEFORE:-$(git -C head cat-file commit HEAD | sed -n '/^parent /{s///p;q}')}
+          eval "$RELEASE_BASE"
+          # the files of the base that lint reads from disk (docs/checking.md, "lint: the base read set"): each other
+          # one that the change does not hold as it is there would come from GitHub, thousands of them for a release
+          git -C head worktree add -q --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"
+          git -C base sparse-checkout set --no-cone '/*' '!/*/' /tools/ /findings/ '/projects/*/unpatched.yaml' \
+            '/projects/*/*/findings/'
+          git -C base checkout -q --detach "$base"
+          git -C head -c core.quotePath=false diff --no-renames --name-only "$base" HEAD > "$RUNNER_TEMP/changed.txt"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: {python-version: "3.12"}
+      - run: python -m pip install --quiet --require-hashes -r base/tools/oft/requirements.txt
+      - name: lint, by the base's rules
+        env: {BASE: '${{ steps.base.outputs.base }}'}
+        run: |
+          python -m oft --root head lint --changed "$RUNNER_TEMP/changed.txt" --pr-kind "$KIND" --changed-only "$BASE" \
+            --base "$GITHUB_WORKSPACE/base" --pending-base "$GITHUB_WORKSPACE/base"
+      - name: generated files equal their rendering
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: python -m oft --root head generate --check --skip-shared
+      # A release's fuzz targets are checked elsewhere: each one in the internal repository before the release, and
+      # those that a push changes by release-check.yml.  Those of a contributor are code of a stranger, which runs here
+      # once a maintainer has put the label `check` on the pull request.  The job check needs one leg at least, or GitHub
+      # fails it.
+      - name: the fuzz targets that the job check checks
+        id: legs
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          legs='[{"index": 0}]'
+          if [ "$KIND" != release ]; then
+            python -m oft --root head plan --pr-kind "$KIND" --base "$BASE" --max-jobs 20 > "$RUNNER_TEMP/plan.json"
+            jq -r '"### fuzz targets to check", .units[]' "$RUNNER_TEMP/plan.json" >> "$GITHUB_STEP_SUMMARY"
+            legs=$(jq -c --argjson idle "$legs" 'if .jobs == [] then $idle else .jobs end' "$RUNNER_TEMP/plan.json")
+            if [ "$KIND" = contributor ] && jq -e '.jobs != []' "$RUNNER_TEMP/plan.json" > /dev/null; then
+              # the labels as they are now: a run that is made again keeps those of its first event
+              for pause in 5 15 ''; do
+                labelled=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL" \
+                  --jq 'any(.labels[]; .name | ascii_downcase == "check")') && break
+                [ -n "$pause" ] || { echo "::error::the labels of this pull request could not be read"; exit 1; }
+                sleep "$pause"
+              done
+              [ "$labelled" = true ] || {
+                echo "::error::this pull request changes fuzz targets, and their check waits for a maintainer, who reads" \
+                  "the change, adds the label check and then takes \"Re-run failed jobs\". Where main-gate then says" \
+                  "that main has moved, the pull request needs a new push."
+                exit 1; }
+            fi
+          fi
+          echo "legs=$legs" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: public tests ${{ matrix.leg }}
+    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [0, 1, 2]
+    runs-on: ubuntu-24.04-16core
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: head
+          persist-credentials: false   # the change's code runs here
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/
+            !/projects/*/*/proofs/lib/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: {python-version: "3.12"}
+      - run: python -m pip install --quiet --require-hashes -r head/tools/oft/requirements.txt
+      - name: the tools' own tests, at this change
+        working-directory: head/tools
+        env:
+          LEG: ${{ matrix.leg }}
+          LEGS: ${{ strategy.job-total }}
+          OFT_SKIP_REPOSITORY_LINT: "1"   # the job lint's
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
+        run: python -m oft.tests.parallel --jobs "$(nproc)" --leg "$LEG/$LEGS" --weights oft/tests/class-times.tsv
+
+  # The fuzz targets that a pull request changes: the base's statements with the change's proofs, counterexamples,
+  # findings and model.  The change's code runs here, in containers with no network (tools/oft/ci/check-units.sh).
+  check:
+    name: check ${{ matrix.job.index }}
+    needs: lint
+    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.lint.outputs.legs) }}
+    runs-on: ${{ matrix.job.units && 'ubuntu-24.04-16core' || 'ubuntu-24.04' }}
+    timeout-minutes: 345
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - if: matrix.job.units
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: {path: head}
+      - name: the base, and a copy of its tools out of the tree that they check
+        if: matrix.job.units
+        env: {BASE: '${{ needs.lint.outputs.base }}'}
+        run: |
+          set -euo pipefail
+          git -C head fetch -q --no-tags --depth=1 origin "$BASE"
+          git -C head worktree add -q --detach "$GITHUB_WORKSPACE/base" "$BASE"
+          # git's last use of the token: the change's code runs in this job
+          git -C head config --unset-all http.https://github.com/.extraheader
+          cp -r base/tools "$RUNNER_TEMP/tools"
+      - if: matrix.job.units
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: {python-version: "3.12"}
+      - if: matrix.job.units
+        run: |
+          python -m pip install --quiet --require-hashes -r base/tools/oft/requirements.txt
+          python -m pip install --quiet --require-hashes -r base/tools/oft/requirements.txt --target "$RUNNER_TEMP/pydeps"
+      - name: the change's own files in the base's tree, and its generated files again
+        if: matrix.job.units
+        env: {PYTHONPATH: '${{ runner.temp }}/tools', GIT_LITERAL_PATHSPECS: "1"}
+        run: |
+          set -euo pipefail
+          head=$(git -C head rev-parse HEAD)
+          python - "$head" <<'PY'
+          import subprocess, sys
+          from oft import dependencies, layout
+          def git(*args, paths=()):
+              stdin = b"".join(p + b"\0" for p in paths)
+              return subprocess.run(("git", "-C", "base", *args), input=stdin, stdout=subprocess.PIPE, check=True).stdout
+          fields = git("diff", "--raw", "--no-renames", "-z", "HEAD", sys.argv[1]).split(b"\0")
+          gone, new = [], []
+          for entry, path in zip(fields[::2], fields[1::2]):
+              name = path.decode("utf-8", "surrogateescape")
+              if layout.is_change(name) or dependencies.is_dependency_path(name):
+                  mode = entry.split()[1]
+                  if mode not in (b"000000", b"100644", b"100755"):
+                      sys.exit("::error::%r is no regular file" % path)
+                  gone.append(path)
+                  new += [path] if mode != b"000000" else []
+          listed = "--pathspec-from-file=-", "--pathspec-file-nul"
+          if gone:
+              git("rm", "-q", "-r", "--ignore-unmatch", *listed, paths=gone)   # -r: a folder can become a file
+          if new:
+              git("checkout", "-q", sys.argv[1], *listed, paths=new)
+          PY
+          python -m oft --root base generate
+      # A build's log stays in the temporary folder of its container, so the docker of this step gives each container
+      # that holds a unit a folder of the runner for it.  A proof decides part of what its build prints, and a line that
+      # starts with :: is a command to the runner, so nothing of it prints outside ::stop-commands::.
+      - name: check
+        if: matrix.job.units
+        env:
+          WORK: ${{ github.workspace }}/base
+          TOOLS: ${{ runner.temp }}/tools
+          PYDEPS: ${{ runner.temp }}/pydeps
+          ASSETS: ${{ runner.temp }}/assets
+          LOGS: ${{ runner.temp }}/logs
+          GH_TOKEN: ${{ github.token }}
+          UNITS: ${{ matrix.job.check_units }}
+          PROOF_UNITS: ${{ toJSON(matrix.job.proof_units) }}
+          LEMMA_UNITS: ${{ toJSON(matrix.job.lemma_units) }}
+          PROJECTS: ${{ matrix.job.projects }}
+          CX_UNITS: ${{ matrix.job.counterexamples }}
+          FINDINGS: ${{ matrix.job.findings }}
+          CPUS: ${{ matrix.job.cpus }}
+        run: |
+          set -euo pipefail
+          DOCKER=$(command -v docker); export DOCKER
+          mkdir "$LOGS" "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/docker" <<'EOF'
+          #!/bin/bash
+          if [ "$1" = run ] && [[ " $* " == *":/work "* ]]; then
+            shift
+            set -- run -v "$(mktemp -d -p "$LOGS"):/logs" -e TMPDIR=/logs "$@"
+          fi
+          exec "$DOCKER" "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/docker"
+          token=$(openssl rand -hex 16) rc=0
+          echo "::stop-commands::$token"
+          PATH="$RUNNER_TEMP/bin:$PATH" bash "$TOOLS/oft/ci/check-units.sh" || rc=$?
+          # -type f: a build can leave a link to any file of the runner
+          [ "$rc" = 0 ] || find "$LOGS" -type f -name '*.log' -exec grep -nE -m 40 -B 6 -A 5 '^Error' {} + | head -c 20000 || true
+          echo
+          echo "::$token::"
+          exit "$rc"
+
+  gate:
+    name: ${{ github.repository == 'theorem-labs/oss-verify-proofs' && 'main-gate' || 'main-gate (public)' }}
+    needs: [lint, tests, check]
+    # A cancelled run of a pull request names no main-gate: its failure would stay beside the next run's pass.
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs'
+      && (github.event_name == 'push' || !cancelled())
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read         # the jobs of this run, each leg of tests and check among them
+      pull-requests: read   # the label do-not-merge
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: {path: head, filter: 'blob:none', sparse-checkout: workflow_steps}
+      - name: every job passed, and main has not moved under them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+          BASE: ${{ needs.lint.outputs.base }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [ -n "$BASE" ] || { echo "::error::the job lint named no base"; exit 1; }
+          git -C head fetch -q --no-tags --depth=1 --filter=blob:none origin "$BASE"
+          git -C head worktree add -q --no-checkout --detach "$GITHUB_WORKSPACE/base" "$BASE"
+          git -C base sparse-checkout set tools/oft workflow_steps
+          git -C base checkout -q --detach "$BASE"
+          args=(--repo "$GITHUB_REPOSITORY" --event "$GITHUB_EVENT_NAME" --needed lint,tests,check)
+          [ -z "$PULL" ] || args+=(--pull "$PULL" --head head --base base --base-ref main)
+          python3 -I base/workflow_steps/main_gate.py "${args[@]}"

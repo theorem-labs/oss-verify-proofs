@@ -3,7 +3,7 @@
 
 [zlib.net](https://www.zlib.net) · OSS-Fuzz: [projects/zlib](https://github.com/google/oss-fuzz/tree/bd2ce21991a94a362b92fb1bf25f86d5a1a60842/projects/zlib)
 
-**Status: available.** 11 of OSS-Fuzz's 11 fuzz targets have statements. Of the fuzz targets OSS Verify builds and OSS-Fuzz does not run, statements cover 3 of 3. 56 binaries, 24 MB. 484 statements: 215 proved, 0 known false, 6 suspected false, 0 blocked by the model, 263 open.
+**Status: available.** 11 of OSS-Fuzz's 11 fuzz targets have statements. Of the fuzz targets OSS Verify builds and OSS-Fuzz does not run, statements cover 3 of 3. 56 binaries, 24 MB. 484 statements: 217 proved, 0 known false, 6 suspected false, 0 blocked by the model, 261 open.
 
 Built from zlib 1.4 (commit `99623ef7`) with 13 patches, listed under [How these binaries were built](#how-these-binaries-were-built).
 
@@ -23,7 +23,7 @@ Built from zlib 1.4 (commit `99623ef7`) with 13 patches, listed under [How these
 | [sysfail_fuzzer](sysfail_fuzzer/) | Runs the API driver’s 28 operations, seven operations for the failure schedule, in-memory file and descriptors, and 24 zlib gz operations. The driver prints return codes and stream-state digests. The script can make zlib’s open, read, write, lseek and close calls fail. | none | 15, 15 proved |
 | [zlib_uncompress2_fuzzer](zlib_uncompress2_fuzzer/) | uncompress2 of the whole input into a 256 KiB static buffer; return code ignored. | none | 40, 25 proved |
 | [zlib_uncompress3_fuzzer](zlib_uncompress3_fuzzer/) | uncompress2 with an output length from the first 3 bytes (clamped to 256 KiB); return code ignored. | none | 40, 27 proved |
-| [zlib_uncompress_fuzzer](zlib_uncompress_fuzzer/) | uncompress into a 256 KiB static buffer; the return code is tested but both branches return 0. | none | 40, 27 proved |
+| [zlib_uncompress_fuzzer](zlib_uncompress_fuzzer/) | uncompress into a 256 KiB static buffer; the return code is tested but both branches return 0. | none | 40, 29 proved |
 
 ## What the statements say, for zlib
 - **`<build>_halts`, `<build>_halts_counting` and `<build>_halts_any_exit`**: on every input covered by that statement and on which the build is never refused memory for exceeding 16 GiB (a premise: an input that needs more is not covered), and when the environment refuses nothing it is not forced to, every execution exits with a status from 0 to 251 on inputs asking for counting mode for sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, any status for api-driver, checksum_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, compress_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_dict_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_flush_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_large_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_small_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, gzio_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, minigzip_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, zlib_uncompress2_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, zlib_uncompress3_fuzzer's ASan, ASan+UBSan, plain and UBSan builds and zlib_uncompress_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, status 0 or 2 for checksum_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, compress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, compress_roundtrip_full_fuzzer, example_dict_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_flush_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_large_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_small_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, gzio_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, minigzip_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress2_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress3_fuzzer's plain, ASan, UBSan and ASan+UBSan builds and zlib_uncompress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds or status 0, 2 or 3 on inputs not asking for counting mode for sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, without crashing, failing an assertion, hanging or tripping its sanitizer.
@@ -271,6 +271,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.12.0](https://github.co
 | [zlib/zlib_uncompress_fuzzer/asan_ca_total](zlib_uncompress_fuzzer/proofs/asan_ca_total) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_cb_sound](zlib_uncompress_fuzzer/proofs/asan_cb_sound) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_cb_total](zlib_uncompress_fuzzer/proofs/asan_cb_total) | proved |
+| [zlib/zlib_uncompress_fuzzer/asan_halts](zlib_uncompress_fuzzer/proofs/asan_halts) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_halts_any_exit](zlib_uncompress_fuzzer/proofs/asan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_agrees_alloc_forced_only](zlib_uncompress_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_bound_diff](zlib_uncompress_fuzzer/proofs/asan_ubsan_bound_diff) | proved |
@@ -279,6 +280,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.12.0](https://github.co
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_ca_total](zlib_uncompress_fuzzer/proofs/asan_ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_cb_sound](zlib_uncompress_fuzzer/proofs/asan_ubsan_cb_sound) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_cb_total](zlib_uncompress_fuzzer/proofs/asan_ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress_fuzzer/asan_ubsan_halts](zlib_uncompress_fuzzer/proofs/asan_ubsan_halts) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_halts_any_exit](zlib_uncompress_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress_fuzzer/plain_halts](zlib_uncompress_fuzzer/proofs/plain_halts) | proved |
 | [zlib/zlib_uncompress_fuzzer/plain_halts_any_exit](zlib_uncompress_fuzzer/proofs/plain_halts_any_exit) | proved |

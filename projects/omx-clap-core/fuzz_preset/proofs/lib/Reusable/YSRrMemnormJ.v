@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, the YAjMemnorm.memnorm instance of YC80x.v's srr_inv_laws
-   (memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m, YAjMemnorm.v:41, the body of the walks' aj_memnorm).
+   (memnorm m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m, YAjMemnorm.v:44, the body of the walks' aj_memnorm).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma / runner invariant twin).
 
    WHY A SEPARATE FILE: YAjMemnorm.v requires lib/Lib/Mem.v, which loads lib/Lib/LiaTwx2.v, and LiaTwx2.v redefines lia

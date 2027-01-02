@@ -4,9 +4,12 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstRcPrim.v (round-3 cf layer, field round 3; reply-rccf; file sha256 8d5974deaca8) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstRcPrim.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b (second hand of the lane): the PRIMARY arm of
    __asan::QuarantineCallback::Recycle's read fields over the drain's cut
-   relation, the cf twin of YFf3.rc_fin_ARm (YFf3.v:679).
+   relation, the cf twin of YFf3.rc_fin_ARm (YFf3.v:684).
    rule 24: no function proved (kind: relational transport of the RChunk post to the cf cut relation ARcfR).
 
    Lane B1's slice H4 states the read fields of Recycle over an opaque cut relation (DMrcReads.v,
@@ -27,14 +30,14 @@
      ARXr_cf at YFf3.X1 (the chunk deleted), CacheDealloc's model premises [cd_model_cf] for the user object, the
      window in the owned set or the stack scratch, the owned set shrinks, and puser off the chunk's own extent is
      apart from the window.  (H4 DROPPED the sixth conjunct, puser grows: it is definitional.)
-  - [rc_prim_room_cf]: H4's ROOM field (rc_prim_room_t, DMrcReads.v:100-104), the growth
+  - [rc_prim_room_cf]: H4's ROOM field (rc_prim_room_t, DMrcReads.v:102-106), the growth
     arm's byte budget at the call, from AbudgetRestate's room of record at the drain cut (YGcfRoomCf.room_rec_cf_of_cut
     with the pending allowance and the unit's admission cf_hull_ok from DRq_cf's conjuncts) and
     YGcfCker.room_wA_parts_R.
-   [cd_model_cf] is DMwalkIF.cd_model (DMwalkIF.v:458-469) VERBATIM, restated here because DMwalkIF is
+   [cd_model_cf] is DMwalkIF.cd_model (DMwalkIF.v:461-472) VERBATIM, restated here because DMwalkIF is
    stated over cgif's image.  Its RMAXD premise here is [HRMAX]: kFreeArrayOffset <= RMAXD.  With DMwalkIF.rmaxd_ok
-   (2 ^ 31 <= RMAXD <= kFreeArrayOffset, DMwalkIF.v:308) that pins RMAXD = kFreeArrayOffset at the cf instance, which
-   is the value DMwalkIF.v:303-307 names for cf: a cf class's mapped user part reaches kFreeArrayOffset, so no
+   (2 ^ 31 <= RMAXD <= kFreeArrayOffset, DMwalkIF.v:310) that pins RMAXD = kFreeArrayOffset at the cf instance, which
+   is the value DMwalkIF.v:306-310 names for cf: a cf class's mapped user part reaches kFreeArrayOffset, so no
    smaller RMAXD can bound rg_alloc_user there.
    rc_prim_fh_t (the cut-read seed, cgif's YFfr.FH_ok over YFgs.REG0's image literals) is NOT here: its discharge is
    B1 H4's at the unit's image (a Theorem Labs lane, 2026-10-30).
@@ -74,7 +77,7 @@ Local Open Scope am_scope.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The model premise's text.                                                                                        *)
-(* DMwalkIF.cd_model (DMwalkIF.v:458-469), verbatim. *)
+(* DMwalkIF.cd_model (DMwalkIF.v:461-472), verbatim. *)
 Definition cd_model_cf (RMAXD : Z) (S : astate) (c off : Z) : Prop :=
 1 <= c <= 30 /\ st_cache_inited S = true /\
 Z.of_nat (length (pc_chunks (cache S c))) <= max_cached c /\
@@ -1145,7 +1148,7 @@ destruct (ck_beg k) as [|off|r off|c p] eqn:Eb; try solve [destruct CK].
   exists r, off, sm, i. split; [reflexivity | split; [exact Q1 | exact Hi]].
 Qed.
 
-(* B1's rc_head_t at DRq := DRq_cf B NMAXD (DMrcReads.v:57-59): the head chunk is live, quarantined, and
+(* B1's rc_head_t at DRq := DRq_cf B NMAXD (DMrcReads.v:59-61): the head chunk is live, quarantined, and
    not among the quarantine's items (RIx_cf: the items are live and quarantined, and NoDup over items ++ q_items). *)
 Theorem rc_head_cf : forall X k ks zs, DRq_cf B NMAXD X (k :: ks) zs ->
 In k (st_chunks X) /\ ck_state k = CQuarantined /\ ~ In (ck_beg k) (map ck_beg (q_items X)).

@@ -6,16 +6,12 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
-  YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05 YL0i YK15_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i YK15_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import
-LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_g LLVMFuzzerTestOneInput_cfb.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_g
+  LLVMFuzzerTestOneInput_cfb.
 Import ListNotations.
 Local Open Scope Z_scope.
 

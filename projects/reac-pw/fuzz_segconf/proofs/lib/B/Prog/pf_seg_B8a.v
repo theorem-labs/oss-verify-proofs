@@ -25,6 +25,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 683 of its 754 lines of code are new or changed and 4982 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): segment B8a of
    reac_segconf_parse_file's walk, the theorem pf_seg_B8a_holds : S_B8a B of lib/B/Prog/pf_pieces.v (the image-B piece-statement lane):
    SEG 0x88ca0 -> NEW 0x88e54 / FOUND 0x88eb0 / REFTL 0x887cc, the inlined seg_get search of
@@ -308,6 +310,8 @@ Ltac b8_after U9 K HAE :=
     end end
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma b8_seg_part :
   (forall rY memY mdY, b8_lp 0 rY memY mdY ->
      SRr SEGS Wc (mkCfg (mkst rY (Z_to_bv 64 (BASE + PF_LOOP)) memY (seg_rom SEGS)) mdY) Q) ->

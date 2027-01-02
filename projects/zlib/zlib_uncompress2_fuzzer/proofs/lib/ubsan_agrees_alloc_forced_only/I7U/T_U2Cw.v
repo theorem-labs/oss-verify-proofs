@@ -1,19 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require IConj.
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/I7U/T_U2Cw.v, SHA-256
+   61c0679a0e5212fb681cd63c3dfed502ecd9b9f143bc31483d85dedcf805e014; stated over the image's own segments in place of
+   one run's; names of files that are joined now; lemmas name the section variables that they use. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require TBase T_Entry.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S Require S_HeadA S_Check.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Require
+OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateInvTabAndInflateInv.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOkAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.BaseAndClDefs.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.T_Entry.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_HeadA.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_Check.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
 
 Module T_Uw.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
@@ -21,9 +35,16 @@ Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.microm
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.TBase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -36,16 +57,16 @@ Definition L_UW_EPI : Z := 97400.
 Definition L_UW_TAIL : Z := 97440.
 
 Section Uw.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 Hypothesis MEMCPY : memcpy_spec_t.
 
 Lemma uw_epi_t : forall Rb l M MD T (spc ret rv v0 v1 v2 v3 v4 v5 : Z),
   m_halted MD = None ->
   zget_l Rb l kSP = spc + -64 -> zget_l Rb l kS2 = rv ->
   0 <= spc + -64 -> spc <= 140737488355328 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -24) v1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -32) v2 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -56) v5 ->
+  mem_u64 R_segs M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
+  mem_u64 R_segs M (spc + -16) v0 -> mem_u64 R_segs M (spc + -24) v1 -> mem_u64 R_segs M (spc + -32) v2 ->
+  mem_u64 R_segs M (spc + -40) v3 -> mem_u64 R_segs M (spc + -48) v4 -> mem_u64 R_segs M (spc + -56) v5 ->
   (forall R',
      zget R' kSP = spc -> zget R' kA0 = rv ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -53,8 +74,8 @@ Lemma uw_epi_t : forall Rb l M MD T (spc ret rv v0 v1 v2 v3 v4 v5 : Z),
      zget R' kS6 = zget_l Rb l kS6 -> zget R' kS7 = zget_l Rb l kS7 ->
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_EPI (zupd Rb l) M MD) T.
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW_EPI (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T spc ret rv v0 v1 v2 v3 v4 v5 Hh Lsp Ls2 Hc1 Hc2 Hra Hret Hrr H0 H1 H2 H3 H4 H5 K.
   zkeys. unfold L_UW_EPI in *. pose proof two64_eq as TW64.
@@ -70,8 +91,8 @@ Lemma uw_tail_t : forall Rb l M MD T (p spc whave wnext dist zc : Z),
   m_halted MD = None ->
   zget_l Rb l kS3 = p -> zget_l Rb l kS4 = dist -> zget_l Rb l kSP = spc + -64 ->
   0 < p -> p + STATE_SIZE <= zc -> zc <= spc + -64 -> spc <= 140737488355328 ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 76) whave -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 80) wnext ->
+  mem_wr R_segs M p STATE_SIZE ->
+  mem_u32 R_segs M (p + 72) WIN_SIZE -> mem_u32 R_segs M (p + 76) whave -> mem_u32 R_segs M (p + 80) wnext ->
   0 <= whave -> whave <= WIN_SIZE -> 0 <= wnext -> wnext < WIN_SIZE -> (whave < WIN_SIZE -> wnext = whave) ->
   0 <= dist -> wnext + dist <= WIN_SIZE ->
   (forall R' M' whave' wnext',
@@ -82,16 +103,16 @@ Lemma uw_tail_t : forall Rb l M MD T (p spc whave wnext dist zc : Z),
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' [(p + 76, 8)] ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_EPI (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_TAIL (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mpostL R_segs M M' [(p + 76, 8)] ->
+     realizes R_segs (zcfg R_segs L_UW_EPI (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW_TAIL (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T p spc whave wnext dist zc Hh Ls3 Ls4 Lsp Hp0 Hp1 Hc1 Hc2 Wp H60 H64 H68
          Wh0 Wh1 Wn0 Wn1 Whn Hd0 Hd1 K.
   zkeys. unfold L_UW_TAIL, L_UW_EPI in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M [(p + 76, 8)] ltac:(ranges_ok_tac)) as HST.
-  assert (HAG : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(p + 76, 8)]) M) by (apply mpostL_refl).
+  pose proof (mpostL_stable R_segs M [(p + 76, 8)] ltac:(ranges_ok_tac)) as HST.
+  assert (HAG : framed (fun X => mpostL R_segs M X [(p + 76, 8)]) M) by (apply mpostL_refl).
   tstep1 Rfd.
   tstep1 Rfd.
   tstep1 Rfd.
@@ -132,13 +153,13 @@ Lemma uw_full_t : forall Rb l M MD T (p ob osz wa cout copy spc ret v0 v1 v2 v3 
   0 < wa -> wa + WIN_SIZE <= zc -> wa mod 16 = 0 ->
   ZSEP (p + STATE_SIZE <= wa \/ wa + WIN_SIZE <= p) -> ZSEP (wa + WIN_SIZE <= ob \/ ob + osz <= wa) ->
   WIN_SIZE <= copy -> copy <= cout -> cout <= osz -> copy < 4294967296 ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M wa WIN_SIZE ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) WIN_SIZE -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 88) wa ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -24) v1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -32) v2 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -56) v5 ->
-  framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X (uw_body_fp p wa)) M ->
+  mem_wr R_segs M p STATE_SIZE -> mem_wr R_segs M wa WIN_SIZE ->
+  mem_u32 R_segs M (p + 72) WIN_SIZE -> mem_u64 R_segs M (p + 88) wa ->
+  mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_u64 R_segs M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
+  mem_u64 R_segs M (spc + -16) v0 -> mem_u64 R_segs M (spc + -24) v1 -> mem_u64 R_segs M (spc + -32) v2 ->
+  mem_u64 R_segs M (spc + -40) v3 -> mem_u64 R_segs M (spc + -48) v4 -> mem_u64 R_segs M (spc + -56) v5 ->
+  framed (fun X => mpostL R_segs M0 X (uw_body_fp p wa)) M ->
   (forall R' M' whave' wnext',
      zget R' kSP = spc -> zget R' kA0 = 0 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -147,24 +168,24 @@ Lemma uw_full_t : forall Rb l M MD T (p ob osz wa cout copy spc ret v0 v1 v2 v3 
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) wa ->
-     framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X (uw_body_fp p wa)) M' ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_FULL (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mem_u64 R_segs M' (p + 88) wa ->
+     framed (fun X => mpostL R_segs M0 X (uw_body_fp p wa)) M' ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW_FULL (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T p ob osz wa cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo M0
          Hh La0 La2 Ls0 Ls1 Ls3 Lsp Hc1 Hc2 Hp0 Hp1 Hpal Hob0 Hosz Hob1 Sobs Spob Hwa0 Hwa1 Hwal Spw Swob
          Hcp0 Hcp1 Hcout Hcp2 Wp Wwa H60 H72 HOB Hfo Hra Hret Hrr H0 H1 H2 H3 H4 H5 HAG K.
   zkeys. unfold L_UW_FULL in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M0 (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
+  pose proof (mpostL_stable R_segs M0 (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
   unfold uw_body_fp in HST, HAG; cbv [WIN_SIZE] in HST, HAG.
   zstep Rfd.
   zstep Rfd. zlit.
   zbr Rfd false.
   zstep Rfd.
   zstep Rfd.
-  pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 _ ob osz fo (cout - 32768) 32768 HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
+  pose proof (mem_arr_sub R_segs 1 _ ob osz fo (cout - 32768) 32768 HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
   apply mem_arr8_mem_is in Hsrc.
   lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R ?lc) ?Mx _) _ =>
     eapply (MEMCPY R lc Mx MD T wa (ob + 1 * (cout - 32768)) _ 32768 _ Hh) end.
@@ -198,14 +219,14 @@ Lemma uw_part_t : forall Rb l M MD T (p ob osz wa whave wnext cout copy spc ret 
   ZSEP (p + STATE_SIZE <= wa \/ wa + WIN_SIZE <= p) -> ZSEP (wa + WIN_SIZE <= ob \/ ob + osz <= wa) ->
   0 <= copy -> copy < WIN_SIZE -> copy <= cout -> cout <= osz ->
   0 <= whave -> whave <= WIN_SIZE -> 0 <= wnext -> wnext < WIN_SIZE -> (whave < WIN_SIZE -> wnext = whave) ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M wa WIN_SIZE ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 76) whave -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 80) wnext ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 88) wa ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -24) v1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -32) v2 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -56) v5 ->
-  framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X (uw_body_fp p wa)) M ->
+  mem_wr R_segs M p STATE_SIZE -> mem_wr R_segs M wa WIN_SIZE ->
+  mem_u32 R_segs M (p + 72) WIN_SIZE -> mem_u32 R_segs M (p + 76) whave -> mem_u32 R_segs M (p + 80) wnext ->
+  mem_u64 R_segs M (p + 88) wa ->
+  mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_u64 R_segs M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
+  mem_u64 R_segs M (spc + -16) v0 -> mem_u64 R_segs M (spc + -24) v1 -> mem_u64 R_segs M (spc + -32) v2 ->
+  mem_u64 R_segs M (spc + -40) v3 -> mem_u64 R_segs M (spc + -48) v4 -> mem_u64 R_segs M (spc + -56) v5 ->
+  framed (fun X => mpostL R_segs M0 X (uw_body_fp p wa)) M ->
   (forall R' M' whave' wnext',
      zget R' kSP = spc -> zget R' kA0 = 0 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -214,17 +235,17 @@ Lemma uw_part_t : forall Rb l M MD T (p ob osz wa whave wnext cout copy spc ret 
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) wa ->
-     framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X (uw_body_fp p wa)) M' ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_PART (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mem_u64 R_segs M' (p + 88) wa ->
+     framed (fun X => mpostL R_segs M0 X (uw_body_fp p wa)) M' ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW_PART (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T p ob osz wa whave wnext cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo M0
          Hh La0 La2 Ls0 Ls1 Ls3 Lsp Hc1 Hc2 Hp0 Hp1 Hpal Hob0 Hosz Hob1 Sobs Spob Hwa0 Hwa1 Hwal Spw Swob
          Hcp0 Hcp1 Hcp2 Hcout Wh0 Wh1 Wn0 Wn1 Whn Wp Wwa H60 H64 H68 H72 HOB Hfo Hra Hret Hrr H0 H1 H2 H3 H4 H5 HAG K.
   zkeys. unfold L_UW_PART in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M0 (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
+  pose proof (mpostL_stable R_segs M0 (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
   unfold uw_body_fp in HST, HAG; cbv [WIN_SIZE] in HST, HAG.
   tstep1 Rfd.
   tstep1 Rfd.
@@ -236,7 +257,7 @@ Proof.
     zget RJ 4 = zget_l Rb l 4 -> zget RJ 5 = zget_l Rb l 5 -> zget RJ 23 = zget_l Rb l 23 ->
     zget RJ 24 = zget_l Rb l 24 -> zget RJ 25 = zget_l Rb l 25 -> zget RJ 26 = zget_l Rb l 26 -> zget RJ 27 = zget_l Rb l 27 ->
     zget RJ 28 = zget_l Rb l 28 ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 97200 (zupd RJ []) Mc MD) T) end.
+    realizes R_segs (zcfg R_segs 97200 (zupd RJ []) Mc MD) T) end.
   { intros RJ dist Hdist G11 G12 G9 G10 G20 G3 G19 G21 G4 G5 G23 G24 G25 G26 G27 G28.
     zstep Rfd. znot.
     zbr Rfd false.
@@ -254,7 +275,7 @@ Proof.
     zstep Rfd.
     zstep Rfd. zext32.
     zstep Rfd.
-    pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 _ ob osz fo (cout - copy) dist HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
+    pose proof (mem_arr_sub R_segs 1 _ ob osz fo (cout - copy) dist HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
     apply mem_arr8_mem_is in Hsrc.
     lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R ?lc) ?Mx _) _ =>
       eapply (MEMCPY R lc Mx MD T (wa + wnext) (ob + 1 * (cout - copy)) _ dist _ Hh) end.
@@ -292,7 +313,7 @@ Proof.
         zstep Rfd.
         zstep Rfd.
         zstep Rfd.
-        pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 _ ob osz fo (cout - (copy - dist)) (copy - dist) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc2.
+        pose proof (mem_arr_sub R_segs 1 _ ob osz fo (cout - (copy - dist)) (copy - dist) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc2.
         apply mem_arr8_mem_is in Hsrc2.
         lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R ?lc) ?Mx _) _ =>
           eapply (MEMCPY R lc Mx MD T wa (ob + 1 * (cout - (copy - dist))) _ (copy - dist) _ Hh) end.
@@ -334,13 +355,13 @@ Lemma uw_body_t : forall Rb l M MD T (p ob osz wa ws whave wnext cout copy spc r
   0 <= copy -> copy <= cout -> cout <= osz -> copy < 4294967296 ->
   (ws = 0 \/ ws = WIN_SIZE) -> 0 <= whave -> 0 <= wnext ->
   (ws = WIN_SIZE -> whave <= WIN_SIZE /\ wnext < WIN_SIZE /\ (whave < WIN_SIZE -> wnext = whave)) ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M wa WIN_SIZE ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 68) 15 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) ws -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 76) whave ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 80) wnext -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 88) wa ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -24) v1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -32) v2 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -56) v5 ->
+  mem_wr R_segs M p STATE_SIZE -> mem_wr R_segs M wa WIN_SIZE ->
+  mem_u32 R_segs M (p + 68) 15 -> mem_u32 R_segs M (p + 72) ws -> mem_u32 R_segs M (p + 76) whave ->
+  mem_u32 R_segs M (p + 80) wnext -> mem_u64 R_segs M (p + 88) wa ->
+  mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_u64 R_segs M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
+  mem_u64 R_segs M (spc + -16) v0 -> mem_u64 R_segs M (spc + -24) v1 -> mem_u64 R_segs M (spc + -32) v2 ->
+  mem_u64 R_segs M (spc + -40) v3 -> mem_u64 R_segs M (spc + -48) v4 -> mem_u64 R_segs M (spc + -56) v5 ->
   (forall R' M' whave' wnext',
      zget R' kSP = spc -> zget R' kA0 = 0 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -349,32 +370,32 @@ Lemma uw_body_t : forall Rb l M MD T (p ob osz wa ws whave wnext cout copy spc r
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) wa ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' (uw_body_fp p wa) ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_BODY (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mem_u64 R_segs M' (p + 88) wa ->
+     mpostL R_segs M M' (uw_body_fp p wa) ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW_BODY (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T p ob osz wa ws whave wnext cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo
          Hh La0 Ls0 Ls1 Ls3 Lsp Hc1 Hc2 Hp0 Hp1 Hpal Hob0 Hosz Hob1 Sobs Spob Hwa0 Hwa1 Hwal Spw Swob
          Hcp0 Hcp1 Hcout Hcp2 Hws Wh0 Wn0 Wfacts
          Wp Wwa H56 H60 H64 H68 H72 HOB Hfo Hra Hret Hrr H0 H1 H2 H3 H4 H5 K.
   zkeys. unfold L_UW_BODY in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
-  assert (HAG : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X (uw_body_fp p wa)) M) by (apply mpostL_refl).
+  pose proof (mpostL_stable R_segs M (uw_body_fp p wa) ltac:(unfold uw_body_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
+  assert (HAG : framed (fun X => mpostL R_segs M X (uw_body_fp p wa)) M) by (apply mpostL_refl).
   unfold uw_body_fp in HST, HAG; cbv [WIN_SIZE] in HST, HAG.
   assert (FULL : forall RJ Mq (whave1 wnext1 : Z), 32768 <= copy ->
     zget RJ 11 = wa -> zget RJ 13 = 32768 -> zget RJ 9 = ob + cout -> zget RJ 10 = copy -> zget RJ 20 = p -> zget RJ 3 = spc + -64 ->
     zget RJ 4 = zget_l Rb l 4 -> zget RJ 5 = zget_l Rb l 5 -> zget RJ 22 = zget_l Rb l 22 -> zget RJ 23 = zget_l Rb l 23 ->
     zget RJ 24 = zget_l Rb l 24 -> zget RJ 25 = zget_l Rb l 25 -> zget RJ 26 = zget_l Rb l 26 -> zget RJ 27 = zget_l Rb l 27 ->
     zget RJ 28 = zget_l Rb l 28 ->
-    mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq p 7176 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq wa 32768 ->
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 72) 32768 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 88) wa ->
-    mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) Mq ob osz fo ->
-    mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -8) ret -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -24) v1 ->
-    mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -32) v2 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -56) v5 ->
-    framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(p + 72, 12); (wa, 32768)]) Mq ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_FULL (zupd RJ []) Mq MD) T).
+    mem_wr R_segs Mq p 7176 -> mem_wr R_segs Mq wa 32768 ->
+    mem_u32 R_segs Mq (p + 72) 32768 -> mem_u64 R_segs Mq (p + 88) wa ->
+    mem_arr 1 R_segs Mq ob osz fo ->
+    mem_u64 R_segs Mq (spc + -8) ret -> mem_u64 R_segs Mq (spc + -16) v0 -> mem_u64 R_segs Mq (spc + -24) v1 ->
+    mem_u64 R_segs Mq (spc + -32) v2 -> mem_u64 R_segs Mq (spc + -40) v3 -> mem_u64 R_segs Mq (spc + -48) v4 -> mem_u64 R_segs Mq (spc + -56) v5 ->
+    framed (fun X => mpostL R_segs M X [(p + 72, 12); (wa, 32768)]) Mq ->
+    realizes R_segs (zcfg R_segs L_UW_FULL (zupd RJ []) Mq MD) T).
   { intros RJ Mq whave1 wnext1 Hc G11 G13 G9 G10 G20 G3 G4 G5 G22 G23 G24 G25 G26 G27 G28 Wp' Wwa' C60 C72 HOB' Cra C0 C1 C2 C3 C4 C5 HAG'.
     eapply (uw_full_t RJ [] Mq MD T p ob osz wa cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo M Hh); try zreg; try assumption; try klia. }
   assert (PART : forall RJ Mq (whave1 wnext1 : Z), copy < 32768 ->
@@ -383,13 +404,13 @@ Proof.
     zget RJ 4 = zget_l Rb l 4 -> zget RJ 5 = zget_l Rb l 5 -> zget RJ 22 = zget_l Rb l 22 -> zget RJ 23 = zget_l Rb l 23 ->
     zget RJ 24 = zget_l Rb l 24 -> zget RJ 25 = zget_l Rb l 25 -> zget RJ 26 = zget_l Rb l 26 -> zget RJ 27 = zget_l Rb l 27 ->
     zget RJ 28 = zget_l Rb l 28 ->
-    mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq p 7176 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq wa 32768 ->
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 72) 32768 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 76) whave1 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 80) wnext1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 88) wa ->
-    mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) Mq ob osz fo ->
-    mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -8) ret -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -24) v1 ->
-    mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -32) v2 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (spc + -56) v5 ->
-    framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(p + 72, 12); (wa, 32768)]) Mq ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_PART (zupd RJ []) Mq MD) T).
+    mem_wr R_segs Mq p 7176 -> mem_wr R_segs Mq wa 32768 ->
+    mem_u32 R_segs Mq (p + 72) 32768 -> mem_u32 R_segs Mq (p + 76) whave1 -> mem_u32 R_segs Mq (p + 80) wnext1 -> mem_u64 R_segs Mq (p + 88) wa ->
+    mem_arr 1 R_segs Mq ob osz fo ->
+    mem_u64 R_segs Mq (spc + -8) ret -> mem_u64 R_segs Mq (spc + -16) v0 -> mem_u64 R_segs Mq (spc + -24) v1 ->
+    mem_u64 R_segs Mq (spc + -32) v2 -> mem_u64 R_segs Mq (spc + -40) v3 -> mem_u64 R_segs Mq (spc + -48) v4 -> mem_u64 R_segs Mq (spc + -56) v5 ->
+    framed (fun X => mpostL R_segs M X [(p + 72, 12); (wa, 32768)]) Mq ->
+    realizes R_segs (zcfg R_segs L_UW_PART (zupd RJ []) Mq MD) T).
   { intros RJ Mq whave1 wnext1 Hc W1 W2 W3 W4 W5 G11 G13 G9 G10 G20 G3 G4 G5 G22 G23 G24 G25 G26 G27 G28 Wp' Wwa' C60 C64 C68 C72 HOB' Cra C0 C1 C2 C3 C4 C5 HAG'.
     eapply (uw_part_t RJ [] Mq MD T p ob osz wa whave1 wnext1 cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo M Hh); try zreg; try assumption; try klia. }
   unfold L_UW_FULL, L_UW_PART in FULL, PART.
@@ -405,7 +426,7 @@ Proof.
     (* whave (p+76) and wnext (p+80) are cleared by two sw (76 is not 8-aligned), not one sd *)
     tstep1 Rfd.                       (* sw zero,76(s3) *)
     tstep1 Rfd.                       (* sw zero,80(s3) *)
-    match goal with H1 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 76) 0, H2 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 80) 0 |- _ =>
+    match goal with H1 : mem_u32 R_segs ?Mx (p + 76) 0, H2 : mem_u32 R_segs ?Mx (p + 80) 0 |- _ =>
       rename H1 into Hwh; rename H2 into Hwn end.
     destruct (Z_lt_dec copy 32768) as [Lt|Ge].
     + zbr Rfd true.
@@ -437,11 +458,11 @@ Lemma uw_entry_t : forall Rb l M MD T (u p ob osz wa whave wnext cout copy spc r
   0 <= copy -> copy <= cout -> cout <= osz -> copy < 4294967296 ->
   0 <= whave -> 0 <= wnext ->
   (wa <> 0 -> whave <= WIN_SIZE /\ wnext < WIN_SIZE /\ (whave < WIN_SIZE -> wnext = whave)) ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -64) 64 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE -> (wa <> 0 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M wa WIN_SIZE) ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (u + 56) p -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (u + 64) A_ZCALLOC -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (u + 80) 0 ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 68) 15 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) (if wa =? 0 then 0 else WIN_SIZE) ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 76) whave -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 80) wnext -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 88) wa ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_wr R_segs M (spc + -64) 64 -> mem_wr R_segs M p STATE_SIZE -> (wa <> 0 -> mem_wr R_segs M wa WIN_SIZE) ->
+  mem_u64 R_segs M (u + 56) p -> mem_u64 R_segs M (u + 64) A_ZCALLOC -> mem_u64 R_segs M (u + 80) 0 ->
+  mem_u32 R_segs M (p + 68) 15 -> mem_u32 R_segs M (p + 72) (if wa =? 0 then 0 else WIN_SIZE) ->
+  mem_u32 R_segs M (p + 76) whave -> mem_u32 R_segs M (p + 80) wnext -> mem_u64 R_segs M (p + 88) wa ->
+  mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
   (forall R' M', wa = 0 ->
      zget R' kA3 = A_ZCALLOC -> zget R' kA0 = 0 -> zget R' kA1 = WIN_SIZE -> zget R' kA2 = 1 ->
      zget R' kS0 = ob + cout -> zget R' kS1 = copy -> zget R' kS2 = 1 -> zget R' kS3 = p -> zget R' kS4 = v4 -> zget R' kS5 = v5 ->
@@ -450,10 +471,10 @@ Lemma uw_entry_t : forall Rb l M MD T (u p ob osz wa whave wnext cout copy spc r
      zget R' kS6 = zget_l Rb l kS6 -> zget R' kS7 = zget_l Rb l kS7 ->
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -8) ret -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -24) v1 ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -32) v2 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (spc + -56) v5 ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' [(spc + -64, 64)] ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) T_ZW (zupd R' []) M' MD) T) ->
+     mem_u64 R_segs M' (spc + -8) ret -> mem_u64 R_segs M' (spc + -16) v0 -> mem_u64 R_segs M' (spc + -24) v1 ->
+     mem_u64 R_segs M' (spc + -32) v2 -> mem_u64 R_segs M' (spc + -40) v3 -> mem_u64 R_segs M' (spc + -48) v4 -> mem_u64 R_segs M' (spc + -56) v5 ->
+     mpostL R_segs M M' [(spc + -64, 64)] ->
+     realizes R_segs (zcfg R_segs T_ZW (zupd R' []) M' MD) T) ->
   (forall R' M' whave' wnext', wa <> 0 ->
      zget R' kSP = spc -> zget R' kA0 = 0 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -462,19 +483,19 @@ Lemma uw_entry_t : forall Rb l M MD T (u p ob osz wa whave wnext cout copy spc r
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) wa ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' (uw_fp p wa spc) ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mem_u64 R_segs M' (p + 88) wa ->
+     mpostL R_segs M M' (uw_fp p wa spc) ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_UW (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T u p ob osz wa whave wnext cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo
          Hh La0 La1 La2 Lsp Lra Hret Hrr Ls0 Ls1 Ls2 Ls3 Ls4 Ls5
          Hu0 Hu1 Hual Hc1 Hc2 Hp0 Hp1 Hpal Hob0 Hosz Hob1 Sobs Spob Hwa0 Hwa1 Hwal Spw Swob
          Hcp0 Hcp1 Hcout Hcp2 Wh0 Wn0 Wfacts Wfr Wp Wwa H64u H72u H88u H56 H60 H64 H68 H72 HOB Hfo KW K.
   zkeys. unfold L_UW, T_ZW in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M (uw_fp p wa spc) ltac:(unfold uw_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
-  assert (HAG : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X (uw_fp p wa spc)) M) by (apply mpostL_refl).
+  pose proof (mpostL_stable R_segs M (uw_fp p wa spc) ltac:(unfold uw_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
+  assert (HAG : framed (fun X => mpostL R_segs M X (uw_fp p wa spc)) M) by (apply mpostL_refl).
   unfold uw_fp in HST, HAG; cbv [WIN_SIZE] in HST, HAG.
   Local Ltac prologue :=
     zstep Rfd;
@@ -492,8 +513,8 @@ Proof.
   destruct (Z.eq_dec wa 0) as [Wz | Wnz].
   -
     clear Wwa Wfacts. subst wa.
-    pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M [(spc + -64, 64)] ltac:(ranges_ok_tac)) as HST';
-    assert (HAG' : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(spc + -64, 64)]) M) by (apply mpostL_refl).
+    pose proof (mpostL_stable R_segs M [(spc + -64, 64)] ltac:(ranges_ok_tac)) as HST';
+    assert (HAG' : framed (fun X => mpostL R_segs M X [(spc + -64, 64)]) M) by (apply mpostL_refl).
     prologue.
     zbr Rfd false.
     tstep1 Rfd.
@@ -515,7 +536,7 @@ Proof.
     + slia.
     + destruct (Z.eqb_spec wa 0); [lia_std | right; reflexivity].
     + intros R9 M9 whave' wnext'. intros. zimps.
-      match goal with HP : mpostL (run_segments R_segs rc_inp rc_sp rc_mb) _ M9 _ |- _ => unfold uw_body_fp in HP; cbv [WIN_SIZE] in HP; zreattachL HP end.
+      match goal with HP : mpostL R_segs _ M9 _ |- _ => unfold uw_body_fp in HP; cbv [WIN_SIZE] in HP; zreattachL HP end.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ => apply (K R9 Mx whave' wnext' Wnz) end; try assumption; try zkept.
 Qed.
 
@@ -532,12 +553,12 @@ Lemma uw_resume_t : forall Rb l M MD T (p ob osz wres cout copy spc ret v0 v1 v2
   0 <= wres -> wres + WIN_SIZE <= zc -> wres mod 16 = 0 ->
   ZSEP (wres = 0 \/ p + STATE_SIZE <= wres \/ wres + WIN_SIZE <= p) -> ZSEP (wres = 0 \/ wres + WIN_SIZE <= ob \/ ob + osz <= wres) ->
   0 <= copy -> copy <= cout -> cout <= osz -> copy < 4294967296 ->
-  mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -64) 64 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M p STATE_SIZE -> (wres <> 0 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) M wres WIN_SIZE) ->
-  mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 68) 15 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 72) 0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 88) 0 ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -16) v0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -24) v1 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -32) v2 ->
-  mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -40) v3 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -48) v4 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M (spc + -56) v5 ->
+  mem_wr R_segs M (spc + -64) 64 -> mem_wr R_segs M p STATE_SIZE -> (wres <> 0 -> mem_wr R_segs M wres WIN_SIZE) ->
+  mem_u32 R_segs M (p + 68) 15 -> mem_u32 R_segs M (p + 72) 0 -> mem_u64 R_segs M (p + 88) 0 ->
+  mem_arr 1 R_segs M ob osz fo -> (forall i, 0 <= i < osz -> 0 <= fo i < 256) ->
+  mem_u64 R_segs M (spc + -8) ret -> Z.land ret (-2) = ret -> 0 <= ret < two64 ->
+  mem_u64 R_segs M (spc + -16) v0 -> mem_u64 R_segs M (spc + -24) v1 -> mem_u64 R_segs M (spc + -32) v2 ->
+  mem_u64 R_segs M (spc + -40) v3 -> mem_u64 R_segs M (spc + -48) v4 -> mem_u64 R_segs M (spc + -56) v5 ->
   (forall R' M', wres = 0 ->
      zget R' kSP = spc -> zget R' kA0 = 1 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -545,9 +566,9 @@ Lemma uw_resume_t : forall Rb l M MD T (p ob osz wres cout copy spc ret v0 v1 v2
      zget R' kS6 = zget_l Rb l kS6 -> zget R' kS7 = zget_l Rb l kS7 ->
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) 0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) 0 ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' [(spc + -64, 64); (p + 72, 24)] ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
+     mem_u32 R_segs M' (p + 72) 0 -> mem_u64 R_segs M' (p + 88) 0 ->
+     mpostL R_segs M M' [(spc + -64, 64); (p + 72, 24)] ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
   (forall R' M' whave' wnext', wres <> 0 ->
      zget R' kSP = spc -> zget R' kA0 = 0 ->
      zget R' kS0 = v0 -> zget R' kS1 = v1 -> zget R' kS2 = v2 -> zget R' kS3 = v3 -> zget R' kS5 = v5 ->
@@ -556,23 +577,23 @@ Lemma uw_resume_t : forall Rb l M MD T (p ob osz wres cout copy spc ret v0 v1 v2
      zget R' kS8 = zget_l Rb l kS8 -> zget R' kS9 = zget_l Rb l kS9 -> zget R' kS10 = zget_l Rb l kS10 ->
      zget R' kS11 = zget_l Rb l kS11 ->
      0 <= whave' -> whave' <= WIN_SIZE -> 0 <= wnext' -> wnext' < WIN_SIZE -> (whave' < WIN_SIZE -> wnext' = whave') ->
-     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 72) WIN_SIZE -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 76) whave' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 80) wnext' ->
-     mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) M' (p + 88) wres ->
-     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M M' (uw_res_fp p wres spc) ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) ret (zupd R' []) M' MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_ZB (zupd Rb l) M MD) T.
+     mem_u32 R_segs M' (p + 72) WIN_SIZE -> mem_u32 R_segs M' (p + 76) whave' -> mem_u32 R_segs M' (p + 80) wnext' ->
+     mem_u64 R_segs M' (p + 88) wres ->
+     mpostL R_segs M M' (uw_res_fp p wres spc) ->
+     realizes R_segs (zcfg R_segs ret (zupd R' []) M' MD) T) ->
+  realizes R_segs (zcfg R_segs L_ZB (zupd Rb l) M MD) T.
 Proof.
   intros Rb l M MD T p ob osz wres cout copy spc ret v0 v1 v2 v3 v4 v5 zc fo
          Hh La0 Ls0 Ls1 Ls2 Ls3 Lsp Hc1 Hc2 Hp0 Hp1 Hpal Hob0 Hosz Hob1 Sobs Spob Hw0 Hw1 Hwal Spw Swob
          Hcp0 Hcp1 Hcout Hcp2 Wfr Wp Ww H56 H60 H72 HOB Hfo Hra Hret Hrr H0 H1 H2 H3 H4 H5 K0 K1.
   zkeys. unfold L_ZB in *. pose proof two64_eq as TW64.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M (uw_res_fp p wres spc) ltac:(unfold uw_res_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
-  assert (HAG : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X (uw_res_fp p wres spc)) M) by (apply mpostL_refl).
+  pose proof (mpostL_stable R_segs M (uw_res_fp p wres spc) ltac:(unfold uw_res_fp; cbv [WIN_SIZE]; ranges_ok_tac)) as HST.
+  assert (HAG : framed (fun X => mpostL R_segs M X (uw_res_fp p wres spc)) M) by (apply mpostL_refl).
   unfold uw_res_fp in HST, HAG; cbv [WIN_SIZE] in HST, HAG.
   destruct (Z.eq_dec wres 0) as [Wz | Wnz].
   - clear Ww. revert La0. subst wres. intros La0.
-    pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M [(spc + -64, 64); (p + 72, 24)] ltac:(ranges_ok_tac)) as HST';
-    assert (HAG' : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(spc + -64, 64); (p + 72, 24)]) M) by (apply mpostL_refl).
+    pose proof (mpostL_stable R_segs M [(spc + -64, 64); (p + 72, 24)] ltac:(ranges_ok_tac)) as HST';
+    assert (HAG' : framed (fun X => mpostL R_segs M X [(spc + -64, 64); (p + 72, 24)]) M) by (apply mpostL_refl).
     tstep1 Rfd.
     zbr Rfd true.
     lazymatch goal with |- realizes _ (zcfg _ _ ?R ?Mx _) _ =>
@@ -590,7 +611,7 @@ Proof.
     + slia.
     + slia.
     + intros R9 M9 whave' wnext'. intros. zimps.
-      match goal with HP : mpostL (run_segments R_segs rc_inp rc_sp rc_mb) _ M9 _ |- _ => unfold uw_body_fp in HP; cbv [WIN_SIZE] in HP; zreattachL HP end.
+      match goal with HP : mpostL R_segs _ M9 _ |- _ => unfold uw_body_fp in HP; cbv [WIN_SIZE] in HP; zreattachL HP end.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ => apply (K1 R9 Mx whave' wnext' Wnz) end; try assumption; try zkept.
 Qed.
 End Uw.
@@ -602,10 +623,18 @@ Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.microm
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_HeadA OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_Check.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.TBase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_HeadA OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S.S_Check.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.TBase
+  BaseAndClDefs.TBase.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -618,17 +647,20 @@ Definition L_CHECK_BODY_T : Z := 90748.
 Definition L_CHECK_CMP_T : Z := 92288.
 Definition L_LEAVEX_CK_T : Z := 96012.
 
-Lemma mem_u32_lo8_t {RCa1 : RunCtx}  : forall M a e, mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M a e -> mem_u8 (run_segments R_segs rc_inp rc_sp rc_mb) M a (e mod 256).
-Proof.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma mem_u32_lo8_t  : forall M a e, mem_u32 R_segs M a e -> mem_u8 R_segs M a (e mod 256).
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros M a e H. unfold mem_u32, mem_u8 in *. rewrite le4_split in H.
-  pose proof (mem_is_app_l (run_segments R_segs rc_inp rc_sp rc_mb) M _ _ _ H) as H0. rewrite Z_to_le_bytes_1_mod. exact H0.
+  pose proof (mem_is_app_l R_segs M _ _ _ H) as H0. rewrite Z_to_le_bytes_1_mod. exact H0.
 Qed.
+End FXG.
 
 Definition fp_check_t (u p : Z) : list (Z * Z) :=
   [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)].
 
 Section WITH_ADLER.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 Hypothesis ADLER : adler32_spec_t.
 
 Lemma check_main_t : forall cx fin MD T M0 Rb l M st lf cf (cin1 hold1 bits1 : Z),
@@ -645,12 +677,12 @@ Lemma check_main_t : forall cx fin MD T M0 Rb l M st lf cf (cin1 hold1 bits1 : Z
   8 * (c_n cx - cin1) + bits1 = 8 * (c_n cx - t_cin st) + t_bits st ->
   k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_CHECK_BODY_T (zupd Rb l) M MD) T.
+  realizes R_segs (zcfg R_segs L_CHECK_BODY_T (zupd Rb l) M MD) T.
 Proof.
   intros cx fin MD T M0 Rb l M st lf cf cin1 hold1 bits1 CX OBLOW Hh Hfin Hm SI
          LSP LGP LTP L11 LS0 LA3 LRA LA4 L2 L4 L10 L3 L8 Hc1 Hb1 Hh1 Hbc1 HW1 KM K.
   pose proof CX as CX0. pose proof SI as SI0. pose proof KM as KM0.
-  open_K K. open_kmem KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [HL HO].
+  open_K K. open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST]. destruct SLO as [HL HO].
   pose proof SI as SI'. dand SI' as (RNG_ & _ & PROG_ & _).
   pose proof (flags_not_m1 _ _ _ _ SI ltac:(rewrite Hm; cbv; discriminate) ltac:(rewrite Hm; cbv; discriminate)) as Hfl.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. unfold FRA in OBLOW. open_cx CX.
@@ -673,19 +705,19 @@ Proof.
   zkeysb. unfold L_CHECK_BODY_T, L_CHECK_CMP_T, L_DISP, L_LEAVE in *. cbv [A_ADLER32] in *.
   pose proof two64_eq as TW64.
   fp_frame_from HP0.
-  pose proof (mpostL_stable (run_segments R_segs rc_inp rc_sp rc_mb) M (fp_check_t u p) ltac:(unfold fp_check_t; ranges_ok_tac)) as HSTc.
-  assert (HAGc : framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X (fp_check_t u p)) M) by (apply mpostL_refl).
+  pose proof (mpostL_stable R_segs M (fp_check_t u p) ltac:(unfold fp_check_t; ranges_ok_tac)) as HSTc.
+  assert (HAGc : framed (fun X => mpostL R_segs M X (fp_check_t u p)) M) by (apply mpostL_refl).
   unfold fp_check_t in HSTc, HAGc.
   assert (REATT : forall Mq m' c1 h1 b1 o1,
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 8) m' -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (u + -168) o1 ->
-    mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M Mq [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)] ->
+    mem_u32 R_segs Mq (p + 8) m' -> mem_u64 R_segs Mq (u + -168) o1 ->
+    mpostL R_segs M Mq [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)] ->
     m' <> LENEXT -> m' <> DIST ->
     k_mem (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin M0
           (ck_st (IST CHECK last 0 cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)
                  m' c1 h1 b1 o1) lf cf Mq).
   { intros Mq m' c1 h1 b1 o1 Hm8 Ho1 HPq Hne1 Hne2.
     clear HST HAG Wstk Wp Wob ROM HSTc HAGc H16 H16b H24 Q136 Q80 HL HO Hto Htt Hck.
-    open_kmem KM0. open_std STD. destruct SAT as [Hmode SREST]. clear Hmode.
+    open_kmem_general KM0. open_std STD. destruct SAT as [Hmode SREST]. clear Hmode.
     unfold s_lo in SLO. icx_cbn. destruct SLO as [HL' HO']. clear HO'.
     unfold st_rest in SREST. icx_cbn.
     dand SREST as (H12 & H24 & H64 & H68 & H92 & H96 & H100 & H104 & H112 & H120 & H124 & H128 & H132 & H136 & H140 & H144).
@@ -718,12 +750,12 @@ Proof.
     zget RC kSP = u + -256 -> zget RC kGP = K0 kGP -> zget RC kTP = K0 kTP -> zget RC kS0 = p ->
     zget RC kS2 = u -> zget RC kA3 = u -> zget RC kA1 = 0 -> zget RC kRA = 16209 ->
     zget RC kS1 = ob + cout -> zget RC kS4 = q + cin1 -> zget RC kS11 = n - cin1 -> zget RC kS9 = hold1 -> zget RC kS5 = bits1 ->
-    mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq (u + -1024) 1232 -> mem_wr (run_segments R_segs rc_inp rc_sp rc_mb) Mq p 7176 ->
-    mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 16) 5 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 28) 0 -> mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 40) c ->
-    mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (u + -144) (osz - cout) ->
-    framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 X FPL) Mq ->
-    framed (fun X => mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M X [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)]) Mq ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_CHECK_CMP_T (zupd RC []) Mq MD) T) end.
+    mem_wr R_segs Mq (u + -1024) 1232 -> mem_wr R_segs Mq p 7176 ->
+    mem_u32 R_segs Mq (p + 16) 5 -> mem_u32 R_segs Mq (p + 28) 0 -> mem_u64 R_segs Mq (p + 40) c ->
+    mem_u64 R_segs Mq (u + -144) (osz - cout) ->
+    framed (fun X => mpostL R_segs M0 X FPL) Mq ->
+    framed (fun X => mpostL R_segs M X [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)]) Mq ->
+    realizes R_segs (zcfg R_segs L_CHECK_CMP_T (zupd RC []) Mq MD) T) end.
   { intros RC Mq c. clear HAG HAGc Wstk Wp Wob ROM Hck H24 H16 H16b Q136 Q80 HL HO.
     intros E3 E4 E5 E28 E9 E14 E12 E2 E19 E21 E27 E20 E25 Wstk Wp H16 H24 Hck HL HAG HAGc.
     unfold L_CHECK_CMP_T. zkeys.
@@ -812,7 +844,7 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
       destruct (mem_wr_arr_exists_R Mx ob osz Wob ltac:(lia) ltac:(lia) ltac:(lia)) as (fo & HOB & Hfo) end.
     lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
-      pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 Mx ob osz fo (cout - (out - (osz - cout))) (out - (osz - cout)) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc end.
+      pose proof (mem_arr_sub R_segs 1 Mx ob osz fo (cout - (out - (osz - cout))) (out - (osz - cout)) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc end.
     replace (ob + 1 * (cout - (out - (osz - cout)))) with (ob + cout - (out - (osz - cout))) in Hsrc by lia.
     clear HOB.
     zstep Rfd.
@@ -837,7 +869,7 @@ Proof.
     zstep Rfd.
     zstep Rfd.
     zbr Rfd false.
-    lazymatch goal with Hnew : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 40) ?c' |- realizes _ (zcfg _ _ ?RC ?Mx _) _ =>
+    lazymatch goal with Hnew : mem_u64 R_segs ?Mx (p + 40) ?c' |- realizes _ (zcfg _ _ ?RC ?Mx _) _ =>
       apply (CMP RC Mx c') end; first [zreg | assumption].
 Qed.
 
@@ -849,7 +881,7 @@ Lemma check_loop_t : forall (k : nat) cx fin MD T Rb l M (cinj holdj j : Z),
   zget_l Rb l kS2 = c_u cx -> zget_l Rb l kA3 = c_u cx ->
   zget_l Rb l kA5 = j -> zget_l Rb l kS5 = j -> zget_l Rb l kA1 = c_q cx + cinj -> zget_l Rb l kA6 = c_q cx + cinj ->
   zget_l Rb l kS11 = c_n cx - cinj -> zget_l Rb l kS9 = holdj ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_q cx) (c_n cx) fin ->
+  mem_arr 1 R_segs M (c_q cx) (c_n cx) fin ->
   (forall R' hold' j',
      zget R' kS9 = hold' -> j' = j + 8 * (c_n cx - cinj) -> 0 <= hold' < 2 ^ j' -> c_n cx - cinj < Z.of_nat k ->
      zget R' kA3 = c_u cx ->
@@ -857,7 +889,7 @@ Lemma check_loop_t : forall (k : nat) cx fin MD T Rb l M (cinj holdj j : Z),
      zget R' kS0 = zget_l Rb l kS0 -> zget R' kS2 = zget_l Rb l kS2 ->
      zget R' kS1 = zget_l Rb l kS1 -> zget R' kRA = zget_l Rb l kRA ->
      zget R' kS10 = zget_l Rb l kS10 -> zget R' kS7 = zget_l Rb l kS7 -> zget R' kS3 = zget_l Rb l kS3 ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_LEAVEX_CK_T (zupd R' []) M MD) T) ->
+     realizes R_segs (zcfg R_segs L_LEAVEX_CK_T (zupd R' []) M MD) T) ->
   (forall R' hold' j',
      zget R' kS4 = c_q cx + cinj + Z.of_nat k -> zget R' kS11 = c_n cx - cinj - Z.of_nat k ->
      zget R' kS5 = j' -> zget R' kS9 = hold' ->
@@ -867,8 +899,8 @@ Lemma check_loop_t : forall (k : nat) cx fin MD T Rb l M (cinj holdj j : Z),
      zget R' kS0 = zget_l Rb l kS0 -> zget R' kS2 = zget_l Rb l kS2 ->
      zget R' kS1 = zget_l Rb l kS1 -> zget R' kRA = zget_l Rb l kRA -> zget R' kA4 = zget_l Rb l kA4 ->
      zget R' kS10 = zget_l Rb l kS10 -> zget R' kS7 = zget_l Rb l kS7 -> zget R' kS3 = zget_l Rb l kS3 ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_CHECK_BODY_T (zupd R' []) M MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_CHECK_LOOP_T (zupd Rb l) M MD) T.
+     realizes R_segs (zcfg R_segs L_CHECK_BODY_T (zupd R' []) M MD) T) ->
+  realizes R_segs (zcfg R_segs L_CHECK_LOOP_T (zupd Rb l) M MD) T.
 Proof.
   induction k as [|k IH]; intros cx fin MD T Rb l M cinj holdj j Hh Hfin CXl Hj Hk Hj0 Hc Hhj Hjc LS0 LA3 LA5 L8 LA1 LA6 L10 L3 Hin KLV KDN; [lia|].
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc].
@@ -919,11 +951,11 @@ Lemma check_body_t : forall cx fin MD T M0 Rb l M st lf cf,
   t_mode st = CHECK -> sinv cx st lf cf ->
   s_regs_arm cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_CHECK (zupd Rb l) M MD) T.
+  realizes R_segs (zcfg R_segs L_CHECK (zupd Rb l) M MD) T.
 Proof.
   intros cx fin MD T M0 Rb l M st lf cf CX OBLOW Hh Hfin Hm SI RE KM K.
   pose proof CX as CX0. pose proof SI as SI0. pose proof KM as KM0. pose proof K as KA0.
-  open_K K. open_kmem KM. open_std STD. destruct SAT as [Hmode SREST].
+  open_K K. open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST].
   pose proof SI as SI'. dand SI' as (RNG_ & _ & PROG_ & _).
   pose proof (flags_not_m1 _ _ _ _ SI ltac:(rewrite Hm; cbv; discriminate) ltac:(rewrite Hm; cbv; discriminate)) as Hfl.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. pose proof (proj1 CX) as CXl. open_cx CX.
@@ -978,7 +1010,7 @@ Proof.
       pose proof (sinv_ck _ _ lf cf CHECK n hold' j' out SI0 eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto]))
                     ltac:(cbn; lia) ltac:(lia) ltac:(assumption) ltac:(lia) ltac:(cbn; lia)
                     ltac:(left; split; [reflexivity | intros X; exact X])) as SI1.
-      clear H16. open_kmem KM0. destruct SAT as [Hmode SREST].
+      clear H16. open_kmem_general KM0. destruct SAT as [Hmode SREST].
       lazymatch goal with |- realizes _ (zcfg _ _ ?Rx ?Mx _) _ =>
         eapply (KL Rx Mx _ ret lf cf SI1) end.
       * unfold s_regs_leave, ck_st; icx_cbn; zkeys; split_conj; try zreg. all: zkept.
@@ -1002,16 +1034,18 @@ Proof. intros cx fin MD T M0 Rb l M st lf cf CX OBLOW Hh Hfin Hm SI RE KM K. eap
 
 End WITH_ADLER.
 
-Lemma length_body_t {RCa1 : RunCtx}  : forall cx fin MD T M0 Rb l M st lf cf,
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Lemma length_body_t  : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_T cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = LENGTH -> sinv cx st lf cf ->
   s_regs_arm cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_LENGTH (zupd Rb l) M MD) T.
-Proof.
+  realizes R_segs (zcfg R_segs L_LENGTH (zupd Rb l) M MD) T.
+Proof using fx. ltac2:(ZArithSel.PinC.pin_clear [@fx]).
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hm SI RE KM K.
   pose proof CX as CX0. pose proof SI as SI0.
-  open_K K. open_kmem KM. open_std STD. destruct SAT as [Hmode SREST].
+  open_K K. open_kmem_general KM. open_std STD. destruct SAT as [Hmode SREST].
   pose proof SI as SI'. dand SI' as (RNG_ & _ & PROG_ & _).
   pose proof (flags_not_m1 _ _ _ _ SI ltac:(rewrite Hm; cbv; discriminate) ltac:(rewrite Hm; cbv; discriminate)) as Hfl.
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. open_cx CX.
@@ -1054,8 +1088,13 @@ Proof.
   - exact Hcodes.
   - exact HAG.
 Qed.
+End FXG.
 
-Theorem arm_LENGTH_t {RCa1 : RunCtx}  : arm_stmt L_LENGTH LENGTH.
-Proof. intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hm SI RE KM K. eapply length_body_t; eassumption. Qed.
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Theorem arm_LENGTH_t  : arm_stmt L_LENGTH LENGTH.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
+  intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hm SI RE KM K. eapply length_body_t; eassumption. Qed.
+End FXG.
 End T_Check.
 

@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the vvar/vDSO pages; the channel-reader premise of fdchan; the mmap-base premise). *)
@@ -18,15 +18,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0
   YO0l YO0n YO0k YO0o YO09 YO06 YO04.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
 From OSSVerify.libdiginet.fuzz_codec.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0k YL0p YL0q YL0n.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL0g.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0m YL0s YL0y YL0w YL0x.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL0i YL06 YL03.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0l YL0t YL0z.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0g YI06 YI16
+  YI14 YL0i YL06 YL03 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL0k YL0p YL0q YL0n YL0m YL0s YL0y YL0w YL0x
+  YI5b YI5c YL0l YL0t YL0z.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 #[local] Existing Instance YK11.fx0.

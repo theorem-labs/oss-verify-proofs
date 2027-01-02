@@ -8,7 +8,7 @@
    cellX = AStore s_block0, P6 as a Theorem Labs lane's set_ly_SB plus the first Put's layout growth (layout_grow_kd), the exact cells
    Create writes, and no kernel ARm (ARm returns only after Put's insertion). The callee MmapNoReserveOrDie
    (0x65738; the donor's 0x647b0; a Theorem Labs lane's S4) is consumed by name: AD3d's mnr_contract at MNR_STK, closed by AD3d's mnr_holds.
-   rule 24: proves function StackStore::BlockInfo::Create (reused from proofs/libreac/fuzz_knock/lib/A/AD3c.v, the copy note at line 101).
+   rule 24: proves function StackStore::BlockInfo::Create (reused from proofs/libreac/fuzz_knock/lib/A/AD3c.v, the copy note below).
 
    THE CODE (addresses of the donor fuzz_knock ASan image (pin sha256 61768cf4739b), not fuzz_wire.asan's; a0 = this = &blocks_[i], a1 = store)
      0x6f400 addi sp,sp,-0x20; sd ra,0x18(sp); sd s0,0x10(sp); sd s1,8(sp); sd s2,0(sp)
@@ -37,8 +37,8 @@
 
    Where the amendment's premises come from at Put's call site (today's at-main kernel facts):
    - md_takes md (as_store B, 32): (as_store B, 32) is one of asyms_areas (YG0f.v:256-259), each inside one of
-     as_owned_static (aso_cover, YG0f.v:263), each inside ly_img (am_static_img, YG0n.v:401); every byte of ly_img lies
-     in segments_reserved (al_imgcov, YG0n.v:636-637) = vm_reserved (al_reserved, YG0n.v:617); 32 > 0.
+     as_owned_static (aso_cover, YG0f.v:263), each inside ly_img (am_static_img, YG0n.v:405); every byte of ly_img lies
+     in segments_reserved (al_imgcov, YG0n.v:640-641) = vm_reserved (al_reserved, YG0n.v:621); 32 > 0.
    - kHighMemBeg <= ly_stk_lo ly: lo_top (YG0f.v:440-442), last conjunct.
    - mnr_stk_ge (amendments 1-7; amendment 8 replaces mnr_stk by AD3d's MNR_STK = 104, so it is gone).
    - md_takes's new [0 < snd e]: the fixed sizes of ext_but_SB are positive constants; the stack extent by lo_top
@@ -52,30 +52,30 @@
 
    AMENDMENT 8: S4 is consumed BY
    NAME from lib/A/AD3d.v:
-   Require Export AD3d; the callee's contract mnr_contract MNR_STK is closed by a Theorem Labs lane's mnr_holds (AD3d.v:1104,
-   Qed at :1127), so it is no Section hypothesis. This file's copies of SRr_refusable,
+   Require Export AD3d; the callee's contract mnr_contract MNR_STK is closed by a Theorem Labs lane's mnr_holds
+   (AD3d.v:1110, Qed at :1133), so it is no Section hypothesis. This file's copies of SRr_refusable,
    SRr_refusable_SRr, md_takes, md_room, MNR_PSC_GOT, MNR_PSC, MNR_CF_GOT, MNR_CF and mnr_cells are deleted: AD3d's
    are the same text (AD3d copied them from this file's earlier text). The stand-in tfib_mnr_spec and the Section variable
    mnr_stk (with mnr_stk_ge) are deleted: BIC_STK = 32 + MNR_STK = 136.
    - Create's post: exposure as mnr_contract states it (allow_expose YG0b.v:422-428): w_A W' = (x, x + kStoreBlockSize)
      :: w_A W and w_H W' = w_H W outside X; it replaces w_H W' = w_H W. Inside X, H is false by P4's apresent.
-     P1-P6 and the cells are unchanged. Model post (note 6): exactly AD3d's model clauses (AD3d.v:197-208:
+     P1-P6 and the cells are unchanged. Model post (note 6): exactly AD3d's model clauses (AD3d.v:201-212:
      same_io, md_takes md' X, take-preservation, and the NORESERVE model: exists mat, md' = with_vm_backing
      (m_vm_lazy NR) mat NR with NR = YK0x.mmap_model_noreserve x n md, m_vmmaps md' = m_vmmaps (mmap_model x n md),
      m_vm_lazy md' = (x, n) :: m_vm_lazy md, eager_used md' = eager_used md), carried through Create's own steps:
      Create's call and return wrap the model in with_vm_backing with its own lazy list, which keeps all four
-     (wvb_collapse YA0o.v:25, nr_wvb AD3d.v:447, m_vmmaps_wvb / m_vm_lazy_wvb YK04.v:782-785).
+     (wvb_collapse YA0o.v:25, nr_wvb AD3d.v:451, m_vmmaps_wvb / m_vm_lazy_wvb common/Reusable/YK04.v).
    - Create's pre gains what mnr_contract asks that the pre did not give:
-     YK0g.ivs_wf (vm_maps (m_vmmaps md)) (AD3d.v:174-178), ly_stk_hi ly <= kHighMemEnd (for the callee's
-     sp <= kHighMemEnd, AD3d.v:180), Forall (md_takes md) mnr_cell_extents (AD3d.v:139, :182); and, for P2's in_app,
+     YK0g.ivs_wf (vm_maps (m_vmmaps md)) (AD3d.v:178-182), ly_stk_hi ly <= kHighMemEnd (for the callee's
+     sp <= kHighMemEnd, AD3d.v:184), Forall (md_takes md) mnr_cell_extents (AD3d.v:143, :186); and, for P2's in_app,
      YM05.ceil_of_top (alloc_top (m_vmmaps md)) (mnr_contract gives grant_ok_na_pin, 4096 <= x and freshness, not
-     in_app; AD3d.v:159-161). The rest of mnr_contract's pre follows from the pre as it is (sp' = sp - 32 is the
+     in_app; AD3d.v:163-165). The rest of mnr_contract's pre follows from the pre as it is (sp' = sp - 32 is the
      callee's sp; create_walk's bind):
      . md_room, the budget, the band's presence: the same premises at the same model (with_vm_backing keeps m_vmmaps).
-     . AD3d.v:182 md_takes md (sp' - 104, 104): a sub-extent of TEXT's ext_but_SB stack entry (ly_stk_lo,
+     . AD3d.v:186 md_takes md (sp' - 104, 104): a sub-extent of TEXT's ext_but_SB stack entry (ly_stk_lo,
        ly_stk_hi - ly_stk_lo), since ly_stk_lo <= sp - BIC_STK = sp' - 104 and sp' < sp <= ly_stk_hi (takes_sub).
-     . AD3d.v:180 kHighMemBeg <= sp' - 104: kHighMemBeg <= ly_stk_lo <= sp - BIC_STK = sp' - 104.
-     . AD3d.v:180 sp' <= kHighMemEnd: sp' < sp <= ly_stk_hi <= kHighMemEnd.
+     . AD3d.v:184 kHighMemBeg <= sp' - 104: kHighMemBeg <= ly_stk_lo <= sp - BIC_STK = sp' - 104.
+     . AD3d.v:184 sp' <= kHighMemEnd: sp' < sp <= ly_stk_hi <= kHighMemEnd.
      . TFIB_IMG_END <= sp' - 104 (not a premise of AD3d's mnr_contract): TFIB_IMG_END = 0x5f5000
        (AF0x.v:28, YImgTop.v:9) < kHighMemBeg (YG0f.v:16) <= sp' - 104.
    - Layout step: layout_le stays exactly today's; the first Put's growth is a new two-argument relation
@@ -84,12 +84,12 @@
      first-use arm guard stays the cell data_ = 0 and ly_SB ly = 0.
    Discharge at Put's call site (each must also cross S7's nodes-map grant, which runs between Put's entry and here):
    - YK0g.ivs_wf (vm_maps (m_vmmaps md)): amwf / MWF at Put's entry (YG0b.v:130, amwf_MWF YG0b.v:149); across S7's
-     grant by ivs_wf_cons (common/Reusable/YK0g.v:141) for the granted interval [inference: S7's post must state it].
+     grant by ivs_wf_cons (common/Reusable/YK0g.v) for the granted interval [inference: S7's post must state it].
    - ly_stk_hi ly <= kHighMemEnd: lo_top (YG0f.v:441), as for amendment 1's kHighMemBeg <= ly_stk_lo ly.
    - Forall (md_takes md) mnr_cell_extents: both cells, 0x987d8 and 0x132338, lie in [0x10000, 0x5f5000), which
-     vm_reserved = segments_reserved tfibsegs covers without a gap (al_reserved YG0n.v:617; AFia.v:132-133); across
+     vm_reserved = segments_reserved tfibsegs covers without a gap (al_reserved YG0n.v:621; AFia.v:132-133); across
      S7's grant by its take-preservation.
-   - YM05.ceil_of_top (alloc_top (m_vmmaps md)): from the at-main ledger, al_top (YG0n.v:635) of ALedger, carried to
+   - YM05.ceil_of_top (alloc_top (m_vmmaps md)): from the at-main ledger, al_top (YG0n.v:639) of ALedger, carried to
      Put; alloc_top reads only vm_init_sp (LPS State.v:2737), which a grant does not change [inference: S7's post must
      state m_vmmaps' vm_init_sp or alloc_top].
 
@@ -101,6 +101,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AD3c.v (donor image sha256 61768cf4739b), with its module paths changed, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: other cited places in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -168,8 +171,8 @@ Section kd.
    of that shape, swapped by name when the owner fixes the signature. Satisfiable: layout_grow_kd := fun _ _ => True. *)
 Variable layout_grow_kd : alayout -> alayout -> Prop.
 Hypothesis kd_grow_SB : forall ly sb, ly_SB ly = 0 -> layout_grow_kd ly (set_ly_SB ly sb).
-(* S4, MmapNoReserveOrDie: AD3d's mnr_contract MNR_STK, used through mnr_holds (AD3d.v:1104) in create_walk. *)
-(* Create's frame (0x70388 addi sp,sp,-0x20) above MmapNoReserveOrDie's touched band (MNR_STK = 104, AD3d.v:58). *)
+(* S4, MmapNoReserveOrDie: AD3d's mnr_contract MNR_STK, used through mnr_holds (AD3d.v:1110) in create_walk. *)
+(* Create's frame (0x70388 addi sp,sp,-0x20) above MmapNoReserveOrDie's touched band (MNR_STK = 104, AD3d.v:62). *)
 Definition BIC_STK : Z := 32 + MNR_STK.
 (* Cell offsets in StackStore (as_store B): allocated_ at 8, blocks_[0] = BlockInfo {data_ 16; stored_ 24; mtx_ 28}. *)
 Definition ss_alloc : Z := 8.
@@ -223,7 +226,7 @@ Definition tfib_blockinfo_create_spec (B : asyms) : Prop :=
                val_mem tfibsegs m' (SS + bi0_mtx) 4 0 /\
                (forall a, apresent H mem a -> apresent (w_H W') mem' a) /\ same_io md md' /\
                md_takes md' (x, kStoreBlockSize) /\ (forall e, md_takes md e -> md_takes md' e) /\
-      (* model, exactly (amendment 8 note 6; AD3d.v:199-208 carried through Create's steps) *)
+      (* model, exactly (amendment 8 note 6; AD3d.v:203-212 carried through Create's steps) *)
                (exists mat, md' = with_vm_backing
                    (m_vm_lazy (YK0x.mmap_model_noreserve (Z_to_bv 64 x) (Z_to_bv 64 kStoreBlockSize) md)) mat
                    (YK0x.mmap_model_noreserve (Z_to_bv 64 x) (Z_to_bv 64 kStoreBlockSize) md)) /\
@@ -416,7 +419,7 @@ Proof.
 Qed.
 
 (* amendment 10: md_takes' second disjunct is page_floor (alloc_top) <= fst e, so freshness against it needs the grant
-   to end at or below page_floor (alloc_top), which AD3d's grant_end_page_floor (AD3d.v:102-107) gives from page
+   to end at or below page_floor (alloc_top), which AD3d's grant_end_page_floor (AD3d.v:106-111) gives from page
    alignment. *)
 Lemma takes_out : forall x n e a,
   Forall (fun q => zdisjoint (x, n) (bv_unsigned (fst q), bv_unsigned (snd q))) (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)) ->

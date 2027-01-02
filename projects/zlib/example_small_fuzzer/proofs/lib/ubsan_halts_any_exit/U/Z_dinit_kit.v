@@ -1,15 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; 4 lemmas that no proof uses are taken out; comments are brought up
+   to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Tac Image Arr.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Cells.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Tac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Image OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Arr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Cells.Bytes.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Startup_glue Z_kit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Tac Image Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Cells.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Tac OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Image OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Arr OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Cells.Bytes.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Startup_glue Z_kit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zh_kit Z_dview.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Import DeflateState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import DeflateState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -165,9 +168,6 @@ Proof. intros off H0 H. rewrite le8_Z, swrap64_le, <- le8_Z. apply le8_orc; assu
 
 Definition jw (off : Z) : word := wz (init_u64 g off 0).
 Definition jp (off : Z) (n : nat) : list byte := sub junk (Z.to_nat off) n.
-Lemma le8_jw : forall off, 0 <= off -> off + 8 <= LEN -> le8 (jw off) = sub junk (Z.to_nat off) 8.
-Proof. exact le8_orc. Qed.
-
 
 Lemma u8_map_seq : forall (f : Z -> Z) off n s, 0 <= off -> off + Z.of_nat (s + n) <= LEN ->
   (forall i, Z.of_nat s <= i < Z.of_nat (s + n) -> f i = g (off + i)) ->
@@ -273,7 +273,8 @@ Proof.
   intros m A junk off n H H0 Hn HL. rewrite <- (Z2Nat.id off) at 1 by lia. apply cb_sub; [exact H| lia].
 Qed.
 
-(* 1.4: a word the oracle reads from bytes the memset zeroed is 0 (deflateInit2_'s gzhead, no longer stored). *)
+(* 1.4: a word the oracle reads from bytes the memset zeroed is 0 (deflateInit2_'s gzhead, which it does not
+   store). *)
 Lemma ole_zero : forall g n b, (forall k, b <= k < b + Z.of_nat n -> g k = 0) -> ole g b n = 0.
 Proof.
   intros g n. induction n as [|n IH]; intros b H; cbn [ole]; [reflexivity|].
@@ -289,10 +290,10 @@ Qed.
 
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_drep.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require ZProg.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require DeflateLz Deflate RefDeflateInitLib.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require RefDeflSafeI6.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require FillWinModel.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZProg OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.DeflateLz OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.Deflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefDeflateInitLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefDeflSafeI6.RefDeflSafeI5b OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.FillWinModel.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateLz Deflate RefDeflateInitLib.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require RefDeflSafeI6.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require FillWinModel.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZProg OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateLz OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Deflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefDeflateInitLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefDeflSafeI6.RefDeflSafeI5b OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Definition dsA_raw (pS pPB pPO pGZ pW pP pH : word) (s : deflate_state) (h1 h2 h3 h4 h5 : list byte) : list cell :=
@@ -334,11 +335,6 @@ Definition dsA_raw (pS pPB pPO pGZ pW pP pH : word) (s : deflate_state) (h1 h2 h
    C4 (wz (ds_good_match s));
    C4 (wz (ds_nice_match s))].
 
-Lemma dsA_raw_eq : forall L s h1 h2 h3 h4 h5,
-  dsA_cells L s h1 h2 h3 h4 h5
-  = dsA_raw (wz (dl_S L)) (wz (dl_Ab L)) (wz (dl_Ab L + ds_pending_out s)) (wz (ds_gzhead s)) (wz (dl_Aw L)) (wz (dl_Ap L)) (wz (dl_Ah L)) s h1 h2 h3 h4 h5.
-Proof. reflexivity. Qed.
-
 (* 1.4: the tail takes bi_used (junk h3) and slid (junk h4), each followed by a zero pad; high_water at 5952. *)
 Definition dsD_raw (pSB : word) (s : deflate_state) (h0 h1 h2 h3 h4 : list byte) : list cell :=
   [CB 7 h0;
@@ -355,14 +351,6 @@ Definition dsD_raw (pSB : word) (s : deflate_state) (h0 h1 h2 h3 h4 : list byte)
    CB 4 h3; C4 (wz 0);
    C8 (wz (ds_high_water s));
    CB 4 h4; C4 (wz 0)].
-
-Lemma dsD_raw_eq : forall L s h0 h1 h2 h3 h4,
-  dsD_cells L s h0 h1 h2 h3 h4 = dsD_raw (wz (dl_Ab L + ds_lit_bufsize s)) s h0 h1 h2 h3 h4.
-Proof. reflexivity. Qed.
-
-Lemma le1_orc_cons : forall junk off (l : list byte), 0 <= off -> off + 1 <= Z.of_nat (length junk) ->
-  Z_to_bv 8 (init_u8 (orc junk) off 0) :: l = sub junk (Z.to_nat off) 1 ++ l.
-Proof. intros junk off l H0 H. rewrite <- (le1_orc junk off H0 H). reflexivity. Qed.
 
 Section Recast.
 Variable m : mem.
@@ -431,9 +419,8 @@ Proof.
     rewrite <- concat_subs_eq by lia. reflexivity.
 Qed.
 
-(* 1.4: deflateInit2_ zeroes the state past its first 8 bytes (memset(s + 8, 0, 5960)) before the recast, so every
-   byte from 8 on is 0. The tail's two pads are zero cells, and high_water (5952) reads the same zeros the 1.3.1
-   oracle reads at 5944. *)
+(* 1.4: deflateInit2_ zeroes the whole state (memset(s, 0, 5968)) before the recast, so every byte from 8 on is 0. The
+   tail's two pads are zero cells, and high_water (5952) reads the same zeros the 1.3.1 oracle reads at 5944. *)
 Hypothesis HZ : forall k, 8 <= Z.of_nat k < 5968 -> nth k junk b0 = b0.
 
 Lemma sub_zero : forall n off, 8 <= Z.of_nat off -> Z.of_nat off + Z.of_nat n <= 5968 -> sub junk off n = repeat b0 n.
@@ -525,8 +512,8 @@ Proof.
   change (Z.to_nat 0) with 0%nat. rewrite <- LEN, sub_all. exact H.
 Qed.
 
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Str_memset.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Str_memset.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zlib_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Notation wq := (Z_to_bv 64).
@@ -542,8 +529,8 @@ Lemma config6_relro : forall m, relro_clean m ->
 Proof.
   intros m RC. unfold relro_clean, RELRO_LO, RELRO_HI in RC.
   pose (cs := [C2 (wq 8); C2 (wq 16); C2 (wq 128); C2 (wq 128); C8 (wq 0x19c58)]).
-  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2bef0 [CB 16 (cells_bytes cs)] cs).
-  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2bef0 (cells_bytes cs)).
+  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2bef0 [CB 16 (cells_bytes cs)] cs).
+  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2bef0 (cells_bytes cs)).
     + intros a Ha. apply RC. change (Z.of_nat (length (cells_bytes cs))) with 16 in Ha. lia.
     + vm_compute. reflexivity.
     + lia.
@@ -553,15 +540,15 @@ Proof.
   - reflexivity.
 Qed.
 
-(* 1.4: zcalloc / zcfree are file-static and deflateInit2_ takes their addresses pc-relative (auipc + add); only
-   the error path's z_errmsg slot (0x29080) is still read from the GOT. *)
+(* 1.4: zcalloc / zcfree are file-static and deflateInit2_ takes their addresses pc-relative (auipc + add); only the
+   error path's z_errmsg slot (0x29080) is read from the GOT. *)
 Lemma got_zalloc_relro : forall m, relro_clean m ->
   rw_cells usegs m 0x2c048 [C8 (wq 0x2bf30)].     (* 1.4 UBSan: only the z_errmsg GOT slot; zcalloc / zcfree are pc-relative *)
 Proof.
   intros m RC. unfold relro_clean, RELRO_LO, RELRO_HI in RC.
   pose (cs := [C8 (wq 0x2bf30)]).
-  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2c048 [CB 8 (cells_bytes cs)] cs).
-  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2c048 (cells_bytes cs)).
+  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2c048 [CB 8 (cells_bytes cs)] cs).
+  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2c048 (cells_bytes cs)).
     + intros a Ha. apply RC. change (Z.of_nat (length (cells_bytes cs))) with 8 in Ha. lia.
     + vm_compute. reflexivity.
     + lia.
@@ -616,7 +603,7 @@ Lemma head_cleared : forall m A (a : arr),
   u16arr usegs m A (av16 (arr_fill (arr_set a (32768 - 1) DeflateState.NIL) 0 (32768 - 1) 0) 32768).
 Proof.
   intros m A a H1 H2 LEN. apply u8arr_of_rw_cells in H1. apply c2_u8arr in H2.
-  unfold u16arr. rewrite (av16_zero _ 32768) by (first [lia | intros i Hi; apply OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefDeflSafeI6.RefDeflSafeI5b.cleared_get; [exact LEN| exact Hi]]).
+  unfold u16arr. rewrite (av16_zero _ 32768) by (first [lia | intros i Hi; apply OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefDeflSafeI6.RefDeflSafeI5b.cleared_get; [exact LEN| exact Hi]]).
   replace (repeat b0 (Z.to_nat (2 * 32768))) with (repeat (Z_to_bv 8 (0 mod 256)) (Z.to_nat 65534) ++ le2 (wq 0)).
   - apply u8arr_app. split; [exact H1|]. rewrite repeat_length. replace (A + Z.of_nat (Z.to_nat 65534)) with (A + 65534) by lia. exact H2.
   - change (le2 (wq 0)) with (repeat b0 2). change (Z_to_bv 8 (0 mod 256)) with b0. rewrite <- repeat_app.
@@ -637,8 +624,8 @@ Lemma errmsg6_relro : forall m, relro_clean m -> rw_cells usegs m 0x2bf60 [C8 (w
 Proof.
   intros m RC. unfold relro_clean, RELRO_LO, RELRO_HI in RC.
   pose (cs := [C8 (wq 0x104c9)]).
-  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2bf60 [CB 8 (cells_bytes cs)] cs).
-  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2bf60 (cells_bytes cs)).
+  apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_recast usegs m 0x2bf60 [CB 8 (cells_bytes cs)] cs).
+  - apply (OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P.Str_memset.InitMem.rw_cells_image0 usegs m 0x2bf60 (cells_bytes cs)).
     + intros a Ha. apply RC. change (Z.of_nat (length (cells_bytes cs))) with 8 in Ha. lia.
     + vm_compute. reflexivity.
     + lia.

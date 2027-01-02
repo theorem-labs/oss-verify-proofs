@@ -1,40 +1,96 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 6 section lemmas;
+   address numerals written as their Symbols.v names (parse-only abbreviations, so each term is today's). *)
+(* Modified by Theorem Labs, 2026-12: 16 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega and from asan_agrees_alloc_forced_only's Lib/Step.v, Lib/ZBridge.v and LibA/StepF.v, so
+   its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   a qualified name of a module of another merged file starts with that file's name; lines that got too long are broken;
+   1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/RDriver_iface.v, SHA-256
+   5b07c1dba163c2eeb94a32e5afadc13bce8084775ecacfd21a253bcf5c76e2cc; addresses, sizes and names are this target's; the
+   harness's contract: a model with choices, a static buffer that a call may change; addresses by their names in
+   Symbols.v; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg F_syscalls StdioFiles Startup.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac RegsEquivAnd2More
+  MachineStepsAndNumberGoals SysStepAndMonadX ITree Nodes Decode Arr MemAnd3More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac RegsEquivAnd2More.Image
+  MachineStepsAndNumberGoals.ZBridge
+  SysStepAndMonadX.SysStep ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr MemAnd3More.FP.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  SFW1_lemmasAnd2More.
+Import SFW1_lemmasAnd2More.DrvAgree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg
+  F_syscallsAndStdioFiles Startup.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg
+  F_syscallsAndStdioFiles.F_syscalls F_syscallsAndStdioFiles.StdioFiles
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.Startup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require
+  Malloc_ifaceAnd2More.
+Import Malloc_ifaceAnd2More.MallocBlocks Malloc_ifaceAnd2More.Malloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRepAnd2More
+  RF_ntf_EAnd4More Harness_iface.
+Import RMallocRepAnd2More.RMallocRep RMallocRepAnd2More.RMallocTree RF_ntf_EAnd4More.RMalloc_iface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.Harness_iface.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Export F_atexit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad Stdio Driver Adapter Harness Prog.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import CMonad CMonadX ProgC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AdapterC DriverC HarnessC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim
+  MallocAnd3More StdioAnd5More ProgramModel Prog RSimAnd8More CRSimAnd7More.
+Import Prelim MallocAnd3More.Malloc StdioAnd5More.Monad StdioAnd5More.Stdio
+  StdioAnd5More.Driver
+ ProgramModel.Adapter Prog.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AD_main_C_generalAnd6More
+  SFModel_generalAndF_memset_general driver_c_generalAnd3More.
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= mem_after_store_opt_of_tac.
+Local Ltac solve_load ::= solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::= step_core_of_stepfast segs R F pc fc rv
+  m ro.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac segs m a bs.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= zstep_of_stepfast.
+Local Ltac zs_idioms ::= SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf.
+Local Ltac zs_wrap e ::= zs_wrap_land e.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(StoreFast.tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(StoreFast.lia3_body).
 Notation mem := (word -> option byte).
 
+Import AD_main_C_generalAnd6More.AsanOutputAndExit_general2.ADriver_iface
+  driver_c_generalAnd3More.driver_c_general.driver_2.
 Section CANSEC1. Context {rc : runConstT} {rl : runLaunchT}.
-Definition PMAIN : Z := 0x148cc.
-Definition PSTAGE2_RET : Z := 0x18c24.
-Definition PEXIT : Z := 0x190bc.
-Definition PTARGET_ALLOC_INIT : Z := 0x14b90.
-Definition PTARGET_ALLOC_COUNT : Z := 0x14b94.
-Definition PTARGET_RUN : Z := 0x14b9c.
-Definition PEMIT_PRINTF : Z := 0x14d24.
-Definition PFUZZ_INIT : Z := 0.
-Definition PGOT_FUZZ_INIT : Z := 0x21bc8.
-Definition PINIT_FLAG : Z := 0x32e80.
-Definition PAEF_ARGC : Z := 0x22c28.
+Definition PEXIT : Z := Symbols.Plain.s_exit.
+Definition PTARGET_ALLOC_INIT : Z := Symbols.Plain.s_target_alloc_init.
+Definition PTARGET_ALLOC_COUNT : Z := Symbols.Plain.s_target_alloc_count.
+Definition PTARGET_RUN : Z := Symbols.Plain.s_target_run.
+Definition PGOT_FUZZ_INIT : Z := (Symbols.Plain.Sec.s_got + 72).
+Definition PINIT_FLAG : Z := Symbols.Plain.s_target_run_initialized.
 
 Definition PTARGET_RUN_STACK : Z := 80 + HARNESS_STACK.
 
@@ -46,22 +102,26 @@ Definition pat_exit (code : Z) (s : PState) (ms : machine_state) : Prop :=
     ms = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 PEXIT) fc None m (seg_rom psegs)
     /\ stk psegs m lo (bv_unsigned sp)
-    /\ rw_cells psegs m 0x72eb8 [C8 td0; C8 td1; C8 td2; C8 td3; C4 (Z_to_bv 64 t)]
-    /\ rw_cells psegs m 0x931e0 [C4 (Z_to_bv 64 0)]
-    /\ rw_cells psegs m 0x21c08 [C8 (Z_to_bv 64 0x21b70); C8 (Z_to_bv 64 0x21b68)]
-    /\ rw_cells psegs m 0x21b68 [C8 (Z_to_bv 64 0x1483c)]
-    /\ rw_cells psegs m 0x22e78 [C1 (Z_to_bv 8 0)]
-    /\ rw_cells psegs m 0x21bb0 [C8 (Z_to_bv 64 0x18fa0); C8 (Z_to_bv 64 0)]
-    /\ rw_cells psegs m 0x22c18 [C8 (Z_to_bv 64 0x22c18)]
-    /\ rw_cells psegs m 0x93208 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1]
+    /\ rw_cells psegs m Symbols.Plain.s_builtin_tls [C8 td0; C8 td1; C8 td2; C8 td3; C4 (Z_to_bv 64 t)]
+    /\ rw_cells psegs m Symbols.Plain.s_exit_exit_lock [C4 (Z_to_bv 64 0)]
+    /\ rw_cells psegs m (Symbols.Plain.Sec.s_got + 136) [C8 (Z_to_bv 64 Symbols.Plain.s_stderr); C8 (Z_to_bv 64
+      Symbols.Plain.s___fini)]
+    /\ rw_cells psegs m Symbols.Plain.s___fini [C8 (Z_to_bv 64 Symbols.Plain.s___do_fini)]
+    /\ rw_cells psegs m Symbols.Plain.s___do_fini___finalized [C1 (Z_to_bv 8 0)]
+    /\ rw_cells psegs m (Symbols.Plain.Sec.s_got + 48) [C8 (Z_to_bv 64 Symbols.Plain.s___cxa_finalize); C8 (Z_to_bv 64
+      0)]
+    /\ rw_cells psegs m Symbols.Plain.s___dso_handle [C8 (Z_to_bv 64 Symbols.Plain.s___dso_handle)]
+    /\ rw_cells psegs m Symbols.Plain.s___libc [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1]
     /\ (atx_cells0 m \/ atx_cellsR m)
-    /\ rw_cells psegs m 0x93638 [C8 (Z_to_bv 64 0)] /\ rw_cells psegs m 0x93628 [C8 (Z_to_bv 64 0)]
-    /\ rw_cells psegs m 0x22e18 [C8 (Z_to_bv 64 RSTDOUT)] /\ rw_cells psegs m 0x22d28 [C8 (Z_to_bv 64 RSTDERR)]
+    /\ rw_cells psegs m Symbols.Plain.s_ofl_head [C8 (Z_to_bv 64 0)]
+      /\ rw_cells psegs m Symbols.Plain.s___stdin_used [C8 (Z_to_bv 64 0)]
+    /\ rw_cells psegs m Symbols.Plain.s___stdout_used [C8 (Z_to_bv 64 RSTDOUT)]
+      /\ rw_cells psegs m Symbols.Plain.s___stderr_used [C8 (Z_to_bv 64 RSTDERR)]
     /\ stdout_file m (ps_so s) /\ stderr_file m
     /\ rw_cells psegs m got_ssp [C8 (Z_to_bv 64 ssp_guard)] /\ rw_cells psegs m ssp_guard [C8 guard]
     /\ mem_inv psegs m
     /\ tp = Z_to_bv 64 RTP /\ a0 = Z_to_bv 64 code
-    /\ 0 < t < 4194304 /\ lo <= bv_unsigned sp - 176 /\ 0x94000 <= lo
+    /\ 0 < t < 4194304 /\ lo <= bv_unsigned sp - 176 /\ Symbols.Plain.Seg.top <= lo
     /\ bv_unsigned sp < 2^47.
 
 Definition STG (m : mem) : Prop := exists sj, rw_cells psegs m PREAD_STAGE [CB PSTAGE_LEN sj].
@@ -74,8 +134,10 @@ Definition pmain_stmt : Prop :=
   forall (sp0 : word) (argv envp : list (list byte)) (uid hw : word) (draw : EntryDraw) (ms : machine_state),
     dvalid_sp sp0 argv envp -> valid_argv argv -> valid_envp envp -> SECRET = InitMem.draw_secret draw ->
     Startup.pat_main sp0 argv envp uid hw draw CAN ms ->
-    implMC psegs
-      (DriverC.main_model Prog.io raw_malloc raw_free PREAD_STAGE Prog.alloc_init ProgC.runC Prog.alloc_count (argv_Z argv))
+    RSimAnd8More.CMonad.implMC psegs
+      (CRSimAnd7More.DriverC.main_model Prog.io raw_malloc raw_free PREAD_STAGE Prog.alloc_init CRSimAnd7More.ProgC.runC
+        Prog.alloc_count
+        (argv_Z argv))
       (ps_init (reservedZ psegs) ATOP)
       (fun code s' ms' => pat_exit code s' ms') ms.
 
@@ -88,8 +150,8 @@ Lemma ptarget_alloc_init_spec : forall (bitmap : Z) (s : PState)
                                    F (ret_pc ra) fc None m (seg_rom psegs) /\ s' = s)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 PTARGET_ALLOC_INIT) fc None m (seg_rom psegs)).
-Proof.
-  intros. unfold Prog.alloc_init, Adapter.target_alloc_init, PTARGET_ALLOC_INIT. apply implM_ret.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros. unfold Prog.alloc_init, ProgramModel.Adapter.target_alloc_init, PTARGET_ALLOC_INIT. apply implM_ret.
   step. apply evt_done. split; reflexivity.
 Qed.
 
@@ -101,8 +163,8 @@ Lemma ptarget_alloc_count_spec : forall (s : PState)
                                    F (ret_pc ra) fc None m (seg_rom psegs) /\ s' = s /\ r = 0)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (Z_to_bv 64 PTARGET_ALLOC_COUNT) fc None m (seg_rom psegs)).
-Proof.
-  intros. unfold Prog.alloc_count, Adapter.target_alloc_count, PTARGET_ALLOC_COUNT. apply implM_ret.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros. unfold Prog.alloc_count, ProgramModel.Adapter.target_alloc_count, PTARGET_ALLOC_COUNT. apply implM_ret.
   step. step. apply evt_done. split; [reflexivity|]. split; reflexivity.
 Qed.
 
@@ -110,34 +172,16 @@ Qed.
 Definition trun_cells0 (m : mem) : Prop :=
   rw_cells psegs m PINIT_FLAG [C1 (Z_to_bv 8 0); CB 3 (repeat (Z_to_bv 8 0) 3); C1 (Z_to_bv 8 0)]
   /\ rw_cells psegs m PGOT_FUZZ_INIT [C8 (wz PFUZZ_INIT)]
-  /\ rw_cells psegs m PGOT_ZALLOC [C8 (wz PZCALLOC); C8 (wz PZCFREE)]
   /\ atx_cells0 m.
 
 Definition pstdout_ivs : list (Z * Z) :=
-  [(0x22d30, 0x22d30 + 232); (0x93650, 0x93650 + 1024); (PINIT_FLAG, PINIT_FLAG + 5); (PATX, PATX + 544); (HBUF, HBUF + HBUF_N)].
-
-Fixpoint rin_ivs (ivs : list (Z * Z)) (a : Z) : Prop :=
-  match ivs with [] => False | (lo, hi) :: ivs' => (lo <= a < hi) \/ rin_ivs ivs' a end.
+  [(Symbols.Plain.s___stdout_FILE, Symbols.Plain.s___stdout_FILE + 232);
+    (Symbols.Plain.Sec.s_bss_p70820, Symbols.Plain.Sec.s_bss_p70820 + 1024); (PINIT_FLAG, PINIT_FLAG + 5);
+    (PATX, PATX + 544); (HBUF, HBUF + HBUF_N)].
 
 Definition pdrv_pres (LB : list block) (SP : Z) (m m' : mem) : Prop :=
   forall a, 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ rin_ivs pstdout_ivs a ->
     m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None).
-
-Lemma pdrv_pres_refl : forall LB SP m, pdrv_pres LB SP m m.
-Proof. intros LB SP m a _ _ _. auto. Qed.
-
-Lemma pdrv_pres_trans : forall LB SP m1 m2 m3, pdrv_pres LB SP m1 m2 -> pdrv_pres LB SP m2 m3 -> pdrv_pres LB SP m1 m3.
-Proof.
-  intros LB SP m1 m2 m3 H1 H2 a Ha Hc Hx. destruct (H1 a Ha Hc Hx) as [E1 W1]. destruct (H2 a Ha Hc Hx) as [E2 W2].
-  split; [congruence| auto].
-Qed.
-
-Lemma pdrv_pres_of_heap : forall LB SP m m', rheap_pres LB SP m m' -> pdrv_pres LB SP m m'.
-Proof. intros LB SP m m' H a Ha Hc _. apply H; [exact Ha| exact Hc]. Qed.
-
-Lemma pdrv_pres_agree : forall LB SP m m', pdrv_pres LB SP m m' ->
-  magree psegs (fun a => rclient_addr LB SP a /\ ~ rin_ivs pstdout_ivs a) m m'.
-Proof. intros LB SP m m' H a Ha [Hc Hx]. apply H; assumption. Qed.
 
 Definition ptarget_run_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word)
     (s : PState) (LB : list block) (AB lo : Z) (m : mem)
@@ -169,7 +213,8 @@ Definition ptarget_run_stmt : Prop :=
   stdout_file m (ps_so s) ->
   tp = wz RATP -> bv_unsigned sp mod 16 = 0 ->
   a0 = wz (A + 2) -> a1 = wz L -> a2 = wz (A + 6 + L) -> a3 = wz (zlength content - 6 - L) ->
-  implMC psegs (ProgC.runC (if 0 <? L then znth content 2 else 0) (skipn (Z.to_nat (6 + L)) content)) s
+  RSimAnd8More.CMonad.implMC psegs (CRSimAnd7More.ProgC.runC (if 0 <? L then znth content 2 else 0) (skipn (Z.to_nat (6
+    + L)) content)) s
         (ptarget_run_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB AB lo m)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (wz PTARGET_RUN) fc None m (seg_rom psegs)).

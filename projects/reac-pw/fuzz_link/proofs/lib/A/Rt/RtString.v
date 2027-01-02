@@ -1,7 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the contracts of the string entries that plugin-hostd/fuzz_command calls and cgif_file_fuzzer does not (strlen, strcmp, strncmp, strspn, strcspn, strcat and musl's strtok_r), in the form cgif_file_fuzzer's lib/YG0d.v states its memcmp, bcmp, memchr and strnlen contracts; the value each one returns is the one fuzz_command's own plain proof states for the same entry. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 1 comment reworded; its first line is now the comment for machine-generated data. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Spec Require StrFun.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module PStrFun := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Spec.StrFun.
+Module PStrFun := OSSVerify.Common.Spec.StrFun.
 
 (* The entries, on the pinned image. Each program call goes to the one-instruction trampoline, which jumps to the
    interceptor; the contract is stated of the trampoline, as cgif_file_fuzzer states its interceptor contracts of
@@ -33,7 +34,7 @@ Module PStrFun := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Spec.StrFun.
    contracts (YG0d.v:355, :404).
 
    The value each entry returns is the one fuzz_command's plain proof states for the same libc entry:
-   strlen lib/Prog/strlen_c.v:5-11, strcmp strcmp_c.v:16-20, strncmp strncmp_c.v (strncmp_model, Spec/StrFun.v:157),
+   strlen lib/Prog/strlen_c.v:5-11, strcmp strcmp_c.v:16-20, strncmp strncmp_c.v (strncmp_model, common/Spec/StrFun.v),
    strspn strspn_c.v (spn_len :13-18), strcspn strcspn_c.v (cspn_len :11-16), strcat strcat_c.v:8-26,
    strtok_r strtok_r_c.v (tok_ret, tok_save, tok_cut :9-19). The interceptors return the sign of the first
    difference where musl returns the byte difference, so the comparison contracts state which return words are

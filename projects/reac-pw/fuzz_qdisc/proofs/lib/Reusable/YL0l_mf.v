@@ -4,6 +4,8 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0l.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_qdisc/lib/Reusable/YL0l.v; 80 of its 598 lines of code are new or changed and 365 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -127,6 +129,8 @@ HMR HG0 HSA1 ltac:(vm_compute; reflexivity) HF Hin h1 h2 HD) as HD';
 specialize (HD' ltac:(lia) ltac:(rewrite (Hfl len); lia)); clear HD HG0 HSA1; rename HD' into HD
 end end;
 drv_mr (MR_after_frame src0_msyms (aa_MR API) (aa_laws API) AX) src0_keep E HS HF HMR.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem loop_rd_mf : forall N fuel cap bufp len A Lc J g ms md (K : dleaf * astate -> TSet),
 (Z.to_nat (2 ^ 28 - len - cap) < N)%nat ->
 cap = 2 ^ (27 - Z.of_nat fuel) -> (1 <= fuel <= 11)%nat ->

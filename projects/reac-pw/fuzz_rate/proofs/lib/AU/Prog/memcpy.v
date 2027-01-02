@@ -11,12 +11,15 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/Prog/memcpy.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/Prog/memcpy.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/Prog/memcpy.v keeps its donor's comment text) is kept as lib/A/Prog/memcpy.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import U.Spec.StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import U.Strw.STRW_tac.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Strw Require Import STRW_tac.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Prog Require Import memcpy_c.
 (* [comment removed for export] *)
@@ -41,7 +44,7 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Step.mem_after_store ::= O
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -126,7 +129,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

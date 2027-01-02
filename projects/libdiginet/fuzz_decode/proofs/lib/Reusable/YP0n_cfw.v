@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YP0n_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YP0n_cfw.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the TIOCGWINSZ arm closed explicitly; the system-call ROM robustness in the cut-free producers); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -20,6 +22,8 @@ Section g.
 Context {fx : FPState}.
 Variable B : malloc_syms.
 Let segs := ms_segs B.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 (* Successful/too-long pathname reads and their copy-in ledger survive backing extension. *)
 Lemma openat_rob_pend : forall regs pc mem rom model,
 bv_unsigned (getr regs 17) = 56%Z ->

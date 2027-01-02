@@ -18,8 +18,8 @@
    The root's five side conditions are closed comparisons of the instance's bounds, decided by vm_compute. Its
    conclusion is the row by conversion only: pa_segs of PI_prog_A is Img0.rsegs (PAImg_prog.v:406, Img0.v:3), the
    loaded segments AB1v.tfibsegs is (AB1v.v:12); FF_preset_x and FF_esc have the same body (PSnpPfFam.v:75-76 and
-   :95-99, YGcallSnpCk.v:113-119); AE2p's canary cells are AImgCells' computed (AE2p.v:33-34); PSnpPcom.PCM_CR
-   (PSnpPcom.v:83-84) is ps_snp_cr's map / filter (PRW_put_string_e.ps_snp_cr) over the same segments; and
+   :95-99, YGcallSnpCk.v:115-121); AE2p's canary cells are AImgCells' computed (AE2p.v:33-34); PSnpPcom.PCM_CR
+   (PSnpPcom.v:85-86) is ps_snp_cr's map / filter (PRW_put_string_e.ps_snp_cr) over the same segments; and
    PSnpI.PC_snprintf (PSnpI.v:71) is pa_sigma AS___wrap_snprintf (PAImg_prog.v:81).
    Numerals: none typed. No image ADDRESS is typed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

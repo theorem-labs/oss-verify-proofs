@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas ILOOPh_of_ILOOP and ILOOPh_regs, which no proof uses, are taken out.
+   *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -37,23 +39,6 @@ Lemma ILOOPh_intro : forall X w pc x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x1
          (MS (mkR x1 x2 x3 x4 x5 x6 x7 x25 x8 x10 x11 x12 x13 x14 x15 x16 x17 x9 x18 x19 x20 x21 x22 x23 x24 x27 x26 x28 x29 x30 x31)
              F (wz pc) fc None m (seg_rom psegs)).
 Proof. intros. subst. unfold ILOOPh. eexists. split; [reflexivity| assumption]. Qed.
-
-Lemma ILOOPh_of_ILOOP : forall X w pc x8 x12 ms, ILOOP X w pc x8 x12 ms ->
-  exists q, ILOOPh X w pc q ms /\ h8 q = x8 /\ h12 q = x12 /\ h9 q = wz (ir_have (w_r w)) /\ h22 q = wz (ir_hold (w_r w))
-            /\ h23 q = wz (ir_bits (w_r w)) /\ h26 q = wz (il_NI (ix_L X) + ir_next (w_r w)) /\ h29 q = wz 30 /\ h31 q = wz (-16180).
-Proof.
-  intros X w pc x8 x12 ms (x5 & x6 & x7 & x13 & x14 & x15 & x16 & x17 & x27 & x28 & x30 & m & -> & HM).
-  eexists (mkSH x5 x6 x7 x8 _ x12 x13 x14 x15 x16 x17 _ _ _ x27 x28 _ x30 _).
-  split; [|cbn [h8 h12 h9 h22 h23 h26 h29 h31]; repeat split; reflexivity]. exists m. split; [reflexivity| exact HM].
-Qed.
-
-Lemma ILOOPh_regs : forall X s c r r' pc q ms, ILOOPh X (mkW s c r) pc q ms ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> ir_left r' = ir_left r ->
-  ILOOPh X (mkW s c r') pc q ms.
-Proof.
-  intros X s c r r' pc q ms (m & -> & HM) E1 E2 E3 E4 E5. exists m. cbn [w_r]. rewrite E4, E5. split; [reflexivity|].
-  eapply IMEM_regs; [exact HM| assumption..].
-Qed.
 
 Definition NBJh (X : ictx) (s : inflate_state) (c : icall) (r : iregs) (n : Z) (pcj : Z) : machine_state -> Prop :=
   fun ms' =>

@@ -24,6 +24,8 @@
    (pass 5b) the stack from len - 16 present, from the statement's astack_pres kept by astack_pres_journal. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 583 of its 656 lines of code are new or changed and 4980 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3): segment B11b's head, MISS 0x88a50 ->
    KLOOP 0x88b14 (pass 0): the 31 scope-in stores, ntok = 0, reac_box_catalogue, the two trap flags. The B11b segment lane of
    the image-B G3 walk owner, 2026-10-30. proves no function (kind: segment lemma of reac_segconf_parse_file's image-B walk, the
@@ -164,7 +166,7 @@ intros H m a v Hv HS k Hk. specialize (HS k Hk). unfold aview in HS.
 destruct (mbyte SEGS (mrestrict H m) (a + Z.of_nat k)) as [b|] eqn:Eb; [|discriminate].
 cbn [option_map] in HS. injection HS as Hb. f_equal. apply bv_eq. rewrite Z_to_bv_unsigned.
 unfold bv_wrap. change (bv_modulus 8) with 256. rewrite Z.mod_small; [exact Hb|].
-cbv [OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YO0f.le_byte]. apply Z.mod_pos_bound. lia.
+cbv [OSSVerify.Common.Reusable.YO0f.le_byte]. apply Z.mod_pos_bound. lia.
 Qed.
 Lemma pb11a_sa_val_of_val_mem : forall H m a v,
   val_mem SEGS (mrestrict H m) a 8 v -> sa_val (aview SEGS H m) a 8%nat v.

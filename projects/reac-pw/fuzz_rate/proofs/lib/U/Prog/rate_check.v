@@ -8,7 +8,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require memcpy_c reac_rate_prop_parse_c strcmp_c pod_nearest_c
   check_absent_c check_rate_c check_malformed_c reac_rate_cfg_decide_c check_decide_c reac_rate_refuse_code_c
   check_code_c reac_rate_bit_c reac_rate_is_closed_c reac_rate_best_drivable_c check_list_c.

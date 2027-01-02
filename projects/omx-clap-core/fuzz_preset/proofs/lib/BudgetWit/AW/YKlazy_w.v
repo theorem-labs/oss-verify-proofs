@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YKlazy.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YKlazy.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30: lazy_in_maps_cf (ALedger_cf's alc_lazy_in_maps, YG0ncf.v) and its keep lemmas at the
    MODEL level: this file Requires only YK* / YM05 / YZ00 model files, so the start-up arms of YA02 / YA07 / YA08 /
    YA09 can call it (YGcfLazyMaps.v Requires YG0j / YG0b, which Require YA05 / YA08 / YA09: an import cycle there).
@@ -48,8 +50,8 @@ End k.
 Lemma lazy_in_maps_init_cf : forall md, vm_noaccess (m_vmmaps md) = [] -> m_vm_lazy md = [] -> lazy_in_maps_cf md.
 Proof. intros md E1 E2 x Hx. rewrite E1, E2 in Hx. cbn in Hx. discriminate Hx. Qed.
 
-(* munmap_model (YK0v.v:86) drops every mapping based at addr and subtracts [addr, addr + n) from both lists;
-   it keeps the field when every mapping based at addr ends inside [addr, addr + n). *)
+(* munmap_model (common/Reusable/YK0v.v) drops every mapping based at addr and subtracts [addr, addr + n) from both
+   lists; it keeps the field when every mapping based at addr ends inside [addr, addr + n). *)
 (* Theorem Labs, 2026-11-06 (LPS 75d69e0079f9): munmap_model's vm_maps component became
    maps_subtract, so the munmap keep below has to carry a covered point from a list to that
    list's subtraction.  YK0g.maps_subtract_sem would do it but wants ivs_wf of vm_maps, which
@@ -139,7 +141,7 @@ Qed.
 
 (* ---- Equation forms of YA09's post records (the kit owner, 2026-10-30 07:12Z; YA09 / YA0e lines below). Each
    takes the record's own field equations as hypotheses (a YA* function in a field is a bool parameter), so YA09's
-   builders can call it. YA0e.v:36 in_ivs z l is YK0g.covered l z by conversion: these apply to in_ivs goals. ---- *)
+   builders can call it. YA0e.v:40 in_ivs z l is YK0g.covered l z by conversion: these apply to in_ivs goals. ---- *)
 
 Lemma lim_in_iv_range : forall (a n : word) x, YK0g.in_iv (a, n) x = true ->
 bv_unsigned a <= x < bv_unsigned a + bv_unsigned n.
@@ -148,7 +150,7 @@ intros a n x H. unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S in H. cbn [fst sn
 apply andb_true_iff in H as [H1 H2]. apply Z.leb_le in H1. apply Z.ltb_lt in H2. lia.
 Qed.
 
-(* grant_post (YA09.v:1716): gp_maps (:1717) and gp_lazy (:1720, lz := kind_lazy kd). At grant_cs1_ok (YA09.v:1903):
+(* grant_post (YA09.v:1764): gp_maps (:1765) and gp_lazy (:1768, lz := kind_lazy kd). At grant_cs1_ok (YA09.v:1959):
    lzsub_grant_post_eq (kind_lazy kd) a n model model' (gp_maps _ _ _ _ _ GPo) (gp_lazy _ _ _ _ _ GPo) Hsub. *)
 Lemma lzsub_grant_post_eq : forall (lz : bool) (a n : word) model model',
 vm_maps (m_vmmaps model') = (a, n) :: vm_maps (m_vmmaps model) ->
@@ -161,10 +163,10 @@ destruct lz; [rewrite lim_cov_cons in Hz; apply orb_true_iff in Hz as [Hz|Hz]; [
 rewrite (H z Hz); apply orb_true_r.
 Qed.
 
-(* slice_post (YA09.v:3125): sp_maps (:3126) and sp_lazy (:3131-3136). sp_lazy matches on YA09's slarm, so its
-   three outcomes enter as a disjunction (SlM | SlF | SlE, SlG). At slice_cs1_ok (YA09.v:3342, after its
+(* slice_post (YA09.v:3209): sp_maps (:3126) and sp_lazy (:3131-3136). sp_lazy matches on YA09's slarm, so its
+   three outcomes enter as a disjunction (SlM | SlF | SlE, SlG). At slice_cs1_ok (YA09.v:3430, after its
    `destruct s0; rewrite <- Es`): lzsub_slice_post_eq addr n model model' (sp_maps _ _ _ _ _ SPo) LZ W3 RNG Hsub,
-   LZ from sp_lazy _ _ _ _ _ SPo per arm, RNG from sl_in_maps (YA09.v:3202; word-quantified: lim_range_words). *)
+   LZ from sp_lazy _ _ _ _ _ SPo per arm, RNG from sl_in_maps (YA09.v:3290; word-quantified: lim_range_words). *)
 Lemma lzsub_slice_post_eq : forall (addr n : word) model model',
 vm_maps (m_vmmaps model') = vm_maps (m_vmmaps model) ->
 (m_vm_lazy model' = m_vm_lazy model
@@ -185,7 +187,7 @@ destruct El as [El|[El|El]]; rewrite El in Hz.
 - exact (H z (lim_cov_subtract_sub _ _ _ z Wl Hlh Hz)).
 Qed.
 
-(* sl_in_maps (YA09.v:3202) quantifies over words; this gives the Z-quantified range premise above from it. *)
+(* sl_in_maps (YA09.v:3290) quantifies over words; this gives the Z-quantified range premise above from it. *)
 Lemma lim_range_words : forall (a n : word) l, bv_unsigned a + bv_unsigned n <= 2 ^ 64 ->
 (forall x : word, bv_unsigned a <= bv_unsigned x < bv_unsigned a + bv_unsigned n -> YK0g.covered l (bv_unsigned x) = true) ->
 forall x, bv_unsigned a <= x < bv_unsigned a + bv_unsigned n -> YK0g.covered l x = true.
@@ -194,7 +196,7 @@ intros a n l Hb H x Hx. pose proof (bv_unsigned_in_range 64 a) as Ra.
 pose proof (YK0g.fg_lit x ltac:(lia)) as E. rewrite <- E. apply H. rewrite E. exact Hx.
 Qed.
 
-(* dest_post (YA09.v:3646): dp_maps (:3647) and dp_lazy (:3650). At dest_cs1_ok (YA09.v:3789):
+(* dest_post (YA09.v:3759): dp_maps (:3760) and dp_lazy (:3763). At dest_cs1_ok (YA09.v:3906):
    lzsub_dest_post_eq addr n model model' (dp_maps _ _ _ _ DPo) (dp_lazy _ _ _ _ DPo) W1 W3 Hsub. *)
 Lemma lzsub_dest_post_eq : forall (addr n : word) model model',
 vm_maps (m_vmmaps model') = maps_subtract (vm_maps (m_vmmaps model)) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n) ->

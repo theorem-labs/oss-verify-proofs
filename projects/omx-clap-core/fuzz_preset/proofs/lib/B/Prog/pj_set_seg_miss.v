@@ -57,6 +57,8 @@
    Numerals: 48 / 56 (LENGTH: pj_set's frame and the struct pj); 24 / 32 / 40 / 48 (LENGTH: field offsets); 96 (LENGTH:
    grow's frame, prh_img_B's pi_frame F_grow); 4096 (the unwinder's return-address floor, YG00.v fpchain); 4 / 8
    (DERIVED: pc offsets); register numbers 0, 1, 8, 9, 10, 18, 20 (WORD). No ADDRESS literal. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -125,6 +127,8 @@ Local Ltac pjsm_nd H :=
   first [exact H | apply NoDup_ListNoDup; exact H | apply pjm_nd'; exact H | apply pjm_nd in H; exact H |
          apply NoDup_ListNoDup in H; exact H].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem pjs_seg_miss_holds : forall CTX0 dd,
   pjs_texts B ARx CTX0 dd -> pjs_frame_kept_stmtR B ARx WLE' dd -> pjs_seg_dup B ARx CTX0 dd ->
   pjs_seg_fail B ARx CTX0 dd -> pjs_seg_miss B ARx CTX0 dd.
@@ -154,7 +158,7 @@ assert (HSTKB : STK_grow + 48 <= STK_pj_set dd).
   replace (pi_frame F_pj_set) with 48 by (vm_compute; reflexivity). lia. }
 assert (HO4096 : 4096 <= js_o en) by (destruct HPLO as (H & _); exact H).
 assert (HW4096 : 4096 <= js_w en) by (destruct HSLOTW as (H & _); exact H).
-assert (Hsp0c : YM05.alloc_ceiling <= js_sp0 en) by (unfold js_sp0; lia).
+assert (Hsp0c : YM05.alloc_ceiling <= js_sp0 en) by (unfold js_sp0; (clear - Hceil Hslo HSTKG HSTKB; lia)).
 (* ---- the object's node: its header fields are the cut's (one stored value per field) ---- *)
 pose proof HNODE as HN1. cbn [pj_nodeR PjTree.tag] in HN1.
 destruct HN1 as (HND & HNA & num0 & str0 & kids0 & keys0 & n0 & cap0 & Hh0' & Es0 & En0 & Hcn & Hcap0 & Di & ED & HMEMS).
@@ -310,7 +314,8 @@ eapply (YSRrG.SRr'_bind SEGS RZ).
     (STK_pj_set dd + js_d en) (js_sp0 en + js_d en) (pjs_FP en)
     (js_ly en) (js_S en) (js_Hp en) (js_W en) (js_mem en) (js_md en) [] ly S Hp mdc k
     STK_grow (48 + js_d en) FP1 (- 48 - js_d en) (Z_to_bv 64 (BASE + (PJS_MISS + 8))) []
-    _ HJ2R HSPO ltac:(lia) ltac:(lia) HSTKG ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)
+    _ HJ2R HSPO ltac:((clear - Hd16; lia)) ltac:((clear - Hd0; lia)) HSTKG ltac:((clear - HSTKB; lia))
+    ltac:((clear - Hd0; lia)) ltac:((clear - Hd16; lia)) ltac:((clear; lia))
     HGP HTP HRA1 HRAW HRA4 (achain_low _ _ _ _ HS0LOW)).
   - (* the callee: the kit's tgrow_specX CTX0 at e = 48 + d, v = obj, ty = 6; its post fpostWmR at WLE' is the call
        rule's fpostW_xR *)
@@ -707,7 +712,7 @@ assert (HF2 : forall k' Lam',
   destruct (HSWAP _ _ Lam' Lam0 bl _ _ _ _ _ _ HDx HL1 HL2 Hb1 Hb2 HLED2) as (HSL & HSB & HSK & HNEW).
   assert (Hnx : ~ In (k', 56 * cap2R (js_cap en)) (kids_blkR (js_kids en) (js_cap en))).
   { unfold kids_blkR. destruct (Z.eqb_spec (js_cap en) 0) as [E0|E0]; [intros []|].
-    intros [E|[]]. injection E as _ E. lia. }
+    intros [E|[]]. injection E as _ E. clear - Hcap2 E; lia. }
   destruct (HNEW k' (56 * cap2R (js_cap en)) ltac:(left; reflexivity) Hnx ltac:(lia)) as (Hfresh & HoffO & HoffW).
   set (Do := (k', 56 * cap2R (js_cap en)) :: keys_blkR 6 (js_keys en) (js_cap en) ++ Di).
   assert (HrestD : forall b, In b (keys_blkR 6 (js_keys en) (js_cap en) ++ Di) -> In b (js_D en)).
@@ -753,7 +758,7 @@ assert (HF2 : forall k' Lam',
     - intros j Hj. exact (pjm_garr8_eq SEGS _ _ _ _ KB HKBg HBK j ltac:(lia)).
     - intros j Hj. exact (pjm_garr8_eq SEGS _ _ _ _ YB HYBg HBY j ltac:(lia)).
     - intros x Hx. apply (pjm_lam_writable B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 _ _ _ _ _ _ _ _ _ x HAR2 HLED2 HkLam). lia.
-    - lia.
+    - clear - Hk'2; lia.
     - intros [a' k''] x Hb Hx Hk.
       assert (Hb' : In (a', k'') (keys_blkR 6 (js_keys en) (js_cap en) ++ Di)) by (apply in_or_app; right; exact Hb).
       pose proof (pjs_req (56 * cap2R (js_cap en) + @cf_head cp) ltac:(lia)) as (Rq & _).
@@ -1101,10 +1106,10 @@ destruct HARM as [A1 | [A2 | [A3 | [A4 | [A5 | [A6 | A7]]]]]].
   destruct (HSWAP _ _ Lam' Lam0 bl _ _ _ _ _ _ HDx HL1 HL2 Hb1 Hb2 HLED2) as (HSL & HSB & HSK & HNEW).
   assert (Hnxk : ~ In (k', 56 * cap2R (js_cap en)) (kids_blkR (js_kids en) (js_cap en) ++ keys_blkR 6 (js_keys en) (js_cap en))).
   { rewrite pjm_old_eq. destruct (Z.eqb_spec (js_cap en) 0) as [E0|E0]; [intros []|].
-    intros [E|[E|[]]]; injection E as _ E; lia. }
+    intros [E|[E|[]]]; injection E as _ E; (clear - Hcap2 E; lia). }
   assert (Hnxy : ~ In (y', 8 * cap2R (js_cap en)) (kids_blkR (js_kids en) (js_cap en) ++ keys_blkR 6 (js_keys en) (js_cap en))).
   { rewrite pjm_old_eq. destruct (Z.eqb_spec (js_cap en) 0) as [E0|E0]; [intros []|].
-    intros [E|[E|[]]]; injection E as _ E; lia. }
+    intros [E|[E|[]]]; injection E as _ E; (clear - Hcap2 E; lia). }
   destruct (HNEW k' (56 * cap2R (js_cap en)) ltac:(right; left; reflexivity) Hnxk ltac:(lia)) as (Hfk & HoOk & HoWk).
   destruct (HNEW y' (8 * cap2R (js_cap en)) ltac:(left; reflexivity) Hnxy ltac:(lia)) as (Hfy & HoOy & HoWy).
   set (Do := [(k', 56 * cap2R (js_cap en)); (y', 8 * cap2R (js_cap en))] ++ Di).
@@ -1141,7 +1146,7 @@ destruct HARM as [A1 | [A2 | [A3 | [A4 | [A5 | [A6 | A7]]]]]].
     - intros j Hj. exact (pjm_garr8_eq SEGS _ _ _ _ KB HKBg HBK j ltac:(lia)).
     - intros j Hj. exact (pjm_garr8_eq SEGS _ _ _ _ YB HYBg HBY j ltac:(lia)).
     - intros x Hx. apply (pjm_lam_writable B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 _ _ _ _ _ _ _ _ _ x HAR2 HLED2 HkLam). lia.
-    - lia.
+    - clear - Em2; lia.
     - intros [a' k''] x Hb Hx Hk.
       pose proof (pjs_req (56 * cap2R (js_cap en) + @cf_head cp) ltac:(lia)) as (Rq & _).
       apply (pjm_lam_off B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 _ _ _ _ _ _ _ k' (56 * cap2R (js_cap en)) a' k'' x HAR2 HLED2
@@ -1198,7 +1203,7 @@ destruct HARM as [A1 | [A2 | [A3 | [A4 | [A5 | [A6 | A7]]]]]].
       - intros j Hj. exact (pjm_garr8_eq SEGS _ _ _ _ YB HYBg HBY j ltac:(lia)).
       - intros x Hx. apply (pjm_lam_writable B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 _ _ _ _ _ _ _ _ _ x HAR2 HLED2 HkLam).
         lia.
-      - lia.
+      - clear - Em2; lia.
       - intros [a' k''] x Hb Hx Hk.
         pose proof (pjs_req (56 * cap2R (js_cap en) + @cf_head cp) ltac:(lia)) as (Rq & _).
         apply (pjm_lam_off B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 _ _ _ _ _ _ _ k' (56 * cap2R (js_cap en)) a' k'' x HAR2

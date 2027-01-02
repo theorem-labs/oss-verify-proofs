@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma tpath_mget, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITree Nodes.
@@ -55,10 +56,6 @@ Lemma tpath_mupd {St} : forall (f : St -> St) s mo tr x mo',
   tpath st (mupd f s) mo tr x mo' <-> x = Ok (tt, f s) /\ mo' = mo /\ tr = [].
 Proof. intros. cbn. split; intros (E & -> & ->); auto. Qed.
 
-Lemma tpath_mget {St} : forall (s : St) mo tr x mo',
-  tpath st (mget s) mo tr x mo' <-> x = Ok (s, s) /\ mo' = mo /\ tr = [].
-Proof. intros. cbn. split; intros (E & -> & ->); auto. Qed.
-
 Lemma tpath_munr {St A} : forall (s : St) mo tr (x : exc (A * St)) mo',
   tpath st (munr (A:=A) s) mo tr x mo' <-> x = Unr /\ mo' = mo /\ tr = [].
 Proof. intros. cbn. split; intros (E & -> & ->); auto. Qed.
@@ -85,4 +82,3 @@ Lemma texit_mupd {St} : forall (f : St -> St) s mo tr, ~ texit st nexit (mupd f 
 Proof. intros f s mo tr H. exact H. Qed.
 
 End Paths.
-

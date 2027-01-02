@@ -10,6 +10,8 @@
    and c->reading[0], and the branches up to the snprintf calls (0x88f5c, 0x88f74) and the n_refusals >= 8 exit
    (0x88efc -> 0x88fc4). The refuse walk, 2026-10-30. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -185,6 +187,8 @@ repeat first
 | (eapply (YCbq.awr_ok_cons_gen SEGS B _ _ _ _ _ _ _ _ _ _ _ 1028%nat F); [reflexivity | exact U1028 | intros ?a ?Ha; cbn [YP09.r_wlo YP09.r_whi] in *; right; right; right; left; apply INF; lia |])
 | (eapply (YCbq.awr_ok_cons_gen SEGS B _ _ _ _ _ _ _ _ _ _ _ 1041%nat (SB + F / 8)); [reflexivity | exact U1041 | intros ?a ?Ha; cbn [YP09.r_wlo YP09.r_whi] in *; right; right; right; left; apply INF; lia |])
 | (eapply (YCbq.awr_ok_cons_gen SEGS B _ _ _ _ _ _ _ _ _ _ _ 10%nat c); [reflexivity | exact U10 | intros ?a ?Ha; cbn [YP09.r_wlo YP09.r_whi] in *; apply INFP; lia |]) ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem r_walk : refuse_contract SEGS B (BASE + AF_refuse) STK_refuse RLO_A RHI_A seg_litA_rc gotwA guardA.
 Proof.
 unfold refuse_contract.

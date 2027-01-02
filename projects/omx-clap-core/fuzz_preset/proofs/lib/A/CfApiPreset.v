@@ -1,15 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's AsanAPI_cf (YGcfNames.v, Section API) at the second allocator instance,
    image A: segs := tfibsegs (AB1v.v), CfImg := CfImg_A (CfImgA.v), CfParams := CfParams_preset (CfParamsPreset.v),
-   each class instance passed by name (ci := CfImg_A, cp := CfParams_preset), positionally with @, inferred (ci at :171 and :177, from the AR_laws_ok_cf argument), or, in Section PV (:195-197), ci from the Section context and cp from the local CfParams_preset instance. The RunCeil is an explicit argument (the tree has no preset
+   each class instance passed by name (ci := CfImg_A, cp := CfParams_preset), positionally with @, inferred (ci at :173 and :179, from the AR_laws_ok_cf argument), or, in Section PV (:197-199), ci from the Section context and cp from the local CfParams_preset instance. The RunCeil is an explicit argument (the tree has no preset
    RunCeil instance).
    1. The record's predicate parameters are the real definitions. A field of AsanAPI_cf quantifies over the
       FPState (forall {fx}) but its predicate parameter cannot depend on it, so every fx-dependent definition is
       passed as `forall fx, <definition at fx>`: the field then states the contract at every FPState. The realloc
       pair takes a ghost set Hp and a pc in YGcfRealloc.v; the parameter is `forall Hp` at the realloc
-      interceptor's entry cf_pc_wrap_realloc (YGcfRealloc.v:70-71). arealloc_null_realizes_cf names B, which the
+      interceptor's entry cf_pc_wrap_realloc (YGcfRealloc.v:72-73). arealloc_null_realizes_cf names B, which the
       record's parameter (list Segment -> Prop) does not take, so the instance's B is captured.
       The strcmp / strlen contracts are a Theorem Labs lane's (YGcfStr.v, by path):
       their predicates are the real definitions; their proofs are open arguments. The snprintf

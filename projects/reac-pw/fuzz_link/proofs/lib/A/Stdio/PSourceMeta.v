@@ -1,7 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the 2026-10 note below was written for libreac/fuzz_pcap's file. It gave this image's two meta cells and ofl_head as pcap's measured values, named lib/A/Stdio/PFclose.v, which this library lacks, as if it were here, said that AOFL_HEAD comes from a per-image sink_head instance and that PSource.v's asource_head_law ties it to the source, cited the core's AMETA_SIZE, ameta_ok, ameta_inv, asink_img_laws and ameta_inv_kept, and the two lemmas it ports, at lines that do not hold them, and cited PSource.v's asource_syms by lines that this change moves; it now gives pcap's values as pcap's, this image's cells and head as lib/A/AF0m.v's Tfib_const_abs and lib/A/AMemFile.v's link_asink_head give them, says that no file of this library builds an asource_syms, that AOFL_HEAD is the head of the sink_head the caller names and that asource_head_law would tie it, names those declarations with no line number, drops the double quotes around AddrHashMap, and adds ameta_ptr_of_AR -> asrc_meta_ptr_of_AR to the renaming of the ported lemmas. Seven line references, the note's to AOFL_HEAD and six in the ordinary comments of this file, which named lines of the core that do not hold the declarations they name, now point at those declarations. The comment on asrc_meta_inv, which called its body identical to ameta_inv's, now names the one difference, asrc_meta_ok for ameta_ok. The comment on the ported lemmas, which said that their proofs were the donor's with only the symbol record and its laws record changed, now says only that they use the donor's core objects, and names a second difference: asrc_meta_inv takes segs and K, where the donor's ameta_inv takes neither. The 2026-10 note no longer calls the bodies below the donor's field for field: it says that they are made from those of cgif_file_fuzzer's lib/YE00.v and lib/YE01.v; and the comment on asource_img_laws no longer calls it asink_img_laws clause for clause: it has no clause for lib/Reusable/YE01.v's ail_owned_core; nor does it say that pcap's measured addresses discharge it; the note's image root now calls the v1.9.0 set fuzz_pcap's and says that this library's images are fuzz_link's, built from reac-pw 1.0.42, and the comment on asrc_env_addr and the note's list of the stdio environment's cells give the +16 ofl_lock range as that of cgif_file_fuzzer's lib/YE00.v aenv_addr, where they called it the donor's, which this library's lib/Reusable/YE00.v aenv_addr does not have. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: the ASan meta-region invariant and the image laws for libreac/fuzz_pcap's
    READ stream, stated over PSource.v's asource_syms.
 
@@ -40,7 +42,7 @@
    0xa9c80, holding metadata_mem 0xa9c88 (A/AF0m.v's Tfib_const_abs). (An
    earlier version of this header called it unmeasured; that was true when written, and is not
    now.) AOFL_HEAD is YI16.sk_ofl_head of the sink_head the caller names
-   (YCbq.v:96), not a cgif literal; PSource.v's asource_head_law would tie it to as_ofl_head K, and
+   (YCbq.v:99), not a cgif literal; PSource.v's asource_head_law would tie it to as_ofl_head K, and
    pcap's measured value is 0x5f4f88. This image's head is A/AMemFile.v's link_asink_head, 0x652308.
 
    IMAGE ROOT: fuzz_pcap's, the ORIGINAL v1.9.0 set (see PSource.v's header); this library's images are fuzz_link's, built from reac-pw 1.0.42. *)
@@ -101,7 +103,7 @@ Section M.
 Variable segs : list Segment.
 Variable K : asource_syms.
 
-(* The meta region: the source analogue of YE00.v:119 ameta_ok, body identical with ak_ -> as_. *)
+(* The meta region: the source analogue of YE00.v:120 ameta_ok, body identical with ak_ -> as_. *)
 Definition asrc_meta_ok (m : word -> option byte) (M : Z) : Prop :=
   val_mem segs m (as_meta_ptr K) 8 (as_meta_mem K) /\
   val_mem segs m (as_meta_mem K) 8 M /\

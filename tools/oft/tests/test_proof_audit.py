@@ -10,12 +10,30 @@ import shutil
 import sys
 import tempfile
 import time
+import types
 import unittest
 from unittest import mock
 
 from oft import check, facts
 from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import tree
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/stackprobe.c",
+    "fixtures/lps-classifier-names-block.v",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/theories",
+    "/toolchain/allowed-axioms.txt",
+    ".",
+)
 
 PD = "proofs/zlib/checksum_fuzzer/plain_halts"
 PD2 = "proofs/zlib/checksum_fuzzer/plain_halts_may_fail"
@@ -366,12 +384,12 @@ class Audit(unittest.TestCase):
 
 # A stand-in dune for Deadline: for each target _build/default/<dir>/Proof.vo, in order, at most -j at once, it
 # starts a child whose argv is a rocq worker's (`--kind=compile ... <dir>/Proof.v`, as dune 3.23.0 runs rocqworker):
-# a directory named in $FAKE_SLOW sleeps 120 s, one in $FAKE_FAIL exits 1, one in $FAKE_SLOWISH sleeps 3 s, any
-# other exits 0.  It writes the .vo of each child that exited 0, a --display short line per rule, the
-# _build/trace.csexp process start of each `rocq compile`, and exits 1 if any failed: dune 3.23.0 goes on with the
-# other targets when one rule fails or its worker is killed (read 2026-11-02: a killed worker prints
+# a directory named in $FAKE_SLOW writes the file $FAKE_SLOW_STARTED and sleeps 120 s, one in $FAKE_FAIL exits 1, one
+# in $FAKE_SLOWISH sleeps 3 s, any other exits 0.  It writes the .vo of each child that exited 0, a --display short line
+# per rule, the _build/trace.csexp process start of each `rocq compile`, and exits 1 if any failed: dune 3.23.0 goes on
+# with the other targets when one rule fails or its worker is killed (read 2026-11-02: a killed worker prints
 # `(got signal KILL)`).
-STUB_DUNE = r'''import os, subprocess, sys
+STUB_DUNE = r'''import os, subprocess, sys, time
 args = sys.argv[1:]
 root = args[args.index("--root") + 1]
 jobs = int(args[args.index("-j") + 1])
@@ -386,13 +404,17 @@ while pending or running:
     while pending and len(running) < jobs:
         t = pending.pop(0)
         d = os.path.dirname(t[len("_build/default/"):])
-        code = ("import time; time.sleep(120)" if d in want["FAKE_SLOW"] else "import sys; sys.exit(1)"
+        code = ("import os, time; open(os.environ['FAKE_SLOW_STARTED'], 'w').close(); time.sleep(120)"
+                if d in want["FAKE_SLOW"] else "import sys; sys.exit(1)"
                 if d in want["FAKE_FAIL"] else "import time; time.sleep(3)" if d in want["FAKE_SLOWISH"] else "pass")
         running.append((t, d, subprocess.Popen([sys.executable, "-c", code, "--kind=compile", "-q", d + "/Proof.v"])))
         trace += sexp(["process", "start", "1", ["process_args", ["compile", "-q", d + "/Proof.v"]],
                        ["prog", "/opt/bin/rocq"], ["dir", "_build/default"]])
-    t, d, p = running.pop(0)
-    rc = p.wait()
+    while not any(p.poll() is not None for _, _, p in running):
+        time.sleep(0.01)
+    finished = next(i for i, (_, _, p) in enumerate(running) if p.poll() is not None)
+    t, d, p = running.pop(finished)
+    rc = p.returncode
     tail = "" if rc == 0 else " (got signal KILL)" if rc == -9 else " (exit %d)" % rc
     print("        rocq %s/Proof.{glob,vo}%s" % (d, tail), flush=True)
     if rc == 0:
@@ -428,10 +450,25 @@ class Deadline(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def build(self, deadline_in, dirs=(PD, PD2), jobs=None, **fake):
+        """build_proof_dirs of DIRS with the job's deadline DEADLINE_IN seconds on: (what it returned, its wall time,
+        what it said).  check's clock stands still until the slow directory's compile runs and every directory that
+        is to build has built, and then it is past the deadline: no stall of a loaded machine puts a directory on the
+        other side of the deadline."""
         h = facts.load(self.t.root).projects["zlib"].harnesses["checksum_fuzzer"]
         out = io.StringIO()
+        started = os.path.join(self.work, "slow-started")
+        unbuilt = fake.get("FAKE_SLOW", "").split(":") + fake.get("FAKE_FAIL", "").split(":")
+        built = [self.t.path("_build", "default", d, "Proof.vo") for d in dirs if d not in unbuilt]
         t0 = time.monotonic()
-        with mock.patch.dict(os.environ, fake), contextlib.ExitStack() as stack:
+
+        def monotonic():
+            if deadline_in is not None and os.path.exists(started) and all(map(os.path.exists, built)):
+                return t0 + deadline_in + 1
+            return t0
+
+        clock = types.SimpleNamespace(**{**vars(time), "monotonic": monotonic})
+        with mock.patch.dict(os.environ, dict(fake, FAKE_SLOW_STARTED=started)), \
+                mock.patch.object(check, "time", clock), contextlib.ExitStack() as stack:
             if jobs is not None:
                 stack.enter_context(mock.patch.object(check, "_jobs", return_value=jobs))
             got = check.build_proof_dirs(self.t.root, h, self.work, out, list(dirs), {},
@@ -439,8 +476,8 @@ class Deadline(unittest.TestCase):
         return got, time.monotonic() - t0, out.getvalue()
 
     def test_a_directory_that_starts_late_is_stopped_at_the_job_s_deadline(self):
-        """Three directories, one job at a time: the first two take 3 s each, so the third starts at about 6 s and runs
-        past the job's deadline (15 s).  Only the third is stopped."""
+        """Three directories, one job at a time: the first two take 3 s each, so the third starts after them, and the
+        job's deadline (15 s) passes while it runs.  Only the third is stopped."""
         Audit.proof(self, "ubsan_halts")
         got, wall, out = self.build(15, dirs=(PD, PD2, PD3), jobs=1, FAKE_SLOWISH=PD + ":" + PD2, FAKE_SLOW=PD3)
         self.assertEqual((got[PD], got[PD2]), (None, None), got)
@@ -449,7 +486,7 @@ class Deadline(unittest.TestCase):
         self.assertIn("1 stopped by the job's deadline", out)
 
     def test_a_slow_directory_is_stopped_at_the_deadline_and_the_one_beside_it_builds(self):
-        got, wall, out = self.build(3, FAKE_SLOW=PD)
+        got, wall, out = self.build(3, jobs=2, FAKE_SLOW=PD)
         self.assertIsNone(got[PD2], got)
         self.assertIn("%s: stopped by the job's deadline" % PD, got[PD])
         self.assertLess(wall, 60, "the slow compile was killed, not waited for")
@@ -502,6 +539,16 @@ class Run(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertTrue(seen, "watch was called at least once")
 
+
+class Steps(unittest.TestCase):
+    """check.run_steps, whose two counts decide the exit status of oft check."""
+
+    def test_a_step_that_failed_counts_when_a_later_one_passes(self):
+        def refused():
+            raise check.CheckError("axioms outside the allowlist: cheat")
+        out = io.StringIO()
+        self.assertEqual(check.run_steps([("bad", refused, True), ("good", lambda: None, True)], out), (1, 1))
+        self.assertEqual(out.getvalue(), "FAIL bad: axioms outside the allowlist: cheat\n")
 
 
 if __name__ == "__main__":

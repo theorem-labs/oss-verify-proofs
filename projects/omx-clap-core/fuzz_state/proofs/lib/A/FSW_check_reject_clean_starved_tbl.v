@@ -1,7 +1,7 @@
 (* fs program part, lane CHECKS: the decode table of check_reject_clean_starved's own text (fs.asan 0x82508, 544 bytes),
    for the walk's symbolic runs (FSW_K.v fsw_run_AJU / fsw_run_to_AJU take `table_ok tfibsegs tbl`).
-   build_table steps pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 136. MEASURED on the pinned fs.asan
-   (capstone, RISCV64 + C): the 544 bytes decode to exactly 136 instructions, so the function has no compressed
+   build_table steps pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 136. MEASURED on the pinned
+   fs.asan (capstone, RISCV64 + C): the 544 bytes decode to exactly 136 instructions, so the function has no compressed
    instruction and every instruction it executes is a table entry; its calls leave the range.
    Ported from: a working branch lib/A/FSW_crt_tbl.v (the table pattern of RELOC's AB1k.v). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

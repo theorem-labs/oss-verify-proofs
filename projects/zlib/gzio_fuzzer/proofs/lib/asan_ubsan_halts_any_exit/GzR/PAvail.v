@@ -446,7 +446,7 @@ Proof.
         (direct := g_direct g) (how := how) (start := start) (past := past) (level := g_level g)
         (strategy := g_strategy g) (reset := rst) (skip := skip) (seek := g_seek g) (msg := msg_addr addr g)
         (pad0 := pad0_14 g pad0) (pad1 := pad1);
-        first [exact Hhead | exact STK | exact MI | (try unfold Z_OK); (try unfold Z_BUF_ERROR); lia]. }
+        first [exact Hhead | exact STK | exact MI | (try unfold Z_OK); (try unfold Z_BUF_ERROR); first [assumption | lia]]. }
     intros ms' Hret. unfold gav_ret in Hret.
     destruct Hret as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m' &
                       -> & MU & WM & MI' & STK' & GH').
@@ -458,7 +458,7 @@ Proof.
     split; [|split; [apply pa_keep_refl; intros E; discriminate E|]].
     2: { exact (pa_cells_stack m m' (addr (g_self g)) lo sp no0 ao0 Hcells0 HAlo ltac:(lia) MU). }
     unfold rd_pos. split; [exact Hres'|]. split; [exact (same_pos_refl g)|].
-    unfold look_res. cbn [fst snd]. split; [intros E; discriminate E| intros _; unfold Z_OK, Z_BUF_ERROR; lia]. }
+    unfold look_res. cbn [fst snd]. split; [intros E; discriminate E| intros _; unfold Z_OK, Z_BUF_ERROR; split; assumption]. }
   destruct Heof as [E0|E1].
   2: {
     (* at end of file already: 0 *)
@@ -485,9 +485,9 @@ Proof.
     unfold look_res. cbn [fst snd]. split; [intros _; exact Hsz| intros E; discriminate E]. }
   (* the read: read(fd, in, size) returns 0 *)
   assert (Eeof0 : eof = 0) by lia. clear Eef. subst eof.
-  destruct (pa_nat_cases gfuel) as [Egf | [n Egf]].
+  assert (Hsz30 : 0 < g_size g < 2 ^ 30) by (clear - Hsz Hszr Hwr Hsize; lia). destruct (pa_nat_cases gfuel) as [Egf | [n Egf]].
   { apply pa_model_unr; [exact Egf| exact Eob| exact E0]. }
-  apply (pa_model_read g n); [exact Egf| exact Eob| exact E0| exact Eain| lia|].
+  apply (pa_model_read g n); [exact Egf| exact Eob| exact E0| exact Eain| first [exact Hsz30 | lia]|].
   (* 1.4: errno's cell, apart from the stack and the state block *)
   destruct (law_errno_cell _ _ _ _ _ _ _ Henv) as ([ev ER] & TP1 & TP2 & TPO).
   change (fp_of addr (own (Some g))) with (gz_fp addr dblocks iblocks g) in TPO.
@@ -500,7 +500,7 @@ Proof.
       (direct := g_direct g) (how := how) (start := start) (past := past) (level := g_level g)
       (strategy := g_strategy g) (reset := rst) (skip := skip) (seek := g_seek g) (msg := msg_addr addr g)
       (pad0 := pad0_14 g pad0) (pad1 := pad1) (ni := ni) (ti := ti) (no := no) (ao := ao) (to := to) (zp1 := p1) (zp2 := p2);
-      first [exact Hhead | exact Hzs | exact STK | exact MI | exact ER | exact Eob | lia]. }
+      first [exact Hhead | exact Hzs | exact STK | exact MI | exact ER | exact Eob | first [exact Hsz30 | lia]]. }
   intros ms1 Hat. unfold gav_at_read in Hat.
   destruct Hat as (u0 & u1 & u2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m1 &
                    -> & FR & STK1 & GH1 & ZP1 & ER1 & MU1 & WM1 & MI1).
@@ -523,7 +523,7 @@ Proof.
     destruct Hx as (Hx1 & Hx2 & Hx3).
     change (fp_of addr (own (Some g))) with (gz_fp addr dblocks iblocks g) in Hx3.
     pose proof (outside_in _ _ _ _ Hx3 (in_gzfp_self addr dblocks iblocks g)) as Hn. unfold GZ_STATE_SIZE in Hn.
-    split; [lia| split; [lia| split; [lia| exact I]]]. }
+    clear - Hx1 Hx2 Hn Hlo Hsa Hrs; split; [lia| split; [lia| split; [lia| exact I]]]. }
   { exact WM1. }
   { exact MI1. }
   { exists (wz 0). exact ER1. }
@@ -607,8 +607,8 @@ Proof.
        pose proof (pa_zs_outP _ _ _ _ _ _ _ _ _ _ Hzs) as Zm.
        assert (Eb : cells_bytes [C8 (wz no); C4 (wz ao)] = cells_bytes [C8 (wz no0); C4 (wz ao0)]).
        { destruct Zm as [[_ B1] _]. destruct Hcells0 as [[_ B2] _].
-         apply (pa_bytes_uniqueP m _ _ _ B1 B2). rewrite !cells_bytes_length by (cbn; tauto). reflexivity. }
-       exact (pa_cells_eqP m3 _ _ [C8 (wz no0); C4 (wz ao0)] Zm' ltac:(cbn; tauto) Eb eq_refl). }
+         apply (pa_bytes_uniqueP m _ _ _ B1 B2). rewrite !cells_bytes_length by (cbn; repeat split). reflexivity. }
+       exact (pa_cells_eqP m3 _ _ [C8 (wz no0); C4 (wz ao0)] Zm' ltac:(cbn; repeat split) Eb eq_refl). }
   (* the result: 0, the handle [pa_after g] *)
   unfold rd_pos. split; [|split; [exact (same_pos_refl g)|]].
   2: { unfold look_res. cbn [fst snd]. split; [intros _; exact Hsz| intros E; discriminate E]. }

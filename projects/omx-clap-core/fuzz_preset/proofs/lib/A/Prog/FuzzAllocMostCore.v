@@ -9,7 +9,7 @@
       no ledger), with fam_run_hid, fam_entry and the run / frame tactics fam_wr_go / fam_wr_frame;
    2. fam_sep7: the 21 pairs of prh_pst's seven cells;
    3. fam_most_core, parametric in the image ({PI : PrhImg} {PA : PAImg L}) and in the allocator relation ARx, builds
-      the kit's text tfuzz_alloc_most_specX (lib/A/PRH_FnCheck.v:776) from the byte run: the journal by ajournal_x_init then
+      the kit's text tfuzz_alloc_most_specX (lib/A/PRH_FnCheck.v:1706) from the byte run: the journal by ajournal_x_init then
       ajournal_x_pst_write, the ledger by S1Ledger's prh_ledger_iff / prh_lblocks_kept from PRH_Base's named
       projections (never a positional destruct of prh_ledger); fam_rw_b decides a static's writability per segment
       list (each image file computes it over its own segments).

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFet.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: the four steps that look a constant up in Tfib_const test the whole table at once
+   (Reusable/ConstCell.v), not cell by cell. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -20,6 +22,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB1w AFeq AF
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YFfj.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AFew AFff AFeu AFey AFgj AFgg AFgh AFgl AFh0 AFgt AFh8 AFev AFer AB13.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require ConstCell.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -290,16 +293,14 @@ destruct (proj1 (Forall_forall _ _) (AFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. refine (ConstCell.const_cell _ _ _ _ _ _ Hc). vm_compute; reflexivity. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa4c4a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. refine (ConstCell.const_cell _ _ _ _ _ _ Hc). vm_compute; reflexivity. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.
@@ -479,16 +480,14 @@ destruct (proj1 (Forall_forall _ _) (AFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. refine (ConstCell.const_cell _ _ _ _ _ _ Hc). vm_compute; reflexivity. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa4c4a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ clear - Hc TC. rewrite TC in Hc. refine (ConstCell.const_cell _ _ _ _ _ _ Hc). vm_compute; reflexivity. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.

@@ -25,6 +25,8 @@
    held in no published commit), a build-only input. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3g.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build and its proofs' unfolds of YImgTop.IMG_LO and YImgTop.IMG_TOP (in 13 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -125,8 +127,10 @@ Definition tfib_tlm_create_nb_spec (B : asyms) : Prop :=
                (forall a, apresent H mem a -> apresent (w_H W') mem' a) /\ same_io md md' /\
       (* P6 *) layout_grow_kd ly (set_ly_NB ly x) /\
       (* P7 *) Forall (fun q => zdisjoint (x, kNodesBlockSize) (bv_unsigned (fst q), bv_unsigned (snd q))) (vm_maps (m_vmmaps md))).
-(* YD3h.v:51 md_takes md ((sp - 32) - MOD_STK, MOD_STK): from YD3g.v:102 (md_takes over ext_but_NB's stack extent, YD3g.v:65) and YD3g.v:100 (ly_stk_lo ly <= sp - TLM_STK, sp <= ly_stk_hi ly), by md_takes_sub. *)
-(* YD3h.v:50 TFIB_IMG_END <= (sp - 32) - MOD_STK: TFIB_IMG_END = IMG_TOP = 0x5f6000 (YF0x.v:29; lib/B/YImgTop.v:5) < kHighMemBeg <= ly_stk_lo ly <= sp - TLM_STK (YD3g.v:100). *)
+(* YD3h.v:51 md_takes md ((sp - 32) - MOD_STK, MOD_STK): from YD3g.v:104 (md_takes over ext_but_NB's stack extent,
+   YD3g.v:67) and YD3g.v:102 (ly_stk_lo ly <= sp - TLM_STK, sp <= ly_stk_hi ly), by md_takes_sub. *)
+(* YD3h.v:50 TFIB_IMG_END <= (sp - 32) - MOD_STK: TFIB_IMG_END = IMG_TOP = 0x5f6000 (YF0x.v:29; lib/B/YImgTop.v:5) <
+   kHighMemBeg <= ly_stk_lo ly <= sp - TLM_STK (YD3g.v:102). *)
 
 (* ---- The walk. Phase A: 0x71714 to MmapOrDie's entry (the run stops at the fetch of 0x64278, which tfibtbl_rtB does
    not cover); the call: YD3h's mod_holds through SRr_bind; phase B: 0x717b8 to the ret at 0x717dc. ---- *)
@@ -165,7 +169,7 @@ Lemma same_io_wvb : forall l X m, same_io m (with_vm_backing l X m).
 Proof. intros l X [fd [maps lazy mat] io fs proc lim tm]. repeat split; reflexivity. Qed.
 
 (* md_takes' second disjunct is page_floor (alloc_top) <= fst e (amendment 10): a page-aligned
-   grant [x, x + n) below alloc_top ends at or below page_floor (alloc_top) (page_floor_ge, YM05.v:30). *)
+   grant [x, x + n) below alloc_top ends at or below page_floor (alloc_top) (page_floor_ge, YM05.v:34). *)
 Lemma takes_fresh : forall md x n e,
   md_takes md e ->
   Forall (fun q => zdisjoint (x, n) (bv_unsigned (fst q), bv_unsigned (snd q)))

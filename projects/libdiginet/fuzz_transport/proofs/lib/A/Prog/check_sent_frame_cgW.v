@@ -43,7 +43,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import check_
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import check_sent_frame_seg_base check_sent_frame_seg_tail.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.LeafCgKit.
 Module FC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.

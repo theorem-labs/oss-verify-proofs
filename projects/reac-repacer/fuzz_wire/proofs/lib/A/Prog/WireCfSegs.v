@@ -8,6 +8,9 @@
    proofs/libreac/fuzz_decode/lib/A/Prog/reac_frame_is_reac_F.v, the model steps
    of the plain walk lib/Prog/check_forward.v (eqb_facts, fwd_eval, fwd_done, fwd_audio). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* WireCfSegs: the footprint (ExecF.evtF) runs of check_forward (fuzz_wire.asan 0x7fff0 = wire_sigma WS_check_forward),
    stepped by lib/Lib/StepF.v, split at its one call:
      cf_seg1_F  entry -> rp_fwd_class (0x80ec4, ra = CF_RET): the 0x30-byte frame (s3, s2, s1, s0, ra at 8(sp) ..
@@ -28,6 +31,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require rp_fwd_class_F_c
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_fwd_class_c.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YM05.
 Open Scope Z_scope.
 Module PFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.rp_fwd_class_c.
 Module LFF := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.rp_fwd_class_F_c.
@@ -139,6 +143,8 @@ Ltac cf_lits :=
   | |- context [CF_ENTRY] => cf_lit CF_ENTRY
   end.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- cf_seg1_F: CF_ENTRY -> rp_fwd_class (ra = CF_RET) ---- *)
 Lemma cf_seg1_F :
   forall (RNG : ExecF.footprint)

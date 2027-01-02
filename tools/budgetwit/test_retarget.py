@@ -12,6 +12,19 @@ import unittest
 from .retarget import (Rewriter, checked_addresses, merge_twin, referenced_modules, render_files, reviewed_lines,
                        reviewed_renames)
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "__main__.py",
+    "about_check.py",
+    "census.py",
+    "gen_v.py",
+    "groups.py",
+    "images.py",
+    "pairs.py",
+    "roots.py",
+)
+TEST_NAMED = ("/projects",)
+
 
 REPO = Path(__file__).resolve().parents[2]
 

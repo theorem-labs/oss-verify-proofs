@@ -134,8 +134,11 @@ def report(root, unit, base, head):
     base, head = _commit(root, base), _commit(root, head)
     ids = contracts.fact_ids(root, [unit], (base, head))
     before, after = contracts.load_facts(root, base, ids[unit, base]), contracts.load_facts(root, head, ids[unit, head])
-    rows = [(b, r) for b in names.BUILD_MODULE if b in before or b in after
-            for r in classify.classify(before[b][2] if b in before else [], after[b][2] if b in after else [])]
+    none = (None, None, None, [])   # stands in for a build that load_facts leaves out, as it has no fact at a commit
+    rows = []
+    for b in (b for b in names.BUILD_MODULE if b in before or b in after):
+        (_, _, old_sha256, old), (_, _, new_sha256, new) = before.get(b, none), after.get(b, none)
+        rows += [(b, r) for r in classify.classify(old, new, old_sha256 == new_sha256)]
     counts = dict.fromkeys(classify.CLASSES, 0)
     for _b, r in rows:
         counts[r.cls] += 1

@@ -57,6 +57,8 @@ Local Open Scope Z_scope.
 
 Scheme Equality for prh_fn.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* every program function and every allocator entry, listed *)
 Definition prh_wit_fns : list prh_fn :=
   [F_LLVMFuzzerTestOneInput; F_check_no_overread; F_check_bounded_alloc; F_check_as_written; F_check_reject_clean;
@@ -321,7 +323,7 @@ Proof.
   intros B Hc Hu.
   apply (@prh_univ_closure_of_check PRH_ImgB.prh_img_B B CfImgB.CfImg_B [[0x815c8]] prh_wit_L_B).
   unfold prh_wit_check, prh_wit_c1, prh_wit_c2, prh_wit_c3, prh_wit_c4a, prh_wit_c4b, prh_wit_c5, prh_wit_avoid, prh_pc0.
-  rewrite Hc, Hu. vm_compute. reflexivity.
+  rewrite Hc, Hu. vm_cast_no_check (eq_refl true).
 Qed.
 (* NEGATIVE CONTROL, B': the OLD clause 4, verbatim in its old spelling `In _ (as_universe B)` (membership in the
    FIXED part through the coercion u_fix: PRH_Base.prh_In_univ_is_fixed), at a run-word list holding ONE data word,
@@ -377,7 +379,7 @@ Proof.
   intros B Hc Hu.
   apply (@prh_univ_closure_of_check PRH_Img.prh_img_A B CfImgA.CfImg_A [[0x814dc]] prh_wit_L_A).
   unfold prh_wit_check, prh_wit_c1, prh_wit_c2, prh_wit_c3, prh_wit_c4a, prh_wit_c4b, prh_wit_c5, prh_wit_avoid, prh_pc0.
-  rewrite Hc, Hu. vm_compute. reflexivity.
+  rewrite Hc, Hu. vm_cast_no_check (eq_refl true).
 Qed.
 (* both A' cursor sites, at EVERY word: parse_items' free (0x87764) and parse_string's free (0x87e50) *)
 Corollary prh_wit_A_cursor_sites : forall (B : asyms) (w : Z),
@@ -412,8 +414,8 @@ Qed.
    rows add, PRH_Base's BUDGETED TWINS). NOT A REBUILD: the S1 owner proved it, in lib/A/WildRoomInstA.v and lib/AU/WildRoomInstB.v (ONE FILE PER IMAGE since the set's
     23:2xZ split, which killed the wrong-image hazard the driver-contract owner found; the old single lib/A/WildRoomInst.v is deleted) (taken by
    path), at the start state YG00.init_state, whose depot is [] -
-   that is the harness's allocator state at the driver's entry on both images (lib/A/AD1v.v:125,
-   lib/AU/PresetD1preB.v:260). These two corollaries only restate it in the KIT'S OWN SPELLING, the shape the texts
+   that is the harness's allocator state at the driver's entry on both images (lib/A/AD1v.v:126,
+   lib/AU/PresetD1preB.v:262). These two corollaries only restate it in the KIT'S OWN SPELLING, the shape the texts
    write: `wild_room (as_universe B) [] (prh_wk F) (st_depot S)` under the image's universe equation. The budgets
    are prh_wk's own values, every one of them at most YCbqGwild.K_LLVMF = 140, for which
    WildRoomInstA.wild_room_run_fits_A / _B prove 4 * 140 <= u_wmax (3920 on A', 3926 on B'). The CW form

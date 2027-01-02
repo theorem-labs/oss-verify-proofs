@@ -30,6 +30,10 @@ Local Notation mem := (word -> option byte).
 Local Ltac ub_num := first [ apply Z.leb_le; vm_compute; reflexivity
                            | intros cf; destruct cf; apply Z.leb_le; vm_compute; reflexivity ].
 
+(** The allocator's and the deallocator's contracts are closed by their rules only when the goal is that contract
+    (its head constant): on the other side goals (arithmetic, laws, the other contracts) those rules can only fail. *)
+Local Ltac ur_hd G := lazymatch G with ?f _ => ur_hd f | _ => G end.
+Local Ltac ur_on c tac := lazymatch goal with |- ?G => let h := ur_hd G in constr_eq h c; tac end.
 Section Img.
 Context {CE__ : Ceiling} {RN__ : RunRnd}.
 
@@ -103,7 +107,7 @@ Qed.
 Lemma ur_ireset : UPLook.ireset_spec_u gops (uxs XInflateReset) gaddr zriU i_tin i_tout iblocks genv gframe.
 Proof.
   eapply (@UIReset.ireset_spec_ok GSt gptr DS gcl gops) with (cstack_of := ucs).
-  all: first [ solve [intros; reflexivity] | exact g_owned_align | solve [eapply g_free_spec; ub_num]
+  all: first [ solve [intros; reflexivity] | exact g_owned_align | ur_on constr:(@free_spec) ltac:(solve [eapply g_free_spec; ub_num])
              | exact g_mem_inv | exact g_stk | exact g_stack_sep | exact g_perm | exact g_own_write | exact g_push
              | exact g_pop | exact g_frame_trans | exact g_frame_mono | exact g_frame_above | exact g_heap_below
              | exact uo_heap_img3f | exact uo_lo_img3f | exact g_sp_bound | exact g_relro
@@ -118,7 +122,7 @@ Ltac ur_hyp :=
         | exact g_owned_align | exact g_frame_refl | exact g_mem_inv | exact g_client_sep | exact g_client_sp
         | exact ZRD_FRAME | exact zriU_frame | exact ZRD_KEEP | exact zriU_keep | exact ERR | exact ur_init2
         | exact ur_ireset
-        | solve [eapply g_free_spec; ub_num] | solve [eapply g_malloc_spec; ub_num]
+        | ur_on constr:(@free_spec) ltac:(solve [eapply g_free_spec; ub_num]) | ur_on constr:(@malloc_spec) ltac:(solve [eapply g_malloc_spec; ub_num])
         | solve [eapply g_free_null_spec; ub_num] | solve [eapply g_fresh_spec]
         | solve [eapply UBridgesF.br_read_eof; ub_num]
         | solve [ub_num] ].

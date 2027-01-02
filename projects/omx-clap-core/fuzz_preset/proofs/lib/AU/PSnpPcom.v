@@ -25,6 +25,9 @@
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpPcom.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -87,8 +90,8 @@ Module BzH := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pchea
 Module BzG := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.K.I_vprintfw.
-Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Regs6ss.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
 Module CL := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBzClean.
 Module BZS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBzStr.
 Module PRE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpRtPre.
@@ -254,7 +257,7 @@ Section s. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 (* the AR_laws_x fields this file uses (YCbqG.v), each under its field's name, and the engine lemma stk_bounds_x's
-   statement (YCbqG.v:309; preset's instance passes `YCbqG.stk_bounds_x tfibsegs B ARx LAWS`) *)
+   statement (YCbqG.v:311; preset's instance passes `YCbqG.stk_bounds_x tfibsegs B ARx LAWS`) *)
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_layout_ok : ARx_layout_ok_law tfibsegs ARx.

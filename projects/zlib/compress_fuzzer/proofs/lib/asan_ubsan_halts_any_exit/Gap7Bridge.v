@@ -229,4 +229,3 @@ Proof.
 Qed.
 
 Set Printing Width 2000.
-Print Assumptions build_accepts_of_kraft_holds.

@@ -5,6 +5,10 @@
    sources, every pc walked and every report site). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value.v, with its addresses and numbers changed; 2709 of its 2837 lines of code are new or changed and 1228 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 1
+   comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip (fs.asan-ubsan 0x81b9c), build B: the B twin of lane A0 of its ASan walk, entry (0x81b9c) ->
    crt_INV_81d0c (B 0x81e18) / crt_INV_81f58 (B 0x820a4) - segment 0, the class-3 fake-frame grant at 0x81c10 and the
    resume at 0x81c14, and segments 1-5 (the frame header and shadow, preset_base64_encode, malloc want, strlen (input),
@@ -95,6 +99,8 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 (* membership of a chunk in a literal chunk list *)
 Ltac crtA_in := cbn [In]; repeat (first [ left; reflexivity | right ]).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure facts of this walk ---- *)
 (* the stack budget crt passes its interceptor callees, checked by computation; STK_check_round_trip itself is read
    through the base's crt_STK_eq at each use (no STK_* numeral in this file, owner 08:1xZ) *)
@@ -2056,7 +2062,7 @@ Qed.
    runtime call: FSH_crt_site's crt_rt_call, whose post keeps every byte outside the callee's stack window). t is cstr_ok
    at the call from the entry's block and bytes (the journal's block clause) and from crt_base's last conjunct, which
    keeps the input clear of every user-poisoned head of the entry's U; the text's head is a different live block's. The
-   return is re-seated by crtA_reseat (a Theorem Labs lane's a23_reseat, a working branch FSH_crt_segA23.v:131-252,
+   return is re-seated by crtA_reseat (a Theorem Labs lane's a23_reseat, a working branch FSH_crt_segA23.v:133-254,
    renamed; B text: lib/B/FSH_crt_segB0.v crtB0_reseat - SF register x26, B's crt_E, env agreement 32 <= n < 51). *)
 Lemma crtA_reseat : forall cx E k ly' S' U' (W' : world tfibsegs) regs' mem' md' r cs1 csF,
   crt_E cx E -> spZ (c_regs cx) mod 16 = 0 -> 192 <= spZ (c_regs cx) ->
@@ -2588,7 +2594,7 @@ Qed.
    - crtA_ss5a also carries the condition `bgeu ~bd, 0` (YP06.add_cond, true for every bd), so the engine decides the
      UBSan test 0x81e10 not taken.
    - the two arms leave DIFFERENT slot lists: crtA_cs5 (loop arm, six chunks = crt_cs1L's) and crtA_cs5z (bypass, four
-     chunks = crt_cs1e's); the loop arm's boundary is crt_ss_ret 0x81e18 crt_cs1L crt_csF (lib/B/FSH_crt_base.v:154-167,
+     chunks = crt_cs1e's); the loop arm's boundary is crt_ss_ret 0x81e18 crt_cs1L crt_csF (lib/B/FSH_crt_base.v:155-168,
      0x82098 / 0x820a0 read the two spills back), the bypass's crt_ss_ret 0x820a4 crt_cs1e crt_csF. crtA_exit5 is
      generic in the measured list cs5 and the boundary's list cs1 (A: one list crtA_cs5 and crt_cs1e).
    - on the loop arm 0x81e08 `ld s6, 0x30(s1)` and 0x81e0c `mv s3, s6` overwrite F with want, so crtA_core's x22 / x19
@@ -3287,5 +3293,3 @@ intros N1 N0.
 exact (crtA_to_81c84 (crtA_seg2 (crtA_seg3 (crtA_seg4 (crtA_seg5 N1 N0))))).
 Qed.
 End W.
-
-Print Assumptions crtA_from_entry.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; the lemma zrange, which no proof uses, is
+   taken out, and so is what is left of the section FXG. *)
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import Bool.
@@ -306,9 +308,6 @@ Create HintDb lvdb discriminated.
 #[export] Hint Resolve NL_aret NL_gs NL_gc NL_gr NL_agets NL_aget NL_us NL_uc NL_ur NL_amodify NL_areturn NL_set_mode NL_set_msg
   NL_go_bad NL_set_adler_check NL_DROPBITS NL_INITBITS NL_BYTEBITS NL_BITS NL_HOLD NL_CRC2 NL_CRC4 NL_aux NL_set_back NL_add_back
   NL_match_copy_step NL_fun_run : lvdb.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac kp1 :=
   lazymatch goal with
   | |- KP (abind _ _) => apply KP_bind; [ | intros ? ]
@@ -565,12 +564,6 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache.
 Unset Nia Cache.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-Lemma zrange : forall (P : Z -> Prop) (lo : Z) (n : nat),
-  (forall i : nat, (i < n)%nat -> P (lo + Z.of_nat i)) -> forall m, lo <= m < lo + Z.of_nat n -> P m.
-Proof.
-  intros P lo n H m Hm. replace m with (lo + Z.of_nat (Z.to_nat (m - lo))) by lia. apply H. lia.
-Qed.
 
 Lemma mod16_mod8 : forall a, a mod 16 = 0 -> a mod 2 ^ 3 = 0.
 Proof.
@@ -912,7 +905,7 @@ Section Call.
         let X := fresh in let k := eval vm_compute in (bv_unsigned r) in
         pose proof (Fsv k o) as X;
         replace (Z_to_bv 5 k : reg) with r in X by (apply bv_eq; reflexivity);
-        apply X; cbn; tauto
+        apply X; clear; cbn; tauto
       end.
   Qed.
 
@@ -960,4 +953,3 @@ Section Call.
 End Call.
 End FXG.
 End Infl6A.
-

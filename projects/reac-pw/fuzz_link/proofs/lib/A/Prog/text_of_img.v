@@ -52,6 +52,3 @@ pose proof (@text_of_aproof_img fy rc link_asink_head PI_link pi_link_vals pi_li
 rewrite pi_link_segs in H. exact H.
 Qed.
 End link.
-
-Print Assumptions text_of_aproof_img.
-Print Assumptions text_of_aproof_pcapb.

@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1121 of its 1202 lines of code are new or changed and 433 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_preset, image B' (the #102 pins, asan-ubsan): segment X2 of the walk of check_reject_clean_starved against
    the kit's text tcheck_reject_clean_starved_specX, row X2_B (a Theorem Labs lane's internal file BRIEF-crcs-Bprime-seg.md; lane CrsX2H2,
    a working branch). It proves the row's closing lemma over the FROZEN B' kit lib/B/Prog/CrsKitBp.v
@@ -164,6 +167,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
    journal is HJ1). Each lemma takes the byte agreement it needs (aview equal on a named set) and the state's
    ARx (from the journal from entry) for the presence facts. ---- *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cxb_rdword_ext : forall (r1 r2 : reader) a,
   (forall j, 0 <= j < 8 -> r1 (a + j) = r2 (a + j)) -> rdword r1 a = rdword r2 a.
 Proof.
@@ -1367,4 +1372,3 @@ End d.
 Set Printing Implicit.
 About crs_seg_X2_B.
 Unset Printing Implicit.
-Print Assumptions crs_seg_X2_B.

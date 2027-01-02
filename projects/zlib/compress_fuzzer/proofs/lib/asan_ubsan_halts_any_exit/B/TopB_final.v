@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the hand-off checks are evaluated on the hand-off states the start-up certificate computes for each CONFIG_RSEQ value instead of the recorded ones. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/B/TopB_cert.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 43 of its 56 lines of code are new or changed and 36 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the agreement theorem from the plain program's refinement is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -29,30 +30,6 @@ Qed.
    failed check out in the harness walk (Zc_h_fuzz) *)
 Lemma ckexit_closedC : forall RC : rt_contracts RTA, ckexit_contract RTA OUT_repA ERR_repA (D_trdefs.XCB XENVA XENV_FPA).
 Proof. intros _. exact ck_unused_i. Qed.
-
-Section Final.
-Hypothesis ISEC : munmap_node -> madvise_node -> forall p, dl_ok p -> item_sec_stmt p.
-
-Hypothesis U2W : u2_walk_stmt RTA.
-Hypothesis NOCK : TargetSafeR.NoCkFail.
-Hypothesis IMPLP : impl_P_stmt.
-
-Theorem base_both_final :
-  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-    (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-    (mkImage Tgt_compress_fuzzer_both.M.loaded_segments Tgt_compress_fuzzer_both.M.init_pc Tgt_compress_fuzzer_both.M.phdrs).
-Proof using ISEC U2W NOCK IMPLP.
-  pose (RC := rta_contracts (refill_ok fixed_commit_ok) (mal_core_sec grant_node_ok fixed_commit_pab_ok)
-                (rta_free (drain_ok fixed_commit_ok (ISEC munmap_ok madvise_ok)) fixed_commit_ok)).
-  exact (base_both_rc RC (fuzz_one_closedC RC U2W NOCK) (ckexit_closedC RC) NOCK IMPLP).
-Qed.
-End Final.
-
-Theorem base_both : u2_walk_stmt RTA -> TargetSafeR.NoCkFail -> impl_P_stmt ->
-  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-    (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-    (mkImage Tgt_compress_fuzzer_both.M.loaded_segments Tgt_compress_fuzzer_both.M.init_pc Tgt_compress_fuzzer_both.M.phdrs).
-Proof. intros U2W NOCK IMPLP. exact (base_both_final (fun MN AN p HOK => item_sec_ok p MN AN HOK) U2W NOCK IMPLP). Qed.
 
 Theorem halts_both_lim : forall RC : rt_contracts RTA, u2_walk_stmt RTA -> TargetSafeR.NoCkFail ->
   forall lim, AsanInit.LIMIT <= lim -> forall en inp,

@@ -6,6 +6,7 @@
    is not relocated to this unit's lib/Reusable.  Everything after them is new. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/YGCallocModel.v (donor image sha256 5973b76807d8), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The allocator-model side of calloc's contract (lib/Reusable/YGCalloc.v).
 
    calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:411 [malloc]); a Theorem Labs lane's
@@ -22,7 +23,7 @@
      statement's [rpre] at the unit's instantiation (YGCalloc.v:302 rpre_cgif); a call rule that carries
      [st_nev S < EV_MAX] instead gets it from YG01.v:205 aregime_small.
    - [0 <= nm], [0 <= sz], [nm * sz < MALLOC_MAX], [blocks_bytes S + nm * sz <= LIVE_MAX]: the room premises of
-     YGCalloc.v:193 acalloc_realizesP and :233 acalloc04_rule.
+     YGCalloc.v:193 acalloc_realizesP and :234 acalloc04_rule.
    - [In tr U]: the trace premise of the Allocate statement (YGAlloc.v:92).
 
    cgif refutes a NULL result of a granted malloc path from the model law record (YCbq.v:1587-1605: YG0d.v:527

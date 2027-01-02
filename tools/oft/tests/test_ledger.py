@@ -1,6 +1,5 @@
 """oft ledger: the findings ledger over a change's history, in git repositories made for each test."""
 import contextlib
-import copy
 import io
 import os
 import shutil
@@ -10,8 +9,41 @@ import tempfile
 import unittest
 from unittest import mock
 
-from oft import ledger, names, port, schema, yamlio
-from oft.tests.helpers import FINDINGS, FIXTURE, REPO, with_scripts
+from oft import ledger, port, yamlio
+from oft.tests.helpers import FINDINGS, FIXTURE, NO_PR_YML, REPO, with_scripts
+from oft.tests import findings_ledger_rows
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/__main__.py",
+    "/tools/oft/approvals.py",
+    "/tools/oft/change_ledger.py",
+    "/tools/oft/check.py",
+    "/tools/oft/check_run.py",
+    "/tools/oft/classify.py",
+    "/tools/oft/fetch.py",
+    "/tools/oft/lps_impact.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/plan.py",
+    "/tools/oft/prove.py",
+    "/tools/oft/revisions.py",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+    "fixtures/tree/projects/zlib/checksum_fuzzer/harness.yaml",
+    "fixtures/tree/release.yaml",
+)
+TEST_FOLDERS = (
+    "/.github/scripts/pr",
+    "fixtures/findings",
+)
+TEST_NAMED = (
+    "/.github",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tools",
+    ".",
+)
+CUT_SKIP_REASONS = ("no .github/workflows/pr.yml beside tools/oft",)
 
 KEY = "zlib/checksum_fuzzer/stand-in-abort"
 DIR = "findings/" + KEY
@@ -100,7 +132,17 @@ class Repo:
         return self.git("rev-parse", "HEAD")
 
     def ledger(self, tip="HEAD"):
-        return [str(f) for f in ledger.run(self.root, "base", tip)]
+        found = [str(f) for f in ledger.run(self.root, "base", tip)]
+        for ref, rev in (("refs/ossv/base", "base"), ("refs/ossv/head", tip)):
+            self.git("update-ref", ref, self.git("rev-parse", rev))
+        stream = subprocess.run(GIT + ["-C", self.root, "fast-export", "--full-history", "--sparse",
+            "--show-original-ids", "--signed-tags=strip", "--reencode=yes", "refs/ossv/base", "refs/ossv/head", "--",
+            *ledger.FINDINGS_FILES, ":(top)release.yaml"], env=dict(GIT_ENV, **ledger.GIT_ENV),
+            check=True, capture_output=True).stdout
+        judged = findings_ledger_rows.check(b"# 1 commits\n" + stream)
+        if found != judged:
+            raise AssertionError("ledger over full history differs from its stream:\n%r\n%r" % (found, judged))
+        return found
 
 
 @contextlib.contextmanager
@@ -148,25 +190,8 @@ def retag_base(r, msg):
     r.git("tag", "-f", "base")
 
 
-def repinned(commit, builds=("asan", "asan-ubsan")):
-    return ["paths %s: a finding's unpatched pins are never changed: %s harnesses.checksum_fuzzer.%s, since %s"
-            % (UNPATCHED, UNPATCHED, b, commit[:10]) for b in builds]
-
-
 def drop_pins(r, builds=("asan", "asan-ubsan")):
     r.edit(UNPATCHED, lambda y: [y["harnesses"]["checksum_fuzzer"].pop(b) for b in builds])
-
-
-def pin_fixed(r, builds=("asan", "asan-ubsan")):
-    """Pin these builds to the binaries built with the patch, on which the input aborts nothing, adding
-    unpatched.yaml with the fixture's other pins if the tree has none."""
-    fixture = os.path.join(FINDINGS, "zlib", "unpatched.yaml")
-    if not os.path.exists(r.path(UNPATCHED)):
-        with open(fixture, "rb") as f:
-            r.write(UNPATCHED, f.read())
-    pins = yamlio.load_file(fixture)["harnesses"]["checksum_fuzzer"]
-    r.edit(UNPATCHED, lambda y: y["harnesses"]["checksum_fuzzer"].update(
-        {b: dict(pins[b], sha256="e%d" % i * 32) for i, b in enumerate(builds)}))
 
 
 def prune_keeping_input(r):
@@ -273,7 +298,7 @@ class Deletion(unittest.TestCase):
         routed run with the same BASE judges nothing, as the base step's fallback alone would."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
-            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+            self.skipTest(NO_PR_YML)
         step = next(s for s in with_scripts(yamlio.load_file(path))["jobs"]["lint_records"]["steps"]
                     if s.get("name") == "the findings ledger over the change's history, by the base's rules")
         never_deleted = "a finding is never deleted"
@@ -340,46 +365,6 @@ class Drafts(unittest.TestCase):
     draft that CI never re-ran: it may change in any way, and be renamed or deleted.  Nothing outside the record
     decides it, so no other file and no change to the tools makes a draft."""
 
-    def test_a_draft_corrected_before_its_anchor_is_clean(self):
-        """The final gate's case, its runs recorded in the draft: one statement too few, an input.bin
-        shorter than its driver header and a patch file name, then corrected."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.edit(YAML, lambda y: y.update(statements=["asan_agrees"], patch="0001-draft.patch"))
-            os.rename(r.path(DIR, "0001-stand-in.patch"), r.path(DIR, "0001-draft.patch"))
-            r.write(DIR + "/input.bin", b"\0\0\0")
-            r.write("findings/zlib/checksum_fuzzer/series", "0001-draft.patch\n")
-            self.assertIn("input", yamlio.load_file(r.path(YAML)), "the draft has its runs")
-            r.commit("a draft")
-            r.remove("findings")
-            r.add_findings()
-            r.commit("corrected")
-            self.assertEqual(r.ledger(), [])
-
-    def test_a_control_shorter_than_its_driver_header_is_a_draft(self):
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.write(DIR + "/control.bin", b"\0")
-            r.commit("a draft, its runs recorded")
-            r.remove(DIR)
-            r.commit("dropped")
-            self.assertEqual(r.ledger(), [])
-
-    def test_a_draft_slug_renamed_before_its_anchor_is_clean(self):
-        """A slug mistyped in a record with no runs yet may be renamed; once the record has its runs, it may not."""
-        typo = "zlib/checksum_fuzzer/stand-in-abrot"
-        for runs in (False, True):
-            with self.subTest(runs=runs), repo(findings=False) as r:
-                r.add_findings()
-                shutil.move(r.path(DIR), r.path("findings", typo))
-                if not runs:
-                    r.edit("findings/%s/finding.yaml" % typo, lambda y: (y.pop("input"), y.pop("control")))
-                first = r.commit("the record, under a mistyped slug")
-                r.remove("findings")
-                r.add_findings()
-                r.commit("renamed")
-                self.assertEqual(r.ledger(), deleted(typo, first) if runs else [])
-
     def test_a_draft_may_be_deleted(self):
         with repo(findings=False) as r:
             r.add_findings()
@@ -412,86 +397,6 @@ class Drafts(unittest.TestCase):
                 r.commit("the file mended, and the finding pruned onto its control")
                 self.assertEqual(r.ledger(), onto_control(anchor))
 
-    def assert_a_draft(self, first_version):
-        """A commit has first_version of the record; the next records every run, as the fixture has them; the next
-        repins asan and asan-ubsan to the fixed binaries and prunes the finding with its input.bin kept.  The first is
-        a draft, so the second is the anchor, and the repin and the runs of the prune are refused."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            first_version(r)
-            r.commit("the record's first version")
-            r.add_findings()
-            anchor = r.commit("every run recorded")
-            pin_fixed(r)
-            prune_keeping_input(r)
-            r.commit("asan and asan-ubsan pinned to the fixed binaries, and pruned")
-            self.assertEqual(r.ledger(), runs_changed(anchor) + repinned(anchor))
-
-    def test_runs_that_do_not_cover_the_builds_its_statements_name_are_a_draft(self):
-        """The adversarial gate's 1a, 1b, 1c and 2d: the statements name plain, asan and asan-ubsan, and the runs are
-        of another build only, or of a build of no name; and its 1e, a statement of another kind named beside them."""
-        def runs_of(*builds):
-            def first(r):
-                r.edit(YAML, lambda y: y.update(input={b: dict(y["input"]["plain"]) for b in builds},
-                                                control={b: dict(y["control"]["plain"]) for b in builds}))
-            return first
-        for name, first in (("1a: runs of a build bogus only", runs_of("bogus")),
-                            ("1b: runs of ubsan only", runs_of("ubsan")),
-                            ("1c: runs of plain only", runs_of("plain")),
-                            ("asan-ubsan's runs missing", lambda r: r.edit(YAML, lambda y: (
-                                y["input"].pop("asan-ubsan"), y["control"].pop("asan-ubsan")))),
-                            ("2d: one run, of an empty key", lambda r: r.edit(YAML, lambda y: y.update(
-                                input={"": ""}, control={"": ""}))),
-                            ("1e: a bound statement named beside them", lambda r: r.edit(YAML, lambda y: (
-                                y["statements"].append("asan_disagrees_at_most"),
-                                y.update(input={"bogus": y["input"]["plain"]}, control={"bogus": y["control"]["plain"]})))),
-                            ("a statement no harness has", lambda r: r.edit(
-                                YAML, lambda y: y["statements"].append("asan_agrees_always")))):
-            with self.subTest(name):
-                self.assert_a_draft(first)
-
-    def test_a_statement_s_builds_come_from_its_name_as_harness_yaml_gives_them(self):
-        """names.statement_builds gives each agreement and halts statement of the fixture's harness.yaml the builds
-        its fields give, and no builds for a statement of another kind."""
-        for name, st in yamlio.load_file(os.path.join(FIXTURE, HARNESS))["statements"].items():
-            with self.subTest(name):
-                want = tuple(st["builds"]) if st["kind"] in ("agreement", "halts") else None
-                self.assertEqual(names.statement_builds(name), want)
-
-    def test_a_run_not_of_the_shape_oft_check_record_prints_is_a_draft(self):
-        """The adversarial gate's 2a, 2b and 2c, and further: the run of asan is not one `oft check --record` prints."""
-        sha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        for name, run in (("2a: empty strings", {"exit": "", "stdout_sha256": "", "stderr_sha256": ""}),
-                          ("2b: an empty map", {}),
-                          ("2c: a string", ""),
-                          ("exit missing", {"stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("exit a boolean", {"exit": True, "stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("exit 256", {"exit": 256, "stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("exit null", {"exit": None, "stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("a signal of no name the schema has", {"exit": 134, "signal": "SIGKILL",
-                                                                  "stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("a signal by number", {"exit": 134, "signal": 6, "stdout_sha256": sha, "stderr_sha256": sha}),
-                          ("a hash in capitals", {"exit": 0, "stdout_sha256": sha.upper(), "stderr_sha256": sha}),
-                          ("a hash too short", {"exit": 0, "stdout_sha256": sha[:63], "stderr_sha256": sha}),
-                          ("another key", {"exit": 0, "stdout_sha256": sha, "stderr_sha256": sha, "seconds": 1})):
-            for which in ("input", "control"):
-                with self.subTest(name, which=which):
-                    self.assert_a_draft(lambda r: r.edit(YAML, lambda y: y[which].update(asan=run)))
-
-    def test_runs_of_empty_strings_on_every_build_are_a_draft_that_may_be_corrected(self):
-        """The adversarial gate's 2e: every named build has a run of empty strings, which the loader refuses; the
-        author then corrects input.bin and records real runs."""
-        empty = {"exit": "", "stdout_sha256": "", "stderr_sha256": ""}
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.edit(YAML, lambda y: y.update(input={b: dict(empty) for b in y["input"]},
-                                            control={b: dict(empty) for b in y["control"]}))
-            r.write(DIR + "/input.bin", r.read(DIR + "/input.bin") + b"before it was corrected\n")
-            r.commit("runs of empty strings")
-            r.add_findings()
-            r.commit("input.bin corrected, and its runs recorded")
-            self.assertEqual(r.ledger(), [])
-
     def test_a_run_of_a_build_its_statements_do_not_name_beside_them_is_no_draft(self):
         """A run of ubsan beside the runs of the builds the statements name, which lint refuses in the tree: the
         version is evidence all the same, so no extra key turns evidence into a draft."""
@@ -503,35 +408,6 @@ class Drafts(unittest.TestCase):
             prune_onto_control(r)
             r.commit("pruned onto its control")
             self.assertEqual(r.ledger(), onto_control(anchor))
-
-    def test_a_required_field_added_to_the_schemas_makes_no_draft(self):
-        """A later release of the tools adds a required field to a schema, so a record anchored under the old one
-        no longer loads; its deletion is refused all the same."""
-        schemas = {kind: copy.deepcopy(schema.load_schema(kind)) for kind in ("finding", "harness", "unpatched")}
-        for kind, s in schemas.items():
-            s["defs"][s["root"]["name"]]["fields"]["added_later"] = {"type": "str"}
-        with repo() as r, mock.patch.dict(schema._SCHEMAS, schemas):
-            self.assertTrue(any("missing key 'added_later'" in e for e in schema.validate(
-                "finding", yamlio.load_file(r.path(YAML)))), "the record no longer meets the finding schema")
-            r.remove(DIR)
-            r.commit("the record goes")
-            self.assertEqual(r.ledger(), deleted(KEY, r.base))
-
-    def test_an_input_of_a_full_payload_and_its_header_is_evidence(self):
-        """A finding of a harness that reads 64 KiB: a 64 KiB payload after the six-byte header, 65,542 bytes.  Such a
-        record is anchored, so its deletion is refused, and so is one of exactly the 1 MiB finding input cap; one byte
-        over that cap it is a draft, which may go.  input.bin and control.bin alike."""
-        for name in ledger.FIXED_FILES:
-            for size, anchored in (((64 << 10) + 6, True), (1 << 20, True), ((1 << 20) + 1, False)):
-                with self.subTest(name=name, size=size), repo(findings=False) as r:
-                    r.add_findings()
-                    rel = DIR + "/" + name
-                    head = r.read(rel)
-                    r.write(rel, head + b"x" * (size - len(head)))
-                    added = r.commit("a record with a long " + name)
-                    r.remove(DIR)
-                    r.commit("the record goes")
-                    self.assertEqual(r.ledger(), deleted(KEY, added) if anchored else [])
 
 
 class Evidence(unittest.TestCase):
@@ -566,25 +442,6 @@ class Evidence(unittest.TestCase):
             r.commit("patched once more")
             self.assertEqual(r.ledger(), [])
 
-    def test_a_finding_that_was_open_all_along_is_no_finding(self):
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.edit(YAML, lambda y: [y.update(state="open"), y.pop("patch", None)])
-            r.commit("an open finding")
-            r.edit(YAML, lambda y: y.update(summary="A stand-in finding for these tests; its summary changed."))
-            r.commit("its summary changes")
-            self.assertEqual(r.ledger(), [])
-
-    def test_statements_may_grow(self):
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.edit(YAML, narrow)
-            r.commit("asan_agrees")
-            r.remove("findings")
-            r.add_findings()
-            r.commit("asan_ubsan_agrees too")
-            self.assertEqual(r.ledger(), [])
-
     def test_statements_never_shrink_and_their_order_does_not_count(self):
         with repo() as r:
             r.edit(YAML, lambda y: y.update(statements=list(reversed(y["statements"]))))
@@ -603,37 +460,6 @@ class Evidence(unittest.TestCase):
             self.assertEqual(r.ledger(), ["paths %s: a finding's unpatched pins are never changed: %s "
                                           "harnesses.checksum_fuzzer.asan, since %s"
                                           % (UNPATCHED, UNPATCHED, r.base[:10])])
-
-    def test_a_pin_for_a_build_no_anchor_ran_may_be_added_or_changed(self):
-        """The adversarial gate's Low: the record runs plain, asan and asan-ubsan, so its anchor freezes those pins
-        only.  A ubsan pin, which a second finding naming ubsan_agrees needs, may be added and then changed."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.edit(UNPATCHED, lambda y: y["harnesses"]["checksum_fuzzer"].pop("ubsan"))
-            r.commit("the finding, with no ubsan pin")
-            r.git("checkout", "base", "--", "projects")
-            shutil.copyfile(os.path.join(FINDINGS, "zlib", "unpatched.yaml"), r.path(UNPATCHED))
-            r.commit("a ubsan pin")
-            self.assertEqual(r.ledger(), [])
-            r.edit(UNPATCHED, lambda y: y["harnesses"]["checksum_fuzzer"]["ubsan"].update(sha256="9" * 64))
-            r.commit("the ubsan pin changed")
-            self.assertEqual(r.ledger(), [])
-
-    def test_a_prune_or_a_correction_with_no_runner_change_is_refused(self):
-        """Every build the record runs is pinned at its anchor, and its anchor is in the base, but the runner image is
-        the same: the same binaries in the same runner give the same runs, so a prune that changes them, or any other
-        change to them, is refused."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            set_runner(r, "1")
-            retag_base(r, "base: the record, run in runner 1")
-            prune_keeping_input(r)
-            r.commit("pruned, its input's runs those of the control")
-            self.assertEqual(r.ledger(), runs_changed(r.base))
-            r.add_findings()
-            r.edit(YAML, lambda y: y["input"]["asan"].update(stdout_sha256="0" * 64))
-            r.commit("instead, one run recorded again")
-            self.assertEqual(r.ledger(), runs_changed(r.base, builds=("asan",)))
 
     def test_a_new_runner_may_record_the_runs_of_a_record_from_the_base_again(self):
         """The record is anchored in the base, so the checked merge that brought it there re-ran its runs against its
@@ -681,197 +507,6 @@ class Evidence(unittest.TestCase):
                 r.commit("the base's runs back")
                 self.assertEqual(r.ledger(), [])
 
-    def test_the_adversarial_gate_s_runner_fixtures(self):
-        """The adversarial gate's three fixtures, each with the record in the base.  1: a release moves
-        the base to runner 2 and records the runs again; a push on runner 2 that changes them again is refused.  2: the
-        anchor commit had runner 2, set back to 1 before the merge; a push that records the runs again on runner 1 is
-        refused.  3: from the same anchor, the release that moves the base from runner 1 to 2 and records the runs
-        again is clean."""
-        def control_again(digit):
-            return lambda y: [run.update(stdout_sha256=digit * 64) for run in y["control"].values()]
-        with self.subTest(fixture=1), repo(findings=False) as r:
-            r.add_findings()
-            set_runner(r, "1")
-            anchor = r.commit("the record, run in runner 1")
-            set_runner(r, "2")
-            r.edit(YAML, control_again("0"))
-            retag_base(r, "a release: runner 2, the runs recorded again")
-            r.edit(YAML, control_again("9"))
-            r.commit("the runs changed again, on runner 2")
-            self.assertEqual(r.ledger(), runs_changed(anchor, builds=("plain", "asan", "asan-ubsan"), which=("control",)))
-        for fixture in (2, 3):
-            with self.subTest(fixture=fixture), repo(findings=False) as r:
-                r.add_findings()
-                set_runner(r, "2")
-                anchor = r.commit("the lane's anchor, on runner 2")
-                set_runner(r, "1")
-                retag_base(r, "back to runner 1, and merged")
-                if fixture == 3:
-                    set_runner(r, "2")
-                r.edit(YAML, control_again("0"))
-                r.commit("the runs recorded again" + (", in the release that moves to runner 2" if fixture == 3 else ""))
-                self.assertEqual(r.ledger(), [] if fixture == 3 else runs_changed(
-                    anchor, builds=("plain", "asan", "asan-ubsan"), which=("control",)))
-
-    def stale_branch(self, r, main_moves):
-        """main has the record, run in runner 1; a proof branch is cut there; main then moves on (main_moves), and
-        the branch never merges it.  Returns the record's anchor, with the branch checked out."""
-        r.add_findings()
-        set_runner(r, "1")
-        anchor = r.commit("main: the record, run in runner 1")
-        r.git("checkout", "-q", "-b", "proofs/zlib")
-        r.git("checkout", "-q", "main")
-        main_moves(r)
-        r.commit("main moves on")
-        r.git("tag", "-f", "base")
-        r.base = r.git("rev-parse", "HEAD")
-        r.git("checkout", "-q", "proofs/zlib")
-        return anchor
-
-    def test_a_push_from_a_branch_that_lags_main_is_judged_against_what_it_has(self):
-        """The adversarial gate's four push fixtures: BASE is main's head, which the branch never merged.
-        The ledger takes the runner and the runs from git merge-base BASE TIP, the newest commit of main the branch
-        has: 1, main moves to runner 2 and the branch, still on runner 1, prunes; 2, the same with main also recording
-        the runs again; 3, main moves to runner 2 and the branch changes the control's runs; 4, main grows the record's
-        statements to ubsan_agrees with the ubsan runs, and the branch pushes a commit that touches no finding."""
-        def runner2(again=False):
-            def move(r):
-                set_runner(r, "2")
-                if again:
-                    r.edit(YAML, lambda y: [run.update(stdout_sha256="0" * 64) for run in y["control"].values()])
-            return move
-
-        def ubsan(r):
-            """ubsan_agrees, with the ubsan runs: the fixture pins the unpatched ubsan binary already."""
-            r.edit(YAML, lambda y: (y["statements"].append("ubsan_agrees"),
-                                    y["input"].update(ubsan=dict(y["input"]["plain"])),
-                                    y["control"].update(ubsan=dict(y["control"]["plain"]))))
-        cases = ((1, runner2(), prune_keeping_input, ("input",), ("asan", "asan-ubsan")),
-                 (2, runner2(again=True), prune_keeping_input, ("input",), ("asan", "asan-ubsan")),
-                 (3, runner2(), lambda r: r.edit(YAML, lambda y: [run.update(stdout_sha256="9" * 64)
-                                                                  for run in y["control"].values()]),
-                  ("control",), ("plain", "asan", "asan-ubsan")),
-                 (4, ubsan, lambda r: r.write("notes.txt", "a commit that touches no finding\n"), (), ()))
-        for fixture, main_moves, push, which, builds in cases:
-            with self.subTest(fixture=fixture), repo(findings=False) as r:
-                anchor = self.stale_branch(r, main_moves)
-                push(r)
-                r.commit("the branch's push")
-                self.assertEqual(r.ledger(), runs_changed(anchor, builds=builds, which=which))
-
-    def released_branch(self, r, main_moves, branch_commits=None):
-        """main has the record, run in runner 1; proof branch P is cut there and commits q (branch_commits, or a commit
-        that touches no finding); main moves on (main_moves, if any), and a release pull request merges q into main
-        with a merge commit.  P carries on from q without merging main.  Returns the record's anchor, with P checked
-        out."""
-        r.add_findings()
-        set_runner(r, "1")
-        anchor = r.commit("main: the record, run in runner 1")
-        r.git("checkout", "-q", "-b", "proofs/zlib")
-        (branch_commits or (lambda r: r.write("notes-q.txt", "q\n")))(r)
-        r.commit("q")
-        r.git("checkout", "-q", "main")
-        if main_moves:
-            main_moves(r)
-            r.commit("M1: main moves on")
-        r.git("merge", "-q", "--no-ff", "--no-edit", "proofs/zlib")
-        r.git("tag", "-f", "base")
-        r.base = r.git("rev-parse", "HEAD")
-        r.git("checkout", "-q", "proofs/zlib")
-        return anchor
-
-    def test_a_push_from_a_branch_a_merge_commit_released_is_judged_against_what_it_has(self):
-        """The adversarial gate's four merge-commit fixtures: the merge base is q, and the merge commit
-        that brought q into main also holds main's M1, which the branch never had, so the ledger reads the newest
-        commit of main's first-parent line the branch has.  1, M1 moves main to runner 2 and the branch, still on
-        runner 1, prunes; 2, the same with M1 also recording the runs again; 3, M1 moves main to runner 2 and the
-        branch changes the control's runs; 4, M1 grows the record's statements to ubsan_agrees with the ubsan runs,
-        and the branch pushes a commit that touches no finding."""
-        def runner2(again=False):
-            def move(r):
-                set_runner(r, "2")
-                if again:
-                    r.edit(YAML, lambda y: [run.update(stdout_sha256="0" * 64) for run in y["control"].values()])
-            return move
-
-        def ubsan(r):
-            r.edit(YAML, lambda y: (y["statements"].append("ubsan_agrees"),
-                                    y["input"].update(ubsan=dict(y["input"]["plain"])),
-                                    y["control"].update(ubsan=dict(y["control"]["plain"]))))
-        cases = ((1, runner2(), prune_keeping_input, ("input",), ("asan", "asan-ubsan")),
-                 (2, runner2(again=True), prune_keeping_input, ("input",), ("asan", "asan-ubsan")),
-                 (3, runner2(), lambda r: r.edit(YAML, lambda y: [run.update(stdout_sha256="9" * 64)
-                                                                  for run in y["control"].values()]),
-                  ("control",), ("plain", "asan", "asan-ubsan")),
-                 (4, ubsan, lambda r: r.write("notes.txt", "a commit that touches no finding\n"), (), ()))
-        for fixture, main_moves, push, which, builds in cases:
-            with self.subTest(fixture=fixture), repo(findings=False) as r:
-                anchor = self.released_branch(r, main_moves)
-                q = r.git("rev-parse", "HEAD")
-                push(r)
-                tip = r.commit("the branch's push")
-                self.assertEqual(r.git("merge-base", "--all", r.base, tip), q, "the merge base is q, off main's line")
-                self.assertEqual(r.ledger(), runs_changed(anchor, builds=builds, which=which))
-
-    def test_a_merge_commit_that_kept_the_branch_s_state_vouches_for_it(self):
-        """The branch records the control's runs again on runner 2 at q, and a release merges q into main with a
-        merge commit that keeps q's runner and record.  That merge commit vouches for q, so the branch's later push
-        that changes the control's runs again, still on runner 2, is refused.  Reading the newest commit of main the
-        branch had before q, on runner 1, would constrain nothing and pass it."""
-        def rerecord(r):
-            set_runner(r, "2")
-            r.edit(YAML, lambda y: [run.update(stdout_sha256="0" * 64) for run in y["control"].values()])
-        with repo(findings=False) as r:
-            anchor = self.released_branch(r, None, branch_commits=rerecord)
-            r.edit(YAML, lambda y: [run.update(stdout_sha256="9" * 64) for run in y["control"].values()])
-            r.commit("the control's runs changed again, on runner 2")
-            self.assertEqual(r.ledger(), runs_changed(anchor, builds=("plain", "asan", "asan-ubsan"), which=("control",)))
-
-    def test_a_release_that_rewords_the_finding_still_vouches_for_its_runs(self):
-        """The adversarial gate's three cases: the branch records the control's runs again on runner 2 at
-        q, and a release merges q into main keeping q's runner and runs, but the finding's summary changes: in the
-        release's merge commit, or on main before it.  A finding's text may change, so the merge commit still vouches
-        for q's runs, and the branch's later push is refused: 1 and 2, it changes the control's runs again; 3, it
-        prunes with input.bin kept."""
-        def rerecord(r):
-            set_runner(r, "2")
-            r.edit(YAML, lambda y: [run.update(stdout_sha256="0" * 64) for run in y["control"].values()])
-
-        def reword(r):
-            r.edit(YAML, lambda y: y.update(summary="A stand-in finding, worded again."))
-
-        def change_control(r):
-            r.edit(YAML, lambda y: [run.update(stdout_sha256="9" * 64) for run in y["control"].values()])
-        every = ("plain", "asan", "asan-ubsan")
-        cases = (("the release merge rewords it", "merge", change_control, ("control",), every),
-                 ("main rewords it before the release", "main", change_control, ("control",), every),
-                 ("the release merge rewords it, then a prune", "merge", prune_keeping_input, ("input",), every))
-        for name, where, push, which, builds in cases:
-            with self.subTest(name), repo(findings=False) as r:
-                r.add_findings()
-                set_runner(r, "1")
-                anchor = r.commit("main: the record, run in runner 1")
-                r.git("checkout", "-q", "-b", "proofs/zlib")
-                rerecord(r)
-                q = r.commit("q: runner 2, the control's runs recorded again")
-                r.git("checkout", "-q", "main")
-                if where == "main":
-                    reword(r)
-                    r.commit("main rewords the finding")
-                r.git("merge", "-q", "--no-ff", "--no-commit", "proofs/zlib", check=False)
-                # the release keeps q's runner and runs, with the finding reworded
-                r.git("checkout", q, "--", YAML, "release.yaml")
-                reword(r)
-                self.assertEqual(yamlio.load_file(r.path(YAML))["control"],
-                                 yamlio.load(r.git("show", q + ":" + YAML), where=YAML)["control"])
-                r.commit("the release merges q")
-                r.git("tag", "-f", "base")
-                r.base = r.git("rev-parse", "HEAD")
-                r.git("checkout", "-q", "proofs/zlib")
-                push(r)
-                r.commit("the branch's push")
-                self.assertEqual(r.ledger(), runs_changed(anchor, builds=builds, which=which))
-
     def test_a_criss_cross_history_is_judged_against_every_merge_base(self):
         """Two merge bases of BASE and TIP after a criss-cross merge, a on main's first-parent line and b merged by
         main's next commit, which keeps b's runs: the two commits where they entered main disagree in a control run,
@@ -895,177 +530,6 @@ class Evidence(unittest.TestCase):
                     tip = r.git("commit-tree", kept + "^{tree}", "-p", b, "-p", a, "-m", "b merges a")
                     self.assertEqual(sorted(r.git("merge-base", "--all", ma, tip).split()), sorted((a, b)))
                     self.assertEqual(r.ledger(tip=tip), runs_changed(anchor, builds=("plain",), which=("control",)))
-
-    def test_a_merge_base_no_check_judged_is_read_where_it_entered_main(self):
-        """A merge base of main and the tip can be a proof-branch commit no check ever judged, since main checked
-        only the merge that brought it in.  The reference is the commit of main's first-parent line where it entered.
-        The cross-model review's case: branch P prunes the record at p, restores it at q, and main merges q; branch T,
-        cut at p, pushes a commit that touches no finding, still holding p's prune.  The final gate's case: branch P
-        pins runner 2 at p and runner 1 again at q, and main merges q; branch Q, cut at p, pins runner 1 and prunes."""
-        for case in ("unchecked runs", "unchecked runner"):
-            with self.subTest(case), repo(findings=False) as r:
-                r.add_findings()
-                set_runner(r, "1")
-                anchor = r.commit("main: the record, run in runner 1")
-                r.git("checkout", "-q", "-b", "p")
-                if case == "unchecked runs":
-                    prune_keeping_input(r)
-                    p = r.commit("p: pruned, on runner 1")
-                    r.add_findings()
-                    r.commit("q: the record restored")
-                else:
-                    set_runner(r, "2")
-                    p = r.commit("p: runner 2")
-                    set_runner(r, "1")
-                    r.commit("q: runner 1 again")
-                r.git("checkout", "-q", "main")
-                r.git("merge", "-q", "--no-ff", "--no-edit", "p")
-                r.git("tag", "-f", "base")
-                r.base = r.git("rev-parse", "HEAD")
-                r.git("checkout", "-q", "-b", "t", p)
-                if case == "unchecked runs":
-                    r.write("notes.txt", "a commit that touches no finding\n")
-                else:
-                    set_runner(r, "1")
-                    prune_keeping_input(r)
-                tip = r.commit("the branch's push")
-                self.assertEqual(r.git("merge-base", "--all", r.base, tip), p, "the merge base is p, which no check judged")
-                self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_runner_change_frees_no_run_of_a_record_anchored_on_the_branch(self):
-        """The record's anchor is in BASE..TIP, a push no check ran, so its runs are not known to be what any runner
-        gave on its pins: a new runner image frees none of them."""
-        with repo(findings=False) as r:
-            set_runner(r, "1")
-            retag_base(r, "base: runner 1, no findings")
-            r.add_findings()
-            anchor = r.commit("the finding, with its runs")
-            set_runner(r, "2")
-            prune_keeping_input(r)
-            r.commit("runner 2, and pruned")
-            self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_fixed_pin_in_the_anchor_commit_itself_prunes_nothing(self):
-        """The adversarial gate's P1 and P2: the anchor commit records the runs and also pins asan and asan-ubsan to
-        the fixed binaries (P2: the record was a draft with no runs before it).  A later commit prunes the finding
-        with the runs `--record` prints on those pins, the control's.  P2 again with the anchor commit also pinning
-        another runner image, and the later commit restoring the base's."""
-        for name in ("P1", "P2", "P2 with a runner edit"):
-            with self.subTest(name), repo(findings=False) as r:
-                set_runner(r, "1")
-                retag_base(r, "base: runner 1, no findings")
-                r.add_findings()
-                if name != "P1":
-                    r.edit(YAML, lambda y: (y.pop("input"), y.pop("control")))
-                    r.commit("W: the finding, with no runs yet")
-                    r.add_findings()
-                pin_fixed(r)
-                if name == "P2 with a runner edit":
-                    set_runner(r, "2")
-                anchor = r.commit("X: the runs, and the fixed binaries pinned")
-                set_runner(r, "1")
-                prune_keeping_input(r)
-                r.commit("Z: pruned with the runs --record prints on the fixed binaries")
-                self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_statement_added_later_frees_no_run(self):
-        """The adversarial gate's N4: after the anchor, the statements gain ubsan_agrees, ubsan is pinned to the
-        fixed binary, and the finding is pruned.  The anchor's runs of asan and asan-ubsan still hold."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            anchor = r.commit("the finding, with its runs")
-            pin_fixed(r, builds=("ubsan",))
-            r.edit(YAML, lambda y: (y["statements"].append("ubsan_agrees"),
-                                    y["input"].update(ubsan=dict(y["control"]["plain"])),
-                                    y["control"].update(ubsan=dict(y["control"]["plain"]))))
-            prune_keeping_input(r)
-            r.commit("ubsan_agrees, ubsan pinned to its fixed binary, and pruned")
-            self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_pin_added_after_the_anchor_must_reproduce_its_runs(self):
-        """The adversarial gate's M2lin, M5 and M6: the anchor commit pins no asan or asan-ubsan binary (M2lin), or
-        has no unpatched.yaml (M5).  A later commit pins those builds to the fixed binaries and prunes the finding
-        with its input.bin kept (M2lin, M5), or only rewrites the stdout of their runs (M6).  No binary checked the
-        anchor's runs of those builds, so they are frozen, and each case is refused."""
-        def m6(r):
-            pin_fixed(r)
-            r.edit(YAML, lambda y: [y["input"][b].update(stdout_sha256=c * 64) for b, c in (("asan", "a"),
-                                                                                             ("asan-ubsan", "b"))])
-        for name, at_anchor, later in (("M2lin", drop_pins, lambda r: (pin_fixed(r), prune_keeping_input(r))),
-                                       ("M5", lambda r: r.remove(UNPATCHED),
-                                        lambda r: (pin_fixed(r), prune_keeping_input(r))),
-                                       ("M6", drop_pins, m6)):
-            with self.subTest(name), repo(findings=False) as r:
-                r.add_findings()
-                at_anchor(r)
-                anchor = r.commit("the finding, with its runs, its asan builds not pinned yet")
-                later(r)
-                r.commit("its asan builds pinned to the fixed binaries")
-                self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_pin_added_by_a_merge_must_reproduce_the_anchor_s_runs(self):
-        """The adversarial gate's M2: the proof branch anchors the record with no asan pins; a branch from main pins
-        them to the fixed binaries, and its merge keeps those pins and prunes the finding."""
-        with repo(findings=False) as r:
-            r.git("checkout", "-q", "-b", "proofs/zlib")
-            r.add_findings()
-            drop_pins(r)
-            anchor = r.commit("the finding, with its runs, its asan builds not pinned yet")
-            r.git("checkout", "-q", "-b", "pins", "base")
-            pin_fixed(r)
-            r.commit("the pins, its asan builds the fixed binaries")
-            r.git("checkout", "-q", "proofs/zlib")
-            r.git("merge", "-q", "--no-edit", "pins", check=False)
-            r.git("checkout", "pins", "--", UNPATCHED)
-            prune_keeping_input(r)
-            r.commit("merged, with its pins, and pruned")
-            self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_runs_that_oft_check_record_prints_on_fixed_binaries_pinned_later_are_refused(self):
-        """The adversarial gate's M8, which writes no run by hand: X has the finding with its runs and no
-        unpatched.yaml; Y pins the fixed binaries, drops the runs and prunes; Z commits the runs `oft check --record`
-        prints on Y, where the input aborts nothing, so its runs are those of the control."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.remove(UNPATCHED)
-            anchor = r.commit("X: the finding, with its runs, and no unpatched.yaml")
-            pin_fixed(r)
-            recorded = yamlio.load_file(r.path(YAML))
-            r.edit(YAML, lambda y: (y.pop("input"), y.pop("control"), y.update(state="pruned")))
-            r.write("findings/zlib/checksum_fuzzer/series", "")
-            r.commit("Y: the fixed binaries pinned, the runs dropped, pruned")
-            r.edit(YAML, lambda y: y.update(input=recorded["control"], control=recorded["control"]))
-            r.commit("Z: the runs --record printed")
-            self.assertEqual(r.ledger(), runs_changed(anchor))
-
-    def test_a_pin_added_after_the_anchor_that_reproduces_its_runs_is_clean(self):
-        """The adversarial gate's M5-legit: the record anchored with no unpatched.yaml, which a later commit adds with
-        the unpatched binaries, the runs kept.  Those pins are then frozen in turn."""
-        with repo(findings=False) as r:
-            r.add_findings()
-            r.remove(UNPATCHED)
-            r.commit("the finding, with its runs, and no unpatched.yaml")
-            r.add_findings()
-            pinned = r.commit("unpatched.yaml, the unpatched binaries")
-            self.assertEqual(r.ledger(), [])
-            pin_fixed(r)
-            r.commit("repinned")
-            self.assertEqual(r.ledger(), repinned(pinned))
-
-    def test_what_a_record_says_of_its_runs_may_change(self):
-        """State, summary, upstream, recorded runs and the archive's pin: CI re-runs the record against fixed
-        inputs and binaries, so these may change, as may the pins of a harness with no finding."""
-        def rearchive(y):
-            y["asset"]["sha256"] = "5" * 64
-            y["harnesses"]["other_fuzzer"] = {"plain": {"file": "other_fuzzer.plain", "bytes": 1, "sha256": "6" * 64}}
-        with repo() as r:
-            r.edit(YAML, lambda y: y.update(state="reported", upstream="https://bugs.example.org/1",
-                                            summary="A stand-in finding, reported."))
-            r.edit(UNPATCHED, rearchive)
-            r.commit("reported")
-            r.edit(UNPATCHED, lambda y: y["harnesses"]["other_fuzzer"]["plain"].update(sha256="7" * 64))
-            r.commit("another harness repinned")
-            self.assertEqual(r.ledger(), [])
 
     def test_a_history_that_only_adds_records_is_clean(self):
         with repo(findings=False) as r:

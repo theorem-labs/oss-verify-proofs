@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's twin of this unit's lib/A/Prog/CanKit.v: module paths changed (lib/B/YB1v.v; the per-image lib/B/YCbq.v, YC5d.v, YImgTop.v and lib/B/Prog/PaJournal.v; lib/B/Prog/FrameBSyms.v, FrameBList.v, FrameBAddr.v, FrameBPa.v, FrameBImg.v and FrameBPaLib.v for the DgnFrame* listing files); the listing names are image B's (fbsym, frameb_listing, frameb_tpi, PI_frameb, PL_frameb for dfsym, dgnframe_listing, dgnframe_tpi, PI_dgnframe, PL_dgnframe). No statement changes otherwise. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/CanKit.v; 19 of its 72 lines of code are new or changed and 476 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* TransportGFrameB: image B's twin of lib/A/Prog/TransportGFrame.v, the side-stack frame kit of the G-form
    caller-journal walks (lib/A/W_journalG.v ajournal_gx with XO = 0 and OUT = [], over lib/A/Prog/TransportGCg.v).
    Nothing here names a program function.
@@ -49,7 +51,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module YI16 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI16.
 Module CKB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.CanKit.
 

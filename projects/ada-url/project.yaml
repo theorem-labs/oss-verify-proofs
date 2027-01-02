@@ -1,16 +1,20 @@
 schema: oss-fuzz-theorems/project/1
 project: ada-url
+description: Ada is a fast C++ library that parses URLs as the WHATWG URL Standard specifies them. It also provides a C API,
+  IDNA (internationalised domain name) processing and URLSearchParams.
 homepage: https://ada-url.github.io/ada
 language: c++
 oss_fuzz:
   path: projects/ada-url
   commit: bd2ce21991a94a362b92fb1bf25f86d5a1a60842
 status: available
+enrolled: true
 library:
-  name: ada
+  name: ada-url
   repository: https://github.com/ada-url/ada
   commit: e67544784e8df244a7d999f7423bc8680b9ccdca
-  licence: NOASSERTION
+  version: 4.0.0
+  licence: Apache-2.0 OR MIT
 harnesses:
 - name: ada_c
   status: included
@@ -50,27 +54,31 @@ harnesses:
   status: included
   origin: upstream
 build:
-  system: cmake
+  system: custom
   clang: 20.1.8
   builder: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  oss_verify:
+    repository: theorem-labs/oss-verify
+    commit: 010be1d8e98ed9e3e973f8ce8c05e0c7aee9e295
+    path: projects/ada-url
 assets:
   bin:
-    release: v2026.10.0
+    release: v2027.1.0
     file: ada-url-bin.tar.zst
-    bytes: 3623037
-    sha256: 0ecef6ef1536725ab2e09820a30372b37a938c48df779dc9dbf2616e6506c455
-    recipe:
-      release: v2026.10.0-src
-      file: recipe.tar.zst
-      bytes: 938459
-      sha256: 0339bf3221b15cd39513d46abe99062bac9cce874ed7ba5947753f75b6219ae5
+    bytes: 3611128
+    sha256: 4c9a31c2f6007147e91e44f4486079b565991b87d4e4381fffd8dcb57fe1b5ab
   src:
-    release: v2026.10.0-src
+    release: v2027.1.0-src
     file: ada-url-src.tar.zst
-    bytes: 438288
-    sha256: 88a540bbf824c26ec90e5aa0c0640e4737901b447c84e2a4417b755d71a774c8
+    bytes: 437443
+    sha256: 20a3144496baf03ac11422750be79ce331533e97e57438dacda31e87421fc872
   src_manifest:
-    release: v2026.10.0-src
+    release: v2027.1.0-src
     file: ada-url-src.MANIFEST.tsv
-    bytes: 2062
-    sha256: 8c065d6126c45bf79e92f402c755379db1cd7a3acb4e112a3367918146d7abad
+    bytes: 5516
+    sha256: b5b918b8839d2779e9ed5bf10ef458b959d2b3424de99089962389c950703441
+  port:
+    release: v2027.1.0-src
+    file: ada-url-port.tar.zst
+    bytes: 910221
+    sha256: f20873e49b73d8539c9510b3c1ae4d589a9176317c47c24afdb4c57c63f4088c

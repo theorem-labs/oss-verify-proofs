@@ -11,11 +11,14 @@
    knock's lib/AU/YCej.v / YCejTfib.v are Section Variables and Hypotheses of the same types; module paths changed
    (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the CONFIG_RSEQ-symbolic auxiliary vector; YA02's launch spine in the argument lists; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the eight Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 (* The closing side of fuzz_qdisc's four ASan statements (rule 24: no function proved; this file is assembly).
 
    The donor closes TFIB_T in two steps: AD2o.v:63-84 applies AD1q.v:79-98 tfib_srealizesX. tfib_srealizesX joins
-   the start-up (AB1n.v:52 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
-   AD1p.v:84 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
+   the start-up (AB1n.v:61 tfib_startup_T1), the hand-off (AB1n.v:74 HS_ok_open), the driver main (AD1q.v:64-78:
+   AD1p.v:93 tfib_drv_main over the parts AD1q.v:41-63) and the spec link (Reusable/YO01 specx_closedx_eq). This file
    does the same over named Section variables and hypotheses, each with the donor statement it stands for and the lane
    of fuzz_qdisc that supplies it. Image A (Section asan): A2 (the generated start-up files lib/A/AB01.v, AB12.v), A3
    (knock's frame relocated: AB1n, AD2l, AF0w, AF0q, AD2m, ACej, ACejTfib, AD1q and the stdio sites), A4 (the program
@@ -133,9 +136,9 @@ Local Notation DRV_TRACES := ACejTfib.Tfib_drv_traces.
 (* H_DRIVER: donor lib/A/AD1p.v:84 tfib_drv_main (the core's driver walk, AD1q.v:77-78 DRV_MAINX), as a function of
    the parts above. Its other donor premises stay inside this hypothesis, as in fuzz_knock's KnockClose.v: LIBX :
    tfib_lib_contract_x_all (AD1q.v:50; qdisc: A4's lib/A/QPgLib.qdisc_lib_contract_x_all_tfib over
-   qdisc_lib_x_all), HB : TfibSyms B less its two trace fields (AF0m.v:293), ARDCHK : aread_check_stmt B (AD1i.v:18),
-   MT_FREE / RO_IN (AD1q.v:48-49; in_ro_tfa ACeg.v:42), and the driver's stdio sites xst/XFR/PF1/PFN and
-   est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS (AD1w.v:119-151, AD1x.v:36-93). lib/A/AD2o.v discharges it. Owners: A3
+   qdisc_lib_x_all), HB : TfibSyms B less its two trace fields (AF0m.v:293), ARDCHK : aread_check_stmt B (AD1i.v:20),
+   MT_FREE / RO_IN (AD1q.v:48-49; in_ro_tfa ACeg.v:60), and the driver's stdio sites xst/XFR/PF1/PFN and
+   est/ESTI/ESTF/FWS/RFS/FPO/FPR/FPU/EXS (AD1w.v:120-152, AD1x.v:36-93). lib/A/AD2o.v discharges it. Owners: A3
    (core), A4 (LIBX), A5 (the join, lib/A/AD2o.v). *)
 Hypothesis H_DRIVER : forall (rc : YM05.RunCeil),
   (forall fx : YK11.FPState, @amalloc_realizes fx rc segs B) ->
@@ -223,9 +226,7 @@ Theorem qdisc_asan_agrees_of_parts : Statements.asan_agrees.
 Proof. exact (QdiscAsanTop.asan_agrees_of_asan_side ASAN_T_of_parts). Qed.
 Theorem qdisc_asan_halts_of_parts : Statements.asan_halts.
 Proof. exact (QdiscAsanTop.asan_halts_of_asan_side ASAN_T_of_parts). Qed.
-(* Inside the Section, Print Assumptions lists the named parts these two statements rest on. *)
-Print Assumptions qdisc_asan_agrees_of_parts.
-Print Assumptions qdisc_asan_halts_of_parts.
+(* Inside the Section these two statements rest on the named parts. *)
 End asan.
 
 (* ===================================================================================================== *)
@@ -301,12 +302,12 @@ Definition drv_mainU (rc : YM05.RunCeil) : Prop :=
    fuzz_qdisc those image-B files are not on image A's branches, so this Section takes them as Variables and
    Hypotheses of exactly the types of knock's names, in this order (image B's lib/AU/YD2o.v passes its own):
      Tfib_universe_U      : list (list Z)                                     knock AU/YCej.v:30 Tfib_universe
-     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:74 Tfib_universe_ok
+     Tfib_universe_ok_U   : universe_ok Tfib_universe_U                       knock AU/YCej.v:75 Tfib_universe_ok
      H_TRACES_B_U         : as_universe B_U = Tfib_universe_U                 knock KnockClose.v:250 (the eq_refl is written
                                                                               in YD2o; it holds by YD2l's definition of TfibB)
      Tfib_drv_traces_U    : list (list Z)                                     knock AU/YCejTfib.v:26 Tfib_drv_traces
      Tfib_universe_drv_U  : forall t, In t Tfib_drv_traces_U -> In t Tfib_universe_U
-                                                                              knock AU/YCejTfib.v:29 Tfib_universe_drv *)
+                                                                              knock AU/YCejTfib.v:31 Tfib_universe_drv *)
 Variable Tfib_universe_U : list (list Z).
 Hypothesis Tfib_universe_ok_U : universe_ok Tfib_universe_U.
 (* H_TRACES_B_U: donor lib/YD2l.v as_universe := Tfib_universe. Owner: image B (YD2l); closes by reflexivity. *)
@@ -400,12 +401,6 @@ Theorem qdisc_asan_ubsan_agrees_of_parts : Statements.asan_ubsan_agrees.
 Proof. exact (QdiscAsanTop.asan_ubsan_agrees_of_asan_side ASAN_UBSAN_T_of_parts). Qed.
 Theorem qdisc_asan_ubsan_halts_of_parts : Statements.asan_ubsan_halts.
 Proof. exact (QdiscAsanTop.asan_ubsan_halts_of_asan_side ASAN_UBSAN_T_of_parts). Qed.
-Print Assumptions qdisc_asan_ubsan_agrees_of_parts.
-Print Assumptions qdisc_asan_ubsan_halts_of_parts.
 End asan_ubsan.
 
-(* Outside the Sections the named parts are arguments of each theorem; Print Assumptions then lists only global axioms. *)
-Print Assumptions qdisc_asan_agrees_of_parts.
-Print Assumptions qdisc_asan_halts_of_parts.
-Print Assumptions qdisc_asan_ubsan_agrees_of_parts.
-Print Assumptions qdisc_asan_ubsan_halts_of_parts.
+(* Outside the Sections the named parts are arguments of each theorem. *)

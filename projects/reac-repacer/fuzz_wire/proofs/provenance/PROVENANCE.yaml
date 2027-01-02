@@ -167,7 +167,8 @@ proofs:
   - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
     of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
     jsoncons/fuzz_msgpack_encoder (projects/jsoncons/fuzz_msgpack_encoder/proofs/),
-    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libdiginet/fuzz_transport
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libdiginet/fuzz_codec
+    (projects/libdiginet/fuzz_codec/proofs/), libdiginet/fuzz_transport
     (projects/libdiginet/fuzz_transport/proofs/), libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/),
     libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/), libreac/fuzz_scene
     (projects/libreac/fuzz_scene/proofs/), omx-clap-core/fuzz_manifest

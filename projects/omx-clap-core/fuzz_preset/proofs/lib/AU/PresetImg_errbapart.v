@@ -5,6 +5,8 @@
    img-errbapart-B of a Theorem Labs lane's internal working note, not in this delivery; the internal working note, not in this delivery, row ERRB_APART): the error-buffer object misses the
    internal allocator's zone and, at every layout the cf relation admits, the depot zone. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YG0f YM05 YGcfNames.
@@ -21,7 +23,7 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
    B := TfibB (YD2l.v), cf_errbuf_obj := CfImg_B's (CfImgB.v: __asan::error_message_buffer, 0xaaf68), dg_izone /
    dg_dzone := DImg_reply's (DGif0cgif.v: DGgi.IZONE / DGgi.DZONE). The layout guard is the UNFOLDED text of the cf
    layer's LGUARD (YGcfInstFreePost.v: ly_img_ok B ly /\ im_img_cover ly /\ asyms_ok B) with ly_img_ok
-   unfolded (YGcfInstBase.v:141: layout_ok ly /\ ly_tsd ly = as_tsd B /\ Forall ...); this tree carries
+   unfolded (YGcfInstBase.v:143: layout_ok ly /\ ly_tsd ly = as_tsd B /\ Forall ...); this tree carries
    neither name yet. *)
 Lemma ERRB_APART_B : forall a, @cf_errbuf_obj CfImg_B <= a < @cf_errbuf_obj CfImg_B + 56 ->
   ~ dg_izone a /\

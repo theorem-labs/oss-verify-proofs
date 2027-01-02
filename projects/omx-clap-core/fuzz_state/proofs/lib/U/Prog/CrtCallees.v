@@ -1,8 +1,10 @@
 From Stdlib Require Import ZArith List Arith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16
+  YL01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import StatementHalts
   strlen_c strcmp_c bcmp_c memchr_c memset_c memcpy_c put_utf8_c snprintf_c skip_ws_c literal_c strtod_c hex4_c
   pj_object_c pj_get_c pj_get_str_c fuzz_malloc_c fuzz_free_c fuzz_realloc_c fuzz_strdup_c preset_base64_encode_c
@@ -129,5 +131,3 @@ Proof.
   split; [intros fx; exact (pj_write.pj_write_sb (fx := fx) B (API rc) (PJW fx))|].
   intros fx. exact (pj_parse.pj_parse_holds (fx := fx) B (API rc) sb_form SKW MS (PV0 fx) PJF).
 Qed.
-
-Print Assumptions crt_callees_ubsan.

@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: nia gets only the two facts that it needs; the faster step tactics of
+   Lib/WalkStore.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +18,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Imp
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs Zg_inffastA_copy Zg_inffastA_copy2 Zg_inffastA_copy3 Zg_inffastA_win Z_infl_c_tabA Zg_inffastA_dist Zg_inffastA_dkit Zg_inffastA_brk.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Zg_adler32_kitA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -297,8 +299,9 @@ Proof.
     pose proof (code_bits_range (code_at s (is_distcode s) i2)) as RB2. pose proof (code_op_range (code_at s (is_distcode s) i2)) as ROP2.
     pose proof (Z_infl_c_tabA.cp_addr_bnd (ix_L X) (is_distcode s) i2 CPD ltac:(lia) ltac:(lia)) as CPB2. cbn [haII ii_lenfix ii_distfix] in CPB2.
     assert (RH2 : 0 <= Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i)) < 2^64).
-    { rewrite Z.shiftr_div_pow2 by lia. pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)).
-      split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; [lia|]. nia. }
+    { rewrite Z.shiftr_div_pow2 by lia.
+      pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)) as PWc.
+      split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; [lia|]. clear - RH64 PWc. nia. }
     pose proof (AM _ MU WM) as HA3.
     zs. cg0_x11 HA3 INs CPD 2 i. zs. if_false.
     pose proof (Z_infl_c_tabA.code_rd_valA m (ix_L X) s (is_distcode s) i (wa (cp_addr haII (ix_L X) (is_distcode s) + 4 * i + 2)) MI Gc' CPD Hi eq_refl) as RD.

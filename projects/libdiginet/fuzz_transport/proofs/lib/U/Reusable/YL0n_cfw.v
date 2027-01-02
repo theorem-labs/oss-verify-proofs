@@ -6,13 +6,15 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv memory facts (26 common pairs, the rseq pairs, AT_NULL) derived from the entry runs before the start-up cut; the channel-reader premise and the YL0z environment; the place_declined_b premise of the mmap decline threaded to its callers; MD0, MD_file and MD_dir over the entry draw); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YL0e and 5 other modules in place of removed files with the same code; Reusable.YK0h and 24 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of a removed file that only loaded the same
+   shared file; 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.libdiginet.fuzz_transport.images Require Import Ubsan.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Uaccess.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YM02.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
@@ -208,7 +210,7 @@ apply (HRE sp inp mbase brk a0 path tid rnd (E_m1 sp tid inp rnd regs' g) _ md' 
 + unfold E_m1. apply post_env_agree.
 + split; [| split; [reflexivity|]].
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
-(* Same cure as YL0n.v:232, round-confirmed at a build-cluster round: the preceding
+(* Same cure as YL0n.v:234, round-confirmed at a build-cluster round: the preceding
    autorewrite can reduce m_channel_reader past the MD0 shape, and MD0_channel_reader holds
    by reflexivity after unfolding, so exact closes the goal either way. *)
 * rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite ?MD0_channel_reader. exact Hcr.

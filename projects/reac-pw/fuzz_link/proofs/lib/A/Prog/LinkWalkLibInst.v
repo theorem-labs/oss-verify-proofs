@@ -158,8 +158,3 @@ End inst.
 
 About reac_link_alias_write_aproof_pcapb.
 About reac_served_unmark_all_aproof_pcapb.
-Print Assumptions copy_attr_aproof_pcapb.
-Print Assumptions nl_talk_aproof_pcapb.
-Print Assumptions reac_link_alias_read_aproof_pcapb.
-Print Assumptions reac_link_alias_write_aproof_pcapb.
-Print Assumptions reac_served_unmark_all_aproof_pcapb.

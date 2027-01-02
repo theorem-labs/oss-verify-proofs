@@ -3,8 +3,8 @@
 (* GXA's two top theorems, instantiated on the pinned fuzz_manifest.asan.
 
    lib/CJ/RL/GXA holds the format-general ASan printf core, proved and Qed over an abstract image
-   record: printf_core_a_proof (G_printf_core.v:1028), vfprintf_snf_a_closed and
-   vfprintf_snf_a_guarded_closed (G_vfprintf_snf_closed.v:109, :118) and vsnprintf_x_proof
+   record: printf_core_a_proof (G_printf_core.v:1033), vfprintf_snf_a_closed and
+   vfprintf_snf_a_guarded_closed (G_vfprintf_snf_closed.v:112, :121) and vsnprintf_x_proof
    (G_vsnprintf.v).  Every image fact they take is discharged for this harness in RT_IImgA_ok.v at
    RT_IImgA.v's instance N_img (and N_img_vsn for musl vsnprintf, whose call to vfprintf lands on
    the link-time wrapper, not on musl vfprintf's body).  This file joins the two: it carries the

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: the escape sections take it as HBTlo and pass it to ser_appendA). *)
+(* Modified by Theorem Labs, 2026-12: two tauto calls on a closed goal clear the context first; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType State Run.
@@ -690,7 +691,7 @@ assert (BPREf : rw_cells asegs mf buf [CB (Z.to_nat bpos) (firstn (Z.to_nat bpos
 assert (BTLf : rw_cells asegs mf (buf + bpos + 6 + 1) [CB (Z.to_nat cap - Z.to_nat bpos - 6 - 1) (skipn 1 (skipn 6 (skipn (Z.to_nat bpos) content)))]).
 { eapply (rw_cells_transport asegs _ m mf); [exact BTL2 | exact MU | exact WM |]. cbn [disjoint_from cells_size csize Nat.add]. rewrite Nat.add_0_r. clear - Hbp Hcap FAST DPB Hbuf0 Hbufc LO ACR. unfold alloc_ceiling in *. lia. }
 assert (BNULc : rw_cells asegs mf (buf + bpos + 6) [CB 1 [Z_to_bv 8 0]]).
-{ eapply rw_cells_recast; [exact BNUL | cbn; tauto | reflexivity | reflexivity]. }
+{ eapply rw_cells_recast; [exact BNUL | clear; cbn; tauto | reflexivity | reflexivity]. }
 assert (PBUFf : exists content', Z.of_nat (length content') = cap /\ rw_cells asegs mf buf [CB (Z.to_nat cap) content']).
 { pose proof (rw_cells_CB_join asegs mf buf (Z.to_nat bpos) 6 _ _ BPREf ltac:(rewrite Z2Nat.id by lia; exact BDST2)) as J1.
 assert (J2 : rw_cells asegs mf buf [CB (Z.to_nat bpos + 6 + 1) ((firstn (Z.to_nat bpos) content ++ o) ++ [Z_to_bv 8 0])]).
@@ -1529,7 +1530,7 @@ assert (BPREf : rw_cells asegs mf buf [CB (Z.to_nat bpos) (firstn (Z.to_nat bpos
 assert (BTLf : rw_cells asegs mf (buf + bpos + 6 + 1) [CB (Z.to_nat cap - Z.to_nat bpos - 6 - 1) (skipn 1 (skipn 6 (skipn (Z.to_nat bpos) content)))]).
 { eapply (rw_cells_transport asegs _ m mf); [exact BTL2 | exact MU | exact WM |]. cbn [disjoint_from cells_size csize Nat.add]. rewrite Nat.add_0_r. clear - Hbp Hcap FAST DPB Hbuf0 Hbufc LO ACR LOS Hq Hd. unfold alloc_ceiling in *. lia. }
 assert (BNULc : rw_cells asegs mf (buf + bpos + 6) [CB 1 [Z_to_bv 8 0]]).
-{ eapply rw_cells_recast; [exact BNUL | cbn; tauto | reflexivity | reflexivity]. }
+{ eapply rw_cells_recast; [exact BNUL | clear; cbn; tauto | reflexivity | reflexivity]. }
 assert (PBUFf : exists content', Z.of_nat (length content') = cap /\ rw_cells asegs mf buf [CB (Z.to_nat cap) content']).
 { pose proof (rw_cells_CB_join asegs mf buf (Z.to_nat bpos) 6 _ _ BPREf ltac:(rewrite Z2Nat.id by lia; exact BDST2)) as J1.
 assert (J2 : rw_cells asegs mf buf [CB (Z.to_nat bpos + 6 + 1) ((firstn (Z.to_nat bpos) content ++ o) ++ [Z_to_bv 8 0])]).

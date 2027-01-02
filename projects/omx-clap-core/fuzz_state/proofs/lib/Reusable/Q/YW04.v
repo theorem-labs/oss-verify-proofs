@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (mremap_maps_next takes the old length and removes the old mapping by maps_subtract; ledger_ok's vDSO fields, with the new map missing the reserved list (RFREE), a new premise of realloc_ok_leaf). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -609,7 +610,8 @@ pose proof (lg_maps _ _ _ _ LG k rg Hrk Hlk Hnb) as He.
 assert (HneE : (w64 (ly_reg L k), w64 (rg_len rg)) <> (w64 MEM, w64 OLDLEN)) by (intros E; apply NB; exact (f_equal fst E)).
 pose proof (DISJ _ He HneE) as DD. unfold ranges_disjoint, iv_lo, iv_len, w64 in DD |- *. cbn [fst snd] in DD |- *.
 pose proof (len_nonneg k rg Hrk).
-rewrite !Z_to_bv_unsigned, !bv_wrap_small in DD by (change (bv_modulus 64) with (2 ^ 64); lia). exact DD.
+rewrite !Z_to_bv_unsigned, !bv_wrap_small in DD by (change (bv_modulus 64) with (2 ^ 64);
+(clear - Hlo RLO Q2 Q3 H H0; lia)). exact DD.
 Qed.
 Lemma nslots_A' : nslots A' = nslots A.
 Proof.
@@ -835,7 +837,8 @@ split; [exact Y1|]. split; [|split].
 - intros k rg Hk Hl. destruct (Nat.eq_dec k r') as [->|Hk'].
 + rewrite L'_new. exact RETal.
 + rewrite region_of_A' in Hk. destruct (Nat.eqb_spec k r); [injection Hk as <-; discriminate|].
-destruct (Nat.eqb_spec k r'); [lia|]. rewrite (L'_old k (region_of_lt _ _ _ Hk)). exact (Y2 k rg Hk Hl).
+destruct (Nat.eqb_spec k r'); [(clear - Hk' e; lia)|]. rewrite (L'_old k (region_of_lt _ _ _ Hk)).
+exact (Y2 k rg Hk Hl).
 - rewrite E2, app_assoc, map_app. apply pairwise_app.
 + rewrite E1, map_app in Y3. cbn [map] in Y3. apply pairwise_remove in Y3. rewrite <- map_app in Y3.
 erewrite map_ext_in; [exact Y3|]. intros e He. apply crange_L'_old. exact (proj1 (OLD e He)).
@@ -1091,7 +1094,8 @@ all: intros j Hj GX; rewrite Eloc in GX; rewrite (loc_addr_LMem L q0) in GX.
 all: destruct g_home as (a0 & k0 & rr & o & rg0 & _ & Hk0 & _ & _ & Hrr & Hlrr & Hkdrr & Ho & Hsz & EG & _).
 all: assert (Hne2 : prid q0 <> rr) by (intros E; rewrite E in Hr2; rewrite Hrr in Hr2; injection Hr2 as <-; exact (Hkdrr Hk2)).
 all: pose proof (reg_lo_le rg0) as RLO; assert (RL2 : reg_lo rg2 = 0) by (unfold reg_lo; rewrite Hk2; reflexivity);
-pose proof (lx_regs _ _ _ LX (prid q0) rr rg2 rg0 Hne2 Hr2 Hrr Hl2 Hlrr ltac:(rewrite RL2; lia) ltac:(unfold PGSZ in *; lia)) as D;
+pose proof (lx_regs _ _ _ LX (prid q0) rr rg2 rg0 Hne2 Hr2 Hrr Hl2 Hlrr ltac:(rewrite RL2; (clear - Ho2 Hw2 Hj; lia))
+ltac:(unfold PGSZ in *; (clear - Ho Hsz RLO; lia))) as D;
 unfold ranges_disjoint in D; rewrite RL2 in D; cbn [fst snd] in D;
 unfold METAS_PER_AREA, AREA_HDR, META_SIZE, PGSZ in *; clear - D GX EG Ho Hsz Hk0 Ho2 Hw2 Hj RLO; lia.
 -   apply Forall_forall. intros e He. apply In_footprint_A' in He as [[HeA Hne']| ->].
@@ -1157,8 +1161,9 @@ all: destruct (block_region A q k HW HqA) as (kk & o & rg & Eq & Hr & Hk2 & Hl2 
 all: assert (Ekk : kk = prid (am_mem a2)) by (injection Eb as Eq' _; rewrite Eq in Eq'; unfold frame_ptr, slot_start in Eq'; apply (f_equal prid) in Eq'; rewrite !prid_padd in Eq'; exact Eq').
 all: assert (Hkr : kk <> r) by (intros Xr; apply Hqg; rewrite Ekk in Xr; exact (direct_region_unique A g am fr q2 a2 HW Hu H63 Hfr (proj1 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 shape)))))))))) Huq Xr)).
 all: apply same_views; rewrite Eq; unfold ptr_addr; cbn [loc_addr]; apply kept;
-[ exists (LMem (SP kk 0), rg_len rg); split; [apply footprint_region_In; assumption|]; split; [unfold oentry; intros X; injection X as Xr _; exact (Hkr Xr)|]; cbn [fst snd loc_addr]; lia
-| apply (map_byte_off_meta kk rg); auto; lia ].
+[ exists (LMem (SP kk 0), rg_len rg); split; [apply footprint_region_In; assumption|]; split;
+[unfold oentry; intros X; injection X as Xr _; exact (Hkr Xr)|]; cbn [fst snd loc_addr]; (clear - Hi Ho Hfit; lia)
+| apply (map_byte_off_meta kk rg); auto; (clear - Hi Ho Hfit; lia) ].
 Qed.
 Lemma p_ok_addr : ptr_addr L' (p_ok A am fr n) = RET + 16 + 16 * OFF /\ RET + 16 + 16 * OFF <> 0.
 Proof.

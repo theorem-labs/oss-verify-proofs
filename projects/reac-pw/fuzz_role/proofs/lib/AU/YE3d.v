@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3d.v (donor image sha256 7093581aab04), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE3d.v (donor image sha256 43654a025fd0), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AE3d.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_role's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AE3d.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -564,6 +566,8 @@ lazymatch goal with
 change (wbytes m' (Z_to_bv 64 a') [cb]) with (fill m' a' 1)
 end ].
 Ltac inv_tac := repeat (apply inv_fill; [|cbv; lia|lia|lia]); assumption.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma loop_0d8 : forall (q : nat) regs m (s r : Z),
 inv m ->
 getr regs 11 = Z_to_bv 64 s ->

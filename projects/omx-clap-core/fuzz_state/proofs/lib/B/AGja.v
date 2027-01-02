@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGja.v (a working branch, file sha256 af26d7ea9822) onto omx-clap-core/fuzz_state's asan-ubsan image (fuzz_state.asan-ubsan, pinned sha256 5ac5ce0954f8; addresses read from its unstripped build b1566a1ca816); module paths changed; its 6 image addresses moved by code-verified function pairs (5 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py; 1 the tool cannot place or places wrongly, read out of image B itself); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* The seed of the k-path (n <= 48) MISS arm of the frame-generic Allocate walk: the walk's environment
    E0 = AGj6.E0 (the virtual register file regs0 of AGhy, the cached-chunk atoms at the dummies of the miss)
    satisfies AGi4.MK_1 at Allocate's entry, where the machine registers [regsU] are REGS_G over regs0.  Ported from
@@ -173,6 +177,8 @@ Local Ltac lit_region :=
 reg_intro; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
 Local Ltac bare_region := reg_intro; rewrite ?EaT, ?EaP, ?EaPV, ?EaK, ?EaU, ?EaSK, ?EaSSLOT; unfold w64; rewrite ?unsigned_lit_small by zlia; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia | apply Forall_nil].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: tl MKREG0).
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.
@@ -265,6 +271,8 @@ apply Forall_cons; [bare_region|].
 apply Forall_cons; [bare_region|].
 apply Forall_cons; [bare_region|apply Forall_nil].
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma Kv32M : Kv mod 32 = 0.
 Proof.
 pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zlia]. apply Z.mod_divide in Hv2 as [w Hw]; [|zlia].
@@ -282,6 +290,8 @@ Proof. eapply AGje.PAIRS_ok; first [eassumption | exact HIO]. Qed.
 Lemma MK_1_skel : map ext3 (R_soG :: R_scrG :: R_slotG :: tl MKREG0) = map ext3 REG0KG. Proof. vm_compute. reflexivity. Qed.
 Lemma PAIRSM_ok : pairwise_disjoint E0 (R_soG :: R_scrG :: R_slotG :: tl MKREG0).
 Proof. exact (pairwise_disjoint_ext3 E0 REG0KG _ (eq_sym MK_1_skel) PAIRSK_ok). Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma FACTSM_ok : facts_ok E0 FKG.
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.

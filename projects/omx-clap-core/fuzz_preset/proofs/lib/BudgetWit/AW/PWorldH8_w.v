@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from A/PWorldH8.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: the image-A twin of fuzz_manifest's lib/A/FMworldH8.v,
    with module paths changed and the image hull end 0x5f7000 -> 0x600000 (A/AB12.v:13) in
    poke_H_off.  First proved on the four-field world, where
@@ -11,15 +13,15 @@
    every image fact this file uses was re-measured
    on that head, and none changed in value (img_hi, the two KRWLAZY bands, STK_P, usp_range, shadow_off).
 
-   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 (A/AD2i.v:768): on the two shadow
-   bands, H1 is constant on each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 (:507), and this
+   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 (A/AD2i.v:769): on the two shadow
+   bands, H1 is constant on each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 (:735), and this
    file proves it; W1's callers pass H1_H8 in.
 
    Why it holds.  On a band byte every disjunct of vis (YA0e.v:139-145) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
    0x600000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
    in_allow runs over a_vis ch (YA0e.v:126-136).  Every entry of every a_vis of HS_tfib_list
-   (AB01.v:598) has a base and a length that are multiples of 4096, except STK_P (AD1g.v:101); a
+   (AB01.v:598) has a base and a length that are multiples of 4096, except STK_P (AD1g.v:105); a
    multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in shadow space, so
    every window of every other entry has ends that are multiples of 8.  STK_P's app window starts at
    usp - 8388608, above both bands, and its shadow window is [SL, SHE) with

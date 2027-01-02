@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: put_stmtA, lh_delete_tail_A_stmt, duplocale_A_stmt, newlocale_A_stmt and freelocale_A_stmt take it after alloc_ceiling <= lo). *)
+(* Modified by Theorem Labs, 2026-12: the tactic flat of module Mq9 normalises allocator states by vm_compute; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType State Run.
@@ -1319,9 +1320,15 @@ brk_pages_ok is_err round_up_pg ] in t.
 
 Ltac unf_head t := let h := head_of t in eval lazy head beta iota delta [h FUEL] in t.
 
-Ltac flat a := eval lazy beta iota zeta delta -[
+(* An allocator state is normalised by vm_compute, which is several times faster here than lazy. *)
+Ltac flat a := match constr:(tt) with
+| _ => let _ := match goal with |- _ => is_var a end in constr:(a)
+| _ => let T := type of a in lazymatch T with
+  | context [mstate] => eval vm_compute in a
+  | _ => eval lazy beta iota zeta delta -[
 brk0_answer_ok brk_answer_ok mmap_answer_ok mmap_fixed_answer_ok munmap_answer_ok mprotect_answer_ok peek_answer_ok mremap_answer_ok
-brk_pages_ok is_err ] in a.
+brk_pages_ok is_err ] in a end
+end.
 
 Ltac flat_args t := lazymatch t with
 | @alloc_meta ?RC ?R ?st ?k ?b => let st' := flat st in constr:(@alloc_meta RC R st' k b)

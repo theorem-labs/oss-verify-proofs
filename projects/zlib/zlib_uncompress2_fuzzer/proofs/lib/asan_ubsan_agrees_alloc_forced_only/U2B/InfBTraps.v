@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/InfBTraps.v, SHA-256
+   c32429355ea0d73951638a14addd37f3f331a77edd88ec5c27a86e33b1d1514b; loads name the new library's files; tactic settings
+   that came from other files are Local lines. *)
 From Stdlib Require Import ZArith List.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

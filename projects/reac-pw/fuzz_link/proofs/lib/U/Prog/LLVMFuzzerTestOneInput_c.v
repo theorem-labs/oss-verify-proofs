@@ -1,16 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths, module names and addresses changed; 40 of its 62 lines of code are new or changed and 45 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Prog.link_spec and 18 other modules in place of removed files that only loaded them; other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 3 comments. *)
 (* LLVMFuzzerTestOneInput (fuzz_link.c:764-790), UBSAN build: the slot. One driver call runs at most
    48 operations and answers 0.
 
    The twin of lib/Prog/LLVMFuzzerTestOneInput_c.v. This is the obligation the relocated frame
-   already asks for: lib/U/FrameAPI.v:48-54 discharges `Statements.ubsan_halts` from
+   already asks for: lib/U/FrameAPI.v:53-59 discharges `Statements.ubsan_halts` from
    `lib_contract_o` at ENTRY = 0x13a30 with ra, empty and SLOT_STACK = 65536, for every j below 4
-   (lines 52-53). So the contract of this function is THAT statement with link`s own bindings, and
+   (lines 57-58). So the contract of this function is THAT statement with link`s own bindings, and
    not a new shape. It has NO Pre slot: no UBSan guard below can be answered by a premise on the
    input, and none is. The file fixes the bindings the frame leaves open, read from
    lib/U/FrameAPI.v (malloc 0x17d48, free 0x17c08, calloc 0x17ad0, realloc none, guard 0x960b8
@@ -33,11 +33,11 @@
    the ubsan callee lists of link/donors/premises-ubsan.txt). The call edges of the ubsan build only
    (the slot to name_of, frame 0; kernel to nl_begin, frame 0, and to nl_attr_put, 32; talk to
    take_text, 32) reach at most 480 + 4400 = 4880, below K.
-   NOTE for the frame owner: lib/U/FrameAPI.v:13 has frame_G = [(0x221d8, 4)], so the premise
+   NOTE for the frame owner: lib/U/FrameAPI.v:18 has frame_G = [(0x221d8, 4)], so the premise
    `(forall a, in_globals llvm_G a -> in_globals frame_G a)` cannot hold until frame_G is widened to
    link`s six globals; the same note as the plain twin (link/CONTRACTS.md section 3 item 6).
    The model block, calloc(1, 8856) at 0x13be0, and the marks block, calloc(1, 516) at 0x13bf0, are
-   both inside the frame's calloc_contract, which asks m * n < 2 ^ 62 (lib/U/Contract.v:154; the
+   both inside the frame's calloc_contract, which asks m * n < 2 ^ 62 (lib/U/Contract.v:155; the
    calloc lane lifted it from 4096). `llvm_calloc_model` below is calloc_contract for m = 1,
    n = MODEL_BYTES at LLVM_CALLOC; lib/U/CallocModelGap.v proves it (zlib_llvm_calloc_model, from
    lib/U/CallocSite.v calloc_model_site), so it is no longer a premise of the contract. It gives the
@@ -98,14 +98,13 @@
    allocator-facing contracts: the function reaches malloc, so it is stated over the frame`s
    allocator interface (lib/U/Contract.v) and not with the `leaf` shape of
    lib/U/Prog/link_mem.v. *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Contract OutForm Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Mem Cells Step Frame Arr.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_spec link_mem.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_spec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_mem.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require StdioModel.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -146,7 +145,7 @@ Definition llvm_binds : Prop :=
   /\ ms_got_guard B = LLVM_GUARD_GOT /\ ms_guard B = LLVM_GUARD
   /\ AllocExtra B MR.
 
-(* calloc_contract (lib/U/Contract.v:151-160) for calloc(1, MODEL_BYTES) at 0x13be0. Proved in
+(* calloc_contract (lib/U/Contract.v:152-161) for calloc(1, MODEL_BYTES) at 0x13be0. Proved in
    lib/U/CallocModelGap.v (zlib_llvm_calloc_model), which imports this definition, so the definition
    stays while the contract no longer takes it as a premise. The start state is written
    `YK11.mkst`, the FP-aware form lib/U/Contract.v states calloc_contract in: by import order the
@@ -171,7 +170,7 @@ Definition llvm_room (b : sbound) : Prop :=
 Definition llvm_ls_laws (f : list byte -> list byte) : Prop :=
   (forall n b, lib_room b n -> llvm_room b) /\ (forall n b, lib_delta n b = b).
 
-(* THE CONTRACT: exactly what lib/U/FrameAPI.v:52-53 asks of this entry, with the bindings, the
+(* THE CONTRACT: exactly what lib/U/FrameAPI.v:57-58 asks of this entry, with the bindings, the
    frame_G meeting point as the premise the frame discharges. *)
 Definition LLVMFuzzerTestOneInput_contract
     (f : list byte -> list byte) (GI : nat -> (word -> option byte) -> Prop) : Prop :=

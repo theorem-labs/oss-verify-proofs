@@ -1,7 +1,5 @@
-(** a worker (JOB 1 PART B), RowsCommon: the bound rows of an accept-all classifier, at any bound [b]
-    with [0 <= b * M].  The proof is the one of AcceptAllGeneric.rejects_at_most_zero_of_accepts_all with the last
-    step generalised: an accept-all classifier rejects no input, so the only rejected list is the empty one, whose
-    weight is 0.  No axiom, no parameter, no unfinished proof. *)
+(** The bound of an accept-all classifier, at any [b] with [0 <= b * M]: it rejects no input
+    ([AcceptAllGeneric.accepts_all_not_rejects]), so the only rejected list is the empty one, whose weight is 0. *)
 From Stdlib Require Import ZArith QArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType StackLayout State Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit FinInput Classifier Measure.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/mbedtls/fuzz_pkcs7/lib/Lib/Asn1Aux.v; 1098 of its 1155 lines of code are new or changed and 392 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has the functions that read and write the list of bytes unfolded
+   last in a comparison of terms. *)
 (* diginet_session_tick (transport/src/diginet_session.c:414-472) in the ubsan build, 0x174b8 .. 0x17758, against
    diginet_session_tick_c.v. The walk keeps the 48 bytes of saved registers at the top of the 1568-byte frame as one
    cell (tick_inv) and cuts the rest of the frame into cells only where a callee or a store needs them: the notice
@@ -486,6 +488,8 @@ Ltac ka_rest SEND B now sp lo Hc HM KA S1 S2 Hsp L GF MI :=
       ltac:(cbn; lia) S2 ltac:(lia) ltac:(lia)) as ST4;
     eapply ret_ok; unfold tick_inv; inv_split ] end.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Lemma ka_ok : send_data_contract ->
   forall (ra0 sp gp tp v0 v1 v2 v3 v4 s5 s6 s7 s8 s9 s10 s11 : word)
     (ra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s3 s4 t3 t4 t5 t6 : word)

@@ -1,8 +1,8 @@
-(* reloc-zl14c 4fa52fd9b85727d5d3aa893261553715 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -12,10 +12,11 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import StoreFast.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_pure3 Z_infl_a_head Zg_infl_defs.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_pure3 Zg_infl_defs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateA_TYPE RefInflateA_HDR RefInflateA_HEAD RefInflateSafeH AdlerModel DeflateLz.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_adler32 Z_infl_a_typeA Z_infl_a_type2A Zg_infl_defsA Zg_infl_a_head1A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_adler32 Zg_infl_defsA Zg_infl_a_head1A.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -52,7 +53,7 @@ Proof.
 Qed.
 
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-Definition PC_HEAD_Z : Z := 0x9dd94.   (* a23 0x9ffa8 - 0x2214; compress objdump: 0x9d234 beqz a1,0x9dd94 *)
+Definition PC_HEAD_Z : Z := 0x9dd94.   (* 0x9d234 beqz a1,0x9dd94 *)
 
 Lemma headA_zpath : forall X s c r Σ q ms,
   ILOOPh RT X (mkW s c r) Σ PC_HEAD_Z q ms -> HDQ X r q ->
@@ -70,8 +71,7 @@ Proof.
   pose proof HP as (Pw & Pwb & Phd & Pfl & Pgz & Pwin & Pin & Pin1 & Pout & Pout1 & Pisr & (POB & POW & POL & PNP & PHW)).
   cbn [w_s w_c w_r ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in *.
   pose proof (xo_wb _ XO) as XWB.
-  (* [c53] a23's Pwb says is_wbits s = ix_wb X; mine says 15, which is ix_wb X (shim).  State it a23's way, so the walk's
-     rewrites leave ix_wb X where a23's do *)
+  (* Pwb says 15, which is ix_wb X: state it with ix_wb X, so that the walk's rewrites leave ix_wb X *)
   assert (Pwb' : is_wbits s = ix_wb X) by (rewrite Pwb; reflexivity). clear Pwb. rename Pwb' into Pwb.
   assert (RH64 : 0 <= ir_hold r < 2^64).
   { split; [lia|]. eapply Z.lt_le_trans; [exact (proj2 RH)|]. apply Z.pow_le_mono_r; lia. }
@@ -137,7 +137,7 @@ Proof.
     assert (RS4 : 0 <= Z.shiftr (ir_hold r) 4) by (apply Z.shiftr_nonneg; lia).
     change (ir_hold (drop4 r)) with (Z.shiftr (ir_hold r) 4). rewrite (EB4 _ RS4).
     set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *.
-    zs. zs. zs. zs. br_cases K2.   (* [G1] 0xa0ee0 srl, 0xa0ee4 and, 0xa0ee8 li 7, 0xa0eec bltu 7 < l4 -> 0xa0f1c *)
+    zs. zs. zs. zs. br_cases K2.   (* 0xa0ee0 srl, 0xa0ee4 and, 0xa0ee8 li 7, 0xa0eec bltu 7 < l4 -> 0xa0f1c *)
     +
       replace (15 <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
       zs. zs. zs. zs. zs. if_true. zs. zs. zs.
@@ -150,10 +150,10 @@ Proof.
       * cbn [wof]. eapply Zg_infl_defs.PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr].
     + rewrite Pwb. replace (15 <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
 
-      (* [G1] 0xa0ef0..0xa0f00 the state's shadow; 0xa0f08 ld, 0xa0f0c lw wbits, 0xa0f10 len, 0xa0f14 beqz wbits (8..15) *)
+      (* 0xa0ef0..0xa0f00 the state's shadow; 0xa0f08 ld, 0xa0f0c lw wbits, 0xa0f10 len, 0xa0f14 beqz wbits (8..15) *)
       zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia. zs. zs. br_false.
-      zs. br_cases KW.   (* [G1] 0xa0f18 bgeu wbits len -> 0xa1cc8 (ok); the fall-through is 0xa0f1c (BAD) *)
-      2:{ (* [N4a] len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size (0xa0f1c) *)
+      zs. br_cases KW.   (* 0xa0f18 bgeu wbits len -> 0xa1cc8 (ok); the fall-through is 0xa0f1c (BAD) *)
+      2:{ (* len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size (0xa0f1c) *)
         replace (ix_wb X <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
         zs. zs. zs. zs. zs. if_true. zs. zs. zs.
         pose proof (proj2 (ix_strm_apart RT AF X Σ m XO HS HA)) as SEPNO. ix_sepS XO. zs. clear SEPNO.
@@ -163,8 +163,8 @@ Proof.
         apply evt_done. split.
         * cbn [IPOST]. do 4 eexists. unfold drop4. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)]. ma_close_imem RT AF m c.
         * cbn [wof]. eapply Zg_infl_defs.PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr]. }
-      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].   (* [N4a] *)
-      zs. br_true.   (* [G1] 0xa1cc8 bnez wbits -> 0xa1cdc (wbits 8..15 stays) *)
+      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
+      zs. br_true.   (* 0xa1cc8 bnez wbits -> 0xa1cdc (wbits 8..15 stays) *)
 
       zs. zs. zs. zs. zs. if_false. zs. zs. zs. zs. zs.
       pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs.
@@ -177,7 +177,7 @@ Proof.
           [ first [exact STK| eapply stk_wmono'; [exact STK| exact WM]] | lia| lia| lia| lia| lia| lia
           | exact (af_client_consts RT AF Σ mc (AM mc MU WM))| assumption] end. }
       cbv beta. intros msz1 (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & mz1 & -> & MUa & WMa & MIz1 & STKz1).
-      rewrite (ret_pc_even 654104) by lia.   (* [G1] 1.4 jal adler32 at 0x9fb14 returns to 0x9fb18 (compress; a23 0xa1d2c) *)
+      rewrite (ret_pc_even 654104) by lia.   (* 1.4 jal adler32 at 0x9fb14 returns to 0x9fb18 *)
       lazymatch type of MUa with munch _ ?mc _ => transport_after_call_fast asegs mc mz1 MUa WMa end. clear MUa WMa.
       rewrite Z_infl_pure3.dmax_clang in GA by lia.
 
@@ -193,7 +193,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.
       *
         replace (Z.land (Z.shiftr (ir_hold r) 4) 512 =? 0) with false
           by (symmetry; apply Z.eqb_neq; intros E0; apply (proj2 (Z_infl_pure3.fdict_clang _ RH64)) in E0; lia). cbn [negb].
@@ -201,7 +201,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].
            ired. rewrite HPUT0. reflexivity.
   }
   {
@@ -211,8 +211,7 @@ Proof.
   pose proof HP as (Pw & Pwb & Phd & Pfl & Pgz & Pwin & Pin & Pin1 & Pout & Pout1 & Pisr & (POB & POW & POL & PNP & PHW)).
   cbn [w_s w_c w_r ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in *.
   pose proof (xo_wb _ XO) as XWB.
-  (* [c53] a23's Pwb says is_wbits s = ix_wb X; mine says 15, which is ix_wb X (shim).  State it a23's way, so the walk's
-     rewrites leave ix_wb X where a23's do *)
+  (* Pwb says 15, which is ix_wb X: state it with ix_wb X, so that the walk's rewrites leave ix_wb X *)
   assert (Pwb' : is_wbits s = ix_wb X) by (rewrite Pwb; reflexivity). clear Pwb. rename Pwb' into Pwb.
   assert (RH64 : 0 <= ir_hold r < 2^64).
   { split; [lia|]. eapply Z.lt_le_trans; [exact (proj2 RH)|]. apply Z.pow_le_mono_r; lia. }
@@ -278,7 +277,7 @@ Proof.
     assert (RS4 : 0 <= Z.shiftr (ir_hold r) 4) by (apply Z.shiftr_nonneg; lia).
     change (ir_hold (drop4 r)) with (Z.shiftr (ir_hold r) 4). rewrite (EB4 _ RS4).
     set (l4 := Z.land (Z.shiftr (ir_hold r) 4) 15) in *.
-    zs. zs. zs. zs. br_cases K2.   (* [G1] 0xa0ee0 srl, 0xa0ee4 and, 0xa0ee8 li 7, 0xa0eec bltu 7 < l4 -> 0xa0f1c *)
+    zs. zs. zs. zs. br_cases K2.   (* 0xa0ee0 srl, 0xa0ee4 and, 0xa0ee8 li 7, 0xa0eec bltu 7 < l4 -> 0xa0f1c *)
     +
       replace (15 <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
       zs. zs. zs. zs. zs. if_true. zs. zs. zs.
@@ -291,10 +290,10 @@ Proof.
       * cbn [wof]. eapply Zg_infl_defs.PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr].
     + rewrite Pwb. replace (15 <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
 
-      (* [G1] 0xa0ef0..0xa0f00 the state's shadow; 0xa0f08 ld, 0xa0f0c lw wbits, 0xa0f10 len, 0xa0f14 beqz wbits (8..15) *)
+      (* 0xa0ef0..0xa0f00 the state's shadow; 0xa0f08 ld, 0xa0f0c lw wbits, 0xa0f10 len, 0xa0f14 beqz wbits (8..15) *)
       zs. zs. zs. zs. zs. if_true. zs. zs. rewrite ?sx32_wz by lia. zs. zs. br_false.
-      zs. br_cases KW.   (* [G1] 0xa0f18 bgeu wbits len -> 0xa1cc8 (ok); the fall-through is 0xa0f1c (BAD) *)
-      2:{ (* [N4a] len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size (0xa0f1c) *)
+      zs. br_cases KW.   (* 0xa0f18 bgeu wbits len -> 0xa1cc8 (ok); the fall-through is 0xa0f1c (BAD) *)
+      2:{ (* len > wbits: the stream's window is larger than this inflate's; BAD, invalid window size (0xa0f1c) *)
         replace (ix_wb X <? l4 + 8) with true by (symmetry; apply Z.ltb_lt; lia). cbn [orb].
         zs. zs. zs. zs. zs. if_true. zs. zs. zs.
         pose proof (proj2 (ix_strm_apart RT AF X Σ m XO HS HA)) as SEPNO. ix_sepS XO. zs. clear SEPNO.
@@ -304,8 +303,8 @@ Proof.
         apply evt_done. split.
         * cbn [IPOST]. do 4 eexists. unfold drop4. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)]. ma_close_imem RT AF m c.
         * cbn [wof]. eapply Zg_infl_defs.PATG_step_bad; [exact HP| exact HM| reflexivity ..| exact Pisr]. }
-      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].   (* [N4a] *)
-      zs. br_true.   (* [G1] 0xa1cc8 bnez wbits -> 0xa1cdc (wbits 8..15 stays) *)
+      replace (ix_wb X <? l4 + 8) with false by (symmetry; apply Z.ltb_ge; lia). cbn [orb].
+      zs. br_true.   (* 0xa1cc8 bnez wbits -> 0xa1cdc (wbits 8..15 stays) *)
 
       zs. zs. zs. zs. zs. if_false. zs. zs. zs. zs. zs.
       pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs.
@@ -318,7 +317,7 @@ Proof.
           [ first [exact STK| eapply stk_wmono'; [exact STK| exact WM]] | lia| lia| lia| lia| lia| lia
           | exact (af_client_consts RT AF Σ mc (AM mc MU WM))| assumption] end. }
       cbv beta. intros msz1 (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & mz1 & -> & MUa & WMa & MIz1 & STKz1).
-      rewrite (ret_pc_even 654104) by lia.   (* [G1] 1.4 jal adler32 at 0x9fb14 returns to 0x9fb18 (compress; a23 0xa1d2c) *)
+      rewrite (ret_pc_even 654104) by lia.   (* 1.4 jal adler32 at 0x9fb14 returns to 0x9fb18 *)
       lazymatch type of MUa with munch _ ?mc _ => transport_after_call_fast asegs mc mz1 MUa WMa end. clear MUa WMa.
       rewrite Z_infl_pure3.dmax_clang in GA by lia.
 
@@ -334,7 +333,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold TYPE, FLAGS, HCRC; cbn; lia| reflexivity..|]. exact Pisr.
       *
         replace (Z.land (Z.shiftr (ir_hold r) 4) 512 =? 0) with false
           by (symmetry; apply Z.eqb_neq; intros E0; apply (proj2 (Z_infl_pure3.fdict_clang _ RH64)) in E0; lia). cbn [negb].
@@ -342,7 +341,7 @@ Proof.
         apply evt_done. split.
         -- cbn [IPOST]. do 4 eexists. unfold hd_ok_s, r00. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
            unfold iadler32_init. ma_close_imem RT AF m c.
-        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].   (* [N7] FLW *)
+        -- cbn [wof]. unfold hd_ok_s, r00. eapply Zg_infl_defs.PATG_step; [exact HP| reflexivity| reflexivity| reflexivity| reflexivity| unfold DICTID, FLAGS, HCRC; cbn; lia| reflexivity..| | exact Pisr].
            ired. rewrite HPUT0. reflexivity.
   }
 Qed.

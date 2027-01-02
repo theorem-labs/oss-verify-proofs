@@ -2,9 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/I_lift.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 702 of its 725 lines of code are new or changed and 479 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 (* 1.4: the top walks deflateInit2_'s
    zmemzero (di_w2a, MSET memset(s, 0, 5968), the zeroed block [jksB]), the 1.4 registers at every malloc call, the
-   5-list D witness, and deflateReset_proofG's gzhead bullet (           ). *)
+   5-list D witness, and deflateReset_proofG's gzhead bullet. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -22,6 +24,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep ZG_dkit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import ZApi ZInst.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Zg_dinitGA Zg_dinitGA2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -59,8 +62,8 @@ Lemma recast_D0 : forall (m : mem) As jks, rw_cells bsegs m As [CB (Z.to_nat 596
   (forall k, 8 <= Z.of_nat k < 5968 -> nth k jks (Z_to_bv 8 0) = Z_to_bv 8 0) -> rw_cells bsegs m (As + 5881) (diD0 (orc jks) jks (jw jks 5888)).
 Proof. intros m As jks H HZ. unfold diD0. exact (recast_D bsegs m As jks 0%N dinit_cs H HZ). Qed.
 
-(** compress B's deflateInit2_ zeroes the whole state block, memset(s, 0, 5968) (gzio's
-    1.4 asanubsan code; the A sides keep the first 8 bytes).  [jksB] is the block's contents after it, the post's jks
+(** compress B's deflateInit2_ zeroes the whole state block, memset(s, 0, 5968)
+    (the build with ASan alone keeps the first 8 bytes).  [jksB] is the block's contents after it, the post's jks
     witness at 1.4. *)
 Definition jksB : list byte := repeat (Z_to_bv 8 0) (Z.to_nat 5968).
 
@@ -738,7 +741,7 @@ Proof.
     - rewrite HLV. exact Hlv.
     - exact HW.
     - exact HH.
-    - (* 1.4: deflateReset_proofG's gzhead premise (           ); 0 in the dinit model, the zmemzero's zero at 1.4 *) subst sX. reflexivity.
+    - (* 1.4: deflateReset_proofG's gzhead premise; 0 in the dinit model, the zmemzero's zero at 1.4 *) subst sX. reflexivity.
     - exact ENV11.
     - rewrite EU. unfold ZA_DR_STACK, RT_STACK in *. lia. }
   { exact Hc11'. }

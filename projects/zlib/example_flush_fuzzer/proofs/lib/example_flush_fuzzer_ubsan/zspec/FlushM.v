@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma flush2_zr_rc_of, which no proof uses, is taken out; files that nothing
+   here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface DeflateState Trees DeflateLz DeflateBlk Deflate RefDeflateHdr4
-  InflateState Inflate InflateSync HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessFlush HarnessFlushFacts.
+  InflateState Inflate InflateSync HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessFlushFacts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec Require Import FlushStages.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -127,14 +129,6 @@ Proof.
   intros HE d Hn Hb. destruct (HE d Hn Hb) as (CK & NS & AO).
   destruct (deflate_core_rc (fl_ds2 d) Z_FINISH CK ltac:(unfold Z_FINISH, Z_BLOCK; lia) NS AO ltac:(right; reflexivity)) as [R|[R _]]; [left | right]; exact R.
 Qed.
-
-Corollary flush2_zr_rc_of : flush2_entry_stmt -> forall d, 4 <= zlength d <= 2 ^ 20 -> Forall (fun b => 0 <= b < 256) d ->
-  zr_rc (fl_r2 d) = Z_OK \/ zr_rc (fl_r2 d) = Z_STREAM_END.
-Proof.
-  intros HE d Hn Hb. unfold fl_r2. rewrite fl_call2_core. pose proof (flush2_rc_of HE d Hn Hb) as R.
-  destruct (deflate_core (fl_ds2 d) Z_FINISH) as [s rc]. cbn [snd] in R |- *. exact R.
-Qed.
-
 
 Lemma zr0_strm : zr_strm zr0 = {| zs_total_in := 0; zs_total_out := 0; zs_adler := 1; zs_data_type := 2; zs_msg := -1 |}.
 Proof. reflexivity. Qed.

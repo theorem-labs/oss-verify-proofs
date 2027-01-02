@@ -16,6 +16,7 @@
    overlay reaches the loop head (LOOPL's memnorm premise) and RUNQM's tail (lane MnPrefix).
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -51,10 +52,10 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Section pf.
-Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.   (* CwPinvA, lib/A/PresetPinvAPf.v:117 *)
+Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.   (* CwPinvA, lib/A/PresetPinvAPf.v:118 *)
 
 (* ---------------------------------------------------------------------- *)
-(* 2. RUNQ: AD2d.v:251 tfib_run_Q_empty, AD2d.v:334 tfib_run_Q_at, at CfParams_preset (the loop's instance).      *)
+(* 2. RUNQ: AD2d.v:252 tfib_run_Q_empty, AD2d.v:335 tfib_run_Q_at, at CfParams_preset (the loop's instance).      *)
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape} {ci : CfImg}.
 #[local] Existing Instance CfParamsPreset.CfParams_preset.
 Hypothesis Hfrm : YK0o.frm_zero (@YK11.fp_csr fx).
@@ -84,7 +85,7 @@ Hypothesis HNR : NR inp.
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
 
-(* AD2d.v:251 *)
+(* AD2d.v:252 *)
 Theorem tfib_run_Q_empty_cf : forall ws (W : world tfibsegs) ms md ly S data (pb : sptr) cap,
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data -> payload_len data = 0 ->
 let E3 := E_P (edset (havoc EL K_M1 ws) 2 data) data (sptr_addr B ly pb + 2 + config_len data) in
@@ -177,7 +178,7 @@ exact HUP1.
 split; [rewrite wvb_fs'; exact Hfs|]. split; [exact (proj1 Hvfs) | exact Hcr].
 Qed.
 
-(* AD2d.v:334. The nonempty arm builds CwSites' tail_at_pinv_A at the payload-malloc state, as the donor builds
+(* AD2d.v:335. The nonempty arm builds CwSites' tail_at_pinv_A at the payload-malloc state, as the donor builds
    tail_at, and hands it to CwRunqm's run_QM_tfa_cf (PresetD2eA.v), whose tail premise is that same tail. *)
 Theorem tfib_run_Q_at_cf : forall ws (W : world tfibsegs) ms md ly S data (pb : sptr) cap,
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data ->
@@ -243,7 +244,7 @@ exact HT1.
 Qed.
 End g.
 
-(* AD2d.v:388 *)
+(* AD2d.v:389 *)
 Theorem tfib_run_Q_cf (B : asyms) (HB : TfibSyms B) (iface_room_np : astate -> Prop)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (NR : ProcInput -> Prop) (sm : list Z -> Z * Z)
 (LOOPL : PresetD1rA.loop_L_cf_A (LS := LS) B xst NR sm iface_room_np)

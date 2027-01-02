@@ -1,12 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
 Import ListNotations.
@@ -51,8 +54,8 @@ Definition fuzz_malloc_contract : Prop :=
          keeps B L A mem mem' 0 /\ ublocks_kept L A A' (0, 0) /\
          (* g_ran_out keeps its value on every arm: its one store (0x15bd8 sb a1, 0(s1), a1 = 1) is inside refused()
             (0x15ba0-0x15bd8), which runs only after a NULL from libc malloc (0x15b38 beqz a0) or on TOOBIG (0x15b2c);
-            the precondition rf_room F b (n + 16) at line 41 makes libc malloc return non-NULL (malloc_contract_r,
-            lib/U/Contract.v:170 res <> 0), and n + 16 <= 2 ^ 30 excludes TOOBIG. *)
+            the precondition rf_room F b (n + 16) at line 44 makes libc malloc return non-NULL (malloc_contract_r,
+            lib/Contract.v:179 res <> 0), and n + 16 <= 2 ^ 30 excludes TOOBIG. *)
          mbyte segs mem' G_RAN_OUT = mbyte segs mem G_RAN_OUT /\
          ( (cnt = fail /\ res = 0 /\ L' = L /\ A' = A /\ md' = md /\ rf_ok F A' b /\
             writes_only B (fun a => alloc_statics a \/ bv_unsigned (getr regs 2) - (ALLOC_STACK + 32) <= a < bv_unsigned (getr regs 2)) mem mem' /\

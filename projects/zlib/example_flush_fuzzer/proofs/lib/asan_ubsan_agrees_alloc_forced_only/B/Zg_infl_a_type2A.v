@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +19,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Zg_infl_a_typeA Zg_infl_defsA.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -106,7 +109,7 @@ Proof.
       eapply (typedoA_nb3 RT AF X s c r Σ (mkSH x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x22 x23 x25 x26 x28 x29 x30 x31 F fc));
       [eapply ILOOPh_intro; try reflexivity; [exact HMEM| exact HA]
       | unfold hhome; cbn [h1 h5 h6 h7 h10 h11 h12 h13 h14 h15 h16 h17 h19 h20 h26 h25 h23 h22 h28 h29 h30 h31 w_r]; repeat split; reflexivity
-      | reflexivity| reflexivity| exact XO| exact HS| exact HREGS| exact HP| exact MFB] end). }   (* [B14] b14z-r1: h11 and h10 *)
+      | reflexivity| reflexivity| exact XO| exact HS| exact HREGS| exact HP| exact MFB] end). }   (* h11 and h10 *)
   intros ms1 [(r1 & q1 & EN & HR1 & HJ & (HH & E19 & E11 & E10))|(r1 & EN & HR1 & HLV)].
   2:{ rewrite (arm_TYPEDO_leave flush s c r _ L0 EN). apply evt_done. split; [exact HLV|]. cbn [wof].
       destruct HR1 as [->| ->]; [exact HP| eapply PATG_regs; [exact HP| reflexivity..]]. }
@@ -124,7 +127,7 @@ Proof.
   apply (id : _ -> hide _) in POW. apply (id : _ -> hide _) in POB.
   clear RH HCORE HMF HWF HWB Rin Pfl PL HR1 HM EN RBy HREGS Pisr Pgz PHW MFB.
 
-  destruct q1 as [y1 y5 x6 x7 y10 y11 y12 x13 x14 y15 x16 y17 y19 x20 x22 y23 x25 y26 x28 y29 x30 x31 F fc].   (* [B14] by the 1.4 field order *)
+  destruct q1 as [y1 y5 x6 x7 y10 y11 y12 x13 x14 y15 x16 y17 y19 x20 x22 y23 x25 y26 x28 y29 x30 x31 F fc].   (* by the 1.4 field order *)
   unfold hhome in HH. cbn [h1 h5 h6 h7 h10 h11 h12 h13 h14 h15 h16 h17 h19 h20 h26 h25 h23 h22 h28 h29 h30 h31] in *.
   destruct HH as (E1 & E15 & E5 & E17 & E23). subst y1 y15 y5 y17 y23 y19 y11 y10.
   assert (HJ' : ILOOPk RT X (mkW s c r1) Σ PC_TYPEDO_J (mkSH (wz (ix_Fr X)) (wz (ir_bits r1)) x6 x7 (wz (il_As (ix_L X) + 12)) (wz (Z.shiftr (il_As (ix_L X) + 12) 3 + SHB)) y12 x13 x14

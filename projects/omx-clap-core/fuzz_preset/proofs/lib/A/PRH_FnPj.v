@@ -9,7 +9,7 @@
    pj_get, pj_get_str, pj_set, pj_string - in cgif's per-function form (cgif_file lib/YC21.v:33-66; the fm port's FMH_Fn.v:101-231),
    copied from lib/A/PRH_FnAlloc.v: fpre (YCbqG's afn_pre_x + the read-only view), argument registers, the allocation trace
    in the image's universe where the function allocates, the alloc.c ledger (PRH_Base.v prh_ledger), and SRr or SRr' to the
-   return address. Every conclusion is `srealizes`, in the continuation form SRr (lib/Reusable/YA0n.v:39-42) or SRr' (YA0nH.v:164).
+   return address. Every conclusion is `srealizes`, in the continuation form SRr (lib/Reusable/YA0n.v:39-42) or SRr' (YA0nH.v:168).
    IMAGE-PARAMETRIC: the entry is pa_sigma AS_<fn>, the frame STK_<fn> (PRH_Base.v, depth-indexed for pj_free / pj_set); no
    image constant and no numeral address. ALLOCATOR-PARAMETRIC: ARx is an explicit argument.
    FUNCTIONAL CONTENT: preset's released plain contracts lib/Prog/{pj_parse,pj_free,pj_get,pj_get_str,pj_set,pj_string}_c.v,
@@ -63,7 +63,7 @@
      Its cstr_ok is now PRH_Base.cstr_ok_ro's, the image premise decided by YGcallRoStr.ro_str_check (vm_compute).
      No harness call passes NULL (fuzz_preset.c:647).
    - G-Pj3 (pj_parse's text): the text is at parse_value's home, prhReader_home (kept_at, or a live allocator block whose
-     base is not a hidden head: the libFuzzer input, plain CrsRun.v:90 DBLK), so its bytes and shadow survive the read's
+     base is not a hidden head: the libFuzzer input, plain CrsRun.v:96 DBLK), so its bytes and shadow survive the read's
      allocator calls; the plain text_ok's caller-stack case is not admitted (no ASan caller uses it).
    - G-Pj4 (fake-stack room): pj_parse's subtree takes at most DOC_D class-0 frames (parse_value's __asan_stack_malloc_0, both
      images); the premise bounds frames S against YG00's fs_frames 0 (cgif YG0d.v:288's count_cid bound).

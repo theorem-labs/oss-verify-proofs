@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma lxor_lt_256, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -56,47 +57,6 @@ Ltac incl_dec := apply incl_regs_dec; reflexivity.
 
 Definition ak1 : list reg := [1; 3; 4; 9; 18; 19; 20; 21; 22; 23; 24; 25; 26; 27]%bv.
 Definition bk : list reg := [3; 4; 20; 21; 22; 23; 24; 25; 26; 27]%bv.
-
-
-Lemma lxor_lt_256 : forall a b, (0 <= a < 256)%Z -> (0 <= b < 256)%Z -> (0 <= Z.lxor a b < 256)%Z.
-Proof.
-  intros a b Ha Hb. split; [apply Z.lxor_nonneg; lia|].
-  apply (Z_bounded_by_bits 8); [lia | apply Z.lxor_nonneg; lia |].
-  intros k Hk. rewrite Z.lxor_spec.
-  rewrite (Z_testbit_high 8 a k) by lia. rewrite (Z_testbit_high 8 b k) by lia. reflexivity.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 Definition AM : Z := 106321291491121335.
 

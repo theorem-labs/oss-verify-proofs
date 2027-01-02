@@ -7,6 +7,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/PaCall.v for fuzz_segconf.asan-ubsan: module paths. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -39,7 +40,7 @@ Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 (* cgif's YC85 proves this composition clause by clause. The core's journal change
-   adapted the same composition in the core (lib/Reusable/YCbq.v:784 ajournal_sub): a byte of the inner call's
+   adapted the same composition in the core (lib/Reusable/YCbq.v:1084 ajournal_sub): a byte of the inner call's
    footprint must lie in a heap block of the state at the call (or in a block the outer call made), because the
    journal no longer keeps footprint bytes in the image or at or above alloc_ceiling. This lemma is that one, under
    cgif's name, so the call rules below compose exactly as the core does. *)

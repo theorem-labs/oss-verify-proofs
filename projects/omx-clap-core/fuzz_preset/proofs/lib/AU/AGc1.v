@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGc1.v (file sha256 a84ec689c6e4) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 1 image addresses moved by code-verified function pairs (2 port_addr_check 8a1de5003757 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 8 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10-29: a Theorem Labs lane's c5 change to this file, (file sha256 a84ec689c6e4) -> (file sha256 45cd170f6a3d), applied by a 3-way merge; no numeral of the changed lines names an image address. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* The can_fill = 0 arm of the frame-generic Allocate walk, g path (n in 49..64512).
    Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file's released malloc walk, same image): the
    same scripts, with the caller's frame made abstract; the cf = 0 arm reuses the cf = 1 tail after 0x32d84.
@@ -179,6 +181,8 @@ rewrite (HEn 52%nat (ltHAV 52 eq_refl)), (HEn 32%nat (ltHAV 32 eq_refl)), (HEn 3
 unfold w64; unfold SSLOTv in *; numconst; rewrite !unsigned_lit_small by zlia; zcanon_simp; land_lits; rewrite ?Z.shiftl_mul_pow2 by zlia;
 change (2 ^ 3) with 8; zcanon_simp; zlia ];
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* can_fill (atom 15) is tested at 0x32d4c; this is the cf = 0 arm (AGi0.st_V0), which jumps to 0x32d84. *)
 Lemma seg2cf0_even : getr regs0 15 = w64 0 -> n mod 8 = 0 -> forall z W0 c, at_S2 false SS_Se z W0 c -> SRr tfibsegs W0 c (at_RET0 false z).
 Proof.
@@ -232,12 +236,27 @@ split. { intros a Ha.
 assert (Ra : 0 <= a < 2 ^ 64) by (clear - Ha DR LF HKR; unfold WINT, PBW in Ha; numconst; destruct Ha as [Ha|[Ha|[_ Ha]]]; zlia).
 destruct Ha as [Hw|[Hk|Hpb]].
 - unfold WINT in Hw. destruct Hw as [Hw|[Hw|[Hw|Hw]]].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 45%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 45%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - DR LF; zlia)); (clear - Hw; zlia) | off_by
+ltac:(clear - Hw DR LF; numconst; zlia)].
 + destruct (Z_lt_le_dec a (T + 2800)) as [H28|H28].
-* eapply (st_ok_window_apresent_off (w_H W) En _ _ 41%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
-* eapply (st_ok_window_apresent_off (w_H W) En _ _ 43%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; zlia | off_by ltac:(clear - Hw H28 DR LF; numconst; zlia)].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 44%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 52%nat (ltHAV 52 eq_refl)), EaSSLOT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 42%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; numconst; zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
+* eapply (st_ok_window_apresent_off (w_H W) En _ _ 41%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; (clear - Hw H28; zlia)
+| off_by ltac:(clear - Hw DR LF; numconst; zlia)].
+* eapply (st_ok_window_apresent_off (w_H W) En _ _ 43%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; (clear - Hw H28; zlia)
+| off_by ltac:(clear - Hw H28 DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 44%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 52%nat (ltHAV 52 eq_refl)), EaSSLOT;
+unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - DR LF; zlia)); (clear - Hw; zlia) | off_by
+ltac:(clear - Hw DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 42%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; numconst;
+(clear - Hw; zlia) | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
 - destruct (Z_lt_le_dec a (Kv + 16)) as [H1|H1].
 + eapply (st_ok_window_apresent_off (w_H W) En _ _ 48%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 45%nat (ltHAV 45 eq_refl)), EaK; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hk H1 DR LF HKR; numconst; zlia)].
 + destruct (Z_lt_le_dec a (Uv - 16)) as [H2|H2]; [|destruct (Z_lt_le_dec a Uv) as [H3|H3]].
@@ -245,14 +264,17 @@ destruct Ha as [Hw|[Hk|Hpb]].
 apply PCH1; [pose proof stack_ivs as SI; clear - Hk H1 H2 DR LF HKR Hlo T7 PT SI; unfold WIN1, WINT, PBW, IFRAME; numconst; zlia | exact Ra |].
 apply (apresent_same (w_H W) mem0); [apply M0; rewrite unsigned_lit_small by exact Ra | apply HKpres; clear - Hk H1 H2 DR; numconst; zlia].
 -- pose proof stack_ivs as SI; clear - Hk H1 H2 DR LF HKR Hlo T7 PT SI; unfold WIN, WINT, PBW; numconst; zlia.
--- pose proof blocks_facts as BF. clear - Hk H1 H2 DR LF HKR Hlo T7 BF; unfold zdisjoint in BF; cbn [fst snd] in BF; unfold DZONE; numconst; zlia.
+-- pose proof blocks_facts as BF. clear - Hk H1 H2 DR LF HKR Hlo T7 BF; unfold zdisjoint in BF; cbn [fst snd] in BF;
+unfold DZONE; numconst; (clear - DR LF HKR H1 H2 BF; zlia).
 -- clear - Hk H1 H2 DR; numconst; zlia.
 * eapply (st_ok_window_apresent_off (w_H W) En _ _ 49%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 60%nat (ltHAV 60 eq_refl)), EaU; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hk H2 H3 DR LF HKR; numconst; zlia)].
 *
-apply PCH1; [pose proof stack_ivs as SI; clear - Hk H3 DR LF HKR Hlo T7 PT SI; unfold WIN1, WINT, PBW, IFRAME; numconst; zlia | exact Ra |].
+apply PCH1; [pose proof stack_ivs as SI; clear - Hk H3 DR LF HKR Hlo T7 PT SI; unfold WIN1, WINT, PBW, IFRAME; numconst;
+(clear - DR LF HKR PT Hk H3 SI; zlia) | exact Ra |].
 apply (apresent_same (w_H W) mem0); [apply M0; rewrite unsigned_lit_small by exact Ra | apply HKpres; clear - Hk H3 DR; numconst; zlia].
 -- pose proof stack_ivs as SI; clear - Hk H3 DR LF HKR Hlo T7 PT SI; unfold WIN, WINT, PBW; numconst; zlia.
--- pose proof blocks_facts as BF. clear - Hk H3 DR LF HKR Hlo T7 BF; unfold zdisjoint in BF; cbn [fst snd] in BF; unfold DZONE; numconst; zlia.
+-- pose proof blocks_facts as BF. clear - Hk H3 DR LF HKR Hlo T7 BF; unfold zdisjoint in BF; cbn [fst snd] in BF; unfold
+DZONE; numconst; (clear - DR LF HKR Hk BF; zlia).
 -- clear - Hk H3 DR; numconst; zlia.
 - destruct Hpb as [Hpb _]. discriminate Hpb. }
 cbv zeta.
@@ -276,19 +298,24 @@ split. { memv HS 49%nat 3%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 60%nat 
 | cbn [sv_denot]; rewrite (HEn 10%nat (ltHAV 10 eq_refl)), E10, Hn; unfold w64; rewrite ?Zbv_add_unsigned, ?Z.add_0_r; f_equal; zlia | zlia]. }
 split. { memv HS 45%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia
 | cbn [sv_denot]; rewrite (HEn 41%nat (ltHAV 41 eq_refl)), (eq_refl : ew E0 41 = w64 cnt); unfold w64; rewrite Zbv_add_unsigned; f_equal; zlia | zlia]. }
-split. { memv HS 42%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T; numconst; zlia | reflexivity | zlia]. }
+split. { memv HS 42%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64;
+rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T; numconst; (clear; zlia) |
+reflexivity | (clear; zlia)]. }
 split. { intros x Hx. pose proof (u64_range x) as Rx.
 assert (N1' : ~ WIN1 false (bv_unsigned x)).
-{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI. unfold WIN1, WINT, PBW, IFRAME. numconst. zlia. }
+{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI. unfold WIN1, WINT, PBW, IFRAME. numconst. clear - Hlo T7
+DR LF Hx; zlia. }
 rewrite (MEQ x N1'). apply SRZ, Hx. }
 split. { intros HH; discriminate HH. }
 (* The block keeps its contents: it lies outside every write window of the run. *)
 intros x Hx. pose proof (u64_range x) as Rx.
 assert (N1' : ~ WIN1 false (bv_unsigned x)).
-{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI PT. unfold WIN1, WINT, PBW, IFRAME. numconst. zlia. }
+{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI PT. unfold WIN1, WINT, PBW, IFRAME. numconst. clear - DR LF
+HKR PT Hx SI; zlia. }
 rewrite (MEQ x N1'). apply M0.
 - pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI PT. unfold WIN, WINT, PBW. numconst. zlia.
-- pose proof blocks_facts as BF. clear - Hx DR LF Hlo T7 BF HKR. unfold zdisjoint in BF. cbn [fst snd] in BF. unfold DZONE. numconst. zlia.
+- pose proof blocks_facts as BF. clear - Hx DR LF Hlo T7 BF HKR. unfold zdisjoint in BF. cbn [fst snd] in BF.
+unfold DZONE. numconst. clear - DR LF HKR Hx BF; zlia.
 - clear - Hx DR. numconst. zlia.
 Qed.
 Lemma seg2cf0_odd : getr regs0 15 = w64 0 -> n mod 8 <> 0 -> forall z W0 c, at_S2 true SS_So z W0 c -> SRr tfibsegs W0 c (at_RET0 true z).
@@ -343,12 +370,27 @@ split. { intros a Ha.
 assert (Ra : 0 <= a < 2 ^ 64) by (clear - Ha DR LF HKR; unfold WINT, PBW in Ha; numconst; destruct Ha as [Ha|[Ha|[_ Ha]]]; zlia).
 destruct Ha as [Hw|[Hk|Hpb]].
 - unfold WINT in Hw. destruct Hw as [Hw|[Hw|[Hw|Hw]]].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 46%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 46%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - DR LF; zlia)); (clear - Hw; zlia) | off_by
+ltac:(clear - Hw DR LF; numconst; zlia)].
 + destruct (Z_lt_le_dec a (T + 2800)) as [H28|H28].
-* eapply (st_ok_window_apresent_off (w_H W) En _ _ 42%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
-* eapply (st_ok_window_apresent_off (w_H W) En _ _ 44%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; zlia | off_by ltac:(clear - Hw H28 DR LF; numconst; zlia)].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 45%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 52%nat (ltHAV 52 eq_refl)), EaSSLOT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
-+ eapply (st_ok_window_apresent_off (w_H W) En _ _ 43%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T in *; numconst; zlia | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
+* eapply (st_ok_window_apresent_off (w_H W) En _ _ 42%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; (clear - Hw H28; zlia)
+| off_by ltac:(clear - Hw DR LF; numconst; zlia)].
+* eapply (st_ok_window_apresent_off (w_H W) En _ _ 44%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; (clear - Hw H28; zlia)
+| off_by ltac:(clear - Hw H28 DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 45%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 52%nat (ltHAV 52 eq_refl)), EaSSLOT;
+unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - DR LF; zlia)); (clear - Hw; zlia) | off_by
+ltac:(clear - Hw DR LF; numconst; zlia)].
++ eapply (st_ok_window_apresent_off (w_H W) En _ _ 43%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold
+w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T in *; numconst;
+(clear - Hw; zlia) | off_by ltac:(clear - Hw DR LF; numconst; zlia)].
 - destruct (Z_lt_le_dec a (Kv + 16)) as [H1|H1].
 + eapply (st_ok_window_apresent_off (w_H W) En _ _ 49%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 45%nat (ltHAV 45 eq_refl)), EaK; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia | off_by ltac:(clear - Hk H1 DR LF HKR; numconst; zlia)].
 + destruct (Z_lt_le_dec a (Uv - 16)) as [H2|H2]; [|destruct (Z_lt_le_dec a Uv) as [H3|H3]].
@@ -387,10 +429,13 @@ split. { memv HS 50%nat 3%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 60%nat 
 | cbn [sv_denot]; rewrite (HEn 10%nat (ltHAV 10 eq_refl)), E10, Hn; unfold w64; rewrite ?Zbv_add_unsigned, ?Z.add_0_r; f_equal; zlia | zlia]. }
 split. { memv HS 46%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 40%nat (ltHAV 40 eq_refl)), EaP; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); zlia
 | cbn [sv_denot]; rewrite (HEn 41%nat (ltHAV 41 eq_refl)), (eq_refl : ew E0 41 = w64 cnt); unfold w64; rewrite Zbv_add_unsigned; f_equal; zlia | zlia]. }
-split. { memv HS 43%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64; rewrite unsigned_lit_small by (clear - DR LF; numconst; zlia); unfold T; numconst; zlia | reflexivity | zlia]. }
+split. { memv HS 43%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 32%nat (ltHAV 32 eq_refl)), EaT; unfold w64;
+rewrite unsigned_lit_small by (clear - DR LF; numconst; (clear - LF; zlia)); unfold T; numconst; (clear; zlia) |
+reflexivity | (clear; zlia)]. }
 split. { intros x Hx. pose proof (u64_range x) as Rx.
 assert (N1' : ~ WIN1 true (bv_unsigned x)).
-{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI. unfold WIN1, WINT, PBW, IFRAME. numconst. zlia. }
+{ pose proof stack_ivs as SI. clear - Hx DR LF HKR Hlo T7 SI. unfold WIN1, WINT, PBW, IFRAME. numconst. clear - Hlo T7
+DR LF Hx; zlia. }
 rewrite (MEQ x N1'). apply SRZ, Hx. }
 split. { intros _.
 pose proof (Z.mod_pos_bound n 8 ltac:(zlia)) as M8.

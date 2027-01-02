@@ -25,6 +25,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 4505 of its 4800 lines of code are new or changed and 4758 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_s15.v, with its module paths and module names changed; 188 of its 244 lines of code are new or changed and 4744 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): the walk of the test harness's
    entry function LLVMFuzzerTestOneInput (0x84d34, 4,488 bytes, 1,122 instructions) composed from its segment lemmas
    into LLVMFuzzerTestOneInput_contract at image A's instance (the entry BASE + AF_LLVMFuzzerTestOneInput, the window
@@ -315,5 +316,4 @@ About L24.lt_seg_S19.
 About L24.lt_seg_S20.
 About L25.lt_seg_S21.
 About L25.lt_seg_RET.
-Print Assumptions pb_LLVMFuzzerTestOneInput.
 About pb_LLVMFuzzerTestOneInput.

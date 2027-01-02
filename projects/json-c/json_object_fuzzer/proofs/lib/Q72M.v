@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the main-entry states reached through stage 2B, per CONFIG_RSEQ value, computed in the build by the collecting runs of Cert/S2AsanB.v in place of the recorded encoded states). *)
+(* Modified by Theorem Labs, 2026-12: reads the collecting runs from Cert/S2AsanB_v0.v and Cert/S2AsanB_v1.v. *)
 
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require QOTP.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QOTP.
 From OSSVerify.Proofs.json_c.json_object_fuzzer.lib Require QY73.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Import QY73.
-From OSSVerify.Proofs.json_c.json_object_fuzzer.lib.Cert Require Import PlanRegen S2AsanB.
+From OSSVerify.Proofs.json_c.json_object_fuzzer.lib.Cert Require Import PlanRegen S2AsanB S2AsanB_v0 S2AsanB_v1.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 

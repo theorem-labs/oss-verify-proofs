@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip 0x81a9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan (image
    tfibsegs, the pinned fuzz_state.asan sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0): the ASan
    walk of FSH_Fn_crt.v check_round_trip_spec, segment group D = segments 30-39 and the tail, from the return of
@@ -195,7 +198,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Variable B : asyms.
 (* the image facts of B (owner RELOC: TfibLib discharges them in the final instance; the same names and types as
-   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:297-300, with S0's single shadow-cell hypothesis) *)
+   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:300-303, with S0's single shadow-cell hypothesis) *)
 Hypothesis HSS : FsShadowSyms B.
 Hypothesis HGUAR : as_got_uar B = fs_D_GOT_uar.
 Hypothesis HUCELL : as_uar_cell B = fs_D_uar_cell.

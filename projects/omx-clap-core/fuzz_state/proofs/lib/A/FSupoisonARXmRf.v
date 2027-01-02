@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the instance's trace premise is fs's `fun tr S => tr_admit (as_universe B) S tr` (a working note, not in this delivery, 1.4, L; fs's YG07.malloc_ok takes tr_admit), and post_miss_cgif / post_miss_k_cgif / depot_miss_cgif take it at the entry state S0; depot_miss_cgif gives AGif1.depot_cgif its areq_ok premise by YG01.tr_admit_len (the depot premise does not read the state; a working note, not in this delivery, 2.1, if_depot_miss). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/AGif1m.v; 95 of its 188 lines of code are new or changed and 352 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_state image A: the ARU (any-user-poison) form of AGif1m.refill_cgif, the callee field [if_refill] of AIfaceM at
    fs's instance ARX_ARU (a Theorem Labs lane, 2026-10-29).
 
@@ -38,18 +40,18 @@
    (forall t, as_dhash B t = tfib_dhash t) premise.
 
    THE PREMISE [tfib_refill_specURaw] (the gap; a Theorem Labs lane owns the walk).  if_refill_t's post is AGif0n.rleaf
-   (lib/Reusable/AGif0n.v:255-270).  It carries a raw-memory frame (:266-267: mem' x = mem x off the owned bytes and
-   the callee's stack window) and an aview frame that does not exclude errno (:263-264).
+   (lib/Reusable/AGif0n.v:257-272).  It carries a raw-memory frame (:268-269: mem' x = mem x off the owned bytes and
+   the callee's stack window) and an aview frame that does not exclude errno (:265-266).
    - AR side: CLrefill0.tfib_refill_specR (lib/A/CLrefill0.v:36-39).  Its leaf refill_leafR (:27-34) is refill_leaf
      plus the raw frame; CLrefillR.tfib_refill_okR proves it, and AGif1m.refill_cgif reads it at AGif1m.v:231 (RAWF),
      :247-255 (errno, through rw_not_hidden) and :258 (the raw conjunct).
-   - U side: FSupoisonAllocRt.tfib_refill_okU (lib/A/FSupoisonAllocRt.v:890) proves FSupoisonAllocR.tfib_refill_specU
-     (lib/A/FSupoisonAllocR.v:385-388).  Its leaf refill_leafU (:379-384) is FSupoisonU.acall_postU
+   - U side: FSupoisonAllocRt.tfib_refill_okU (lib/A/FSupoisonAllocRt.v:910) proves FSupoisonAllocR.tfib_refill_specU
+     (lib/A/FSupoisonAllocR.v:389-392).  Its leaf refill_leafU (:379-384) is FSupoisonU.acall_postU
      (lib/A/FSupoisonU.v:171-176): YG0d.acall_post's aview frame (lib/Reusable/YG0d.v:243-251) on the unpoisoned
      memories, which excludes ascratch (YG0d.v:216-217: the stack window and the errno cells), and no raw frame.
    - The walk has the raw frame and drops it: the B2 leaf FSupoisonAllocRt.LEAF_B2U destructs at_RET2's raw clause
-     MEQ' (lib/A/FSupoisonAllocRt.v:498) and concludes refill_leafU; the B3 leaves conclude LEAFQU :=
-     FSupoisonAllocR.refill_leafU (lib/A/FSupoisonAllocRf.v:931).
+     MEQ' (lib/A/FSupoisonAllocRt.v:499) and concludes refill_leafU; the B3 leaves conclude LEAFQU :=
+     FSupoisonAllocR.refill_leafU (lib/A/FSupoisonAllocRf.v:932).
    [tfib_refill_specURaw] is tfib_refill_specU with refill_leafU's text (FSupoisonAllocR.v:381-384) plus, as the LAST
    conjunct inside its `exists regs' mem' md'`, the raw frame of CLrefill0.refill_leafR (CLrefill0.v:34-35) on the
    machine's (real) memory: the text of (internal path) (refill_leafU, a Theorem Labs lane 19:00Z),
@@ -265,7 +267,7 @@ Proof. intros B TS HRU Up. exact (refill_aru B TS HRU Up). Qed.
 
 (* The closure: at a working branch, FSupoisonAllocR.refill_leafU ends with a working note's
    refill conjunct, not in this delivery (FSupoisonAllocR.v:386-388), so tfib_refill_specURaw B is FSupoisonAllocR.tfib_refill_specU B by
-   conversion and FSupoisonAllocRt.tfib_refill_okU (FSupoisonAllocRt.v:903) gives it. *)
+   conversion and FSupoisonAllocRt.tfib_refill_okU (FSupoisonAllocRt.v:904) gives it. *)
 Theorem fs_refill_U_closed : forall B, TfibSyms B -> forall Up,
   FSupoisonARXmA.if_refill_t B (XM.ARX_ARU ImgBase.im_segs B TFIB_INST Up) (aowned B) FSRealloc_rmodel.FS_rpreA qtight
     AFl1.refill_tree.

@@ -7,8 +7,12 @@
    (a working branch), same lemma structure, on lib/B's walk kit (FSW_K / FSW_ret / FSW_rd) and B's
    own code; no lib/A image-content file is Required. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* pj_object 0x83f1c (preset_file.c pf.c:433-437) on fs.asan-ubsan (sha256 5ac5ce0954f8...), 30 words: the ASan walk
-   of the READER lane's pj_object_spec (lib/B/FSH_Fn_reader.v:748, Section c, statement unchanged).
+   of the READER lane's pj_object_spec (lib/B/FSH_Fn_reader.v:791, Section c, statement unchanged).
    rule 24: no released proof of pj_object over this image exists. Reuse search (a Theorem Labs lane, outputs under
    (internal path)): (1) by name with control, proof-index pj_get pj_free pj_string
    (r24-pj_get-free.txt) and proof-index pj_object pj_get_str pj_string (r24-B3.txt): released hits are the plain
@@ -201,7 +205,7 @@ Variable B : asyms.
 Hypothesis HSS : FsShadowSyms B.
 (* owner POISON-U (a Theorem Labs lane, lib/A/FSupoisonU.v aintrin_realizesU, the ARU form of the donor's __asan_memset
    contract) at B's PC_memset 0x5222c (lib/B/FSH_Base.v:88); lib/B/FSH_Rt.v:118 FsRt fr_memset; named in
-   lib/B/FSH_Fn_reader.v:90-92 *)
+   lib/B/FSH_Fn_reader.v:95-97 *)
 Hypothesis fs_memset_realizesU : aintrin_realizesU tfibsegs B OSet PC_memset.
 (* ---- where a pobj lies ---- *)
 (* a pobj's bytes: present and not owned at any AR memory of its layout and state, outside the image, application

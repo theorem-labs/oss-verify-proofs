@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: over YC4aP's classes; PALib's allocator symbols are preset's AS___wrap_free / AS___wrap_malloc; blk_off_imgP concludes off_img_at over the instance's pa_lo / pa_hi (per-instance image bounds, a Theorem Labs lane 13:19Z). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,15 +23,14 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YP0d YP0c YC80 YPsym YC4aP.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgTop.
-(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:57Z; template fuzz_state S0, lib/A/FSH_Gen.v:28-49). The walk
+(* IMPLICIT-INSTANCE GUARD (a Theorem Labs lane 22:57Z; template fuzz_state S0, lib/A/FSH_Gen.v:31-52). The walk
    kit's Section d takes {SK : YI16.sink_head}, the musl ofl_head cell of the image being walked. Reusable/YI5b.v:12
    declares `#[global] Instance src0_sink_head` = the PLAIN build's ofl_head, and the walk kit's Agree* files load YI5b,
    so a walk that leaves SK to inference would elaborate against the plain image: green and vacuous. YI5b is Required
    here only to name it; the removal is #[global] so it holds wherever this file is loaded. Every site passes SK
    explicitly (`@... AE2k.tfib_sink_head` on image A, `@... YE2k.tfib_sink_head` on image B). The U chain's
-   U/Reusable/YI5b.v:12 is an instance of U/Reusable/YI16.v's OWN Class sink_head, a different constant from the
-   lib.Reusable.YI16.sink_head this Section takes, so it cannot fill SK and is not removed (removing it would only
-   break U-side elaboration). This file has no U twin. *)
+   U/Reusable/YI5b.v:12 is an instance of the same Class and could fill SK too; this file neither loads nor removes it.
+   This file has no U twin. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.

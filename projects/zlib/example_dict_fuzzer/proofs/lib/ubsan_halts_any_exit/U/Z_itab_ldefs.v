@@ -2,14 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; 4 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Import Z_itab_pure.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_itab_pure.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import Inftrees ItableModel
+  ItableModel2 RefInflateSafeTY.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -33,16 +39,6 @@ Definition ITL (X : itx) (root max : Z) (pc : Z) (q : lscr) (cnt wk tb : arr) : 
                  (l16 q) (wz root) (l9 q) (l19 q) (l20 q) (l28 q) (l21 q) (l23 q) (l1 q) (wz (notc X)) (l25 q) (l26 q) (l18 q) (l22 q) (l29 q) (l30 q))
             (tx_F X) (wz pc) (tx_fc X) None m (seg_rom usegs)
     /\ ITM X (it_low X root j2) cnt ofs wk tb m.
-Lemma ITL_intro : forall X root max pc cnt wk tb j2 ofs
-    x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
-  x2 = wz (bv_unsigned (tx_sp X) + -208) -> x3 = tx_gp X -> x4 = tx_tp X -> x5 = wz max -> x9 = wz (bv_unsigned (tx_sp X) + -136) ->
-  x10 = wz (ity_code (tx_ty X)) -> x11 = wz (tx_lensA X) -> x7 = wz (tx_match X) -> x13 = wz (il_As (tx_L X) + 160) -> x14 = wz (tx_bitsA X) ->
-  x15 = wz (il_As (tx_L X) + 808) -> x17 = wz root -> x25 = wz (notc X) -> F = tx_F X -> fc = tx_fc X ->
-  ITM X (it_low X root j2) cnt ofs wk tb m ->
-  ITL X root max pc (mkLS x24 x6 x12 x18 x16 x28 x19 x20 x22 x29 x23 x26 x27 x1 x21 x30 x31 x8) cnt wk tb
-      (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-          F (wz pc) fc None m (seg_rom usegs)).
-Proof. intros. subst. unfold ITL. do 3 eexists. split; [reflexivity| eassumption]. Qed.
 Lemma it_saved_bound : forall X m, rw_cells usegs m (bv_unsigned (tx_sp X) + -104) (it_saved X) ->
   104 <= bv_unsigned (tx_sp X) /\ bv_unsigned (tx_sp X) <= 2 ^ 64.
 Proof. intros X m H. pose proof (rw_cells_bound usegs m _ _ H) as B. unfold it_saved in B. cbn [cells_size csize Nat.add Z.of_nat] in B. lia. Qed.
@@ -117,17 +113,10 @@ Proof.
   replace (18446744073709551615 * 2 ^ b + 2147483648) with ((2147483648 - 2 ^ b) + (4294967296 * 2 ^ b) * 4294967296) by lia.
   rewrite Z.mod_add by lia. rewrite Z.mod_small by lia. lia.
 Qed.
-Lemma addw_small : forall a c, - 2147483648 <= a + c < 2147483648 -> bv_swrap 32 (a + c) = a + c.
-Proof. intros. apply bv_swrap32_id. change (2^31) with 2147483648. lia. Qed.
 Lemma addw_neg : forall a c, 0 < c <= 2 ^ 62 -> - 2 ^ 31 <= a - c < 2 ^ 31 ->
   bv_swrap 32 (a + Z.land (- c) 18446744073709551615) = a - c.
 Proof.
   intros a c Hc Ha. rewrite land_ones64_neg by lia. apply (swrap32_sub a c); lia.
-Qed.
-Lemma add_neg_wz : forall a c, 0 < c <= 2 ^ 62 -> wz (a + Z.land (- c) 18446744073709551615) = wz (a - c).
-Proof.
-  intros a c Hc. rewrite land_ones64_neg by lia. apply Z_to_bv_eqm.
-  replace (a + (- c + 2 ^ 64)) with ((a - c) + 1 * 2 ^ 64) by lia. rewrite Z.mod_add by lia. reflexivity.
 Qed.
 Lemma u32arr_store_ok_part : forall m A ws (i k : Z) (j : nat) a,
   u32arr usegs m A ws -> 0 <= i < Z.of_nat (length ws) -> 0 <= k -> k + Z.of_nat j <= 4 -> a = wa (A + 4 * i + k) ->
@@ -163,12 +152,6 @@ Ltac itm_close :=
     | match goal with H : wmono _ _ m |- _ => exact H end ] end.
 Ltac itl_close :=
   eapply ITL_intro'; [cbn [l1 l6 l7 l9 l16 l18 l19 l20 l21 l22 l23 l25 l26 l27 l28 l29 l30 l31]; treg ..| itm_close].
-Lemma le2_sx16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_unsigned (sx16 (wz v)) + d)) = le2 (wz (wrap16 (v + d))).
-Proof.
-  intros v d Hv. apply le2_wz_mod. unfold sx16. rewrite !Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
-  unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
-  change (65536 / 2) with 32768. change (2^16) with 65536. change (2^64) with 18446744073709551616. Z.div_mod_to_equations. lia.
-Qed.
 Lemma le2_swrap16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_swrap 16 v + d)) = le2 (wz (wrap16 (v + d))).
 Proof.
   intros v d Hv. apply le2_wz_mod. rewrite Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.

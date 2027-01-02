@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma land_65535_range, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.cks Require Import CkTables CkModel CkXt CkMathCrc.
@@ -282,16 +283,3 @@ Proof.
   intros x Hx. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 1) with 2.
   apply adler_magic_div_Z. exact Hx.
 Qed.
-
-
-
-
-
-
-
-Lemma land_65535_range : forall x, 0 <= Z.land x 65535 < 65536.
-Proof.
-  intros x. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
-  change (2 ^ 16) with 65536. apply Z.mod_pos_bound. lia.
-Qed.
-

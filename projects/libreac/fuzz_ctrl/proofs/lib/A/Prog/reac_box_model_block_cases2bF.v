@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 975 of its 992 lines of code are new or changed and 231 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires the files without F of the same runs; mb_hide is that of reac_box_model_block_binvF.v, and the unused app_loc is removed. The comments below cite reac_box_model_block_cases2.v and reac_box_model_block_binv.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
 (* Footprint (_F) re-run of reac_box_model_block_cases2.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF, from its proof scripts; the script edits include RFSh cleared, Rp / Rb / Ro hidden and footprint steps, and the new lemmas rng_sub_at, sh_cover_sub and sh1_F.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -13,8 +14,8 @@
 
    This is the second half of the _cases2.v twin (the first half, cs4_F / cs5_F / a4_cl_mc_loc_F, is
    reac_box_model_block_cases2aF.v): the b = 6 helpers a4_cs6_name, a4_cs6_rsum, a4_cs6_bsum, a4_cs6_tail and the
-   case cs6 (0x85f98, the IDENT_LAST block).  Each statement is its original (_cases2.v:1179, :1270, :1310,
-   :1392, :1652) with `evt rsegs Q0` replaced by `evtF rsegs RNG (Q fr f spc j n w56)` and, in a4_cs6_rsum_F, three more binders: these are S2 lemmas, so the fixed
+   case cs6 (0x85f98, the IDENT_LAST block).  Each statement is its original (_cases2.v:1196, :1287, :1327,
+   :1409, :1669) with `evt rsegs Q0` replaced by `evtF rsegs RNG (Q fr f spc j n w56)` and, in a4_cs6_rsum_F, three more binders: these are S2 lemmas, so the fixed
    ret post Q0 becomes the section variable Q under HKR : bmb_KR Q (reac_box_model_block_epiF.v), and the ret-side
    frame release they used to reach through `epi` is reached through HKR.  The footprint premises are the nine of
    Section MainF (Rimg .. RFSsh) plus the data-region hypotheses Rby .. RJ14s, identical in every F file of the
@@ -43,8 +44,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c asan_memset_cF asan_memcpy_cF build_dt1_single_c
   reac_box_model_block_c reac_box_model_block_cF
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases2
+  reac_box_model_block_base reac_box_model_block_epi
   reac_box_model_block_baseF reac_box_model_block_epiF reac_box_model_block_binvF reac_box_model_block_binv2F
   reac_box_model_block_cases2aF.
 (* Route (C) (a Theorem Labs lane batch 75, a Theorem Labs lane's L3-recipe.md (a working note, not in this delivery)): the section's shadow premise is the region a Theorem Labs lane
@@ -62,9 +62,6 @@ Open Scope Z_scope.
 (* the proved originals *)
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
-Module C2 := reac_box_model_block_cases2.
 (* their footprint twins *)
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
@@ -78,7 +75,7 @@ From Ltac2 Require Import Ltac2.
 (* The section-closing generalization abstracts each lemma of Section Main over the section variables and
    hypotheses it uses, in declaration order, under their own names. inst c applies c to the hypotheses of the
    current context that carry the names of c's leading binders, and stops at the first binder whose name is not a
-   hypothesis.  (The text of reac_box_model_block_cases2.v:26-46.) *)
+   hypothesis.  (The text of reac_box_model_block_cases2.v:43-63.) *)
 Ltac2 rec inst_go (c : constr) (t : constr) (acc : constr list) :=
   let fin () := match acc with
                 | [] => c
@@ -215,7 +212,7 @@ Section MainF.
   Hypothesis HMSF : asan_memset_cF_on.asan_memset_contract_F_on.
   Hypothesis HMCF : asan_memcpy_cF_on.asan_memcpy_contract_F_on.
   Hypothesis HBDF : build_dt1_single_contract_F_on.
-  (* _cases2.v:60-91, verbatim *)
+  (* _cases2.v:77-108, verbatim *)
   Hypothesis Hoff : off = ASAN_K.
   Hypothesis HA : A = (bv_unsigned sp - 160) / 32 * 32.
   Hypothesis HS16 : bv_unsigned sp mod 16 = 0.
@@ -304,9 +301,6 @@ Section MainF.
   Let bv_fstore := ltac2:(inst_exact @BINVF.bv_fstore_F).
   Let bv_sstore := ltac2:(inst_exact @BINVF.bv_sstore_F).
   Let call_facts := ltac2:(inst_exact @BINVF.call_facts_F).
-  (* BINV2.rw_upd2 is not instantiated here: its section binder SR0 is shadow_rw m, not the route (C) SR0 above,
-     so its inst is an illegal application; no proof below uses it. *)
-  Let app_loc := ltac2:(inst_exact @BINV2.app_loc).
 
   (* The run lemmas of the earlier layers, in their _F form (the only cross-lane names this file uses). *)
   Let exit_r := ltac2:(inst_exact @BINVF.exit_r_F).
@@ -318,8 +312,8 @@ Section MainF.
   Let a4_cl_mc_loc := ltac2:(inst_exact @C2AF.a4_cl_mc_loc_F).
 
   (* Hide a hypothesis from lia (its disjunctions and implications make every lia call search them). *)
-  Ltac hide H := let T := type of H in change (C2.mb_hide T) in H.
-  Ltac unhide H := unfold C2.mb_hide in H.
+  Ltac hide H := let T := type of H in change (BINVF.mb_hide T) in H.
+  Ltac unhide H := unfold BINVF.mb_hide in H.
   Ltac hide_sec := hide HP; hide HN; hide HO; hide AP; hide ANB; hide AO; hide AJ1; hide AJ2; hide NDJ;
     hide HA; hide HS16.
 
@@ -470,7 +464,7 @@ Section MainF.
 
   (* ----------------------------------------------------------------------------------------------------- *)
   (* b = 6, the name copy of 0x85fec .. 0x8601c (ASan slow path 0x86020): the NUL-terminated name at rname row,
-     at most 16 bytes, into the locals at A + 40.  _cases2.v:1179, verbatim but for the post. *)
+     at most 16 bytes, into the locals at A + 40.  _cases2.v:1196, verbatim but for the post. *)
   Lemma a4_cs6_name_F : forall (kk i : nat) (fr f spc j n : Z) (w56 : word) (mc : word -> option byte)
       (J0 Y : list byte) (ri ai : Z)
       (x1 x5 x6 x7 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
@@ -578,7 +572,7 @@ Section MainF.
 
   (* b = 6, 0x863ec .. 0x863f8: the inner sum of build_ident_last over the 21 record bytes at A + 19.  The record
      is in the frame's own locals, so its loads carry no shadow check and no region premise of their own (the
-     locals are inside the window: Rwin).  _cases2.v:1270. *)
+     locals are inside the window: Rwin).  _cases2.v:1287. *)
   Lemma a4_cs6_rsum_F : forall (kk i : nat) (REC : list byte) (f fr spc j n : Z) (w56 : word) (ai : Z)
       (mc : word -> option byte)
       (x1 x5 x6 x7 x13 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
@@ -622,7 +616,7 @@ Section MainF.
 
   (* b = 6, 0x86448 .. 0x86470 (ASan slow path 0x86474): the outer checksum loop over the first 31 bytes of the
      box at o, each load with its 1-byte shadow check; then 0x864a0 .. 0x864b8 (slow path 0x86920): the checked
-     store of the check byte at o + 31, and the join at 0x864bc (fin1).  _cases2.v:1310. *)
+     store of the check byte at o + 31, and the join at 0x864bc (fin1).  _cases2.v:1327. *)
   Lemma a4_cs6_bsum_F : forall (kk i : nat) (fr f spc j n : Z) (w56 : word) (mc : word -> option byte)
       (X J : list byte) (oi : Z)
       (x1 x5 x6 x7 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
@@ -712,7 +706,7 @@ Section MainF.
   Qed.
 
   (* b = 6, 0x862b4 .. 0x86444 (build_ident_last after the name field NM is in the locals at A + 40).
-     _cases2.v:1392. *)
+     _cases2.v:1409. *)
   Lemma a4_cs6_tail_F : forall (fr f spc j n : Z) (w56 : word) (mc : word -> option byte) (J0 NM : list byte)
       (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
     FK fr f spc j n w56 -> p <> 0 -> o <> 0 -> b = 6 -> has row <> 0 ->
@@ -851,9 +845,7 @@ Section MainF.
     - intros u0 u1 u2 u11 u12 u13 u14 u15 u16 u17 u28 u29 u30 u31 mq1 PQ1.
       lazymatch type of PQ1 with ?h ?fr0 ?j0 ?n0 ?w0 ?mm ?X0 ?J0 => change (BV fr0 j0 n0 w0 mm X0 J0) in PQ1 end.
       unfold upd_bytes in PQ1. cbn [firstn skipn app length Nat.add] in PQ1.
-      (* C2AF.a4_cl_mc_loc_F states this continuation over BINV.RB (reac_box_model_block_cases2aF.v:272), which
-         BINVF.RB_F does not unfold *)
-      unfold RB, reac_box_model_block_binvF.RB_F, reac_box_model_block_binv.RB.
+      unfold RB, reac_box_model_block_binvF.RB_F.
       (* 0x862e4 .. 0x863c8: the nine checked header bytes 4 2 0 13 0 2 0 254 8 of the box *)
       match goal with PI0 : BV _ _ _ _ ?mm ?X0 ?J1 |- _ =>
         pose proof (SHO mm X0 J1 0 ltac:(clear; lia) PI0) as SH end.
@@ -1020,7 +1012,7 @@ Section MainF.
           -- eassumption.
   Qed.
 
-  (* b = 6 (0x85f98): the IDENT_LAST block (build_ident_last).  _cases2.v:1652. *)
+  (* b = 6 (0x85f98): the IDENT_LAST block (build_ident_last).  _cases2.v:1669. *)
   Lemma cs6_F : forall fr f spc j n w56 mc J
       (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x21 x22 x26 x27 x28 x29 x30 x31 : word),
     FK fr f spc j n w56 -> p <> 0 -> o <> 0 -> b = 6 -> BV fr j n w56 mc (zeros 32) J ->

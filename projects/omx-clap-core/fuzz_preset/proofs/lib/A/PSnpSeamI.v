@@ -14,6 +14,8 @@
 (* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset image A (L3-V2) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSeamI.v: fm_seam_inst -> leaf_vfprintf_A, L3 of the snprintf chain (PSnpLeaves.leaf_vfprintf, = sh_avfprintf_icpt_realizes_xx over ARx with Hp fixed) at preset A's musl vfprintf A_VFP = sym 0x7f000400 = 0x950a0 with sink A_SNW = sym 0x7f000300 = 0x9a708, the stack-protector GOT cell AE2p.A_GOT_canary = sym 0x22e18 = 0xa2758 and guard AE2p.A_canary = sym 0x34288 = 0x5fd910 (each by vm_compute against CJ.RL.I.IImgA.N_img_asan), for preset's put_string pieces (pf_preset_piece: PLit | Pc | Px04) over [0x10000, A_GOT_canary); then the lift to a Theorem Labs lane's family (PSnpPfFam.FF_preset_x lo got) and svfi_ok (PSnpSvfi.v) with its AVFP discharged (svfi_ok_seam). The Section's hypotheses are PSnpSeamFm.v's: the laws, alx_band_pres, TfibSyms. Runtime-option cells read: none (PSnpSeam.v). The sentences above name fm's files and numbers. *)
 (* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpSeamI.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -120,7 +122,7 @@ Section I. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 (* the AR_laws_x fields the seam and its readiness use (YCbqG.v), each under its field's name, and the engine lemma
-   stk_bounds_x's statement (YCbqG.v:309) *)
+   stk_bounds_x's statement (YCbqG.v:311) *)
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow : ARx_zshadow_law tfibsegs B ARx.

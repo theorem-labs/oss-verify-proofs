@@ -6,6 +6,9 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 274 of its 316 lines of code are new or changed and 1882 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcRel.v; 582 of its 621 lines of code are new or changed and 277 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; a Strategy line has named definitions unfolded first in a comparison of terms, so that the other side is
+   not computed. *)
 (* DgnBcScan: Lemma bc_scan : bc_rel_stmt -> bc_scan_stmt (lib/A/Prog/DgnBcCut.v), the prefix scan of
    diginet_body_check (fuzz_decode.asan 0x826dc = dgndec_sigma DD_diginet_body_check), offsets +0x1ec .. +0x294 and
    +0x404 of the listing lib/A/Prog/DgnDecodeList.v, up to the release at +0x298 (BC_REL, the premise).
@@ -57,7 +60,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -169,6 +172,8 @@ Section run. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transport_listing PI_transport).
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [transport_tpi transport_tw].
 (* The run writes no memory (its regions are read-only), so the memory after it is the memory before; the model
    after it is the model before with its materialized part replaced. *)
 Lemma bcs_run : forall (Bx : sv) (Bspan : Z * Z) (SH : list shent) (W : world segs) (E : env) (ss : sstate)

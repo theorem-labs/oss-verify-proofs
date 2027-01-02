@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfNames.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 9 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free SECOND allocator instance (suffix cf), shared side.
    ONE instance shared by several units: everything a unit fixes is a PARAMETER here
    (CfImg for the image, CfParams for the sizes and the class set), never baked into the shared text.
@@ -33,7 +35,7 @@ Local Open Scope Z_scope.
 (*     them by `_`, YG0d.v:72-73); they are kept for consistency with       *)
 (*     AGif0's mtag binding. Other unit-shared cgif functions keep cgif's   *)
 (*     own label values, which is equally sound.                            *)
-(*     malloc_context_size is 30 (kUnwindMax, YG00.v:37), so every          *)
+(*     malloc_context_size is 30 (kUnwindMax, YG00.v:38), so every          *)
 (*     interceptor takes UnwindImpl's long branch: no pc here is a          *)
 (*     short-branch pc and no Theorem Labs lane ranout numeral is imported.            *)
 Class CfImg := MkCfImg {
@@ -201,7 +203,7 @@ Class CfParams := MkCfParams {
   cf_place_ok : 0x2aaaaaaab000 + (257 * 25 + cf_place_limit + 2) * (2 * cf_nob) + cf_nob <= 0x7fff7f800000;
   (* at least one secondary may be live, so ROOM_cf holds at the allocator's initial state *)
   cf_sec_live_pos : 0 < cf_sec_live_max;
-  (* the unit's bound on the USER st_secs entries of a run, N = nsec_cf S (:133 above; sec_user_cf): preset's meter
+  (* the unit's bound on the USER st_secs entries of a run, N = nsec_cf S (:134 above; sec_user_cf): preset's meter
      (YG0ncf.sec_meter_ok_cf) and reply's admission, which bounds kf = D + qsec_cf S (D its recycled secondaries) since
      D + qsec_cf S <= nsec_cf S (YGcfCount.kf_le_nsec_cf, YGcfCount.v:290). Each unit's instance
      records its value and its source (fuzz_reply 2 ^ 23: 16384 * 2 ^ 23 fits the room, measured 5.56e6 evictions,
@@ -354,7 +356,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 (*              past EV_MAX, to the constant FA_SLACK;                      *)
 (*      ADDED   wfc_compl0 (Compl0), which funds the free array in place of *)
 (*              the event budget, and wfc_sec_live, which replaces          *)
-(*              sec_arr_small (YG07.v:272-276).                             *)
+(*              sec_arr_small (YG07.v:253-257).                             *)
 Variable cls_ok_cf : forall (c : Z) (r : region) (p : pclass) (inited : bool) (ko bo : list Z), Prop.
 Variable wf_class_cf : forall (s : astate) (c : Z), Prop.
 Variable WfP_cf : forall (U : list (list Z)) (pp cc bb : Z) (s : astate), Prop.
@@ -437,7 +439,7 @@ Variable qmeter_cf : astate -> Prop.
 
 (* ---------------------------------------------------------------------- *)
 (* 4. The call forms over ARcf: YG0dcf.v. 21 of the 23 declarations of      *)
-(*    YG0d.v are restated; chain_pre (:218) and call_trace (:224) name      *)
+(*    YG0d.v are restated; chain_pre (:223) and call_trace (:224) name      *)
 (*    neither AR nor Wf and are reused as they stand. acall_pre_cf is       *)
 (*    YG0d.v:226-234 with `aregime S` (:228) DROPPED and qmeter (:234)      *)
 (*    replaced by qmeter_cf, which has no EV_A * st_nev term. Every         *)
@@ -478,15 +480,15 @@ Variable astrnlen_realizes_cf : Z -> Prop.
 Variable astrndup_realizes_cf : Z -> Z -> Prop.
 Variable ablocks_cf : forall (ly : alayout) (S : astate), list (Z * Z).
 
-(* The shadow law of YG0s.v:771 (AR_shadow_law_ok) is FALSE for a unit whose harness
+(* The shadow law of YG0s.v:775 (AR_shadow_law_ok) is FALSE for a unit whose harness
    hides a head: it derives block_shadow over the WHOLE user range from am_shadow.
    AR_shadow_law_ok_cf restates it over shadow_ok_cf with Hp: shadow 0 on
    [p + cf_head, p + req_size n) always, and on [p, p + cf_head) exactly when p is not
    in Hp; shadow_hull_vis is unchanged, since presence does not depend on the value.
-   The other YG0s shadow laws need no cf form: AR_zshadow_law_ok (:65) is the stack and
-   the static zero ranges, ashadow_total (:729) and hull_inside (:751) are presence and
-   geometry, and shadow_addr_bounds (:92) / shadow_range_below (:105) / owned_shadow_*
-   (:112, :155) are address arithmetic. *)
+   The other YG0s shadow laws need no cf form: AR_zshadow_law_ok (:69) is the stack and
+   the static zero ranges, ashadow_total (:733) and hull_inside (:755) are presence and
+   geometry, and shadow_addr_bounds (:96) / shadow_range_below (:109) / owned_shadow_*
+   (:116, :159) are address arithmetic. *)
 Variable AR_shadow_law_ok_cf : Prop.
 Variable AR_zshadow_law_ok_cf : Prop.
 
@@ -516,8 +518,8 @@ Variable arealloc_realizes_cf : Prop.
 Variable arealloc_realizes_cf_rh : Prop.
 Variable arealloc_null_realizes_cf : Prop.
 (* The harness's two shadow calls over ARcf, in a Theorem Labs lane's shape
-   (FMupoison.v: upoison_ok_one :202, ARU_poison_step :263,
-   ARU_unpoison_step :333; its ARU_nil :37 is the precedent for shadow_ok_cf_nil).
+   (FMupoison.v: upoison_ok_one :213, ARU_poison_step :274,
+   ARU_unpoison_step :333; its ARU_nil :48 is the precedent for shadow_ok_cf_nil).
    A poison of [p, p + cf_head) adds p to Hp, an unpoison removes it: laws (b) / (c).
    The pcs are per-image code-table fields, never literals here. *)
 Variable apoison_realizes_cf : Prop.
@@ -533,8 +535,8 @@ Variable abudget_cf_of_state : astate -> Z.
 Definition LIB_ROOM (CF_LIB : Z) (S : astate) : Prop := abudget_cf_of_state S + CF_LIB <= CF_MAX.
 (* The closed-walk layer (a Theorem Labs lane / K0). Rule used: cgif's EXACT argument order and
    result type, with Hp inserted right after S and Hp' right after S'.
-   afn_pre is YCbq.v:335-342 (AR + ret_ok + astk_ok :332 + the present stack window +
-   achain :217 + qtight); ajournal is YCbq.v:349-352. astk_ok and achain name neither
+   afn_pre is YCbq.v:337-344 (AR + ret_ok + astk_ok :338 + the present stack window +
+   achain :223 + qtight); ajournal is YCbq.v:349-352. astk_ok and achain name neither
    AR nor Wf, so both are REUSED unchanged.
    ajournal_cf KEEPS k, because cgif's has it (YCbq.v:352, used at :356 as
    `st_nev S' <= st_nev S + k`): that is a RELATIVE per-segment event count, not a cap

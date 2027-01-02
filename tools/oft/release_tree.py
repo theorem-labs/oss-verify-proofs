@@ -56,15 +56,17 @@ reproducer and patch never ship),
 and what only this repository has (INTERNAL, the entries of lint.LINT_ONLY_INTERNAL,
 paths.py's list and SKILLS written out, whose comment says why each is there; a directory is
 removed whole, and never read for what is held back; and each file that a pattern of INTERNAL_PATTERNS, a
-placeholder entry of lint.LINT_ONLY_INTERNAL, matches: each project's build file projects/<p>/BUCK); it rewrites
+placeholder entry of lint.LINT_ONLY_INTERNAL, matches), and each file that a pattern of WRITTEN_AGAIN_PATTERNS
+matches, each project's build file projects/<p>/BUCK, which names the project's held units; it rewrites
 tools/oft/lint-exceptions.yaml without each entry whose path, in either layout's form, is at or
 under a path the cut removes (an entry left for it would be unused, and a lint finding in the
 release), and without every licence-pending entry, so a release carries none (the lines above its
 `exceptions` key stay as written), and with the key removed_by_cut (lint.REMOVED_KEY): the sorted
 fuzz targets whose whole proofs folder the cut removes, but the held entries and each name that
 the cut's disclosure needles hold (removed_by_cut; the key is absent when no such fuzz target is
-left, and the lint of a cut tree does not refuse a path in a fuzz target that it names); it
-writes .gitignore without the block of the shared generated files (GITIGNORE_MARKER and the line
+left, and the lint of a cut tree does not refuse a path in the proofs folder of a fuzz target that
+it names, in the layout of the file that names the path); it writes .gitignore without the block of
+the shared generated files (GITIGNORE_MARKER and the line
 of each pattern of paths.SHARED under it, which keep them out of this repository's commits:
 cut_gitignore), so a release commits what its last render writes, and a .gitignore with no such
 block stays as it is; and it renders
@@ -73,7 +75,7 @@ holds.  It names what it holds back (each project a finding holds back whole, ea
 open finding holds back, each fuzz target of private_harnesses, and each refuting proof of a
 fuzz target that ships), and each fuzz target
 whose lib/ it keeps while removing some of its statement directories (that lib/ may hold
-their proofs).  It writes AGENTS.md, .github/workflows/pr.yml and each build file of MARKED_BUILD_FILES that it keeps
+their proofs).  It writes AGENTS.md and each build file of MARKED_BUILD_FILES that it keeps
 (each BUCK, PACKAGE, BUCK_TREE and .bzl file outside a project's folder projects/<p>/, where a fuzz target's sources
 can hold build files of their own; a project's own projects/<p>/BUCK it removes) without each marked block (from a line
 that holds BEGIN-INTERNAL through the next line that holds END-INTERNAL), buck2/memory_classes.bzl, whose entries are in
@@ -106,25 +108,23 @@ directory holds a file other than Proof.v, proof.yaml, its generated dune and th
 record beside them, <statement>.witness.json; git tracks a
 file at an ignored path; tools/publish/private-harnesses.txt is missing or does not give the
 fuzz targets that the private_harnesses fields hold (a tree with tools/publish/ only); a line
-edit for a held fuzz target or a withheld flag cannot keep a file as the cut's facts have it; AGENTS.md, pr.yml or a
+edit for a held fuzz target or a withheld flag cannot keep a file as the cut's facts have it; AGENTS.md or a
 build file of MARKED_BUILD_FILES that the release keeps holds a marker line with no partner (a start inside a block, an
-end outside one, a start never ended, or both texts on one line), or holds a marked block and is not UTF-8 text; pr.yml
-or such a build file holds a marked block and a marker line that is no comment line (spaces, then #); pr.yml, without
-its marked blocks, does not load as YAML or has no step `id: plan` with a `run` script in its plan job, the step the
-release gate reads; such a build file, without its marked blocks, trips the parse guard (_starlark_lost: it does not
-parse, it holds two string literals side by side, or it uses a name that only a load in a removed block binds; other
-text Buck2 cannot load is left to the public build); a build file or a .buckconfig the release keeps holds a string,
-or a word of a string or a comment (of a .buckconfig, a word of any line), that names a path that the cut removes for
-what only this repository has (INTERNAL, INTERNAL_PATTERNS), read as a path from the file's folder or from the root,
-or as a Buck2 label with its package's BUCK, or a path under a folder of the facts (FACT_FOLDERS: projects/, findings/,
-proofs/, counterexamples/, patches/, notes/) by a part below it that is a name, not `...` and no glob, read as Buck2
-reads it, which turns on no hold (build_file_names); a file under .github/ other than pr.yml, or
-a file of the build that holds no marked block (a .buckconfig, a .buckroot, any other file under buck2/ or
-workflow_steps/), holds a marker line, whose block the cut would not take out (a comment line whose comment begins
-with BEGIN-INTERNAL or END-INTERNAL, text after the word included, and in a file of the build `<!--` and such a word,
-AGENTS.md's form, and in a .buckconfig a `;` comment too; a later mention of the word is none: github_marker_lines,
-build_marker_lines); the facts as the release will have them
-have an error; .gitignore holds the marker line of the block of the shared
+end outside one, a start never ended, or both texts on one line), or holds a marked block and is not UTF-8 text; such a
+build file holds a marked block and a marker line that is no comment line (spaces, then #), or, without its marked
+blocks, trips the parse guard (_starlark_lost: it does not parse, it holds two string literals side by side, or it uses
+a name that only a load in a removed block binds; other text Buck2 cannot load is left to the public build); a build
+file or a .buckconfig the release keeps holds a string, or a word of a string or a comment (of a .buckconfig, a word of
+any line), that names a path that the cut removes for what only this repository has (INTERNAL) or as a file of
+CUT_PATTERNS, read as a path from the file's folder or from the root, or as a Buck2 label with its package's BUCK, or a
+path under a folder of the facts (FACT_FOLDERS: projects/, findings/, proofs/, counterexamples/, patches/, notes/) by a
+part below it that is a name, not `...` and no glob, read as Buck2 reads it, which turns on no hold (build_file_names);
+a file under .github/, or a file of the build that holds no marked block (a .buckconfig, a .buckroot, any other file
+under buck2/ or workflow_steps/), that the release keeps holds a marker line, whose block the cut would not take out (a
+comment line whose comment begins with BEGIN-INTERNAL or END-INTERNAL, text after the word included, and in a file of
+the build `<!--` and such a word, AGENTS.md's form, and in a .buckconfig a `;` comment too; a later mention of the word
+is none: github_marker_lines, build_marker_lines); the facts as the release will have them have an error; .gitignore
+holds the marker line of the block of the shared
 generated files but not that block (a second marker line, fewer lines under it than paths.SHARED
 has, or a line under it that is not the next of them), or holds the marker and is not UTF-8; a
 file the release keeps or writes, the rewritten lint-exceptions.yaml and .gitignore included,
@@ -150,6 +150,7 @@ import copy
 import fnmatch
 import glob
 import io
+import json
 import os
 import posixpath
 import re
@@ -214,27 +215,18 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # carries, and the clean-room skill (.claude/skills/clean-room-restatement/), the internal method of a clean-room
 # rewrite, which a reader of a proof never needs.  paths.py does not name them: it is part of the checker, whose ids
 # are in every key (keys.py), so lint admits their files alone (lint.LINT_ONLY_HAND).  First of all, the entries of
-# lint.LINT_ONLY_INTERNAL, a directory with its trailing / and a file as it is: .github/workflows/search-rows.yml,
-# which publishes the search rows of main's commits with this repository's own account (OSSV-464), dev/enroll/, the
-# enrollment scripts'
+# lint.LINT_ONLY_INTERNAL, a directory with its trailing / and a file as it is: dev/enroll/, the enrollment scripts'
 # place outside tools/, where they move from tools/enroll/ (OSSV-276; paths.TABLE's tools/enroll/** row, and so
 # tools/enroll/ here, then match nothing until paths.py next changes), .github/rekey-window, the file whose bytes
 # say whether a re-key window is open, which pr.yml's rekey job reads on this repository's main and which a release,
-# having no such window, never carries (OSSV-413), dev/gateway-model/, the model gateway's formal model, which no
-# release carries (OSSV-498), .github/workflows/gateway-model.yml, which builds and checks it,
-# .github/workflows/gateway-model-group.yml, the workflow of the model's jobs in a merge queue group, which pr.yml's
-# gateway_model job calls (the cut drops both the file and, by the marked blocks of pr.yml, that job and each line of
-# pr.yml that names it, OSSV-1046), dev/evals/, the tools
-# that run this repository's evals, which no release carries (OSSV-643), .github/workflows/paired-run.yml, which
-# runs the paired run's tests, repo-pairs/, the nine workflows of the repository pair and .public/ (Dispatch issue
-# OSSV-602), .github/workflows/rocq-release.yml, the shared Rocq build service's release test, the one workflow whose
-# token its release-test account accepts (OSSV-299, INFRA-4207), the release workflow
-# of this repository,
+# having no such window, never carries (OSSV-413), dev/gateway-model/, the folder of the model that a whole program's
+# dependency file may name (dependencies.REGISTRY), which no release carries (OSSV-498),
+# repo-pairs/, the nine workflows of the repository pair and .public/ (Dispatch issue
+# OSSV-602), the release workflow of this repository,
 # .github/workflows/held-refscan.yml, the daily scan of the public refs for held fuzz targets, which the pull request of
 # Dispatch issue OSSV-377 adds, .github/workflows/held-content-private.yml, the scan of the public repository's pull
 # requests with the private rows, which no release carries (Dispatch issue OSSV-898),
-# .github/workflows/verdicts.yml, the one writer of the store of build-cluster results
-# (Dispatch issue OSSV-832), which no check opens and no release carries, .github/README.md, the page GitHub shows on
+# .github/README.md, the page GitHub shows on
 # this repository's front page in place of the root README.md, which OSSV-668 stops committing (no release carries the
 # page, since a release keeps its own rendered README.md), .github/workflows/candidate.yml, the workflow that runs the
 # release checks of a pull request into this repository's main (Dispatch issue OSSV-892), which no check opens and no
@@ -250,8 +242,8 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # publish-gate.yml below.
 # .github/workflows/rocq-dev.yml, which the pull request of Dispatch issue OSSV-868 adds: the weekly check of every
 # unit on a checker built from upstream Rocq's dev, which gates nothing and calls agent-infra's CI route; it is here
-# first, since pr.yml lints a change by its base's rules; no release carries it.  It comes after verdicts.yml and before
-# .github/workflows/dequeued.yml.
+# first, since pr.yml lints a change by its base's rules; no release carries it.  It comes after
+# held-content-private.yml and before .github/workflows/dequeued.yml.
 # .github/workflows/dequeued.yml, which the pull request of Dispatch issue INFRA-5358 adds: on pull_request_target's
 # `dequeued`, it cancels the pr.yml runs of the merge queue groups a pull request left.  The public repository has no
 # merge queue, so no release carries it.  It comes after rocq-dev.yml and before .github/workflows/enroll-push.yml.
@@ -260,40 +252,36 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # (enroll-build.yml).  It runs in this repository alone, so no release carries it.  It comes after dequeued.yml and
 # before .github/README.md.
 # .github/actions/arc-check/action.yml and .github/actions/arc-check/arc-check.sh, the two files of the internal local
-# action: it runs a proof check of verdicts.yml and rocq-dev.yml on agent-infra's ARC runner scale set
+# action: it runs a proof check of rocq-dev.yml on agent-infra's ARC runner scale set
 # linux-14cpu-ephemeral under runc, since the checker needs a 2 GiB stack, which gVisor does not give; they are here
 # first, since pr.yml lints a change by its base's rules; each is named by its exact path, so a neighbour gets no
 # class; no release carries them, so the cut removes them too.
-# .github/workflows/job-route-admission.yml, the internal workflow that a pull request of Dispatch issue LINUX-2713
-# adds: in a merge queue group whose head commit's message holds its marker, it signs in as the merge queue's own
-# account and runs the base's copy of agent-infra's admission check of the build cluster's Job route for that account
-# (tools/publish/job-route-admission/); it is here first, since pr.yml lints a change by its base's rules; it is named
-# by its exact path, so a neighbour gets no class; no release carries it, so the cut removes it too.  It comes after
-# .github/actions/check-route/action.yml and before .github/workflows/branch-references.yml.
 # .github/workflows/branch-references.yml, of lint.LINT_ONLY_INTERNAL, scans every branch and cross-repository pull
 # request head for OSSV branch cleanup: no release carries it.
 # The internal files of the Buck2 build of Dispatch issue OSSV-1393, of lint.LINT_ONLY_INTERNAL: Buck2's local
 # configuration (.buckconfig with the suffix .local, written in two parts, as the rule private-data reads the whole name
 # as a private host name), which names the build service's instance, its header and its pools, buck2/internal/, the CI
 # workflow's commands, its reports and its token's route (one folder whose name no released test joins through:
-# ReleasedTests), and the two workflows .github/workflows/ci.yml and .github/workflows/ci-reentry.yml: no release
-# carries them.  They come after branch-references.yml and before tools/oft/tests/test_zlib_shared.py.
-# tools/oft/tests/test_zlib_shared.py, of lint.LINT_ONLY_INTERNAL, could fail on a release that is right
-# (tools/oft/README.md, ZLIB'S SHARED CONTRACTS, says how).  It comes before .legion/.
+# ReleasedTests), and the three workflows .github/workflows/ci.yml, .github/workflows/native-merge-group.yml, whose job
+# runs the merge group's build on this repository's own runner, and .github/workflows/ci-reentry.yml: no release
+# carries them.  They come after branch-references.yml and before .github/workflows/gate-job-containers.yml, of
+# lint.LINT_ONLY_INTERNAL too, which runs gate-job's job publicci in real containers for a change of it.
+# buck2/rules/lint/, buck2/rules/release/ and buck2/rules/base/, of lint.LINT_ONLY_INTERNAL, the rules of the lint, of
+# the release checks and of the checks of the pins and the archives, buck2/rules/checks.bzl, which loads them, and
+# buck2/rules/run-inputs.tsv, whose rows name internal paths: they name paths that no release has, so no release carries
+# them.  They come after buck2/internal/ and before .github/workflows/ci.yml.
+# .github/workflows/pr.yml, of lint.LINT_ONLY_INTERNAL: a release carries .github/workflows/public-ci.yml in its place.
+# tools/oft/tests/test_zlib_shared.py, of the same list, could fail on a release that is right
+# (tools/oft/README.md, ZLIB'S SHARED CONTRACTS, says how).  The six test files after it, of the same list, test
+# only the jobs of pr.yml and what those jobs call.  They come before .legion/.
 # .legion/, the last entry of lint.LINT_ONLY_INTERNAL, holds Legion's role files for this repository's work: no release
 # carries them, so the cut removes the directory whole, and it comes before approvals.yaml, the first entry of the
 # INTERNAL of paths.py.
 INTERNAL = (
-    # first, as in lint.LINT_ONLY_INTERNAL: .github/workflows/search-rows.yml, which publishes the search rows of
-    # main's commits with this repository's own account (OSSV-464)
-    ".github/workflows/search-rows.yml",
+    # first, as in lint.LINT_ONLY_INTERNAL: dev/enroll/, the enrollment scripts' place outside tools/
     "dev/enroll/",
     ".github/rekey-window",
     "dev/gateway-model/",
-    ".github/workflows/gateway-model.yml",
-    ".github/workflows/gateway-model-group.yml",
-    "dev/evals/",
-    ".github/workflows/paired-run.yml",
     "repo-pairs/",
     ".github/workflows/repo-pair-export.yml",
     ".github/workflows/repo-pair-import.yml",
@@ -305,28 +293,40 @@ INTERNAL = (
     ".github/workflows/public-scan.yml",
     ".github/workflows/release-pull-request.yml",
     ".public/",
-    ".github/workflows/rocq-release.yml",
     ".github/workflows/platform-release.yml",
     ".github/workflows/held-refscan.yml",
     ".github/workflows/held-content-private.yml",
-    ".github/workflows/verdicts.yml",
     ".github/workflows/rocq-dev.yml",
     ".github/workflows/dequeued.yml",
     ".github/workflows/enroll-push.yml",
     ".github/README.md",
+    # The scope check uses a broker identity bound to this repository's protected main.
     ".github/workflows/ossv-maintainer.yml",
     ".github/actions/arc-check/action.yml",
     ".github/actions/arc-check/arc-check.sh",
     ".github/workflows/candidate.yml",
     ".github/facts-review/",
     ".github/actions/check-route/action.yml",
-    ".github/workflows/job-route-admission.yml",
     ".github/workflows/branch-references.yml",
     ".buckconfig" ".local",
     "buck2/internal/",
+    "buck2/rules/lint/",
+    "buck2/rules/release/",
+    "buck2/rules/base/",
+    "buck2/rules/checks.bzl",
+    "buck2/rules/run-inputs.tsv",
     ".github/workflows/ci.yml",
+    ".github/workflows/native-merge-group.yml",
     ".github/workflows/ci-reentry.yml",
+    ".github/workflows/gate-job-containers.yml",
+    ".github/workflows/pr.yml",
     "tools/oft/tests/test_zlib_shared.py",
+    "tools/oft/tests/test_failed_test_summary.py",
+    "tools/oft/tests/test_made_from_records.py",
+    "tools/oft/tests/test_pr_archive_check.py",
+    "tools/oft/tests/test_shellcheck_cache.py",
+    "tools/oft/tests/test_tool_test_lists.py",
+    "tools/oft/tests/test_unread_tables_job.py",
     ".legion/",
     "approvals.yaml",
     ".github/CODEOWNERS",
@@ -369,12 +369,18 @@ SKILLS = (".claude/skills/porting-released-proofs/", ".claude/skills/clean-room-
 
 # What only this repository has that a path pattern names, where INTERNAL names literal paths: each entry of
 # lint.LINT_ONLY_INTERNAL with a placeholder ({project}), written here with `*`, which matches one part of a path (no
-# /).  The cut removes each file of the tree that one matches (plan, files).  A project's build file,
-# projects/<p>/BUCK, is the generator's output over this repository's facts, held units included, so the release
-# carries none.  tools/publish/verify and dev/stream/bin/ossv-gate's R17 read this tuple from this file's syntax tree,
-# as they read INTERNAL, so it stays a literal tuple of strings; an older release_tree.py has none, which they read as
-# empty.
-INTERNAL_PATTERNS = ("projects/*/BUCK",)
+# /).  The cut removes each file of the tree that one matches (plan, files), and no release carries one.
+# tools/publish/verify and dev/stream/bin/ossv-gate's R17 read this tuple from this file's syntax tree, as they read
+# INTERNAL, so it stays a literal tuple of strings; an older release_tree.py has none, which they read as empty.
+INTERNAL_PATTERNS = ()
+
+# The other files that the cut removes, in the form of INTERNAL_PATTERNS: a project's build file is the generator's
+# output over the facts of its tree, so this repository's names held units.  No step of a release writes one again.  It
+# is no internal path: a public tree that holds an internal path is refused, and public main can hold build files.
+# tools/publish/verify reads this tuple as it reads INTERNAL_PATTERNS.
+WRITTEN_AGAIN_PATTERNS = ("projects/*/BUCK",)
+# Every pattern whose files the cut removes.
+CUT_PATTERNS = INTERNAL_PATTERNS + WRITTEN_AGAIN_PATTERNS
 
 
 def _patterns(patterns):
@@ -383,8 +389,8 @@ def _patterns(patterns):
     return "|".join("(?:%s)" % "[^/]*".join(map(re.escape, p.split("*"))) for p in patterns)
 
 
-# INTERNAL_PATTERNS as one pattern of a path
-_INTERNAL_PATTERN = re.compile(_patterns(INTERNAL_PATTERNS))
+# CUT_PATTERNS as one pattern of a path
+_CUT_PATTERN = re.compile(_patterns(CUT_PATTERNS))
 
 # The process records under a fuzz target's build-record folder provenance/ (layout.provenance_dir(p, h, lay), in either
 # layout), which the cut removes from every proofs folder that it keeps whole or in part (_plan, _provenance_records):
@@ -685,10 +691,8 @@ def checkout_links(root):
     walked: shutil.rmtree unlinks a link inside it rather than follow it, and `oft lint` refuses a tracked one, so an
     untracked one, as in the dev/stream/.venv that `uv run --project dev/stream` makes, does not refuse the cut.  Of
     the files inside one the cut reads three by name: tools/publish/'s two through facts.read_bounded, which never
-    follows a link, and CORPUS_CHECKS (cut_pack_data), a tracked file, on whose path `oft lint` refuses a link.  It
-    also reads each regular file under .github/ (github_marker_lines, which plan calls), even inside a directory
-    removed whole, and skips a link there.  A link AT such a directory is still one: rmtree would follow a link AT
-    dev/stream."""
+    follows a link, and CORPUS_CHECKS (cut_pack_data), a tracked file, on whose path `oft lint` refuses a link.  A
+    link AT such a directory is still one: rmtree would follow a link AT dev/stream."""
     removed_whole = tuple(entry for entry in INTERNAL if entry.endswith("/"))
     found = []
     for d, dirs, files in os.walk(root):
@@ -733,14 +737,35 @@ def public_same(root, tree):
     return files - set(changed)
 
 
+def _exceptions_unlisted(root, units):
+    """{lint.EXCEPTIONS: its text in the checkout at root, without each fuzz target of units that the key lint.TAKEN_KEY
+    lists}, as disclosure.search takes the text of a write.  Only the one block of text that yamlio.dump writes for the
+    key goes, as a release writes it, so the search reads every other mention.  {} where the file is not there, is not
+    UTF-8 or does not load, or where lint reads no list under the key: the search then reads all of it on disk."""
+    try:
+        text = facts.read_tree_file(root, lint.EXCEPTIONS).decode("utf-8")
+        data = yamlio.load(text, lint.EXCEPTIONS)
+    except (facts.BoundedFileError, UnicodeDecodeError, yamlio.YamlError):
+        return {}
+    if not isinstance(data, dict) or not lint.read_taken(data)[0]:
+        return {}
+    listed = data[lint.TAKEN_KEY]
+    kept = [unit for unit in listed if unit not in units]
+    return {lint.EXCEPTIONS: text.replace(yamlio.dump({lint.TAKEN_KEY: listed}), yamlio.dump({lint.TAKEN_KEY: kept}), 1)}
+
+
 def tools_problems(tree, checkout=None):
     """Why tools/oft may not be published on its own, ahead of a release, as the runner image publishes a copy of it
     (.github/workflows/images.yml): [] when it may.  These are the rules of `oft release-tree` that reach a file under
     tools/oft: facts with an error, which may hide what is held back; and a file under tools/oft that discloses what
-    facts.hold holds back, by its bytes or its path (disclosure.search, the release's own search).  A file at an
-    ignored path is a problem of its own here: the search does not read it, and a copy of the directory takes it
-    whether or not git tracks it.  The facts are tree's; the tools/oft judged is checkout's (a directory, another
-    checkout such as the public repository's), else tree's own."""
+    facts.hold holds back, by its bytes or its path (disclosure.search, the release's own search), but for one list:
+    the key lint.TAKEN_KEY of lint-exceptions.yaml may name a fuzz target of a project held whole that matches no held
+    entry (disclosure.held_match), since a release lists there the folders that it took from the public repository
+    (_exceptions_unlisted).  That each folder listed there is public, tools/publish/verify makes sure before a release,
+    and not this check.  A held name under lint.REMOVED_KEY is a problem, since each step that writes that key leaves it
+    out (removed_by_cut).  A file at an ignored path is a problem of its own here: the search does not read
+    it, and a copy of the directory takes it whether or not git tracks it.  The facts are tree's; the tools/oft judged
+    is checkout's (a directory, another checkout such as the public repository's), else tree's own."""
     rules.check(tree)
     if tree.errors:
         return ["the facts have an error, so what a release holds back is not known: %s" % e for e in tree.errors]
@@ -749,10 +774,17 @@ def tools_problems(tree, checkout=None):
     skip = [n for n in os.listdir(root) if n != "tools"]
     skip += ["tools/" + n for n in (os.listdir(tools) if os.path.isdir(tools) else []) if n != "oft"]
     try:
-        needles = disclosure.needles(tree, facts.hold(tree))
+        held = facts.hold(tree)
+        needles = disclosure.needles(tree, held)
     except facts.BoundedFileError as e:
         return ["a holding finding's evidence cannot be read within its cap, so what may not ship is not known: %s" % e]
-    out = ["%s names %s" % (rel, label) for rel, label in disclosure.search(root, needles, skip, {})]
+    # the fuzz targets that disclosure.needles names for a project held whole
+    whole = ("%s/%s" % (p, h) for p in held.whole
+             for h in {*tree.projects[p].harnesses, *(e["name"] for e in tree.projects[p].entries())})
+    units = {u for u in whole if not disclosure.held_match(u, sorted(held.entries))}
+    exceptions = _exceptions_unlisted(root, units)
+    out = ["%s names %s" % (rel, label)
+           for rel, label in disclosure.search(root, needles, skip + list(exceptions), exceptions)]
     for d, dirs, files in os.walk(os.path.join(tools, "oft")):
         for name in sorted(dirs + files):
             rel = os.path.relpath(os.path.join(d, name), root).replace(os.sep, "/")
@@ -906,24 +938,20 @@ def cut_handler_rows(tree, withheld, hidden):
 
 # AGENTS.md, what an agent reads first
 AGENTS = "AGENTS.md"
-# the workflow that checks each change; its marked blocks hold what only this repository runs (the route of the proof
-# checks, Dispatch issue OSSV-1011, and the gateway model's job gateway_model with each line that names it, Dispatch
-# issue OSSV-1046)
-PR_YML = ".github/workflows/pr.yml"
 # The build files of the Buck2 build, by the name of the file, in any folder but those of OUTSIDE_THE_BUILD, by
 # fnmatch: BUCK, PACKAGE and BUCK_TREE, its build files, and each .bzl file, its Starlark modules.  The cut takes the
 # marked blocks out of each: what a release may leave out (an internal test file of
 # tools/oft/tests/, an internal target of the root's BUCK) is written inside marked blocks, so that the copy a release
 # keeps names none of it.  They are Starlark, whose comments start with #, so each marker line in them is a comment
-# line, as in pr.yml, and the strip passes the parse guard (_starlark_lost).  A build file the release keeps names no
+# line, and the strip passes the parse guard (_starlark_lost).  A build file the release keeps names no
 # path the cut removes for what only this repository has and none under the facts' folders (build_file_names), in
 # every run, lint's among them.  A literal tuple of strings, since tools/publish/verify reads it from this file's syntax
 # tree, as it reads INTERNAL.
 MARKED_BUILD_FILES = ("BUCK", "PACKAGE", "BUCK_TREE", "*.bzl")
 # The folders whose files are no file of the build, in the form of INTERNAL_PATTERNS: a project's folder, projects/<p>/,
-# since a fuzz target's upstream sources under source/ can hold build files of their own, and the project's build
-# file, projects/<p>/BUCK, is internal (INTERNAL_PATTERNS).  A literal tuple of strings, since tools/publish/verify
-# reads it from this file's syntax tree, as it reads MARKED_BUILD_FILES.
+# since a fuzz target's upstream sources under source/ can hold build files of their own, and the cut removes the
+# project's build file, projects/<p>/BUCK (WRITTEN_AGAIN_PATTERNS).  A literal tuple of strings, since
+# tools/publish/verify reads it from this file's syntax tree, as it reads MARKED_BUILD_FILES.
 OUTSIDE_THE_BUILD = ("projects/*",)
 # OUTSIDE_THE_BUILD as one pattern of the start of a path, through the / after the folder
 _OUTSIDE_THE_BUILD = re.compile("(?:%s)/" % _patterns(OUTSIDE_THE_BUILD))
@@ -931,7 +959,7 @@ _OUTSIDE_THE_BUILD = re.compile("(?:%s)/" % _patterns(OUTSIDE_THE_BUILD))
 # labels and paths, which the guard of what a file names reads (build_file_names, build_file_guards)
 CONFIG = ".buckconfig"
 # The other files of the build, which hold no marked block, so that a marker line in one that the release keeps stops
-# the cut (build_marker_lines), as one in a file under .github/ other than pr.yml does: Buck2's configuration and its
+# the cut (build_marker_lines), as one in a file under .github/ does: Buck2's configuration and its
 # marker of the project's root, by name in any folder but a project's, and every file under the build's own folders
 # but a build file (the wrapper, the generator, a step module of a shipped workflow)
 MARKER_FREE_NAMES = (CONFIG, ".buckroot")
@@ -971,20 +999,20 @@ def _gone_test(gone):
 
 
 # The folders that hold no file of the build that the walk of _listed must find: a fuzz target's folder, in a project's
-# folder, where only the project's build file counts (OUTSIDE_THE_BUILD, INTERNAL_PATTERNS), and which together hold
+# folder, where only the project's build file counts (OUTSIDE_THE_BUILD, CUT_PATTERNS), and which together hold
 # nearly every file of the tree, and jj's own store, which no commit holds
 _NO_BUILD_FILES = re.compile(r"(?:%s)/[^/]+|\.jj" % _patterns(OUTSIDE_THE_BUILD))
-# What each path that _listed can name (_of_the_build, INTERNAL_PATTERNS) ends with: what follows the last * of each
-# name of MARKED_BUILD_FILES and MARKER_FREE_NAMES and of each pattern of INTERNAL_PATTERNS (a file under
+# What each path that _listed can name (_of_the_build, CUT_PATTERNS) ends with: what follows the last * of each
+# name of MARKED_BUILD_FILES and MARKER_FREE_NAMES and of each pattern of CUT_PATTERNS (a file under
 # MARKER_FREE_FOLDERS may end with anything), a test that costs one call a path where the index holds 453,000 on main;
 # None where such a tail holds a glob of its own, which the test would not read
-_LISTED_ENDS = tuple(p.rsplit("*", 1)[-1] for p in MARKED_BUILD_FILES + MARKER_FREE_NAMES + INTERNAL_PATTERNS)
+_LISTED_ENDS = tuple(p.rsplit("*", 1)[-1] for p in MARKED_BUILD_FILES + MARKER_FREE_NAMES + CUT_PATTERNS)
 _LISTED_ENDS = None if any(c in e for e in _LISTED_ENDS for c in "?[") else _LISTED_ENDS
 
 
 def _listed(tree, under):
-    """The files of the tree that build_files and _internal_pattern_files can name (_of_the_build, or a pattern of
-    INTERNAL_PATTERNS), where its caller gives the plan no list, as the name scan step and `oft release-tree` do: in a
+    """The files of the tree that build_files and _cut_pattern_files can name (_of_the_build, or a pattern of
+    CUT_PATTERNS), where its caller gives the plan no list, as the name scan step and `oft release-tree` do: in a
     git checkout each such path of git's index (git ls-files), no untracked file among them, which no commit of the
     tree holds; elsewhere each such file of a walk that enters no directory at or under a path of under (a _gone_test),
     so that it lists nothing of INTERNAL, no directory of _NO_BUILD_FILES, no symbolic link to a directory, which it
@@ -993,7 +1021,7 @@ def _listed(tree, under):
     not read the checkout's index."""
     def named(rel):
         return ((_LISTED_ENDS is None or rel.endswith(_LISTED_ENDS) or rel.startswith(MARKER_FREE_FOLDERS))
-                and (_of_the_build(rel) or _INTERNAL_PATTERN.fullmatch(rel) is not None))
+                and (_of_the_build(rel) or _CUT_PATTERN.fullmatch(rel) is not None))
 
     if os.path.exists(os.path.join(tree.root, ".git")):
         try:
@@ -1032,12 +1060,12 @@ def build_files(tree, gone, listed):
     return sorted(rel for rel in found if not os.path.islink(tree.path(rel)) and os.path.isfile(tree.path(rel)))
 
 
-def _internal_pattern_files(tree, gone, listed):
-    """The files of listed (as build_files reads it) that a pattern of INTERNAL_PATTERNS matches, which the cut
+def _cut_pattern_files(tree, gone, listed):
+    """The files of listed (as build_files reads it) that a pattern of CUT_PATTERNS matches, which the cut
     removes, sorted: none at or under a path of gone, which goes with its folder (a held project's build file)."""
     under = _gone_test(gone)
     return sorted(rel for rel in (r.replace(os.sep, "/") for r in listed)
-                  if _INTERNAL_PATTERN.fullmatch(rel) and not under(rel) and os.path.lexists(tree.path(rel)))
+                  if _CUT_PATTERN.fullmatch(rel) and not under(rel) and os.path.lexists(tree.path(rel)))
 
 
 def strip_internal_blocks(text):
@@ -1049,9 +1077,7 @@ def strip_internal_blocks(text):
     line with no partner is a ValueError: a line that holds both texts, a start inside a block, an end outside one, or a
     start never ended.  The reading is line for line that of agents_md_cut_ok in tools/publish/verify and must stay so,
     for a tree the cut accepts must make files that the publication gate accepts; AgentsMdCut in
-    tools/publish/tests/test_verify.py runs both on the same texts to hold the two equal.  dev/gateway-model/ci/route.sh
-    holds one more copy of the reading (its Python's `released`, since that script imports nothing of tools/oft), which
-    must read the blocks the same way."""
+    tools/publish/tests/test_verify.py runs both on the same texts to hold the two equal."""
     kept, start = [], None   # start: the line number of the start of the open block, None outside a block
     for n, line in enumerate(text.splitlines(True), 1):
         begins, ends = "BEGIN-INTERNAL" in line, "END-INTERNAL" in line
@@ -1070,29 +1096,6 @@ def strip_internal_blocks(text):
     if start is not None:
         raise ValueError("line %d starts a block that no line ends" % start)
     return "".join(kept)
-
-
-def _plan_step_lost(text):
-    """Why the release gate cannot read the plan step from text, the strip of PR_YML, or None when it can.  The reading
-    is that of public_ci_plan_step in dev/stream/bin/ossv-gate, which is its authority and which it follows (this module
-    may not import dev/stream/, which no release carries): yaml.safe_load, as the gate loads the file, with every
-    exception taken as a text that does not load (a value that does not fit its YAML type, such as `!!int abc`, raises
-    no YAMLError); then `jobs` a mapping, its `plan` a mapping, the plan job's `steps` a list, exactly one step that is
-    a mapping with `id: plan`, and that step's `run` a string.  It reads nothing else of the jobs: a job of pr.yml may
-    move into a called workflow, so a strip without another job, or with a `needs` that names a job a block held, is
-    not refused."""
-    try:
-        doc = yaml.safe_load(text)
-    except Exception:
-        return "without its marked blocks it does not load as YAML, so the release gate cannot read its plan step"
-    jobs = doc.get("jobs") if isinstance(doc, dict) else None
-    plan = jobs.get("plan") if isinstance(jobs, dict) else None
-    steps = plan.get("steps") if isinstance(plan, dict) else None
-    found = [s for s in (steps if isinstance(steps, list) else []) if isinstance(s, dict) and s.get("id") == "plan"]
-    if len(found) != 1 or not isinstance(found[0].get("run"), str):
-        return ("without its marked blocks it has no step `id: plan` with a `run` script in its plan job, which the "
-                "release gate reads")
-    return None
 
 
 # tokenize's tokens of an f-string, from Python 3.12; before it, tokenize gives an f-string as one STRING
@@ -1211,20 +1214,20 @@ def _starlark_lost(text, cut):
 
 
 def cut_marked_blocks(tree, rel):
-    """The file rel of tree, AGENTS, PR_YML or a build file of is_build_file, as the release has it
+    """The file rel of tree, AGENTS or a build file of is_build_file, as the release has it
     (strip_internal_blocks), or None when there is nothing to write: no regular file there, or a file with no marked
     block, whatever its bytes.  A link there is not read (checkout_links has refused it already).  The file is read as
     bytes and decoded as UTF-8 with surrogateescape, as agents_md_cut_ok reads it, so a line break other than LF stays
     as it is.  A ValueError, whose text the caller prefixes with rel, when strip_internal_blocks refuses the text,
-    whether or not the file holds a whole block; and, when it holds one, for PR_YML and a build file a line that holds
+    whether or not the file holds a whole block; and, when it holds one, for a build file a line that holds
     BEGIN-INTERNAL or END-INTERNAL and is no comment line (spaces, then `#`; a tab is no space here, and text after the
     word is allowed, so a marker line may say why), for every file a text that is not UTF-8, which the cut cannot write
-    (the N of its `byte N` is the offset, counted from 0, of the first byte that is not UTF-8), for PR_YML a strip from
-    which the release gate cannot read the plan step (_plan_step_lost), and for a build file a strip that trips the
-    parse guard (_starlark_lost).  Those four run after the return of None: once strip_internal_blocks accepts a text,
-    each of its marker lines is in a block, so a marker line that is no comment line is a block's, and a file with no
-    marker line meets none of them (its YAML or Starlark is not read).  Each of these is about the text alone, so it
-    stops lint's plan too; what a build file names is judged apart from them (build_file_names)."""
+    (the N of its `byte N` is the offset, counted from 0, of the first byte that is not UTF-8), and for a build file a
+    strip that trips the parse guard (_starlark_lost).  Those three run after the return of None: once
+    strip_internal_blocks accepts a text, each of its marker lines is in a block, so a marker line that is no comment
+    line is a block's, and a file with no marker line meets none of them (its Starlark is not read). Each of these is
+    about the text alone, so it stops lint's plan too; what a build file names is judged apart from them
+    (build_file_names)."""
     p = tree.path(rel)
     if not os.path.isfile(p) or os.path.islink(p):
         return None
@@ -1234,46 +1237,40 @@ def cut_marked_blocks(tree, rel):
     cut = strip_internal_blocks(text)
     if cut == text:
         return None
-    # the files whose marker lines must be comment lines and whose strip a guard of its own reads
-    pr_yml, build = rel == PR_YML, is_build_file(rel)
-    if pr_yml or build:
+    build = is_build_file(rel)
+    if build:
         for n, line in enumerate(text.splitlines(True), 1):
             word = next((w for w in ("BEGIN-INTERNAL", "END-INTERNAL") if w in line), None)
             if word is not None and not line.lstrip(" ").startswith("#"):
                 raise ValueError("line %d holds %s and is not a comment line (spaces, then #), as each marker line "
-                                 "of %s must be" % (n, word, "pr.yml" if pr_yml else "a build file"))
+                                 "of a build file must be" % (n, word))
     try:
         data.decode("utf-8")
     except UnicodeDecodeError as e:
         raise ValueError("it holds a marked block and is not UTF-8 text (byte %d), so the cut cannot write it"
                          % e.start) from None
-    lost = _plan_step_lost(cut) if pr_yml else _starlark_lost(text, cut) if build else None
+    lost = _starlark_lost(text, cut) if build else None
     if lost is not None:
         raise ValueError(lost)
     return cut
 
 
-# The directory of the workflows, their scripts and the local actions, where pr.yml alone may hold marker lines
+# The directory of the workflows, their scripts and the local actions
 GITHUB = ".github"
 MARKER_WORDS = ("BEGIN-INTERNAL", "END-INTERNAL")
 
 
-def github_marker_lines(tree):
-    """Each marker line of a file under GITHUB other than PR_YML, as the cut's stop names it ("<file>: line N ..."),
-    by path and then by line: [] when there is none.  The cut takes the marked blocks out of AGENTS.md, pr.yml and the
-    build files of MARKED_BUILD_FILES alone (cut_marked_blocks), so a block that moves out of pr.yml, into a called
-    workflow or a local action, would ship whole; R4 of Dispatch issue OSSV-1011 has the cut refuse such a tree
-    instead.  A marker line is one that, with its line ending and the spaces and tabs before it taken off, begins with
-    #, and whose text after its leading #, spaces and tabs begins with BEGIN-INTERNAL or END-INTERNAL, in those
-    capitals: `# BEGIN-INTERNAL` and `  #END-INTERNAL` count, and so does `# BEGIN-INTERNAL: why`, since a start line of
-    pr.yml may say why after its word.  A line where the word comes later does not count, so prose about the marker
-    lines (`# the lines # BEGIN-INTERNAL and ...`) may stand in any file; nor does the word after code on its line, or
-    in other capitals.  So each line counted is one that strip_internal_blocks reads as a marker and that is a comment
-    and nothing else (_marker_lines).  Every regular file is read, whether the release keeps it or removes it
-    (INTERNAL): the rule is where the file is.  A symbolic link is not read: a link to a file is skipped, and os.walk
-    descends into no link to a directory.  That holds inside every directory under .github/ that the cut removes
-    whole, where checkout_links refuses no link."""
-    top = tree.path(GITHUB)
+def github_marker_lines(tree, gone):
+    """Each marker line of a file under GITHUB that the release keeps, as the cut's stop names it ("<file>: line N
+    ..."), by path and then by line: [] when there is none.  The cut takes the marked blocks out of AGENTS.md and the
+    build files of MARKED_BUILD_FILES alone (cut_marked_blocks), so a block in a workflow or a local action would ship
+    whole.  A marker line is one that, with its line ending and the spaces and tabs before it taken off, begins with #,
+    and whose text after its leading #, spaces and tabs begins with BEGIN-INTERNAL or END-INTERNAL, in those capitals:
+    `# BEGIN-INTERNAL` and `  #END-INTERNAL` count, and so does `# BEGIN-INTERNAL: why`.  A line where the word comes
+    later does not count, so prose about the marker lines (`# the lines # BEGIN-INTERNAL and ...`) may stand in any
+    file; nor does the word after code on its line, or in other capitals.  A file at or under a path of gone, the paths
+    the cut removes, is not read, and no symbolic link is: os.walk descends into no link to a directory."""
+    top, under = tree.path(GITHUB), _gone_test(gone)
     if not os.path.isdir(top) or os.path.islink(top):
         return []
     found = []
@@ -1282,10 +1279,11 @@ def github_marker_lines(tree):
         for name in sorted(files):
             p = os.path.join(d, name)
             rel = os.path.relpath(p, tree.root).replace(os.sep, "/")
-            if rel == PR_YML or os.path.islink(p) or not os.path.isfile(p):
+            if under(rel) or os.path.islink(p) or not os.path.isfile(p):
                 continue
-            found += ["%s: line %d is a marker line (%s), which only pr.yml may hold under %s/, as the cut takes no "
-                      "marked block out of this file" % (rel, n, word, GITHUB) for n, word in _marker_lines(p)]
+            found += ["%s: line %d is a marker line (%s), which no file under %s/ that the release keeps may hold, as "
+                      "the cut takes no marked block out of it" % (rel, n, word, GITHUB)
+                      for n, word in _marker_lines(p)]
     return found
 
 
@@ -1496,8 +1494,8 @@ def _probe(s):
 def build_file_names(rel, text, internal, exists):
     """[(what, why)] of what text, the build file or .buckconfig rel as the release has it, names that it may not
     name: each string, and each word (_words) of a string or of a comment, with a reading (_readings), a plain string
-    from rel's folder and from the root, at or under a path of internal, the paths of what only this repository has
-    (INTERNAL by name, and in the cut the files of the tree that INTERNAL_PATTERNS match); or else with a reading under
+    from rel's folder and from the root, at or under a path of internal, the paths that the cut removes whatever the
+    hold (INTERNAL by name, and in the cut the files of the tree that CUT_PATTERNS match); or else with a reading under
     a folder of FACT_FOLDERS by a name (_under_facts), read as Buck2 reads it: a label from the root, and a plain string
     in a .bzl file from the root, since a macro's strings name paths of the BUCK that calls it, and in another file
     from its folder where that names a file or a folder (exists, a test of a path from the root; for a glob, the parts
@@ -1578,9 +1576,9 @@ def build_file_guards(tree, builds, internal):
 def kept_build_file_stops(tree, listed):
     """[(path, what)] of the stops of the guards of the text (build_file_guards) over the files of the Buck2 build of
     tree that the release keeps whatever the hold: each of listed (as build_files reads it) but those at or under a
-    path of INTERNAL and the files of INTERNAL_PATTERNS, with those paths as what only this repository has.  lint's
+    path of INTERNAL and the files of CUT_PATTERNS, with those paths as the ones that the cut removes.  lint's
     rule build-files reads it in a run with no change list, with the head's tools."""
-    internal = list(INTERNAL) + _internal_pattern_files(tree, INTERNAL, listed)
+    internal = list(INTERNAL) + _cut_pattern_files(tree, INTERNAL, listed)
     return [pair for pairs, _ in build_file_guards(tree, build_files(tree, internal, listed), internal)[1]
             for pair in pairs]
 
@@ -1590,9 +1588,7 @@ def kept_build_file_stops(tree, listed):
 # the block to .gitignore, so that main commits none of those files: ./oft generate --shared-only renders them.  A
 # release commits the files its last render writes, so the cut writes .gitignore without the block (cut_gitignore).
 # tools/publish/verify holds a copy of the marker and the lines, to accept that change in a publication
-# (gitignore_block_dropped), and tools/publish/tests/test_verify.py holds the two equal.  The marker is a literal
-# (adjacent string literals, never an expression), since that test reads it with ast.literal_eval from this file's
-# syntax tree.
+# (gitignore_block_dropped): change that copy with the marker here and with each pattern of paths.SHARED.
 GITIGNORE = ".gitignore"
 GITIGNORE_MARKER = ("# The shared generated files (tools/oft/paths.py SHARED): main holds none; ./oft generate "
                     "--shared-only renders them, and oft release-tree drops these lines from a release's copy.")
@@ -1692,8 +1688,9 @@ def removed_by_cut(units, held, needles):
     and a name that the cut's disclosure needles hold (disclosure.found, as the search reads the file).
     disclosure.needles already holds every held entry (needles.held), so the clause on held.entries is a second guard
     that changes no list today.  A line of the file that named such a fuzz target would stop the cut, and
-    tools/publish/verify refuses a line that names a held entry.  The lint of a cut tree does not refuse a path in a
-    fuzz target that the key names (lint.read_removed)."""
+    tools/publish/verify refuses a line that names a held entry.  The lint of a cut tree does not refuse a path in the
+    proofs folder of a fuzz target that the key names, in the layout of the file that names the path
+    (lint.read_removed)."""
     return sorted(u for u in units
                   if u not in held.entries and not disclosure.found(LINT_EXCEPTIONS, u.encode("utf-8"), needles))
 
@@ -1753,12 +1750,26 @@ def _public_release(tree, public):
     return None if r == tree.release else r
 
 
+WITHHELD_FLAG = {"source-bundle": "source_bundle", "not-yet-published": "unpublished"}
+
+
+def withheld_reasons(h):
+    """The reasons (the `withheld` values of harness.yaml) for which an item of harness h is withheld: a withheld
+    build, a withheld image (a classifier or an original; rules._published_image checks that it shows no pin), and
+    each statement of status withheld.  cut_withheld drops each flag that no item the cut keeps gives."""
+    images = (list(h.data["builds"].values()) + [rec for _role, _b, rec in h.classifier_builds(False)]
+              + [rec for _b, rec in h.original_builds(False)])
+    reasons = {rec["withheld"] for rec in images if rec.get("withheld")}
+    reasons.update(s.data.get("withheld") for s in h.statements.values() if s.data["status"] == "withheld")
+    return reasons
+
+
 def cut_withheld(public, pages):
     """Drop from the project.yaml data of each project of public, the facts that facts.cut left, that publishes (not
     one of pages, the held pages facts.cut returned) each flag of `withheld` that no item of the cut is withheld for
-    (lint.withheld_reasons, of each harness the cut keeps; lint.WITHHELD_FLAG gives each flag's reason).  A fuzz target
-    or a statement that the cut takes out may hold the project's only item withheld for a reason, and lint refuses a
-    flag that nothing is withheld for.  When no flag that is set is left, every flag goes, and the key with them, since
+    (withheld_reasons, of each harness the cut keeps; WITHHELD_FLAG gives each flag's reason).  A fuzz target
+    or a statement that the cut takes out may hold the project's only item withheld for a reason.  When no flag that
+    is set is left, every flag goes, and the key with them, since
     a `withheld` that names no reason is an error of the facts (rules).  Returns {project: the flags dropped, sorted}
     for each project that loses one.  The cut writes the same edit into each project.yaml (cut_project_yaml), and
     tools/publish/verify computes the flags with this function to check that edit."""
@@ -1767,8 +1778,8 @@ def cut_withheld(public, pages):
         wh = proj.data.get("withheld") or {}
         if n in pages or not wh:
             continue
-        reasons = set().union(*(lint.withheld_reasons(h) for h in proj.harnesses.values()))
-        gone = {flag for reason, flag in lint.WITHHELD_FLAG.items() if wh.get(flag) and reason not in reasons}
+        reasons = set().union(*(withheld_reasons(h) for h in proj.harnesses.values()))
+        gone = {flag for reason, flag in WITHHELD_FLAG.items() if wh.get(flag) and reason not in reasons}
         if gone and not any(v for k, v in wh.items() if k not in gone):
             gone = set(wh)
         if not gone:
@@ -2114,7 +2125,7 @@ def _provenance_records(tree, provenance, removed):
     return out
 
 
-def _plan(tree, keep, held=(), unjudged=()):
+def _plan(tree, keep, held=(), unjudged=(), proof_reads=None):
     """(kept, removed, partial, stray) for a checkout with no symbolic link (checkout_links).  keep is the set of the
     ids of the proofs that ship (run: each proof that nothing holds back and that does not refute); held, the fuzz
     targets the cut removes whole (each of a held or private project, and each of private_harnesses).  Each fuzz
@@ -2204,13 +2215,24 @@ def _plan(tree, keep, held=(), unjudged=()):
         removed += cut
         if cut and unit in tree.proof_libs:
             partial.append(unit)
-        # the marker of the shared proof library stays only while a .v file the folder keeps requires the library, as
-        # oft check reads one (proofrule.requires_in): a cut that removes the only proof that requires it, while the
-        # library and the other proofs do not, would leave a marker that check refuses for every proof of the unit
+        # A marker with no remaining import makes oft check refuse every proof of the unit.
         marker = layout.common_marker(p, h, tree.unit_layout(unit))
-        if os.path.lexists(tree.path(marker)) and proofrule.requires_in(
-                tree.root, d, names.rocq_common(tree.namespace), skip=cut) is None:
-            removed.append(marker)
+        if os.path.lexists(tree.path(marker)):
+            if proof_reads is None:
+                uses = proofrule.requires_in(tree.root, d, names.rocq_common(tree.namespace), skip=cut) is not None
+            else:
+                uses = False
+                for dp, dn, fn in os.walk(tree.path(d)):
+                    dn[:] = sorted(n for n in dn if not (dp == tree.path(d) and n == "provenance"))
+                    for name in sorted(fn):
+                        rel = os.path.relpath(os.path.join(dp, name), tree.root)
+                        if not name.endswith(".v") or _under(rel, cut):
+                            continue
+                        if rel not in proof_reads:
+                            raise ValueError("%s: no proof read record for %s" % (unit, rel))
+                        uses |= proof_reads[rel].get("common", False)
+            if not uses:
+                removed.append(marker)
         # and the process records under its provenance/
         removed += _provenance_records(tree, os.path.join(d, "provenance"), removed)
     # the old layout's proofs/ holds only fuzz targets' proofs folders, proofs/<project>/<harness>/
@@ -2259,7 +2281,7 @@ class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped
                                   defaults=(None,) * 12)):
     """What the cut does to a checkout (plan).  kept, removed and partial as _plan gives them, and refuting, each proof
     that its refutation alone leaves out; dropped, what the release leaves out of each project; files, the entries of
-    INTERNAL the checkout has and each file a pattern of INTERNAL_PATTERNS matches; findings, every finding's place
+    INTERNAL the checkout has and each file a pattern of CUT_PATTERNS matches; findings, every finding's place
     (_findings); writes, {path: text} of each file the cut writes; exceptions, cut_lint_exceptions's answer; public, the
     facts as the release has them; public_folders, the folder projects/<p>/<h> of each fuzz target <p>/<h> of
     --kept-public (plan's kept_public), which holds public main's bytes.  stop is None, or where the cut stops before
@@ -2274,7 +2296,7 @@ class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped
         return self.removed + self.dropped + self.files + list(self.writes) + self.findings + self.public_folders
 
 
-def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
+def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None, proof_reads=None):
     """The Plan of the cut of tree, whose facts are loaded and checked with no error, for held (facts.hold of tree).
     Once the paths of the checkout are plain (stray, tracked_ignored), it loads the facts a second time, as public, and
     turns them into the facts the release has (facts.cut and release.yaml's counts), and checks them, as the cut does.
@@ -2291,7 +2313,7 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
     .github/scripts/pr/lint-binscan.sh calls it, the plan makes them itself when a fuzz target loses its whole proofs
     folder.  Where a holding finding's evidence cannot be read within its cap, the plan then stops, in the words of
     run.  listed: the tree's files as lint.walk lists them, which lint has listed already; with None, the plan lists
-    them (_listed).  Plan.files holds each file a pattern of INTERNAL_PATTERNS names, which the cut removes with the
+    them (_listed).  Plan.files holds each file a pattern of CUT_PATTERNS names, which the cut removes with the
     entries of INTERNAL."""
     held_ids, held_units = held.ids, held.entries
     # a proof ships when nothing holds it back (its fuzz target is not one of private_harnesses, its project is not held
@@ -2306,7 +2328,7 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
     # a held or private project's fuzz targets, and each of private_harnesses, lose their whole proofs folder
     kept, removed, partial, stray = _plan(tree, keep, {u for u in tree.unit_kinds
                                                        if u.partition("/")[0] in held.whole or u in held_units},
-                                          public_folders)
+                                          public_folders, proof_reads=proof_reads)
     problems = ["%s: a file a release cannot carry there" % rel for rel in stray]
     if whole:
         problems += ["%s (tracked by git at an ignored path): a file a release cannot carry" % rel
@@ -2363,7 +2385,7 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
                            for rel in linked], PATHS_STOP % len(linked)))
     files = [f for f in INTERNAL if os.path.lexists(tree.path(f.rstrip("/")))]
     findings = _findings(tree)
-    # the tree's files as lint lists them, once, for the files a pattern of INTERNAL_PATTERNS names, which the cut
+    # the tree's files as lint lists them, once, for the files a pattern of CUT_PATTERNS names, which the cut
     # removes too, and for the files of the Buck2 build (build_files)
     gone = removed + dropped + list(INTERNAL) + findings
     try:
@@ -2371,7 +2393,7 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
     except lint.IndexUnreadable as e:
         return Plan(stop=(["git could not list this checkout's files (%s)" % (str(e) or "no message")],
                           "oft release-tree: the files of the checkout cannot be listed; nothing changed"))
-    patterned = _internal_pattern_files(tree, gone, listing)
+    patterned = _cut_pattern_files(tree, gone, listing)
     files += patterned
     gone += patterned
     release_yaml = _public_release(tree, public)
@@ -2455,17 +2477,15 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
         writes[CLUSTER_TIMES] = cluster[0]
     if handler_rows is not None:
         writes[HANDLERS] = handler_rows[0]
-    # AGENTS.md and pr.yml ship without their marked blocks, which are for this repository only, so the search reads
-    # the text the release has; when two files fail, the stop names the first
-    for rel in [AGENTS, PR_YML]:
-        try:
-            text = cut_marked_blocks(tree, rel)
-        except ValueError as e:
-            return Plan(stop=(["%s: %s" % (rel, e)],
-                              "oft release-tree: the cut cannot take the marked blocks out of %s; nothing "
-                              "changed" % rel))
-        if text is not None:
-            writes[rel] = text
+    # AGENTS.md ships without its marked blocks, which are for this repository only, so the search reads the text the
+    # release has
+    try:
+        text = cut_marked_blocks(tree, AGENTS)
+    except ValueError as e:
+        return Plan(stop=(["%s: %s" % (AGENTS, e)], "oft release-tree: the cut cannot take the marked blocks out of "
+                                                    "%s; nothing changed" % AGENTS))
+    if text is not None:
+        writes[AGENTS] = text
     # and each file of the Buck2 build that the release keeps, as the guards of its text cut it, which turn on no hold
     # and so stop every plan, lint's among them (build_file_guards)
     built, stops = build_file_guards(tree, build_files(tree, gone, listing), list(INTERNAL) + patterned)
@@ -2473,12 +2493,10 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
         pairs, summary = stops[0]
         return Plan(stop=(["%s: %s" % pair for pair in pairs], summary))
     writes.update(built)
-    # a marker line in another file under .github/ is a block the cut would ship whole (github_marker_lines)
-    markers = github_marker_lines(tree)
+    markers = github_marker_lines(tree, gone)
     if markers:
-        return Plan(stop=(markers, "oft release-tree: %d marker line(s) in a file under %s/ other than %s, whose "
-                                   "marked blocks the cut does not take out; nothing changed"
-                                   % (len(markers), GITHUB, PR_YML)))
+        return Plan(stop=(markers, "oft release-tree: %d marker line(s) in a file under %s/, whose marked blocks the "
+                                   "cut does not take out; nothing changed" % (len(markers), GITHUB)))
     # .gitignore without the block of the shared generated files, so that the release commits the files its last
     # render writes
     try:
@@ -2492,7 +2510,72 @@ def plan(tree, held, whole=True, kept_public=(), needles=None, listed=None):
                 public_folders)
 
 
-def run(root, out=sys.stdout, kept_public=(), public_tree=None):
+def _proof_reads(root, filename, unjudged):
+    with open(filename, encoding="utf-8") as source:
+        value = json.load(source)
+    if not isinstance(value, dict) or value.get("schema") != "proof-reads/1" or value.get("scanner") != "reads":
+        raise ValueError("%s: not a proof-reads/1 record" % filename)
+    listed, reads = value.get("files"), value.get("reads")
+    if not isinstance(listed, list) or not isinstance(reads, dict) \
+            or not isinstance(value.get("needles"), str) or not re.fullmatch(r"[0-9a-f]{64}", value["needles"]):
+        raise ValueError("%s: proof files, reads and needles must be listed" % filename)
+    identities = {}
+    for row in listed:
+        if not isinstance(row, list) or len(row) != 4:
+            raise ValueError("%s: invalid proof file row %r" % (filename, row))
+        path, mode, oid, size = row
+        if not isinstance(path, str) or path in identities or mode not in ("100644", "100755") \
+                or not isinstance(oid, str) or not re.fullmatch(r"[0-9a-f]{40}", oid) \
+                or not isinstance(size, int) or size < 0:
+            raise ValueError("%s: invalid or repeated proof file %r" % (filename, path))
+        identities[path] = (mode, oid)
+    if set(reads) - set(identities):
+        raise ValueError("%s: read has no file row: %s" % (filename, sorted(set(reads) - set(identities))[0]))
+    empty = {"common": False, "names": [], "runs": [], "differ": [], "tags": [], "byte_fact": None}
+    for path, row in reads.items():
+        if not isinstance(row, dict) or set(empty) - set(row):
+            raise ValueError("%s: incomplete proof read fields" % path)
+        if not isinstance(row["common"], bool) or any(not isinstance(row[key], list)
+                for key in ("names", "runs", "differ")) or row["tags"] is not None \
+                and not isinstance(row["tags"], list):
+            raise ValueError("%s: invalid proof read fields" % path)
+        if any(not isinstance(label, str) for label in row["names"]) or row["tags"] is not None \
+                and any(not isinstance(tag, str) for tag in row["tags"]):
+            raise ValueError("%s: invalid proof names or tags" % path)
+    r = subprocess.run(["git", "-C", root, "ls-files", "-s", "-z"], capture_output=True)
+    if r.returncode:
+        raise ValueError("%s: git cannot list proof identities: %s" % (root, os.fsdecode(r.stderr).strip()))
+    indexed = {}
+    for row in r.stdout.split(b"\0"):
+        if row:
+            meta, raw = row.split(b"\t", 1)
+            mode, oid, stage = meta.decode().split()
+            path = os.fsdecode(raw)
+            if re.fullmatch(r"projects/[^/]+/[^/]+/proofs/.+\.v", layout.canonical(path)):
+                if stage != "0":
+                    raise ValueError("%s: unresolved proof index entry" % path)
+                indexed[path] = (mode, oid)
+    found = {}
+    for path, identity in indexed.items():
+        if _under(path, unjudged):
+            continue
+        if path not in identities:
+            raise ValueError("%s: no proof read record" % path)
+        if identities[path] != identity:
+            raise ValueError("%s: proof read mode or blob differs from the index" % path)
+        found[path] = reads.get(path, empty)
+    return found, indexed
+
+
+def _recorded_names(records, skip):
+    """[(path, label)]: each name that a proof file's record holds, without the files that the search leaves out by
+    SKIP. Both hold some 400,000 paths."""
+    skip = {path.rstrip("/") for path in skip}
+    return [(rel, label) for rel, row in records.items() if row.get("names") and disclosure.reads_blob(rel, skip)
+            for label in row["names"]]
+
+
+def run(root, out=sys.stdout, kept_public=(), public_tree=None, proof_reads=None):
     """The cut of the checkout at ROOT, in place.  KEPT_PUBLIC: the fuzz targets <project>/<harness> of --kept-public,
     whose folder projects/<project>/<harness> holds public main's bytes: the plan of the proofs folders (_plan) leaves
     it whole, and the disclosure search and the check of the generated files (check_generated) do not read it.  A value
@@ -2554,7 +2637,14 @@ def run(root, out=sys.stdout, kept_public=(), public_tree=None):
         return 1
     # what the release keeps and writes, and the facts as it will have them, checked before the first change: plan
     # stops where the cut stops
-    cut = plan(tree, held, kept_public=kept_public, needles=needles)
+    try:
+        records, proof_files = (_proof_reads(root, proof_reads, ["projects/" + u for u in kept_public])
+                                if proof_reads is not None else (None, {}))
+    except (OSError, ValueError) as e:
+        print("error: %s" % e, file=out)
+        print("oft release-tree: proof read records are incomplete; nothing changed", file=out)
+        return 1
+    cut = plan(tree, held, kept_public=kept_public, needles=needles, proof_reads=records)
     if cut.stop is not None:
         errors, last = cut.stop
         for e in errors:
@@ -2579,9 +2669,14 @@ def run(root, out=sys.stdout, kept_public=(), public_tree=None):
             print("error: --public-tree %s: %s" % (public_tree, e), file=out)
             print("oft release-tree: the files that public main's head holds are not known; nothing changed", file=out)
             return 1
-    named = disclosure.search(root, needles, skip,
-                              {rel: text for rel, text in {**rendered, **writes}.items()
-                               if not _under(rel, cut.public_folders)})
+    proof_names = []
+    if records is not None:
+        proof_names = _recorded_names(records, skip)
+        print("oft release-tree: %d proof files not opened" % len(proof_files), file=out)
+        skip = skip + list(proof_files)
+    named = sorted(set(proof_names + disclosure.search(
+        root, needles, skip, {rel: text for rel, text in {**rendered, **writes}.items()
+                             if not _under(rel, cut.public_folders)})))
     if named:
         for rel, label in named:
             print("error: %s names %s" % (rel, label), file=out)

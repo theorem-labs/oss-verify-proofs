@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the window of the new state is read by the new lemma win_set4; the faster step
+   tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -16,12 +17,17 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Imp
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned R_unwind_chain RT_iface D_defs D_kit D_clx I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_irep ZA_kit ZA_ikit ZA_env ZA_ienv Z_dimgA Z_iimgA Z_updwA Z_updwA2 Zg_updwA Zg_updwA2.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
 Open Scope Z_scope.
 
 Local Notation wz := (Z_to_bv 64).
+
+(* The window of the new state by a lemma: the kernel then has no need to compare whole states. *)
+Local Lemma win_set4 : forall s w v n h, is_window (iset_whave (iset_wnext (iset_wsize (iset_window s w) v) n) h) = w.
+Proof. reflexivity. Qed.
 
 Section UPDWG3.
 Variable RT : rt_sig.
@@ -132,7 +138,7 @@ Proof.
   pose proof (shad_range (il_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
   assert (SH14 : shad (il_S L) + 14 <= shad (f + fs_size kf)) by (rewrite <- (shad_add8 (il_S L) 14 S8); apply shad_mono; lia).
   pose proof (shad_mono f (il_S L) Hf1) as SHf.
-  rewrite SHP. rewrite SHP in GA7, GW7. unfold uw_set in GA7, GW7 |- *. ired_in GA7. ired_in GW7.
+  rewrite SHP. rewrite SHP in GA7, GW7. unfold uw_set in GA7, GW7 |- *. ired_in GA7. rewrite win_set4 in GW7.
   split.
   { split.
     -

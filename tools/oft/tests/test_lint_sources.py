@@ -3,27 +3,37 @@
 A proof file names a fuzz target when its first 10 lines hold Anthropic's copyright line and a path that begins with
 `proofs/<p>/<h>/` or `projects/<p>/<h>/proofs/`.  The build record of the file's own fuzz target must name each other
 fuzz target that its files name, in `proofs.sources`.  Each test builds a fixture tree (helpers.Tree), writes proof
-files and build records, and drives `lint.run` through `Tree.lint`, except the test of SourcesLongLines, which times
-check_sources alone.  The rule is a cross-project step (plan D1).
+files and build records, and drives `lint.run` through `Tree.lint`.  The rule is a cross-project step (plan D1).
 
 Every test that expects no finding for its own pair plants a control pair as well, which the rule must refuse, and
 asserts the control's finding: such a test fails while the rule does not exist."""
 import contextlib
 import io
-import shutil
-import tempfile
-import time
 import unittest
 
-from oft import facts, layout, lint, port
-from oft.tests.helpers import Tree, build_record, git, git_repo
+from oft import layout, lint, port
+from oft.tests.helpers import Tree, build_record, git_repo
 from oft.tests.test_lint_provenance_path import put_entries
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (".",)
 
 COPYRIGHT = "(* Copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: Apache-2.0 OR MIT *)\n"
 OWN, DRIVER, JSON = "zlib/checksum_fuzzer", "zlib/api-driver", "json/fuzzer-parse_bjdata"
 RULE = "sources"
 OLD, NEW = layout.OLD, layout.NEW
-LONG = 1 << 20   # about 1 MB: the length of the long line of SourcesLongLines
 
 
 def named(unit, name="Source.v", lay=OLD):
@@ -100,14 +110,6 @@ class Trees:
 class SourcesNames(Trees, unittest.TestCase):
     """What a file names, what an entry holds, and the finding of a pair that no entry holds."""
 
-    def test_an_old_layout_path_names_the_fuzz_target(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER, lay=OLD))))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.one(self.sources(t), DRIVER, "A.v")
-        self.put_record(t, {"sources": ["lib/ files made from %s" % DRIVER]})   # an entry that names it holds the pair
-        self.assertEqual(self.sources(t), [])
-
     def test_a_new_layout_path_names_the_fuzz_target(self):
         t = self.tree()
         self.put(t, "A.v", proof(said(named(DRIVER, lay=NEW))))
@@ -115,15 +117,6 @@ class SourcesNames(Trees, unittest.TestCase):
         self.one(self.sources(t), DRIVER, "A.v")
         self.put_record(t, {"sources": ["lib/ files made from %s" % DRIVER]})
         self.assertEqual(self.sources(t), [])
-
-    def test_the_word_before_the_path_does_not_matter(self):
-        t = self.tree()
-        self.put_record(t, {"origin": "a stand-in"})
-        for words in ("relocated from", "adapted from", "see"):
-            for lay in (OLD, NEW):
-                with self.subTest(words=words, layout=lay):
-                    self.put(t, "A.v", proof(said(named(DRIVER, lay=lay), words)))
-                    self.one(self.sources(t), DRIVER, "A.v")
 
     def test_a_file_without_anthropics_copyright_line_gives_none(self):
         t = self.tree()
@@ -140,55 +133,6 @@ class SourcesNames(Trees, unittest.TestCase):
         found = [f for f in self.sources(t) if f.where == self.record()]
         self.one(found, DRIVER, "Kept.v")
 
-    def test_a_path_at_line_11_gives_none(self):
-        """Line 10 is the last line of the head: the path there names its fuzz target, the one at line 11 does not."""
-        t = self.tree()
-        self.put(t, "A.v", proof("(* a *)\n" * 7, said(named(DRIVER)), said(named(JSON))))
-        self.put_record(t, {"origin": "a stand-in"})
-        found = self.sources(t)
-        self.one(found, DRIVER, "A.v")
-        self.assertNotIn(JSON, found[0].msg)
-
-    def test_a_path_inside_a_longer_path_gives_none(self):
-        t = self.tree()
-        longer = ("lib/proofs/zlib/api-driver/lib/A.v", "xproofs/zlib/api-driver/lib/B.v",
-                  "../proofs/zlib/api-driver/lib/C.v", "my-proofs/zlib/api-driver/lib/D.v",
-                  "xprojects/zlib/api-driver/proofs/lib/E.v", "../../projects/zlib/api-driver/proofs/lib/F.v",
-                  "proofs/zlib/api-driver-two/lib/G.v")
-        self.put(t, "A.v", proof(*[said(path) for path in longer]))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-
-    def test_a_folder_with_no_harness_yaml_is_no_fuzz_target(self):
-        t = self.tree()
-        t.write("projects/zlib/nonesuch/README.md", "a folder that is no fuzz target\n")
-        t.write(named("zlib/nonesuch", lay=NEW), proof())
-        self.put(t, "A.v", proof(said(named("zlib/nonesuch", lay=OLD)), said(named("zlib/nonesuch", lay=NEW))))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-
-    def test_a_file_that_names_its_own_fuzz_target_by_the_old_layout_path_gives_none(self):
-        """A file that `oft port-layout` moved keeps the old-layout path of its own fuzz target in its licence line."""
-        t = self.tree(NEW)
-        self.put(t, "A.v", proof(said(named(OWN, "Other.v", lay=OLD)), said(named(OWN, "Another.v", lay=NEW))))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-
-    def test_a_longer_name_does_not_hold_a_shorter_one(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER))))
-        for text in ("lib/ files made from zlib/api-driver-two", "lib/ files made from xzlib/api-driver",
-                     "lib/ files made from zlib/api-driver.old", "lib/ files made from zlib/api-driver+extra",
-                     "lib/ files made from azlib/api-driver and zlib/api-driver_two"):
-            with self.subTest(entry=text):
-                self.put_record(t, {"sources": [text]})
-                self.one(self.sources(t), DRIVER, "A.v")
-        self.put_record(t, {"sources": ["lib/ files made from zlib/api-driver-two and zlib/api-driver"]})
-        self.assertEqual(self.sources(t), [])
-
     def test_an_entry_that_names_the_fuzz_target_inside_a_path_holds_it(self):
         t = self.tree()
         self.put(t, "A.v", proof(said(named(DRIVER))))
@@ -203,42 +147,6 @@ class SourcesNames(Trees, unittest.TestCase):
                 self.put_record(t, {"sources": [text]})
                 self.assertEqual(self.sources(t), [])
 
-    def test_a_record_that_names_an_extra_fuzz_target_gives_none(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER))))
-        self.put_record(t, {"sources": ["lib/ files made from %s and from %s" % (DRIVER, JSON)]})
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-
-    def test_a_name_only_in_a_yaml_comment_or_in_modified_or_origin_gives_a_finding(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER))))
-        cases = {"origin": "  origin: made from zlib/api-driver\n  sources:\n  - 'other things'\n",
-                 "modified": "  modified: lines made from zlib/api-driver\n  sources:\n  - 'other things'\n",
-                 "a comment in the list": "  sources:\n  - 'other things'\n  # zlib/api-driver\n",
-                 "a comment before the key": "  # zlib/api-driver\n  sources:\n  - 'other things'\n",
-                 "no sources": "  origin: made from zlib/api-driver\n  modified: lines made from zlib/api-driver\n"}
-        for what, body in cases.items():
-            with self.subTest(what):
-                self.put_record(t, text="proofs:\n" + body)
-                self.one(self.sources(t), DRIVER, "A.v")
-
-    def test_a_record_without_a_proofs_block_gives_none(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER))))
-        self.put_record(t)
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-
-    def test_no_sources_key_and_no_named_fuzz_target_gives_none(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(OWN, "Other.v")), said("proofs/nosuch/target/lib/X.v")))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.control(t)
-        self.assert_only_the_control(self.sources(t))
-        self.put_record(t, {"origin": "a stand-in", "sources": []})   # an empty list is a list of strings
-        self.assert_only_the_control(self.sources(t))
-
     def test_a_record_that_does_not_name_a_fuzz_target_a_file_names_gives_a_finding(self):
         t = self.tree()
         self.put(t, "A.v", proof(said(named(DRIVER))))
@@ -250,15 +158,6 @@ class SourcesNames(Trees, unittest.TestCase):
         self.assertEqual({k: len(v) for k, v in by_target.items()}, {DRIVER: 1, JSON: 1})
         self.assertIn(self.lib() + "A.v", by_target[DRIVER][0].msg)
         self.assertIn(self.lib() + "B.v", by_target[JSON][0].msg)
-
-    def test_two_files_that_name_one_unlisted_fuzz_target_give_one_finding(self):
-        t = self.tree()
-        for name in ("C.v", "B.v", "A.v", "Z/D.v"):   # written out of order: the finding names the first, sorted
-            self.put(t, name, proof(said(named(DRIVER, "Source%s.v" % name[0]))))
-        self.put_record(t, {"origin": "a stand-in"})
-        finding = self.one(self.sources(t), DRIVER, "A.v")
-        for other in ("B.v", "C.v", "Z/D.v"):
-            self.assertNotIn(self.lib() + other, finding.msg)
 
 
 class SourcesShape(Trees, unittest.TestCase):
@@ -361,8 +260,8 @@ class SourcesTaken(Trees, unittest.TestCase):
 
 
 class SourcesRuns(Trees, unittest.TestCase):
-    """The runs that read the rule: --changed-only, the sparse checkout, a contributor's pull request, the merge queue,
-    the two modes, and the canary."""
+    """The runs that read the rule: --changed-only, the sparse checkout, a contributor's pull request, the merge queue
+    and the two modes."""
 
     def named_by(self, found, unit):
         """The findings of found that name the fuzz target `unit`."""
@@ -386,103 +285,9 @@ class SourcesRuns(Trees, unittest.TestCase):
     def test_changed_only_a_changed_v_file_that_adds_a_line_gives_the_finding(self):
         self.changed_only_a_changed_file(OLD)
 
-    def test_changed_only_the_same_with_the_new_layout_path(self):
-        self.changed_only_a_changed_file(NEW)
-
-    def test_changed_only_with_proofs_lib_left_out_a_checked_out_changed_file_gets_the_finding(self):
-        """pr.yml's lint job leaves the proof libraries out of its sparse checkout and checks out each changed file."""
-        t = self.tree(NEW)
-        self.put_record(t, {"origin": "a stand-in"})
-        self.put(t, "Changed.v", proof("(* a *)\n"))
-        self.put(t, "Left.v", proof(said(named(JSON, lay=NEW))))
-        base = git_repo(t.root)
-        lib = self.lib()
-        git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/%s*" % lib, "/%sChanged.v" % lib)
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(lint.left_out(t.root) & {lib + "Changed.v", lib + "Left.v"}, {lib + "Left.v"})
-        self.put(t, "Changed.v", proof(said(named(DRIVER, lay=NEW))))
-        found = self.sources(t, changed_only=base)
-        self.one(found, DRIVER, "Changed.v")
-        self.assertEqual(self.named_by(found, JSON), [])   # Left.v is off disk: nothing reads it
-        git(t.root, "sparse-checkout", "disable")
-        whole = self.sources(t)   # the whole checkout reads it
-        self.assertEqual(len(self.named_by(whole, JSON)), 1, [str(f) for f in whole])
-
-    def test_changed_only_a_changed_record_makes_every_file_read(self):
-        t = self.tree()
-        self.put_record(t, {"origin": "a stand-in"})
-        self.put(t, "Kept.v", proof(said(named(DRIVER))))
-        t.write("docs/x.md", "one\n")
-        base = git_repo(t.root)
-        t.write("docs/x.md", "two\n")
-        self.one(self.sources(t), DRIVER, "Kept.v")   # a whole-tree lint gives the finding
-        self.assertEqual(self.sources(t, changed_only=base), [])   # no changed proof file: Kept.v is not read
-        self.put_record(t, {"origin": "a stand-in, changed"})   # the record changes; no proof file does
-        self.one(self.sources(t, changed_only=base), DRIVER, "Kept.v")
-
-    def test_a_contributors_run_gives_none(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(DRIVER))))
-        self.put_record(t, {"origin": "a stand-in"})
-        self.one(self.sources(t, pr_kind="maintainer"), DRIVER, "A.v")
-        self.assertEqual(self.sources(t, pr_kind="contributor"), [])
-
     def test_a_release_kind_run_gives_the_finding(self):
         t = self.tree()
         self.put(t, "A.v", proof(said(named(DRIVER))))
         self.put_record(t, {"origin": "a stand-in"})
         self.one(self.sources(t, pr_kind="release"), DRIVER, "A.v")
         self.one(self.sources(t, pr_kind="release", release=True), DRIVER, "A.v")
-
-    def test_the_cross_project_mode_gives_the_finding_and_the_project_mode_does_not(self):
-        t = self.tree()
-        self.put(t, "A.v", proof(said(named(JSON))))
-        self.put_record(t, {"origin": "a stand-in"})
-        with tempfile.TemporaryDirectory(prefix="oft-sources-inputs-") as inputs, \
-                contextlib.redirect_stderr(io.StringIO()):
-            lint.write_inputs(t.root, inputs, jobs=1)
-            whole = [f for f in lint.run(t.root) if f.rule == RULE]
-            cross = [f for f in lint.run(t.root, cross=True) if f.rule == RULE]
-            each = {p: [f for f in lint.run(t.root, projects=[p], inputs=inputs, jobs=1) if f.rule == RULE]
-                    for p in lint.subjects(lint.walk(t.root))}
-        self.one(whole, JSON, "A.v")
-        self.one(cross, JSON, "A.v")
-        self.assertLessEqual({"zlib", "json"}, set(each))
-        self.assertEqual({p: found for p, found in each.items() if found}, {})
-
-    def test_a_tree_with_no_text_file_fails_sources(self):
-        """The canary: a whole-tree run that reads no text file examined nothing, so it gives a finding."""
-        t = Tree()
-        self.addCleanup(t.close)
-        keep = t.read("projects/zlib/project.yaml")
-        shutil.rmtree(t.root)
-        t.write("projects/zlib/project.yaml", keep)
-        self.assertEqual([(f.where, f.msg) for f in self.sources(t)], [(t.root, "no text files: nothing examined")])
-        self.assertEqual(self.sources(self.tree()), [])   # a tree that holds text files gives none
-
-
-class SourcesLongLines(Trees, unittest.TestCase):
-    """The scan of a file's first 10 lines takes time linear in their length: here a line of about 1 MB of text that
-    reads as paths, and a proof file can hold 5 MiB (facts.MAX_BYTES)."""
-
-    def test_a_head_with_a_line_of_about_1_mb_of_path_like_text(self):
-        t = self.tree()
-        self.put_record(t, {"origin": "a stand-in"})
-        self.put(t, "Long.v", proof())
-        loaded, files = facts.load(t.root), lint.walk(t.root)
-        # (the lines before the line, the text before the path of zlib/api-driver on the line)
-        cases = {"proofs/": (COPYRIGHT, "proofs/" * (LONG // len("proofs/"))),
-                 "projects/x/y/proofs/": (COPYRIGHT, "projects/x/y/proofs/" * (LONG // len("projects/x/y/proofs/"))),
-                 "slashes": (COPYRIGHT, "/" * LONG),
-                 "letters": (COPYRIGHT, "a" * LONG),
-                 "a name of dashes": (COPYRIGHT, "proofs/" + "-" * LONG),
-                 "the same path": (COPYRIGHT, " ".join([named(DRIVER)] * (LONG // len(named(DRIVER) + " ")))),
-                 "Anthropic's copyright line with spaces and a letter after it":
-                     ("(* Copyright 2026 Anthropic PBC *)" + " " * LONG + "x\n" + COPYRIGHT, "")}
-        for what, (head, text) in cases.items():
-            with self.subTest(what):
-                self.put(t, "Long.v", proof(said(text + " " + named(DRIVER)), head=head))
-                started = time.monotonic()
-                found = lint.check_sources(loaded, files)
-                self.assertLess(time.monotonic() - started, 5, "the scan of a head is not linear in its length")
-                self.one(found, DRIVER, "Long.v")

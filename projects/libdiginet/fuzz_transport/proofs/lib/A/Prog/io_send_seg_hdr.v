@@ -1,8 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* io_send_seg_hdr: the header parse of the image-A walk of io_send (fuzz_transport.asan e89be137db17; the
    statement is lib/A/Prog/io_send_cg.v), from 0x82db8 (IOS_PARSE, the return of __asan_memset) to 0x8302c
    (IOS_AT 0x2cc, the head of the body-sum loop), as one segment lemma in continuation form: ios_hdr_seg.
 
-   The code (io_send_cg.v header lines 86-97; every load of a frame byte is preceded by its instrumented check):
+   The code (io_send_cg.v header lines 91-102; every load of a frame byte is preceded by its instrumented check):
      0x82db8 - 0x82dc4  len < 30 (unsigned) goes to 0x83074 with a0 = -2;
      0x82dc8 - 0x82e0c  the checked loads of p[12], p[13]; ethertype = p[12] << 8 | p[13], the 2-byte store at
                         sp + 32 (f + 24); ethertype <> 0x885f goes to 0x83070 (a0 = -3);
@@ -80,10 +85,10 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
 
 (* ------------------------------------------------------------------ *)
 (* The symbolic state at 0x82db8                                       *)

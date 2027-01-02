@@ -49,7 +49,7 @@ Hypothesis SPEC_strnlen : @strnlen_stack_contract N_img_asan strn_ready.
 Definition SEAM_INV : (word -> option byte) -> Prop := fun _ => True.
 
 (* musl vfprintf at fm.asan 0x8ede0, in CJ's evt form, under those three contracts, through the
-   UNGUARDED released statement (G_vfprintf_snf.v:194): the guard's pieces are separate premises and
+   UNGUARDED released statement (G_vfprintf_snf.v:196): the guard's pieces are separate premises and
    the stack window is VFA_DEPTH = 368 + PC_DEPTH = 5552 below musl vfprintf's entry sp, 48 bytes
    less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:36), so the seam's window is
    exactly the VF_DEPTH = 5552 that RtPrintf.Param's vfprintf-interceptor walk calls it at. *)

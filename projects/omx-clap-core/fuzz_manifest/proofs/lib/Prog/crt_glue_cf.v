@@ -28,6 +28,8 @@ Local Open Scope Z_scope.
    after the call <= 2^29). The pure definitions and lemmas of crt_glue.v are reused through the local notations
    below (each one is the crt_glue constant applied to this section's variables). *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ka_step_cf : forall {fx1 : FPState} (B : malloc_syms) (P : machine_state -> Prop) regs1 pc mem1 md1 Q',
   ms_segs B = rsegs -> ro_agree rsegs mem1 -> m_halted md1 = None -> m_vm_lazy md1 = [] ->
   evt rsegs P (MS (mkR_of regs1) (@fp_regs fx1) pc (@fp_csr fx1) None (normalize_cj rsegs mem1) (seg_rom rsegs)) ->

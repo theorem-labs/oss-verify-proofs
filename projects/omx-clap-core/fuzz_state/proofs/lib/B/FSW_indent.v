@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* indent 0x86368 (preset_file.c:514-523) on fs.asan-ubsan (image B, sha256 5ac5ce0954f8...): Theorem indent_proof :
    @indent_spec fx rc SK B tfibsegs (S0's statement lib/B/FSH_Fn_writer.v indent_spec, no CTX, with the head-in-U
    premise: a working branch over a working branch), the callee put 0x8449c through put_spec
@@ -516,11 +520,11 @@ intros ly S U W mem md a HA H1 H2. apply rdword_ext. intros k Hk.
 exact (fsw_aview_unpoison_high B ly S U W mem md (a + k) HA ltac:(lia)).
 Qed.
 
-(* ---- the writer budget (lib/B/FSH_Fn_writer.v:123-141): what is left is never negative while cap <= WMAX ---- *)
+(* ---- the writer budget (lib/B/FSH_Fn_writer.v:127-145): what is left is never negative while cap <= WMAX ---- *)
 Lemma wbudget_kept_refl : forall S failed cap cnt, cap <= WMAX -> wbudget_kept S S failed cap cnt failed cap cnt.
 Proof. intros S failed cap cnt Hc. unfold wbudget_kept. lia. Qed.
 
-(* indent_spec's post, named (lib/B/FSH_Fn_writer.v:320-335) *)
+(* indent_spec's post, named (lib/B/FSH_Fn_writer.v:324-339) *)
 Definition ind_post (regs : bvmap 5 word) ly S U (W : world tfibsegs) mem md ot o pretty depth buf cap failed text
     live peak cnt fail : world tfibsegs -> config -> Prop :=
   fun W' c' => exists (st' : WriterApp.wst) buf' U',

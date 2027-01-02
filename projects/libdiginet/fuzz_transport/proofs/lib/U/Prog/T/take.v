@@ -166,6 +166,8 @@ Proof using All.
     | exact K ].
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* 0x179bc .. 0x17a58 and 0x17bf8, then 0x17c04 .. 0x17c54: the prologue, the first turn and the epilogue. *)
 Lemma take_body : diginet_body_check_contract -> memcpy_contract ->
   forall (t0 t1 t2 a5 a6 a7 t3 t4 t5 t6 : word) (B B' body J JH : list byte) (len hd taken : Z),
@@ -271,8 +273,8 @@ Proof using All.
     cbn [take_loop_m] in EL. injection EL as <- <- <- <- <- <-.
     do 3 step.
     unfold tku_exit in K. eapply K;
-    [ eassumption | exact GF | eassumption | reflexivity | eassumption | eassumption | eassumption
-    | eassumption | eassumption | eassumption | eassumption | lia | lia | lia ].
+    [ exact WM | exact GF | eassumption | reflexivity | exact BH | exact BL | eassumption
+    | exact ST | exact MI | exact MU | exact WMO | lia | lia | lia ].
   - (* 0x17a2c .. 0x17a58: sd a4,8(sp); i = taken = kept = len = 0; s10, ~body to slot 16, s11; then the loop *)
     do 9 step.
     step. rewrite (tku_not bp) by lia.
@@ -285,8 +287,8 @@ Proof using All.
     unfold tku_head in HL0.
     eapply HL0;
     [ reflexivity | reflexivity | reflexivity
-    | eassumption | exact GF | eassumption | reflexivity | eassumption | eassumption | eassumption
-    | eassumption | eassumption | eassumption | eassumption | lia | lia | lia | lia | lia | lia | lia
+    | exact WM | exact GF | eassumption | reflexivity | exact BH | exact BL | eassumption
+    | exact ST | exact MI | exact MU | exact WMO | lia | lia | lia | lia | lia | lia | lia
     | exact EL ].
 Qed.
 

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), the REMAINING CALL FORMS
    over ARcf (the first batch, the stack forms and the AR laws are in YG0dcf.v). Statements only.
    Each form is cgif's statement word for word, with ecall_pre -> ecall_pre_cf, AR -> ARcf, and the
@@ -8,7 +9,7 @@
    application; every call leaves Hp unchanged.
    Sources: aintrin_realizes (YG0d.v:318-336), amemcmp_realizes (:337-352), abcmp_realizes (:353-372),
    amemchr0_realizes (:384-401), and aset_shadow_realizes in cgif_rgb_fuzzer's YG0e.v:48-59 form.
-   dest_ok / src_ok (YG0d.v:312-315) name aowned B ly S, writable_at, aview, spZ and ESTACK, and neither AR
+   dest_ok / src_ok (YG0d.v:326-327) name aowned B ly S, writable_at, aview, spZ and ESTACK, and neither AR
    nor Wf; the cf call forms already use cgif's aowned (YG0dcf.v acall_post_cf). So they are REUSED: the
    cf names below are parse-only abbreviations of cgif's constants, and no Hp enters them.
    first_byte, rom_view, amem_range, shadow_hull_vis, rdword, cfg_at and memop are reused unchanged.

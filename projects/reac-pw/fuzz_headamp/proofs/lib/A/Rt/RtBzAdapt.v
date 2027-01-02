@@ -40,11 +40,11 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_qck.

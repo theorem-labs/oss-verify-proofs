@@ -2,25 +2,27 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0g.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN2e and 11 other modules in place of removed files with the same code; Reusable.YK02 and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0f YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0a YO0c YN2e.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0f YO0d YK11 YK0h YK0i YK14 YK1b YK15 YK0n
+  YK0v YK02 YP0n YM06 YO0a YO0c YN2e YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01 YM05 YM06_cf YO0d_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM06_cf YO0d_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition LOCK : Z := src0_D_malloc_lock.
 Definition CTX : Z := src0_D_malloc_context.
 Definition NLK : Z := src0_D_libc + 3.
@@ -463,12 +465,16 @@ apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val ew E_
 (eapply chunk_ok_word_at; [| first [exact Hsv20 | exact Hsv19 | exact Hsv18 | exact Hsv9 | exact Hsv8 | exact Hsv1]]);
 cbn [sv_denot ew E_mi]; rewrite Z.add_0_r; apply Z_to_bv_bv_unsigned.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma region_ok_lock : forall E', region_ok src0segs E' mem4 R_lock.
 Proof.
 intros E'. apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val R_lock]; lits; try lia.
 apply Forall_cons; [|apply Forall_nil]. apply (chunk_ok_cval src0segs _ mem4 0 _ 4 (SLit 0) 0); [reflexivity | lia |].
 intros k Hk. rewrite le_byte_0, Z.add_0_l. apply Hlock. exact Hk.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma region_ok_nl : forall E', region_ok src0segs E' mem4 R_nl.
 Proof.
 intros E'. apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val R_nl]; lits; try lia.

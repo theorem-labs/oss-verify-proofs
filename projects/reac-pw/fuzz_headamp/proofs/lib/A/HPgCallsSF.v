@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: CJBridge and 1 other module in place of removed files with the same code; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; every address below is measured on the
    unstripped twin b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, whose loaded sections are
@@ -39,9 +43,9 @@
    gives SRr from cfg_at to HPgCSpec's hd_post with FX = hd_fxk [] fx, no effect set and the result registers; the
    caller's journal is extended over [sp - T, sp) by YCbq.ajournal_exec, as fuzz_role's lib/A/RPgNear.v extends it
    for the whole of pod_nearest. hc_br_<routine> turns the CJ library's contract (an evt in
-   lib/CJ/Lib) into that lib/Lib evt through lib/U/CJBridge.v, as fuzz_role's lib/Prog/pod_nearest.v br_ext, br_fd,
-   br_sub, br_ge, br_le do; the two copies of MemNorm (lib/MemNorm.v, lib/U/MemNorm.v)
-   differ only in the module prefix of their imports, so their task_mem is one text (hc_tm_u).
+   lib/CJ/Lib) into that lib/Lib evt through lib/CJBridge.v, as fuzz_role's lib/Prog/pod_nearest.v br_ext, br_fd,
+   br_sub, br_ge, br_le do; CJBridge.v and this file load the one lib/MemNorm.v, so their
+   task_mem is one text (hc_tm_u).
 
    THE IMAGE RECORD. Headamp's image-A soft-float symbol map (the RImg instance and the CJ instances at image A)
    is Section data here: IMG with HIMG (its segments are lib/A/Img0.v rsegs), the five symbol facts
@@ -53,19 +57,11 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK14 YK0s YK15 YK18 YK0i YK1b YP09 YI04 YI08 YN3v YI00 YI0m YI09.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YG0v.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK04 YA0i YA0n.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import
-YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YG0q YG05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YI16 YE00 YE01.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK14 YK0s YK15 YK18 YK0i YK1b YP09 YI04 YI08
+  YN3v YI00 YI0m YI09 YG0v YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YG0q YG05 YO09 YI16 YE00 YE01 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YK0o.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require
-PropExec MState Mem Exec Frame FP Regs6ss RegisterBridge.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require CJBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm CJBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require PropExec MState Mem Exec Frame FP Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Lib Require MState.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Spec Require SoftFloat.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc Require RStep.
@@ -76,10 +72,10 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Spec.SoftFloat.
-Module CMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Lib.MState.
-Module UMN := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.MemNorm.
-Module CJB := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.CJBridge.
+Module SF := OSSVerify.Common.CJ.Spec.SoftFloat.
+Module CMS := OSSVerify.Common.CJ.Lib.MState.
+Module UMN := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.MemNorm.
+Module CJB := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJBridge.
 
 (* ======================================== image A: the routines and the return addresses ======================================== *)
 Definition A_SF_EXT : Z := 0x85248.     (* __extendsftf2 *)
@@ -128,7 +124,7 @@ intros R1 R2 H r. unfold getr. destruct (bv_eqb r 0) eqn:E; [reflexivity|].
 apply H. rewrite <- LPE.bv_eqb0_is_x0. exact E.
 Qed.
 
-(* the two copies of MemNorm state task_mem with one text *)
+(* MN and UMN are both lib/MemNorm.v: one task_mem *)
 Lemma hc_tm_u : forall segs m, MN.task_mem segs m -> UMN.task_mem segs m.
 Proof. intros segs m H. exact H. Qed.
 

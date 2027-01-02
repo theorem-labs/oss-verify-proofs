@@ -11,15 +11,6 @@ Unset Nia Cache.
 Unset Nra Cache.
 Local Open Scope Z_scope.
 
-(** btype has two bits. *)
-Lemma bits_of_2_range : forall b, 0 <= br_bits_of 2 b < 4.
-Proof.
-  intro b. unfold br_bits_of.
-  replace (Z.shiftl 1 2 - 1) with (Z.ones 2) by reflexivity.
-  rewrite Z.land_ones by lia. change (2 ^ 2) with 4.
-  apply Z.mod_pos_bound. lia.
-Qed.
-
 Lemma zr_typedo_sound_plus : forall c q q',
   n_flush c <> Z_TREES ->
   h_last (s_hdr (q_st q)) = 0 ->
@@ -243,5 +234,3 @@ Proof.
 Qed.
 
 Set Printing Width 2000.
-Print Assumptions zr_typedo_sound_plus.
-Print Assumptions zr_stored_sound_plus.

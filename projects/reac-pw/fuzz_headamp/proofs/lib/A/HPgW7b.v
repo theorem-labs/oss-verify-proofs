@@ -337,6 +337,8 @@ Proof. intros x H. lia. Qed.
 (* the walk's arithmetic is linear: no division or remainder equations from here on *)
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w7b_piece_A : hs_piece_W7b_stmt rsegs B MT.
 Proof.
 unfold hs_piece_W7b_stmt. intros cx POST rest ip k Hst HJc.

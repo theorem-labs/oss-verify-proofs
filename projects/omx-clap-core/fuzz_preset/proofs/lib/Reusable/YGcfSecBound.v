@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), a STATE bound on the
    secondary count. st_sec_arr holds the live AND the quarantined secondaries (an entry leaves it only at the
    quarantine recycle), so a walk must not count it by steps: fuzz_reply makes about 1.59M secondary mallocs
    per call. The bound here reads the state only:
      (a) wf_sec_cf's wsc_arr_chunks and wsc_nodup (YG01cf.v): every entry r of st_sec_arr is a PSec r chunk of
          st_chunks, and the entries are distinct, so st_sec_arr is no longer than the PSec chunks;
-     (b) a chunk is CAllocated or CQuarantined (cstate, YG00.v:135), and every quarantined chunk is a queued
+     (b) a chunk is CAllocated or CQuarantined (cstate, YG00.v:136), and every quarantined chunk is a queued
          item (YGcfRoom.v's quar_in_q, from wf_quar and qtight);
      (c) a PSec chunk has from_primary (ck_req k) = false (chunk_ok_cf, YG01cf.v), so its request is at least
          64,513 (sec_req_min; exact: sec_req_min_exact), and ck_n = req_size = the request;

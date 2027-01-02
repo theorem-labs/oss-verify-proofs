@@ -1,21 +1,26 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Zg_infl_pure.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Zg_infl_pure.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_ikit Z_infl_defs Z_infl_pure Z_updwin_pure.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface ZChkAdl ZChecksum AdlerModel DeflateLz InflateState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Definition bZ_av8 := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_infl_pure.bZ_av8.
+Definition bZ_av8 := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_infl_pure.bZ_av8.
 
-Definition adler32_z_spec_any := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_infl_pure.adler32_z_spec_any.
+Definition adler32_z_spec_any := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_infl_pure.adler32_z_spec_any.
 
 #[local] Transparent iout_bytes.
 Lemma iout_prefix_bytes : forall m L rest0 c put, iout m L rest0 c put -> 0 <= put <= Z.of_nat (length rest0) ->
@@ -29,9 +34,9 @@ Proof.
 Qed.
 #[local] Opaque iout_bytes.
 
-Definition av8_sub := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_infl_pure.av8_sub.
+Definition av8_sub := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_infl_pure.av8_sub.
 
-Definition av8_prefix := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_infl_pure.av8_prefix.
+Definition av8_prefix := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_infl_pure.av8_prefix.
 
 #[local] Transparent iout_bytes.
 Lemma iout_bytes_blit : forall rest0 c (src : arr) so put n,

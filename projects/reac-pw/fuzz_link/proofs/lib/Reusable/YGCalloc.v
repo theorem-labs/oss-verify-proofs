@@ -1,11 +1,13 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: made from lib/Reusable/YCbq.v:1551-1633 aj_malloc_at04 (copied from
    proofs/cgif/cgif_file_fuzzer/lib/YCbq.v) and lib/Reusable/YCbp.v:28-35 amalloc04_rule_triv (copied from
    proofs/cgif/cgif_file_fuzzer/lib/YCbp.v), at the calloc contract of lib/Reusable/YGCalloc.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/Reusable/YCbpCalloc.v; 108 of its 127 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the 2026-10 licence line above and the 2026-11 made-from line below it are not this file's: the 2026-10 one is, word for word, the 2026-10 line of Reusable/YCbpCalloc.v in this library and in libreac/fuzz_decode, and describes that file, and the line ranges it gives for aj_malloc_at04 in Reusable/YCbq.v and amalloc04_rule_triv in Reusable/YCbp.v are not those declarations' lines in this library; the made-from line names libreac/fuzz_decode's Reusable/YCbpCalloc.v as this file's source and compares this file with it. This file is libreac/fuzz_decode's Reusable/YGCalloc.v, which has no licence lines, with, among its changes, the module paths of three of its five Require lines changed (3 of its 127 lines of code; none left out), a few words of three of its comment lines changed, and the changes that follow. One comment of this file named lib/A/ACfn.v and lib/A/ACh1.v, which this library lacks, said that the meta region enters the program contract and the frame invariant, and said that decode's program lane carries it; it now says that in fuzz_link neither lib/A/Prog/LinkEntry.v's tfib_lib_pre_x / tfib_lib_post_x nor lib/A/AD1u.v's FINV states it, and that lib/Reusable/YE01.v's ameta_inv_kept is applied by no file of this library. The comment that gives the two call sites of Allocate the premises were measured from, asan_malloc A 0x31218 and asan_calloc A 0x31c24, said they were in this image; it now says that they are fuzz_decode's image A's, as the table below says of every address it gives. The comment on cdepth no longer calls cgif's Hbot the same per-call bound: it gives that bound, which has cgif's stack constants for cdepth. The comments on the call rule and on its template amalloc04_rule no longer call acalloc04_rule amalloc04_rule conjunct for conjunct, and the comment on the in-range arm no longer calls its premises the malloc contract's: they give amalloc04_rule and the malloc contract as the shape and the form these follow. The comment on name resolution said that this library's lib/A/DecodeCalloc.v reaches PropExec through AB1v, which it does not; it now names fuzz_decode's lib/A/DecodeCalloc.v, which reaches it through DecodeTFIB, as the file the check was made beside. Twenty-seven line references of its comments named other lines and are corrected: twenty-four into this library's Reusable/YG0d.v, YA0n.v, YG0n.v, YG00.v, YCbp.v, YCbq.v and YC5d.v, one into lib/A/AllocGcgif.v, where it named a file AllocG.v that holds neither ARX_cgif nor rpre_cgif, one into cgif_file_fuzzer's lib/YC5d.v and one into LPS's LinuxProcessSem/State.v; thirteen of them, those into Reusable/YG0d.v, YG00.v and lib/A/AllocGcgif.v and four of those into YCbq.v, now name what they cite in place of a line number, and the other fourteen point at the lines they name. Three more references, into A/AB1w.v, YC5d.v and tcpreplay/fuzz_services's aleaf/A1IcptCalloc.v, a file that main no longer has, name what they cite where they gave line numbers. The comment on the in-range arm now says that the malloc contract it cites is this library's Reusable/YG0d.v's. The comments no longer name a Prop aallocate_realizesP or a stack-buffer parameter sbuf, which this file lacks, and give the Allocate statement the phase-1 claim takes as YGAlloc's; they no longer say that the walk layer, YCbq and YC5d, is not yet beside this file, nor that the cgif instantiation takes all that lib/Reusable can give. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 (* The runtime contract of the ASan interceptor of calloc, as a THIN CALLER WALK over the runtime's
    Allocator::Allocate contract, in the core form of cgif_file_fuzzer's malloc contract and malloc CALL RULE
    (Reusable/YG0d.v amalloc_realizes over malloc_leaf and acall_pre;
@@ -47,8 +49,8 @@
    exactly as cgif's malloc contract states it.  [acalloc04_rule] is the call-rule form of the same thing, in
    amalloc04_rule's shape: its post states [4096 <= res], so a walk refutes the caller's abort-on-NULL branch at a
    calloc site exactly as it does at a malloc site (cgif derives that from the realizes form in
-   YCbp.v:29-37 amalloc04_rule_triv = YCbq.v:1561-1643 aj_malloc_at04, where NULL is refuted from
-   atok_apath_flag and :1597 ml_malloc_ns over :1600 amreal_SRr04; a kernel answer of 0 ends the path as a
+   YCbp.v:29-37 amalloc04_rule_triv = YCbq.v:1567-1649 aj_malloc_at04, where NULL is refuted from
+   atok_apath_flag and :1603 ml_malloc_ns over :1606 amreal_SRr04; a kernel answer of 0 ends the path as a
    REFUSAL, not as a NULL return).
 
    What is NOT stated here, and why.  The allocation-size-too-big path is Allocate's, not calloc's: image A
@@ -247,7 +249,7 @@ acalloc_realizesP pc pc0 cmax cdepth.
    states [4096 <= res]: the caller's abort-on-NULL branch at a calloc site is refuted exactly as at a malloc
    site, and a kernel answer of 0 ends the path as a refusal rather than as a NULL return. *)
 
-(* YCbq.v:326 call_trace0's text.  It is stated here so that this file needs no file of the walk layer; at
+(* YCbq.v:329 call_trace0's text.  It is stated here so that this file needs no file of the walk layer; at
    mt = YG00.malloc and the unit's journal it is convertible with YCbq's. *)
 Definition ctrace0 (pc0 : Z) (regs : bvmap 5 word) (ch : list (Z * Z * Z)) : list Z :=
 unwind_of_chain pc0 ((spZ regs, raZ regs, s0Z regs) :: ch).

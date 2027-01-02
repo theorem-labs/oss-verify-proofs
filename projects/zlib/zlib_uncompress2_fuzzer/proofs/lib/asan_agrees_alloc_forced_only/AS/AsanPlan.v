@@ -1,20 +1,55 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanPlan = our text + 's own edits to theories/Common/AsanPlan.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code (the sentence is split, its names in the same order); lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); Proof using lines that clear unused section variables
+   on 44 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   2 comments are reworded. *)
+(* Modified by Theorem Labs, 2026-12: in this library, its Require sentence loads Common/PlacementSearch.v in place of
+   AS/PlacementSearch.v, which is deleted; the two texts differ only in the deleted file's `Unset Lia Cache.` line;
+   lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentence loads Common/PropExec.v in place of a deleted copy
+   of the same code. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* Modified by Theorem Labs, 2026-12: 3 comments are reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanAcct.v, SHA-256
+   b4e167d14661d29dbffb11bc55b332cb03094e15bb96350f4751e1fca8a9dcb5 and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanCeil.v, SHA-256
+   9f58bfe2b4a8d9f5020012ff77568769a8f15e9c6f42e83c1ab325e34d0f0248 and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanPlan.v, SHA-256
+   c9bf6d6efe61d2f7440542b01c5e37e0ef6e7340f72082d9cb94bcc2a0392cb0 and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/BackingAlgebra.v, SHA-256
+   c6caa2711ec5b7f609a11ca6766a68933bd15dcdf77ff026558c17f7a344b28e and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanRenum.v, SHA-256
+   c29382389342afe755ee338cf46ad8ab2f7787eec431ee8a1d9121f44093d2ea; 5 files joined in one, each a module with its old
+   name; the target's name and the library's path; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanAcctAnd4More.v, SHA-256
+   b03fede2b79c3bff31a0502f68c0f6f70bf56a953a6b5694596cc0784f367a9b; one module of it, as a file of its own; one
+   definition that nothing uses left out; loads and names of other files brought up to date; comments reworded. *)
+(* AS/AsanPlan: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlan.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AxSymExec3And3More.
+Import AxSymExec3And3More.AxSymExec3.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Export AsanPlanCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanPlanCore_data.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 Module AP.
+Import AsanPlanCore_data.APC.
 Include APC.
 Import AX2.
 
@@ -124,23 +159,6 @@ Variable XB : nat -> list expr -> acs -> option (acs * acs).
 Variable HS : nat -> option acs.
 Variable KC : nat.
 Variable bfuel : nat.
-
-Definition check_all (chk : acs -> plan -> cres) (k : plan) (css : list acs) : cres :=
-  match css with
-  | [] => CErr 3 k (init_acs_of rz A)
-  | cs0 :: rest =>
-      match chk cs0 k with
-      | COk s0 =>
-          fold_left (fun acc cs => match acc with
-                                   | COk s => match chk cs k with
-                                              | COk s' => if shape_eqb s s' then COk s else CErr 6 k cs
-                                              | err => err
-                                              end
-                                   | err => err
-                                   end) rest (COk s0)
-      | err => err
-      end
-  end.
 
 Fixpoint check (fuel : nat) (lc : option loopctx) (cs : acs) (p : plan) {struct fuel} : cres :=
   match fuel with

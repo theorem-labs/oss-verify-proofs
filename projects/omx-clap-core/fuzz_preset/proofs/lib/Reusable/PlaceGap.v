@@ -6,6 +6,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.Z Require Import Pl
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition gap_end (p : word * word) : Z := bv_unsigned (fst p) + bv_unsigned (snd p).
 Lemma gap_free_all : forall (l : list (word * word)) (lo n : word),
 (forall p, In p l -> iv_overlap lo n (fst p) (snd p) = false) -> region_free l lo n = true.
@@ -91,7 +93,7 @@ apply (IH r' lo').
 + lia.
 + exact Hal'.
 + unfold page_size in *. lia.
-+ unfold page_size in *. nia.
++ unfold page_size in *. lia.
 + intros p Hp. destruct (Hcov p Hp) as [Hr | He].
 * destruct (lo' <? gap_end p) eqn:Ef.
 -- left. unfold r'. apply List.filter_In. split; [exact Hr | exact Ef].
@@ -143,7 +145,7 @@ assert (Hm' : (Z.of_nat (length r') + 1) * (nZ + page_size) <= Z.of_nat (length 
 assert (P1 : (length r' <= k)%nat) by lia.
 assert (P3 : page_size <= lo') by (unfold page_size in *; lia).
 assert (P4 : lo' + Z.of_nat (length r') * (nZ + page_size) + ivs_bytes r' + nZ <= alloc_ceiling)
-  by (unfold page_size in *; nia).
+  by (unfold page_size in *; lia).
 assert (P5 : forall p, In p ivs -> In p r' \/ gap_end p <= lo').
 { intros p Hp. destruct (Hcov p Hp) as [Hr | He].
 - destruct (lo' <? gap_end p) eqn:Ef.
@@ -163,7 +165,7 @@ region_free ivs a (Z_to_bv 64 nZ) = true.
 Proof.
 intros ivs nZ HnZ Hfit.
 apply (gap_sweep nZ ivs HnZ (length ivs) ivs page_size); [lia | reflexivity | lia | | intros p Hp; left; exact Hp].
-unfold page_size in *. nia.
+unfold page_size in *. lia.
 Qed.
 Lemma place_floor_eq : LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.task_unmapped_base = PLACE_FLOOR.
 Proof. reflexivity. Qed.

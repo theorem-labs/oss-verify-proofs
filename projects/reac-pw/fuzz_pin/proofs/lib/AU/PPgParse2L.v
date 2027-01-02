@@ -18,6 +18,8 @@
    (the load) where the A image has s7 and s8. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -332,6 +334,8 @@ Hypothesis FFL : frame_flag_lawP tfibsegs B.
 (* 0x80da8 addi s3,s3,1 / addi s7,s7,0x128 / addi s9,s9,0x128 / mv s4,s10 / ld a0,0x38(s1) (the count 11) /
    0x80dbc bne a0,s3,0x80d40; not taken (row 10 was the last): 0x80dc0 s3 = s7 = F from the spills, a3 = -1,
    `j 0x80e90`, the count cell's shadow byte back to 0xf8. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_next : forall i,
 pp_from B MT RLO RHI cat TP DP ss_P4 (INV_P4 B MT RLO RHI cat TP DP) ->
 ((S i < CAT_N)%nat -> pp_from B MT RLO RHI cat TP DP ss_PL (INV_PL B MT RLO RHI cat TP DP (S i))) ->
@@ -479,6 +483,7 @@ Hypothesis ASTRNCMP : astrncmp_realizes tfibsegs B 0x41914.
    not reached), 0x80d80 s10 = SB, 0x80d84 s4 = TP i, 0x80d8c the strlen wrapper on it, 0x80d90 `bne a0,s8` ->
    ss_PN, else 0x80da0 the strncmp wrapper on the spec string and the token, 0x80da4 `beqz a0` -> ss_P3, else
    ss_PN. *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_row : forall i,
 pp_from B MT RLO RHI cat TP DP ss_P3 (INV_P3 B MT RLO RHI cat TP DP) ->
 pp_from B MT RLO RHI cat TP DP ss_PN (INV_PN B MT RLO RHI cat TP DP i) ->

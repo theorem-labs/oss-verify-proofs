@@ -457,15 +457,15 @@ Qed.
      and Required above (lib/B/Prog/asan_memset_cF.v, asan_memcpy_cF.v).  Their
      `asan_memset_contract_F` / `asan_memcpy_contract_F` are used as they stand; no copy of their text is in
      this file.
-   - __asan_stack_malloc_<c>: the leaf's (lib/B/Prog/asan_stack_malloc_cF.v:30, Required above); in the accepted file a LOCAL COPY, OWNER PENDING (a Theorem Labs lane with a Theorem Labs lane).  Per the image-B owner's
+   - __asan_stack_malloc_<c>: the leaf's (lib/B/Prog/asan_stack_malloc_cF.v, Required above); in the accepted file a LOCAL COPY, OWNER PENDING (a Theorem Labs lane with a Theorem Labs lane).  Per the image-B owner's
      23:19Z ruling the accepted file carried exactly ONE such statement, named `asan_stack_malloc_contract_F`, with the
-     text of record of lib/B/Prog/reac_ctrl_parseF.v (at head lib/B/Prog/reac_ctrl_parseF.v:54; written on a working branch), copied verbatim.  It
+     text of record of lib/B/Prog/reac_ctrl_parseF.v (as theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147 holds it; written on a working branch), copied verbatim.  It
      counts as F6 (conditional), NOT as proved.
    - reac_box_model_block: the OWNER's published statement (a Theorem Labs lane,
      lib/B/Prog/reac_box_model_block_c.v at a working branch, taken into this branch
      by path); that file is Required above and this file states no copy of its text. *)
 
-(* fs_shadow_area: the leaf's (lib/B/Prog/asan_stack_malloc_cF.v:28); this copy states no local copy. *)
+(* fs_shadow_area: the leaf's (lib/B/Prog/asan_stack_malloc_cF.v); this copy states no local copy. *)
 
 (* asan_stack_malloc_contract_F and asan_stack_malloc_1_contract_F: the leaf's (lib/B/Prog/asan_stack_malloc_cF.v,
    smon); the accepted file's local copy is not repeated here. *)
@@ -4828,3 +4828,4 @@ Proof.
     p f md g FS fr ob tb mb nb gb -> -> -> ->.
   intros. eapply ly_main; eassumption.
 Qed.
+(* Modified by Theorem Labs, 2026-12: a comment names the public commit that holds the text of reac_ctrl_parseF.v it cites, and two citations lose a line number. *)

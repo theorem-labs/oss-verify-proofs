@@ -26,7 +26,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TGJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TWJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TCJ := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.

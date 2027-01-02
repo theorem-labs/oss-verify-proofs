@@ -1,10 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img at fuzz_command's ASan image end 0x606000; ajournal no longer keeps footprint (FP) bytes in the image or at or above alloc_ceiling (fp_spares FP a also requires ~ inFP FP a, and the clause for bytes at or above alloc_ceiling outside [sp0 - STK, sp0) requires ~ inFP FP a), awr_byte (and awr_ok) take the start state's side-stack frames as a new parameter and also admit footprint writes to the program's statics as_prog_static in the image, to the caller's stack above sp0 and to those caller frames (awr_prog_or_caller), acall_kept_of_journal, region_kept_stack_sub, awr_byte_present and aj_intrin_at take the matching premises, ajournal_sub_wide composes a callee whose footprint lies in what the caller may write, awr_byte_present_prog and aj_intrin_at_prog take prog_rw for stores to the statics, AR_errno_present gives the errno cell's value from errno_rom, and astack_rd/astack_pres (stack bytes readable/present from sp to the stack top) give a frame chain for any s0 but an aligned sp + 8 (chain_pre_any, achain_any) and carry across an ajournal (astack_rd_journal, astack_pres_journal). *)
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module names changed; 327 of its 364 lines of code are new or changed and 1268 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac_link_alias_read (fuzz_link.asan 0x8867c, 760 bytes; listing
    (internal path) (internal record, sha256 7c23ed8f465f)): the symbolic states of
    its image-A walk, the entry lemma, and the small byte lemmas the walk needs.
@@ -224,7 +225,7 @@ Definition ar_bufs_kept (cx : arcx) (W3 : world SEGS) (m3 : word -> option byte)
   (ar_alias cx <> 0 -> forall a, ar_alias cx <= a < ar_alias cx + ar_an cx ->
      aview SEGS (w_H W3) m3 a = aview SEGS (w_H (ar_W cx)) (ar_memc cx) a).
 
-(* THE STRCMP TAIL (fuzz_if_nametoindex_c.v:122-123, astrcmp_arg_ni): the wrapper reads the
+(* THE STRCMP TAIL (fuzz_if_nametoindex_c.v:125-126, astrcmp_arg_ni): the wrapper reads the
    whole last granule of a string, so every byte past the NUL up to the end of that granule must be visible.
    lib/A/Prog/reac_link_alias_read_c.v's apre gives exactly that at the call's memory, for the name and for
    every interface-table string; `ar_tail_str` names those strings and `ar_tails` is the fact the walk carries

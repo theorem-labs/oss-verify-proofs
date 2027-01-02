@@ -1,5 +1,5 @@
 (* Shared helpers for the evt segments of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan):
-   the twin of lib/Prog/Seg/WmcEnv.v over this build's image (U/Img0, U/FrameAPI, U/MemNorm). The move of a
+   the twin of lib/Prog/Seg/WmcEnv.v over this build's image (U/Img0, U/FrameAPI). The move of a
    segment's evt body onto the CJ-normalized memory, where MemNorm.task_mem holds, which every callee that prints
    needs (printf_env) and which FR does not give for the slot's [normalize rsegs mem].
    - M1 mem := normalize_cj (normalize mem): no read-only byte, no byte above TASK_SIZE outside the image;
@@ -13,11 +13,11 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YP09.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require RoAdapt.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require RoAdapt.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Regs6ss.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import seg_spec.
 Import ListNotations.

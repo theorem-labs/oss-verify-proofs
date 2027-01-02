@@ -17,7 +17,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import check_no
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import check_no_overread_spec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import parse_noting_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import fuzz_alloc_ran_out_c.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module Mem := OSSVerify.Common.Lib.Mem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

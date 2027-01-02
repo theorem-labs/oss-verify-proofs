@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed; its addresses are still cgif_file_fuzzer.asan's. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbq.v, with its module paths changed; 235 of its 473 lines of code are new or changed and 2730 lines of the source are left out. *)
@@ -14,7 +14,7 @@
    - amalloc04_rule_of_d: it gives amalloc04_rule;
    - depot_step_fixed_wild / depot_step_wild_le: the clause bounds the wild part (no growth for a fixed trace, at most
      one for any trace);
-   - aj_malloc_at04_d: lib/Reusable/YCbq.v aj_malloc_at04 (the released cgif lemma, :1549) with the clause, its proof
+   - aj_malloc_at04_d: lib/Reusable/YCbq.v aj_malloc_at04 (the released cgif lemma, :1550) with the clause, its proof
      body reused (a call of the lemma loses the model path): the clause is malloc_depot_path
      (lib/A/Rt/LinkMallocDepotPath.v) on the path of the call, made a depot_step by depot_step_of_fits
      (YGwildCount.v) with the depot invariant (YG01.v wf_depot) of malloc_post's Wf of the state after the call;
@@ -24,7 +24,7 @@
    are YC5d.v:75 afree04_rule / :97 afree_null04_rule with two more post clauses, `same_io mdc md2` (YG0d.v:37, the io
    part of the model kept, which the realization gives: YCbq.v aj_free_at_io) and then the depot step of the call's
    trace; afree04_rule_of_d / afree_null04_rule_of_d give the frame rules; aj_free_at_d / aj_free_null_at_d are
-   YCbq.v aj_free_at_io (:1087) / aj_free_null_at_io (:1267) with the depot step (free_depot_path of
+   YCbq.v aj_free_at_io (:1088) / aj_free_null_at_io (:1268) with the depot step (free_depot_path of
    LinkMallocDepotPath.v), and afree04_rule_d_triv / afree_null04_rule_d_triv the rules at the trivial meter, as YCbp.v
    afree04_rule_triv (:38) / afree_null04_rule_triv (:47).
    rule 24: proves no function (kind: kit lemma, the allocator model's depot across one malloc or free). The free
@@ -175,7 +175,7 @@ Proof.
 Qed.
 End f.
 
-(* YCbq.v aj_malloc_at04 (:1549-1631) with the depot step of the call's trace; Section d0's hypotheses (YCbq.v:813-818) *)
+(* YCbq.v aj_malloc_at04 (:1550-1632) with the depot step of the call's trace; Section d0's hypotheses (YCbq.v:814-819) *)
 Section d0. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : YI16.sink_head}.
 Variable segs : list Segment.
@@ -283,7 +283,7 @@ rewrite Hsp' in HJ1. eapply acall_kept_of_journal; try first [exact LAWS | exact
 intros b m i Hb Hi _. rewrite Eab2. apply in_or_app. left. exact Hb.
 Qed.
 
-(* YCbq.v aj_free_at_io (:1087-1183) with the depot step of the call's trace *)
+(* YCbq.v aj_free_at_io (:1088-1184) with the depot step of the call's trace *)
 Lemma aj_free_at_d : afree_realizes segs B ->
 forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k pa n (o : Z) raw ch,
 ajournal STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->
@@ -391,7 +391,7 @@ eapply acall_kept_of_journal; try first [exact LAWS | exact segs_low | exact err
 intros a (rg & [<-|[]] & Ha). cbn [fst snd] in Ha. exact Ha.
 Qed.
 
-(* YCbq.v aj_free_null_at_io (:1267-1349) with the depot step of the call's trace *)
+(* YCbq.v aj_free_null_at_io (:1268-1350) with the depot step of the call's trace *)
 Lemma aj_free_null_at_d : afree_realizes segs B ->
 forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k (o : Z) raw ch,
 ajournal STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->

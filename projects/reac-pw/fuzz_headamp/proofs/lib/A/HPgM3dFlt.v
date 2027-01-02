@@ -14,6 +14,7 @@
    hv_cut_TAIL, the write zone is HPgM3dBase's hv_wz, s4 is not kept (the arm computes the value in it) and the
    float state is related to the cut's by every register but f8 and f10. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two facts get their short form from a stated type, not from a slow fold. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; every address measured on the unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, the same loaded bytes except .note.gnu.build-id): THE FLOAT ARM of M03's
@@ -1062,7 +1063,8 @@ pose proof hvl_geo as (H46 & _ & Hrs & Hwin & _ & H47 & _ & HTS & _).
 assert (E20 : ew (Ereg regs3 []) 20 = w64 hvl_t)
   by (rewrite (ew_Ereg_nat regs3 [] 20 (Z_to_bv 5 20) eq_refl); exact A20).
 assert (Hg0 : (0 <=? hvl_g) = false) by (apply Z.leb_gt; exact Hg).
-destruct (hvl_le3 hvl_s NearSF.MHALF_128) as [Hl | [Hl | Hl]]; fold hvl_l in Hl.
+assert (C3 : hvl_l = -1 \/ hvl_l = 0 \/ hvl_l = 1) by exact (hvl_le3 hvl_s NearSF.MHALF_128).
+destruct C3 as [Hl | [Hl | Hl]].
 - (* l = -1: frac < -1/2, s4 - 1 *)
   rewrite Hl in A10.
   hvl_enter_a0 HM fx3 0x8351c W3 regs3 mem3 (-1) A10.
@@ -1121,7 +1123,8 @@ Proof.
 intros fx3 ly3 S3 W3 regs3 mem3 md3 HM C98 Hge Hok A10 A20 C90 C88.
 pose proof hvl_geo as (H46 & _ & Hrs & Hwin & _ & H47 & _ & HTS & _).
 pose proof (HM) as (_ & _ & HR3 & _).
-destruct (hvl_ge3 hvl_s NearSF.HALF_128) as [Hg | [Hg | Hg]]; fold hvl_g in Hg.
+assert (C3 : hvl_g = -1 \/ hvl_g = 0 \/ hvl_g = 1) by exact (hvl_ge3 hvl_s NearSF.HALF_128).
+destruct C3 as [Hg | [Hg | Hg]].
 - (* g = -1: frac < 1/2, the call of __lttf2 *)
   rewrite Hg in A10.
   pose proof (hvl_mid_cell _ _ _ _ _ _ _ 0xa8 _ HM ltac:(lia) (proj2 hvl_FA_halves)) as Ca8.

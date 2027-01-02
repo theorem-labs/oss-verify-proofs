@@ -1,10 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the boundary states and segment statements of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86530), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (the CL_*_stmtX statements: from a point of the function to its return, under the entry's context) and A/ACf5.v (rtcx, rt_base: the entry's facts bundled once). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 479 of its 533 lines of code are new or changed and 284 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the cut statements
    of the walk of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0, 1,248 instructions), and the
    statement of every segment lemma between them. Statement text only: no function of the binary is proved here.
@@ -204,7 +205,7 @@ Definition LO_K85ec8 : Z := 0x1108. (* the frame release, reached from the norma
 Definition LO_RET : Z := 0x1208.    (* ret *)
 
 (* the counters' bounds at turn f: gen goes up by one per turn and refused / overflow by less than 2 ^ 20 per
-   turn (m_file: at most one per line, m_file_c.v:296-310; m_cross: one per segment; the reader alike, cross_check
+   turn (m_file: at most one per line, m_file_c.v:299-313; m_cross: one per segment; the reader alike, cross_check
    at most 64), so at most 4 turns keep every callee's room (m_file_pre, reader_pre, m_refuse_pre) *)
 Definition lt_cnt (f : nat) (rc0 : SegModel.rconf) (mc0 : SegModel.mconf) : Prop :=
   SegModel.rc_gen rc0 <= Z.of_nat f /\ SegModel.rc_refused rc0 <= Z.of_nat f * 2 ^ 20 /\

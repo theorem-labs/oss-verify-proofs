@@ -5,6 +5,8 @@
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 609 of its 643 lines of code are new or changed and 1890 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's EXIT phase, kin_exit (+0x2140) -> `ret` (+0x21b0) -> the contract's Post (link-a/plan/kernel-plan.md
    (internal record, sha256 440bf3b40ab7) section 4; the cuts are kernel_defs.v, the statement-level facts kernel_exit_post.v).
 
@@ -196,6 +198,8 @@ Proof using All.
   cbn in H1, H2, H3, H4, H5, H6. subst. reflexivity.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem kn_exit : kfrom SK B (kpost SK B) (kin_exit B).
 Proof.
 intros cx fpos k2 ly3 S3 W3 ms3 md3 HB HJ Hfrm HI.

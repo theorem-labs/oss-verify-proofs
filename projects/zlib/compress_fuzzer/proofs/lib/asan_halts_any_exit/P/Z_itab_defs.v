@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees ItableModel RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -127,30 +129,6 @@ Record ITM (X : itx) (low : list cell) (cnt ofs wk tb : arr) (m : mem) : Prop :=
   tm_wm : wmono psegs (tx_m0 X) m
 }.
 
-
-Lemma ITM_isA : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> isA m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (isA_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_A _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_isT : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> isT m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (isT_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_T _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_ilens : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> ilens m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (ilens_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_lens _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-Lemma ITM_iwin : forall X low cnt ofs wk tb m, itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> ITM X low cnt ofs wk tb m -> iwin m (tx_L X) (tx_s X).
-Proof.
-  intros X low cnt ofs wk tb m XO ST TM. apply (iwin_munch (tx_m0 X) m _ _ (tx_W1 X)); [exact (ist_win _ _ _ ST)| exact (tm_mu _ _ _ _ _ _ _ TM)| exact (tm_wm _ _ _ _ _ _ _ TM)|].
-  intros NE. pose proof (xo_win X XO NE) as W1. destruct (ist_lay _ _ _ ST) as [_ LW]. destruct (LW NE) as [_ AP].
-  pose proof (xo_As X XO) as HA. unfold apart in AP. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
-Qed.
-
-
 Lemma IST_result : forall X m tb nxt bts wk,
   itx_ok X -> isA m (tx_L X) (it_res_state (tx_s X) (tx_dsel X) tb nxt bts wk) ->
   isT m (tx_L X) (tx_s X) -> ilens m (tx_L X) (tx_s X) ->
@@ -195,4 +173,3 @@ Proof.
   split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact ST|]. split; [|exact HIST].
   symmetry. apply Z_to_bv_mod64.
 Qed.
-

@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module names changed; 972 of its 1016 lines of code are new or changed and 1261 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: the walk of kernel (fuzz_link.asan 0x83d30), the message count: from +0x5c4
    (checked_memset of w2 returned; kernel_msg0_kit.v kin_m5c4) to the message loop's head (kin_loop, +0x63c) or to the message
    path's end (kin_qmsg, +0x1e9c). Listing (internal path) (internal record, sha256 7bc02d6772b3):
@@ -87,6 +89,8 @@ Definition mc_ss (fast zero : bool) : sstate :=
   mkSS (kpc 0x5c4) mc_regs [mc_cur; mc_sl; mc_in; mc_shr fast] None (mc_facts fast zero).
 
 (* the engine's s6 is b % 6 *)
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_m6_val : forall (E : env) b, ew E 35%nat = Z_to_bv 64 b -> 0 <= b < 256 ->
   sv_denot E mc_m6 = Z_to_bv 64 (b mod 6).
 Proof.

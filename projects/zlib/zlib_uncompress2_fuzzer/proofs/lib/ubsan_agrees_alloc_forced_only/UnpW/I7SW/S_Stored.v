@@ -1,35 +1,45 @@
-(* reloc-zl14c *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx. (* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require IConj.
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/UnpW/I7SW/S_Stored.v, SHA-256
+   073225e0573355d1b2c07a222bc0cc3521086ae64972f210a77a23825e25efe6; stated over the image's own segments in place of
+   one run's; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW Require SBase.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Require
+OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateInvTabAndInflateInv.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOkAnd2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW.SBase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require S_ZBF_general.
 
 Module S_StoredA.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.IConj.
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.StackLayout LinuxProcessSemantics.LinuxProcessSem.Fs LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Monad LinuxProcessSemantics.LinuxProcessSem.Specs LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.ZIface OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel.InflateInv.
-Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.CatExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CatSim OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.SeqExec OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.StoreOk OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeAlg.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState
+  InflateInvTabAndInflateInv.InflateInv.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec
+  StoreOkAnd2More.StoreOk
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW.SBase.
 Import ListNotations.
 Open Scope bv_scope.
@@ -38,13 +48,12 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-(* [comment removed for export] *)
-Definition L_STORED_LOOP : Z := 87340.  (* [comment removed for export] *)
-Definition L_STORED_BODY : Z := 88000.  (* [comment removed for export] *)
-Definition L_STORED_BAD  : Z := 89332.  (* [comment removed for export] *)
-Definition L_COPY_MEMCPY : Z := 88124.  (* [comment removed for export] *)
-Definition L_COPY_DONE : Z := 88200.    (* [comment removed for export] *)
-Definition L_MEMCPY_RET : Z := 88148.   (* [comment removed for export] *)
+Definition L_STORED_LOOP : Z := 87340.
+Definition L_STORED_BODY : Z := 88000.
+Definition L_STORED_BAD  : Z := 89332.
+Definition L_COPY_MEMCPY : Z := 88124.
+Definition L_COPY_DONE : Z := 88200.
+Definition L_MEMCPY_RET : Z := 88148.
 
 Ltac mode_consts :=
   cbv [reach codes_liveP HEAD FLAGS TIME OS EXLEN EXTRA NAME COMMENT HCRC DICTID DICT TYPE TYPEDO STORED COPY_ COPY
@@ -56,9 +65,6 @@ Ltac mode_solve Mf tac :=
         | intros Hf; exfalso; destruct (Mf Hf) as [Hx _]; lia_std
         | tac ].
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
 Lemma hold_u64 : forall h b, 0 <= b <= 40 -> 0 <= h < 2 ^ b -> 0 <= h < 18446744073709551616.
@@ -79,15 +85,12 @@ Proof.
   intros h b c Hb Hh Hc. rewrite Z.pow_add_r by lia. change (2 ^ 8) with 256.
   assert (0 < 2 ^ b) by (apply Z.pow_pos_nonneg; lia). nia.
 Qed.
-Lemma land7_mod : forall b, 0 <= b -> Z.land b 7 = b mod 8.
-Proof. intros. change 7 with (Z.ones 3). rewrite Z.land_ones by lia. reflexivity. Qed.
 Lemma landm8 : forall b, 0 <= b -> Z.land b (-8) = b - b mod 8.
 Proof.
   intros b Hb. change (-8) with (Z.lnot 7). rewrite <- Z.ldiff_land.
   change 7 with (Z.ones 3). rewrite Z.ldiff_ones_r by lia.
   rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. lia.
 Qed.
-(* [comment removed for export] *)
 Lemma land24 : forall b, 0 <= b < 32 -> Z.land b 24 = b - b mod 8.
 Proof.
   intros b Hb. rewrite <- landm8 by lia.
@@ -103,7 +106,6 @@ Qed.
 Lemma smod64_nz : forall x, -9223372036854775808 <= x < 9223372036854775808 -> x <> 0 ->
   x mod 18446744073709551616 <> 0.
 Proof. intros x Hx Hnz. lia. Qed.
-(* [comment removed for export] *)
 Lemma low16_of_shift : forall h, 0 <= h < 18446744073709551616 ->
   Z.shiftr (Z.shiftl h 48 mod 18446744073709551616) 48 = h mod 65536.
 Proof.
@@ -115,9 +117,6 @@ Proof. intros. apply zext32_shift. assumption. Qed.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Definition set_st (st : ist) (m cin cout hold bits len : Z) : ist :=
   IST m (t_last st) (t_flags st) cin cout hold bits (t_out st) (t_ret st)
       len (t_offset st) (t_extra st) (t_lc st) (t_dc st) (t_lb st) (t_db st)
@@ -126,7 +125,6 @@ Definition set_st (st : ist) (m cin cout hold bits len : Z) : ist :=
 Lemma flags_not_m1 : forall cx st lf cf, sinv cx st lf cf -> t_mode st <> HEAD -> t_mode st <> BAD -> t_flags st <> -1.
 Proof. intros cx st lf cf (_ & _ & _ & Mo) H1 H2 Hf. destruct (proj1 (proj2 Mo) Hf) as [[E|E] _]; congruence. Qed.
 
-(* [comment removed for export] *)
 Lemma sinv_set : forall cx st lf cf m cin cout hold bits len,
   sinv cx st lf cf -> t_flags st <> -1 -> (t_mode st <? CHECK) = true ->
   (m = TYPE \/ m = STORED \/ m = COPY_ \/ m = COPY \/ m = BAD) ->
@@ -159,20 +157,16 @@ Proof.
   - apply meas_dec_rank; [| unfold set_st; cbn; exact H2]. unfold Wm, set_st in *. destruct cx, st; icx_cbn. cbn in *. lia_std.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section WITH_MEMCPY.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 Hypothesis MEMCPY : memcpy_spec_s.
 
-(* [comment removed for export] *)
 Lemma copy_body : forall cx fin MD T M0 Rb l M st lf cf,
   ctx_ok ROMHI_S cx -> m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
   t_mode st = COPY -> t_length st < 65536 -> sinv cx st lf cf ->
   s_regs_arm cx st Rb l -> k_mem cx fin M0 st lf cf M ->
   KALL cx fin MD T M0 (meas cx st) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_COPY (zupd Rb l) M MD) T.
+  realizes R_segs (zcfg R_segs L_COPY (zupd Rb l) M MD) T.
 Proof.
   intros cx fin MD T M0 Rb l M st lf cf CX Hh Hfin Hm HL16 SI RE KM K.
   pose proof CX as CX0. pose proof SI as SI0.
@@ -186,27 +180,26 @@ Proof.
   pose proof (proj1 PROG_) as PG1. pose proof (proj1 (proj2 PROG_)) as PG2. clear PROG_. unfold Wm in PG1, PG2. icx_cbn. clear WIN_ MODE_.
   unfold s_regs_arm, s_fix, s_vars in RE. icx_cbn. destr_conj RE.
   pose proof (hold_u64 hold bits ltac:(lia) ltac:(lia)) as Hh64.
-  (* [comment removed for export] *)
-  assert (H92 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 108) length) by (unfold st_rest in SREST; icx_cbn; destr_conj SREST; assumption).
+  assert (H92 : mem_u32 R_segs M (p + 108) length) by (unfold st_rest in SREST; icx_cbn; destr_conj SREST; assumption).
   pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn.
   dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Q104 & Q96 & _ & Q72 & _).
   zkeysb. unfold L_COPY, L_COPY_MEMCPY, L_COPY_DONE, L_MEMCPY_RET, L_RELOAD, L_DISP, L_LEAVE_LD, L_SETMODE in *.
   pose proof SRET as SRETu. unfold s_ret in SRETu. icx_cbn.
   pose proof two64_eq as TW64.
   fp_frame_from HP0.
-  tstep1 Rfd.                         (* U: sd s7,64(sp) *)
-  zstep Rfd.                          (* U: mv s7,s6 *)
-  zstep Rfd.                          (* U: mv s6,s3 *)
-  tstep1 Rfd.                         (* U: lw s3,108(s0) *)
+  tstep1 Rfd.                         (* sd s7,64(sp) *)
+  zstep Rfd.                          (* mv s7,s6 *)
+  zstep Rfd.                          (* mv s6,s3 *)
+  tstep1 Rfd.                         (* lw s3,108(s0) *)
   destruct (Z.eq_dec length 0) as [HL0 | HL0].
-  { subst length. zbr Rfd true.       (* U: beqz s3 *)
-    zstep Rfd.                        (* U: add a2,s7,-18 *)
-    tstep1 Rfd.                       (* U: sw a2,8(s0) *)
-    zstep Rfd.                        (* U: mv s10,s11 *)
-    zstep Rfd.                        (* U: mv s3,s6 *)
-    zstep Rfd.                        (* U: mv s6,s7 *)
-    zstep Rfd.                        (* U: ld s7,64(sp) *)
-    zstep Rfd.                        (* U: j L_DISP *)
+  { subst length. zbr Rfd true.       (* beqz s3 *)
+    zstep Rfd.                        (* add a2,s7,-18 *)
+    tstep1 Rfd.                       (* sw a2,8(s0) *)
+    zstep Rfd.                        (* mv s10,s11 *)
+    zstep Rfd.                        (* mv s3,s6 *)
+    zstep Rfd.                        (* mv s6,s7 *)
+    zstep Rfd.                        (* ld s7,64(sp) *)
+    zstep Rfd.                        (* j L_DISP *)
     pose proof (sinv_set _ _ lf cf TYPE cin cout hold bits 0 SI0 Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(cbv [COPY_ COPY TYPE]; lia)
                   ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
     pose proof (meas_set (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
@@ -219,30 +212,28 @@ Proof.
         [ close_std
         | unfold st_at; icx_cbn; split; [ assumption | exact SREST ]
         | exact SRET | unfold s_out; exact I | exact Hlens | exact Hcodes | exact HAG ]. }
-  (* [comment removed for export] *)
   pose proof (smod64_nz length ltac:(lia) HL0) as Hnz.
-  zbr Rfd false.                      (* [comment removed for export] *)
-  (* [comment removed for export] *)
+  zbr Rfd false.
   lazymatch goal with |- realizes _ (zcfg _ _ _ ?M1 _) _ =>
   assert (JL : forall RJ,
     zget RJ kSP = u + -240 -> zget RJ kGP = K0 kGP -> zget RJ kTP = K0 kTP -> zget RJ kS0 = p ->
     zget RJ kA0 = u -> zget RJ kA1 = 0 ->
     zget RJ kS9 = n - cin -> zget RJ kS4 = ob + cout -> zget RJ kS6 = osz - cout -> zget RJ kS7 = 16209 ->
     zget RJ kS11 = q + cin -> zget RJ kS8 = hold -> zget RJ kS1 = bits ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 94156 (zupd RJ []) M1 MD) T);
+    realizes R_segs (zcfg R_segs 94156 (zupd RJ []) M1 MD) T);
   [| assert (JM : forall RJ copy,
     zget RJ kSP = u + -240 -> zget RJ kGP = K0 kGP -> zget RJ kTP = K0 kTP -> zget RJ kS0 = p ->
     zget RJ kA0 = u -> zget RJ kA1 = 0 -> zget RJ kRA = p + 168 -> zget RJ kT5 = 67008 ->
     zget RJ kS9 = n - cin -> zget RJ kS4 = ob + cout -> zget RJ kS6 = osz - cout -> zget RJ kS7 = 16209 ->
     zget RJ kS11 = q + cin -> zget RJ kS8 = hold -> zget RJ kS1 = bits -> zget RJ kS3 = copy ->
     1 <= copy -> copy <= length -> copy <= n - cin -> copy <= osz - cout ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 88124 (zupd RJ []) M1 MD) T) ] end.
+    realizes R_segs (zcfg R_segs 88124 (zupd RJ []) M1 MD) T) ] end.
   { intros RJ. intros. zkeys.
-    zstep Rfd.                        (* U: ld s2,80(sp) *)
-    zstep Rfd.                        (* U: mv s3,s6 *)
-    zstep Rfd.                        (* U: mv s6,s7 *)
-    zstep Rfd.                        (* U: ld s7,64(sp) *)
-    zstep Rfd.                        (* U: j L_LEAVE *)
+    zstep Rfd.                        (* ld s2,80(sp) *)
+    zstep Rfd.                        (* mv s3,s6 *)
+    zstep Rfd.                        (* mv s6,s7 *)
+    zstep Rfd.                        (* ld s7,64(sp) *)
+    zstep Rfd.                        (* j L_LEAVE *)
     lazymatch goal with |- realizes _ (zcfg _ _ ?R' ?Mx _) _ =>
       eapply (KL R' Mx (IST COPY last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) ret lf cf SI0) end.
     - unfold s_regs_leave; icx_cbn; zkeys; split_conj; zreg.
@@ -252,13 +243,13 @@ Proof.
     - exact Hlens.
     - exact Hcodes.
     - exact HAG. }
-  { (* [comment removed for export] *)
+  {
     intros RJ copy. intros. zkeys.
-    zstep Rfd. zstep Rfd.             (* [comment removed for export] *)
+    zstep Rfd. zstep Rfd.
     zsetreg copy ltac:(symmetry; apply zext32_id; lia).
-    zstep Rfd. zstep Rfd. zstep Rfd. (* U: mv a0,s4; mv a1,s11; mv a2,s2 *)
-    zstep Rfd.                        (* U: jal memcpy; no mv s10,ra *)
-    pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 _ q n fin cin copy Hin ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
+    zstep Rfd. zstep Rfd. zstep Rfd. (* mv a0,s4; mv a1,s11; mv a2,s2 *)
+    zstep Rfd.                        (* jal memcpy; no mv s10,ra *)
+    pose proof (mem_arr_sub R_segs 1 _ q n fin cin copy Hin ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc.
     apply mem_arr8_mem_is in Hsrc.
     lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R ?lc') ?Mx _) _ =>
       eapply (MEMCPY R lc' Mx MD T (ob + cout) (q + 1 * cin) _ copy _ Hh) end.
@@ -269,21 +260,21 @@ Proof.
     - lia. - lia. - lia. - lia. - zlia.
     - intros M2 R2 HP HD HS HW E11 E3 E4 E5 E9 E10 E19 E20 E21 E22 E23 E24 E25 E26 E27 E28.
       zimps. clear HD HS Hsrc. apply mpost_mpostL1 in HP. zreattachL HP.
-      zstep Rfd.                      (* U: ld a1,112(sp) *)
-      zstep Rfd.                      (* U: ld a0,120(sp) *)
-      zstep Rfd.                      (* U: add s10,s11,s2 *)
-      tstep1 Rfd.                     (* U: lw a2,108(s0) *)
-      zstep Rfd.                      (* [comment removed for export] *)
-      tstep1 Rfd.                     (* U: subw s9,s9,s3 *)
-      tstep1 Rfd.                     (* U: subw s6,s6,s3 *)
-      tstep1 Rfd.                     (* U: subw a2,a2,s3 *)
-      zstep Rfd.                      (* U: mv s3,s6 *)
+      zstep Rfd.                      (* ld a1,112(sp) *)
+      zstep Rfd.                      (* ld a0,120(sp) *)
+      zstep Rfd.                      (* add s10,s11,s2 *)
+      tstep1 Rfd.                     (* lw a2,108(s0) *)
+      zstep Rfd.
+      tstep1 Rfd.                     (* subw s9,s9,s3 *)
+      tstep1 Rfd.                     (* subw s6,s6,s3 *)
+      tstep1 Rfd.                     (* subw a2,a2,s3 *)
+      zstep Rfd.                      (* mv s3,s6 *)
       unfold st_rest in SREST. icx_cbn.
       dand SREST as (C12 & C24 & C64 & C68 & _ & C96 & C100 & C104 & C112 & C120 & C124 & C128 & C132 & C136 & C140 & C144).
-      tstep1 Rfd.                     (* U: sw a2,108(s0) *)
-      zstep Rfd.                      (* U: mv s6,s7 *)
-      zstep Rfd.                      (* U: ld s7,64(sp) *)
-      zstep Rfd.                      (* U: j L_RELOAD_RA *)
+      tstep1 Rfd.                     (* sw a2,108(s0) *)
+      zstep Rfd.                      (* mv s6,s7 *)
+      zstep Rfd.                      (* ld s7,64(sp) *)
+      zstep Rfd.                      (* j L_RELOAD_RA *)
       pose proof (sinv_set _ _ lf cf COPY (cin + copy) (cout + copy) hold bits (length - copy) SI0 Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(intros _; lia)
                     ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
       pose proof (meas_set (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
@@ -296,42 +287,40 @@ Proof.
           [ close_std
           | unfold st_at, st_rest; icx_cbn; split_conj; assumption
           | exact SRET | unfold s_out; exact I | exact Hlens | exact Hcodes | exact HAG ]. }
-  (* [comment removed for export] *)
   destruct (Z_lt_dec length (n - cin)) as [C1 | C1].
-  - zbr Rfd true.                     (* [comment removed for export] *)
+  - zbr Rfd true.
     destruct (Z_lt_dec length (osz - cout)) as [C2 | C2].
-    + zbr Rfd true.                   (* [comment removed for export] *)
-      zbr Rfd true.                   (* [comment removed for export] *)
+    + zbr Rfd true.
+      zbr Rfd true.
       lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JM R' length) end; first [zreg | lia].
-    + zbr Rfd false.                  (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
+    + zbr Rfd false.
+      zstep Rfd.
       destruct (Z.eq_dec (osz - cout) 0) as [C3 | C3].
-      * zbr Rfd false.                (* [comment removed for export] *)
-        zstep Rfd.                    (* [comment removed for export] *)
+      * zbr Rfd false.
+        zstep Rfd.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JL R') end; first [zreg | lia].
-      * zbr Rfd true.                 (* [comment removed for export] *)
+      * zbr Rfd true.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JM R' (osz - cout)) end; first [zreg | lia].
-  - zbr Rfd false.                    (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+  - zbr Rfd false.
+    zstep Rfd.
     destruct (Z_lt_dec (n - cin) (osz - cout)) as [C2 | C2].
-    + zbr Rfd false.                  (* [comment removed for export] *)
+    + zbr Rfd false.
       destruct (Z.eq_dec (n - cin) 0) as [C3 | C3].
-      * zbr Rfd false.                (* [comment removed for export] *)
-        zstep Rfd.                    (* [comment removed for export] *)
+      * zbr Rfd false.
+        zstep Rfd.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JL R') end; first [zreg | lia].
-      * zbr Rfd true.                 (* [comment removed for export] *)
+      * zbr Rfd true.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JM R' (n - cin)) end; first [zreg | lia].
-    + zbr Rfd true.                   (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
+    + zbr Rfd true.
+      zstep Rfd.
       destruct (Z.eq_dec (osz - cout) 0) as [C3 | C3].
-      * zbr Rfd false.                (* [comment removed for export] *)
-        zstep Rfd.                    (* [comment removed for export] *)
+      * zbr Rfd false.
+        zstep Rfd.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JL R') end; first [zreg | lia].
-      * zbr Rfd true.                 (* [comment removed for export] *)
+      * zbr Rfd true.
         lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (JM R' (osz - cout)) end; first [zreg | lia].
 Qed.
 
-(* [comment removed for export] *)
 Lemma copy_len_bound : forall cx st lf cf, sinv cx st lf cf -> (t_mode st = COPY_ \/ t_mode st = COPY) -> t_length st < 65536.
 Proof.
   intros cx st lf cf (_ & _ & _ & Mo) Hm. unfold MODE in Mo. destr_conj Mo.
@@ -358,8 +347,8 @@ Proof.
   pose proof RE as RE0. unfold s_regs_arm, s_fix, s_vars in RE. icx_cbn. destr_conj RE.
   zkeysb. unfold L_COPY_, L_COPY in *. pose proof two64_eq as TW64.
   fp_frame_from HP0.
-  zstep Rfd.                          (* [comment removed for export] *)
-  tstep1 Rfd.                         (* [comment removed for export] *)
+  zstep Rfd.
+  tstep1 Rfd.
   pose proof (sinv_set _ _ lf cf COPY cin cout hold bits length SI Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(intros _; exact HL16)
                 ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
   pose proof (meas_set (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
@@ -378,20 +367,23 @@ Qed.
 End WITH_MEMCPY.
 End S_StoredA.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.zspec.zmodel Require Import ZIface InflateState InflateInv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW Require Import SBase. Import S_StoredA.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.ZIface.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.InflateState.
+Import InflateInvTabAndInflateInv.InflateInv.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW.SBase. Import
+  S_ZBF_general.S_Type
+  S_StoredA.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -400,13 +392,9 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
 Section WITH_MEMCPY.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 Hypothesis MEMCPY : memcpy_spec_s.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Lemma stored_loop : forall (k : nat) cx fin MD T Rb l M (cin0' cinj holdj j : Z),
   let cx' := cx in
   m_halted MD = None -> (forall i, 0 <= i < c_n cx -> 0 <= fin i < 256) ->
@@ -416,8 +404,8 @@ Lemma stored_loop : forall (k : nat) cx fin MD T Rb l M (cin0' cinj holdj j : Z)
   zget_l Rb l kS0 = c_p cx -> zget_l Rb l kS1 = j -> zget_l Rb l kA3 = j ->
   zget_l Rb l kA4 = c_q cx + cinj -> zget_l Rb l kS11 = c_q cx + cinj ->
   zget_l Rb l kS9 = c_n cx - cinj -> zget_l Rb l kS8 = holdj ->
-  mem_arr 1 (run_segments R_segs rc_inp rc_sp rc_mb) M (c_q cx) (c_n cx) fin ->
-  (forall R' hold',   (* [comment removed for export] *)
+  mem_arr 1 R_segs M (c_q cx) (c_n cx) fin ->
+  (forall R' hold',
      zget R' kA4 = c_q cx + c_n cx -> zget R' kS9 = 0 -> zget R' kS8 = hold' ->
      zget R' kS1 = j + 8 * (c_n cx - cinj) -> 0 <= hold' < 2 ^ (j + 8 * (c_n cx - cinj)) -> c_n cx - cinj < Z.of_nat k ->
      zget R' kSP = zget_l Rb l kSP -> zget R' kGP = zget_l Rb l kGP -> zget R' kTP = zget_l Rb l kTP ->
@@ -425,8 +413,8 @@ Lemma stored_loop : forall (k : nat) cx fin MD T Rb l M (cin0' cinj holdj j : Z)
      zget R' kS2 = zget_l Rb l kS2 -> zget R' kS3 = zget_l Rb l kS3 -> zget R' kS4 = zget_l Rb l kS4 ->
      zget R' kS6 = zget_l Rb l kS6 -> zget R' kS7 = zget_l Rb l kS7 ->
      zget R' kRA = zget_l Rb l kRA -> zget R' kT4 = zget_l Rb l kT4 -> zget R' kT5 = zget_l Rb l kT5 -> zget R' kT6 = zget_l Rb l kT6 ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_LEAVE_A4 (zupd R' []) M MD) T) ->
-  (forall R' hold',   (* [comment removed for export] *)
+     realizes R_segs (zcfg R_segs L_LEAVE_A4 (zupd R' []) M MD) T) ->
+  (forall R' hold',
      zget R' kS11 = c_q cx + cinj + Z.of_nat k -> zget R' kS9 = c_n cx - cinj - Z.of_nat k -> zget R' kS8 = hold' ->
      zget R' kS1 = 32 -> 0 <= hold' < 2 ^ 32 -> Z.of_nat k <= c_n cx - cinj ->
      zget R' kSP = zget_l Rb l kSP -> zget R' kGP = zget_l Rb l kGP -> zget R' kTP = zget_l Rb l kTP ->
@@ -434,8 +422,8 @@ Lemma stored_loop : forall (k : nat) cx fin MD T Rb l M (cin0' cinj holdj j : Z)
      zget R' kS2 = zget_l Rb l kS2 -> zget R' kS3 = zget_l Rb l kS3 -> zget R' kS4 = zget_l Rb l kS4 ->
      zget R' kS6 = zget_l Rb l kS6 -> zget R' kS7 = zget_l Rb l kS7 ->
      zget R' kRA = zget_l Rb l kRA -> zget R' kT4 = zget_l Rb l kT4 -> zget R' kT5 = zget_l Rb l kT5 -> zget R' kT6 = zget_l Rb l kT6 ->
-     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_STORED_BODY (zupd R' []) M MD) T) ->
-  realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_STORED_LOOP (zupd Rb l) M MD) T.
+     realizes R_segs (zcfg R_segs L_STORED_BODY (zupd R' []) M MD) T) ->
+  realizes R_segs (zcfg R_segs L_STORED_LOOP (zupd Rb l) M MD) T.
 Proof.
   induction k as [|k IH]; intros cx fin MD T Rb l M cin0' cinj holdj j cx' Hh Hfin CXl Hj Hk Hc Hhj Hjc L9 L0 LA3 LA4 L10 L8 L7 Hin KLV KDN; [lia|].
   destruct cx as [u p q n ob osz w cin0 cout0 W0 K0 zc]. subst cx'.
@@ -444,32 +432,32 @@ Proof.
   assert (Hj32 : 2 ^ j <= 2 ^ 32) by (apply Z.pow_le_mono_r; lia).
   change (2 ^ 32) with 4294967296 in Hj32.
   destruct (Z.eq_dec (n - cinj) 0) as [Hv0 | Hv0].
-  - (* [comment removed for export] *)
-    zbr Rfd false.                    (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+  -
+    zbr Rfd false.
+    zstep Rfd.
     lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (KLV R' holdj) end; try zreg; try lia.
     + replace (j + 8 * (n - cinj)) with j by lia. lia.
-  - zbr Rfd true.                     (* [comment removed for export] *)
+  - zbr Rfd true.
     pose proof (Hfin cinj ltac:(lia)) as Hb0.
-    zstep Rfd.                        (* [comment removed for export] *)
-    tstep1 Rfd.                       (* [comment removed for export] *)
-    tstep1 Rfd.                       (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+    zstep Rfd.
+    tstep1 Rfd.
+    tstep1 Rfd.
+    zstep Rfd.
+    zstep Rfd.
+    zstep Rfd.
+    zstep Rfd.
     zsetreg (fin cinj * 2 ^ j) ltac:(rewrite (Z.mod_small j) by lia; rewrite Z.shiftl_mul_pow2 by lia; reflexivity).
-    zstep Rfd.                        (* [comment removed for export] *)
-    tstep1 Rfd.                       (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+    zstep Rfd.
+    tstep1 Rfd.
+    zstep Rfd.
     pose proof (pullbyte_bound holdj j (fin cinj) ltac:(lia) Hhj Hb0) as Hpb.
     destruct k as [|k'].
-    + (* [comment removed for export] *)
-      zbr Rfd false.                  (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
+    +
+      zbr Rfd false.
+      zstep Rfd.
       lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (KDN R' (fin cinj * 2 ^ j + holdj)) end; try zreg; try lia.
       replace 32 with (j + 8) by lia. lia.
-    + zbr Rfd true.                   (* [comment removed for export] *)
+    + zbr Rfd true.
       lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R' ?l') _ _) _ =>
         eapply (IH (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin MD T R' l' M cin0' (cinj + 1) (fin cinj * 2 ^ j + holdj) (j + 8) Hh Hfin) end;
         [ unfold ctx_lin; icx_cbn; cbv [FRA STATE_SIZE WIN_SIZE ROM_LO_ALL ROMHI_S]; split_conj; assumption || lia
@@ -500,13 +488,12 @@ Proof.
   pose proof SRET as SRETu. unfold s_ret in SRETu. icx_cbn.
   pose proof two64_eq as TW64.
   fp_frame_from HP0.
-  zstep Rfd.                          (* [comment removed for export] *)
+  zstep Rfd.
   zsetreg (bits mod 8) ltac:(symmetry; apply land7_mod; lia).
-  zstep Rfd.                          (* [comment removed for export] *)
-  zstep Rfd.                          (* [comment removed for export] *)
+  zstep Rfd.
+  zstep Rfd.
   zsetreg (Z.shiftr hold (bits mod 8))
     ltac:(rewrite (Z.mod_small hold) by lia; rewrite (Z.mod_small (bits mod 8)) by (Z.to_euclidean_division_equations; lia); reflexivity).
-  (* [comment removed for export] *)
   lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mc _) _ =>
   assert (BODY : forall RJ cin1 hold1 bits1,
     zget RJ kSP = u + -240 -> zget RJ kGP = K0 kGP -> zget RJ kTP = K0 kTP -> zget RJ kS0 = p ->
@@ -516,15 +503,15 @@ Proof.
     zget RJ kS11 = q + cin1 -> zget RJ kS8 = hold1 -> zget RJ kS1 = bits1 -> zget RJ kS7 = out ->
     cin <= cin1 <= n -> 32 <= bits1 <= 40 -> 0 <= hold1 < 2 ^ bits1 -> bits1 <= 8 * cin1 ->
     8 * (n - cin1) + bits1 = 8 * (n - cin) + (bits - bits mod 8) ->
-    realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 88000 (zupd RJ []) Mc MD) T) end.
+    realizes R_segs (zcfg R_segs 88000 (zupd RJ []) Mc MD) T) end.
   { intros RJ cin1 hold1 bits1. intros. zkeys.
     pose proof (hold_u64 hold1 bits1 ltac:(lia) ltac:(lia)) as Hh1.
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+    zstep Rfd.
+    zstep Rfd.
+    zstep Rfd.
+    zstep Rfd.
     zsetreg (hold1 mod 65536) ltac:(symmetry; apply low16_of_shift; lia).
-    zstep Rfd.                        (* [comment removed for export] *)
+    zstep Rfd.
     zsetreg (Z.lxor (Z.shiftr hold1 16) (hold1 mod 65536)) ltac:(rewrite (Z.mod_small hold1 18446744073709551616) by lia; reflexivity).
     assert (Hx : 0 <= Z.lxor (Z.shiftr hold1 16) (hold1 mod 65536) < 18446744073709551616).
     { change 18446744073709551616 with (2 ^ 64). apply lxor_bound.
@@ -533,19 +520,19 @@ Proof.
       - Z.to_euclidean_division_equations; lia. }
     assert (Hm16 : 0 <= hold1 mod 65536 < 65536) by (Z.to_euclidean_division_equations; lia).
     destruct (Z.eq_dec (Z.lxor (Z.shiftr hold1 16) (hold1 mod 65536)) 65535) as [EQ | NE].
-    - (* [comment removed for export] *)
+    -
       rewrite EQ.
-      zstep Rfd. zlit.                (* [comment removed for export] *)
-      zbr Rfd false.                  (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
+      zstep Rfd. zlit.
+      zbr Rfd false.
+      zstep Rfd.
       unfold st_rest in SREST. icx_cbn.
       dand SREST as (C12 & C24 & C64 & C68 & C92 & C96 & C100 & C104 & C112 & C120 & C124 & C128 & C132 & C136 & C140 & C144).
-      tstep1 Rfd.                     (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
-      tstep1 Rfd.                     (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
-      zbr Rfd true.                   (* [comment removed for export] *)
+      tstep1 Rfd.
+      zstep Rfd.
+      zstep Rfd.
+      tstep1 Rfd.
+      zstep Rfd.
+      zbr Rfd true.
       pose proof (sinv_set _ _ lf cf COPY_ cin1 cout 0 0 (hold1 mod 65536) SI0 Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(intros _; lia)
                     ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
       pose proof (meas_set (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
@@ -559,12 +546,12 @@ Proof.
       + unfold k_mem, set_st; icx_cbn; split_conj;
           [ close_std | unfold st_at, st_rest; icx_cbn; split_conj; assumption | exact SRET | unfold s_out; exact I | exact Hlens | exact Hcodes | exact HAG ].
       + eapply KALL_mono; [| exact KA0]. lia.
-    - (* [comment removed for export] *)
-      zstep Rfd. zlit.                (* [comment removed for export] *)
+    -
+      zstep Rfd. zlit.
       assert (Hne : Z.lxor (Z.shiftr hold1 16) (hold1 mod 65536) mod 18446744073709551616 <> 65535) by (rewrite Z.mod_small by lia; exact NE).
-      zbr Rfd true.                   (* [comment removed for export] *)
-      zstep Rfd. zstep Rfd. zlit.     (* [comment removed for export] *)
-      zstep Rfd.                      (* [comment removed for export] *)
+      zbr Rfd true.
+      zstep Rfd. zstep Rfd. zlit.
+      zstep Rfd.
       pose proof (sinv_set _ _ lf cf BAD cin1 cout hold1 bits1 length SI0 Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(cbv [COPY_ COPY BAD]; lia)
                     ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
       pose proof (meas_set (ICX u p q n ob osz w cin0 cout0 W0 K0 zc)
@@ -580,19 +567,19 @@ Proof.
       + unfold k_mem, set_st; icx_cbn; split_conj;
           [ close_std | split; [exact Hmode | exact SREST] | exact SRET | unfold s_out; exact I | exact Hlens | exact Hcodes | exact HAG ]. }
   destruct (Z_lt_dec 31 bits) as [Hb32 | Hb32].
-  - (* [comment removed for export] *)
-    zbr Rfd true.                     (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+  -
+    zbr Rfd true.
+    zstep Rfd.
     zsetreg (bits - bits mod 8) ltac:(symmetry; apply landm8; lia).
     assert (Hmono : 2 ^ (bits - bits mod 8) <= 2 ^ bits) by (apply Z.pow_le_mono_r; lia).
     lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (BODY R' cin (Z.shiftr hold (bits mod 8)) (bits - bits mod 8)) end;
       first [zreg | lia | Z.to_euclidean_division_equations; lia].
-  - (* [comment removed for export] *)
-    zbr Rfd false.                    (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+  -
+    zbr Rfd false.
+    zstep Rfd.
     zsetreg (bits - bits mod 8) ltac:(symmetry; apply land24; lia).
-    zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* [comment removed for export] *)
+    zstep Rfd.
+    zstep Rfd.
     assert (Hkk : exists k : nat, bits - bits mod 8 = 32 - 8 * Z.of_nat k /\ (1 <= k <= 4)%nat).
     { exists (Z.to_nat (4 - bits / 8)). rewrite Z2Nat.id by (Z.to_euclidean_division_equations; lia).
       split; [Z.to_euclidean_division_equations; lia|]. Z.to_euclidean_division_equations; lia. }
@@ -600,11 +587,11 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R' ?l') ?Mx _) _ =>
       eapply (stored_loop k (ICX u p q n ob osz w cin0 cout0 W0 K0 zc) fin MD T R' l' Mx cin0 cin (Z.shiftr hold (bits mod 8)) (bits - bits mod 8) Hh Hfin CXl Hk1 Hk2) end;
       [ icx_cbn; lia | exact Hsh | lia | zreg .. | exact Hin | | ].
-    + (* [comment removed for export] *)
+    +
       intros R' hold'. icx_cbn. intros. zimps. zkeys. unfold L_LEAVE_A4, L_LEAVE_LD in *.
-      zstep Rfd.                      (* U: mv s11,a4 *)
-      zstep Rfd.                      (* U: ld s2,80(sp) *)
-      zstep Rfd.                      (* U: j L_LEAVE *)
+      zstep Rfd.                      (* mv s11,a4 *)
+      zstep Rfd.                      (* ld s2,80(sp) *)
+      zstep Rfd.                      (* j L_LEAVE *)
       pose proof (sinv_set _ _ lf cf STORED n cout hold' (bits - bits mod 8 + 8 * (n - cin)) length SI0 Hfl eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(cbv [COPY_ COPY STORED]; lia)
                     ltac:(cbn; lia) ltac:(cbn; lia) ltac:(lia) ltac:(assumption) ltac:(lia) ltac:(lia) ltac:(cbn; unfold Wm; cbn; lia)) as SI1.
       lazymatch goal with |- realizes _ (zcfg _ _ ?Rx ?Mx _) _ =>
@@ -616,7 +603,7 @@ Proof.
       * exact Hlens.
       * exact Hcodes.
       * exact HAG.
-    + (* [comment removed for export] *)
+    +
       intros R' hold'. icx_cbn. intros. zimps. zkeys. unfold L_STORED_BODY in *.
       apply (BODY R' (cin + Z.of_nat k) hold' 32); try zkept; try lia.
 Qed.

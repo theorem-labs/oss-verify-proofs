@@ -19,6 +19,8 @@ Local Open Scope Z_scope.
 
 Ltac kc := unfold CNO_K, NAMES_K, READINGS_KB, ALLOC_STACK in *; lia.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition ub_case {X : Type} (ub : list byte) (x y : X) : X := match ub with [] => x | _ :: _ => y end.
 
 Lemma ub_case_split : forall {X : Type} (ub : list byte) (x y : X),

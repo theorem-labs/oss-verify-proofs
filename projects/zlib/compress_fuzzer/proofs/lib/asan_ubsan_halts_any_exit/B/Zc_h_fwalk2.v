@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/MallocU/RF_alloc_slot.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and numbers changed; 472 of its 516 lines of code are new or changed and 11383 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas fz_wint_m4, fz_wG and fz_wH, which no proof uses, are taken out;
+   comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -165,82 +167,14 @@ Proof using F0 F64 FSEG FH SPA USP SEPS SPU.
   split; [shw|]. split; [shw|]. split; [shw|]. split; [shw|]. split; [shw|]. split; [shw|]. split; shw.
 Qed.
 
-Lemma fz_wint_m4 : forall rc, - 2^31 <= rc < 2^31 ->
-  (bv_unsigned (wint rc) = bv_unsigned (wz (-4)) <-> rc = -4).
-Proof.
-  intros rc R. unfold wint.
-  assert (M : rc mod 2^64 = if rc <? 0 then rc + 2^64 else rc).
-  { destruct (Z.ltb_spec rc 0).
-    - symmetry. apply (Z.mod_unique_pos _ _ (-1)); lia.
-    - apply Z.mod_small. lia. }
-  rewrite (unsigned_lit (rc mod 2^64)) by (pose proof (Z.mod_pos_bound rc (2^64) ltac:(lia)); lia).
-  change (bv_unsigned (wz (-4))) with 18446744073709551612.
-  rewrite M. destruct (Z.ltb_spec rc 0); split; intros HH; lia.
-Qed.
-
 Local Ltac fz_m4_yes WM4 K :=
   apply WM4; first [ exact K | exact (eq_sym K) | (rewrite K; vm_compute; reflexivity) | (rewrite <- K; vm_compute; reflexivity) ].
 Local Ltac fz_m4_no WM4 K :=
   let CE := fresh "CE" in intros CE; pose proof (proj2 WM4 CE) as CW; apply K;
   first [ exact CW | exact (eq_sym CW) | (rewrite CW; vm_compute; reflexivity) | (rewrite <- CW; vm_compute; reflexivity) ].
 
-Lemma fz_wG : forall (n cl p1 p2 rc tout : Z) (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s2v s7v t3 t4 t5 t6 : word) F fc (m : mem),
-  - 2^31 <= rc < 2^31 -> 0 <= tout < 2^64 ->
-  ro_cells bsegs m (Fr + 64) [C8 (wz tout)] -> ro_cells bsegs m (spa + 32) [C8 (wz (Fr + 96)); C8 (wz p2)] -> mem_inv bsegs m ->
-  evt bsegs (fun ms =>
-      (rc = -4 /\ ms = FZST (wz 0x850b0) (wz 0x85070) t0 t1 t2 (wint rc) a1 a2 a3 a4 a5 a6 a7
-             s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m)
-   \/ (rc <> -4 /\ ms = FZST (wz e_uncompress) (wz 0x8508c) t0 t1 t2 (wz p2) (wz (Fr + 96)) (wz p1) (wz tout) a4 a5 a6 a7
-             s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m))
-    (FZST (ret_pc (wz 0x85070)) (wz 0x85070) t0 t1 t2 (wint rc) a1 a2 a3 a4 a5 a6 a7
-          s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) s7v (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m).
-Proof using F0 F64 FSEG FH SPA USP SEPS SPU.
-  intros until m. intros RCR HT F64C SL32 MI. unfold e_uncompress in *.
-  pose proof (munch_refl [] m) as MU. pose proof (wmono_refl bsegs m) as WM.
-  replace (ret_pc (wz 0x85070)) with (wz 0x85070) by (symmetry; apply ret_pc_even; [lia | reflexivity]).
-  assert (EUF : bv_unsigned (wz (Fr + 64)) = Fr + 64) by (apply unsigned_lit; lia).
-  pose proof (fz_wint_m4 rc RCR) as WM4.
-  zhide.
-  zstep. zstep. if_cases K; zify_cond K.
-  - assert (RC : rc = -4) by fz_m4_yes WM4 K.
-    apply evt_done. left. split; [exact RC | reflexivity].
-  - assert (RN : rc <> -4) by fz_m4_no WM4 K.
-    lstep. lstep. lstep. lstep. lstep.
-    apply evt_done. right. split; [exact RN | reflexivity].
-Qed.
-
-Lemma fz_wH : forall (D n cl p1 urc ulen : Z) (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s2v t3 t4 t5 t6 : word) F fc (m : mem),
-  - 2^31 <= urc < 2^31 -> 0 <= ulen < 2^64 -> 3 <= n < 2^26 ->
-  zhc_statics m (D + 3) (n + -3) -> ro_cells bsegs m (spa + 32) [C8 (wz (Fr + 96))] -> ro_cells bsegs m (Fr + 96) [C8 (wz ulen)] -> mem_inv bsegs m ->
-  evt bsegs (fun ms =>
-      (urc = -4 /\ ms = FZST (wz 0x850b0) (wz 0x8508c) t0 t1 t2 (wint urc) a1 a2 a3 a4 a5 a6 a7
-             s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m)
-   \/ (urc <> -4 /\ n + -3 <> ulen /\ ms = FZST (wz 0x852fc) (wz 0x8508c) t0 t1 t2 (wz ulen) a1 (wz (n + -3)) a3 a4 a5 a6 a7
-             s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m)
-   \/ (urc <> -4 /\ n + -3 = ulen /\ ms = FZST (wz 0x850a0) (wz 0x8508c) t0 t1 t2 (wz ulen) a1 (wz (n + -3)) a3 a4 a5 a6 a7
-             s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m))
-    (FZST (ret_pc (wz 0x8508c)) (wz 0x8508c) t0 t1 t2 (wint urc) a1 a2 a3 a4 a5 a6 a7
-          s2v (wz p1) (wz ZHC_DATA_HI) (wz cl) (wz ZHC_DATALEN_HI) (wz (-4)) (wz (Fr + 64)) (wz SHB) t3 t4 t5 t6 F fc m).
-Proof using F0 F64 FSEG FH SPA USP SEPS SPU.
-  intros until m. intros RCR HU HN (DA & DL) SL32 F96C MI. unfold ZHC_DATA_HI, ZHC_DATALEN_HI, ZHC_DATA_A, ZHC_DATALEN_A in *.
-  pose proof (munch_refl [] m) as MU. pose proof (wmono_refl bsegs m) as WM.
-  replace (ret_pc (wz 0x8508c)) with (wz 0x8508c) by (symmetry; apply ret_pc_even; [lia | reflexivity]).
-  assert (EUF : bv_unsigned (wz (Fr + 96)) = Fr + 96) by (apply unsigned_lit; lia).
-  pose proof (fz_wint_m4 urc RCR) as WM4.
-  zhide.
-  zstep. if_cases K; zify_cond K.
-  - assert (RC : urc = -4) by fz_m4_yes WM4 K.
-    apply evt_done. left. split; [exact RC | reflexivity].
-  - assert (RN : urc <> -4) by fz_m4_no WM4 K.
-    xstep. lstep. zstep. zstep.
-    if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
-    + apply evt_done. right. left. split; [exact RN|]. split; [lia | reflexivity].
-    + apply evt_done. right. right. split; [exact RN|]. split; [lia | reflexivity].
-Qed.
-
-(* Word-level forms of fz_wG / fz_wH: they take no int range on rc / urc and split on the binary's own word test
-   (a0 against s7 = wz (-4)): bv_unsigned (wint rc) = bv_unsigned (wz (-4)) or its negation. fz_wG / fz_wH above
-   are unchanged. *)
+(* fz_wGw and fz_wHw are stated at the level of words: they take no int range on rc / urc and split on the binary's
+   own word test (a0 against s7 = wz (-4)): bv_unsigned (wint rc) = bv_unsigned (wz (-4)) or its negation. *)
 Local Ltac fz_rc_wm K :=
   lazymatch type of K with
   | bv_unsigned (wint ?rc) = ?r => first [ exact K | (rewrite K; vm_compute; reflexivity) ]

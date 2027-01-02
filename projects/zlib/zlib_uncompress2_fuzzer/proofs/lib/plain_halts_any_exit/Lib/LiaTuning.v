@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/varnish/esi_parse_fuzzer/lib/Lib/LiaTwx2.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/plain_halts_any_exit/Lib/LiaTuning.v, SHA-256
+   7965677d7b80ad227e1133642e7e7ef3b0ffe49538214d6ad2a093071cb68945; only the library's path. *)
 
 From Stdlib Require Import ZArith Lia.
 From Stdlib Require Import Zify PreOmega.

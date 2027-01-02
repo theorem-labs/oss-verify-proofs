@@ -417,8 +417,8 @@ Qed.
 End c.
 
 (* ==== 4. image B' (asan-ubsan, #102: PI_prog_B / prh_img_B on the #102 pins): the byte runs, then the five texts ==== *)
-(* image facts of prh_img_B's seven statics, by computation on the concrete segments (S1ImgA.v:26-55's image-free
-   checkers, copied, not imported; S1ImgB.v:17-32 runs the same checkers on image B) *)
+(* image facts of prh_img_B's seven statics, by computation on the concrete segments (S1ImgCheck.v's image-free
+   checkers, copied, not imported; S1ImgB.v runs the same checkers on image B) *)
 Definition pas_wv_b (segs : list Segment) (a : Z) : bool :=
   match wview segs (fun _ => None) (Z_to_bv 64 a) with Some _ => true | None => false end.
 Definition pas_in_img_b (segs : list Segment) (a : Z) : bool :=
@@ -796,7 +796,7 @@ Proof.
 exact (pas_fail_core B ARc SK _ LAWS PST_OK pas_pst_sep_B pas_pst_al_B pas_pst_rw_B pas_pst_top_B pas_fail_run_B).
 Qed.
 
-(* THE FIVE TOPS, at the kit's room-live instance a Theorem Labs lane's prh_room_live_a8 (PRH_Base.v:218, from YGcfRoomLive's
+(* THE FIVE TOPS, at the kit's room-live instance a Theorem Labs lane's prh_room_live_a8 (PRH_Base.v:272, from YGcfRoomLive's
    proved laws), as S1's FuzzStrdup.v:533 / FuzzFree.v:896 state theirs; the owner's form for the signature *)
 Theorem fuzz_alloc_live_holds :
   tfuzz_alloc_live_specX (cp := CP) (PI := PIA) (RL := prh_room_live_a8 (cp := CP)) (PA := PA) B ARc SK.

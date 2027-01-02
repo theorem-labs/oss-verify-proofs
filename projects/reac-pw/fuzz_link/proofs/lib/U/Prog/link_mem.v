@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code; Prog.link_spec and 2 other modules in place of removed files that only loaded them. *)
 (* reac-pw/fuzz_link, UBSAN build: the addresses of link's own globals, the views the contracts of
    its own functions take over them, and the two shapes those contracts have.
 
@@ -18,11 +20,12 @@ From Stdlib Require Export ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Export
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Export Prelude Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Export YK0s YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Export YK0s YO0d.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Export
   PropExec MState Mem Cells Exec Step Frame FP Arr.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Export Img0 MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Export link_spec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Export Img0.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Export MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Export link_spec.
 Export ListNotations.
 Local Open Scope Z_scope.
 

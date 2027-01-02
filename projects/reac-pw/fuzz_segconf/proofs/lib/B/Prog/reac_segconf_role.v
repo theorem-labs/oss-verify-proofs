@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CheckGroupaWalk.v, with its module paths, module names and numbers changed; 722 of its 780 lines of code are new or changed and 1129 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* the image-B port of lib/A/Prog/reac_segconf_role.v (Qed there),
    ADAPTED: image A's walk over image B's listing (lib/B/Prog, image B's kit and contract copies),
    plus image B's two UBSan alignment traps.
@@ -392,6 +394,8 @@ Ltac rol_awr_at OAWR nn A Usp1 bb :=
   | cbn [extK]; rewrite ?ew_ewset_other by lia; rewrite A; apply unsigned_lit_small; lia
   | let a := fresh "a" in let Ha := fresh "Ha" in intros a Ha; cbn [YP09.r_wlo YP09.r_whi] in Ha; apply OAWR; lia
   | awr_ok_tac; rol_ew Usp1 ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem reac_segconf_role_walk :
   reac_segconf_role_contract SEGS B (BASE + AF_reac_segconf_role) SegInstB.STK_reac_segconf_role SegInstB.RLO_A
     SegInstB.RHI_A.

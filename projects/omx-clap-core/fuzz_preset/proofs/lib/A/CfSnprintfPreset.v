@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: fuzz_preset's arguments of the shared snprintf top (Reusable/FMsnprintfSharedCf.v
    sh_asnprintf_realizes_cf) at image A, for AsanAPI_cf's aa_snprintf_cf (CfApiPreset.v pa_snprintf_cf).
    PER-UNIT file, not in the shared set. Statements only; nothing is proved here.
@@ -13,7 +14,7 @@
      %.*s piece every argument is an AInt, and both constrain only APtr arguments.
    - snp_K_A: the window, image A's cf_snprintf_glue (the four frames from the wrapper's entry down to musl
      vfprintf's entry) plus GXA's musl vfprintf depth SNP_VF_DEPTH (VF_DEPTH = VFA_DEPTH 368 + PC_DEPTH 5184:
-     lib/CJ/RL/GXA/G_printf_core_common.v:142 and G_vfprintf_snf.v:55 in fuzz_manifest's tree;
+     lib/CJ/RL/GXA/G_printf_core_common.v:144 and G_vfprintf_snf.v:57 in fuzz_manifest's tree;
      a Theorem Labs lane's GXA_VF_DEPTH, FMsnprintfFm.v:30-32 there). Image A's musl vfprintf frame is 368.
    - snp_cr: the read-only ranges, every non-writable segment of segs (a Theorem Labs lane's fm_cr expression,
      FMsnprintfCr.v:22-23).

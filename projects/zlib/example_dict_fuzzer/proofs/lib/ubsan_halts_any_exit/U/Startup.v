@@ -1,19 +1,27 @@
-(* reloc-zl14c ef7219e3ca2b8f88dc51344f30c7320a *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Arr Bytes ITree Nodes Decode SysStep RegsEquiv Image.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Arr asan_agrees_alloc_forced_only.Lib.Bytes asan_agrees_alloc_forced_only.Lib.ITree
+  asan_agrees_alloc_forced_only.Lib.Nodes asan_agrees_alloc_forced_only.Lib.Decode
+  asan_agrees_alloc_forced_only.Lib.SysStep asan_agrees_alloc_forced_only.Lib.RegsEquiv
+  asan_agrees_alloc_forced_only.Lib.Image.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import StrFun Stdio.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Str_tac InitMem Startup_glue.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.StrFun
+  asan_agrees_alloc_forced_only.Spec.Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Str_tac
+  asan_agrees_alloc_forced_only.P.InitMem asan_agrees_alloc_forced_only.P.Startup_glue.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import F_memset F_memcpy Startup_B Startup_A Startup_C Exit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Export Rnd.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Export asan_agrees_alloc_forced_only.P.Rnd.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_example_dict_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
 Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
@@ -93,7 +101,7 @@ Section AtMain.
     /\ rw_cells usegs m' 0x2c7c0 [C8 (Z_to_bv 64 0x238f4); C8 z64]
     /\ rw_cells usegs m' 0x2c7d0 [C8 (Z_to_bv 64 0x2c780)]
     /\ rw_cells usegs m' 0x2c7d8 [C8 z64]
-    /\ rw_cells usegs m' 0x2c7e8 [C8 (Z_to_bv 64 0x2c6d0)]     (* 1.4 UBSan: the _length_code GOT slot is gone; this conjunct now holds the z_errmsg slot (as small's 0x2bff8) *)
+    /\ rw_cells usegs m' 0x2c7e8 [C8 (Z_to_bv 64 0x2c6d0)]     (* 1.4 UBSan: there is no GOT slot for _length_code; this conjunct holds the z_errmsg slot *)
     /\ rw_cells usegs m' 0x2c7f0 [C8 (Z_to_bv 64 0x3dae0); C8 (Z_to_bv 64 0x5de30); C8 (Z_to_bv 64 0x5de28)]
     /\ rw_cells usegs m' 0x2c808 [C8 (Z_to_bv 64 0x2c628); C8 (Z_to_bv 64 0x2c620)]
     /\ rw_cells usegs m' 0x2c818 [C8 (Z_to_bv 64 0x5de18)]

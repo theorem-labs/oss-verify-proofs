@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma flush_LQ, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
@@ -110,9 +111,6 @@ Proof. intros X Y s mo HP. apply QI_perm. exact HP. Qed.
 Lemma fw_LQ : forall X bs, mspecL LBUDGET (QI X Pstat) (stderr_fwrite bs) (fun _ => QI X Pstat).
 Proof. intros X bs. apply (stderr_fwrite_L LBUDGET (QI X Pstat) (writev_LQ X)). Qed.
 
-Lemma flush_LQ : forall X, mspecL LBUDGET (QI X Pstat) (stdout_exit_flush ps_so set_so_ps) (fun _ => QI X Pstat).
-Proof. intros X. apply (stdout_exit_flush_L ps_so set_so_ps LBUDGET (QI X Pstat) (QI_set_so' X) (writev_LQ X) (ioctl_LQ X)). Qed.
-
 Lemma run_LQ : forall b cap cfg payload, 65536 <= cap <= MAX_INPUT -> zlength payload <= MAX_INPUT ->
   mspecL LBUDGET (QI [(b, cap)] Pstat) (run cfg payload) (fun _ s mo => exists Y, QI (Y ++ [(b, cap)]) Pstat s mo).
 Proof.
@@ -182,4 +180,3 @@ Proof.
   apply (@prog_noerr_gen (ceiling_of_sp (bv_unsigned (en_sp en))) segs rstage pc ph lim en inp Hsegs Hlim Hve Hvi).
   rewrite <- (TopLevel.mo0_alloc_top_ceiling segs pc ph lim en inp (vie_va_size _ Hvi) Hve). reflexivity.
 Qed.
-

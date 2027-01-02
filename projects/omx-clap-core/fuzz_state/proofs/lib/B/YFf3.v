@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the kit's EV_MAX = 11776 bounds a class region's mapped user part by kFreeArrayOffset (YG0s cfacts, YG07 prim_chunk_off), not 2 ^ 31; geom, k_prim and batch_geom state kFreeArrayOffset, and the proofs unfold it where lia needs its value. *)
 (* Modified by Theorem Labs, 2026-10: the depot length bound is 20480 from depot_inv_cap (the depot need not lie inside the universe). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import Sorting.Permutation.
@@ -29,6 +31,8 @@ Hypothesis Hst : ck_state k = CQuarantined.
 Hypothesis Hb : ck_beg k = PPrim off.
 Hypothesis Hni : ~ In (ck_beg k) (map ck_beg (q_items X)).
 Hypothesis Hci : st_cache_inited X = true.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition X1 : astate := set_chunks (del_chunk (st_chunks X) (ck_beg k)) X.
 Let c : Z := prim_class off.
 Let x : Z := off - region_off c.

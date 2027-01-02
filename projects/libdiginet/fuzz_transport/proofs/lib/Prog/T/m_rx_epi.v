@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: Strategy lines have named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -15,7 +19,7 @@ Local Notation "'let*' p ':=' c1 'in' c2" := (match c1 with Some p => c2 | None 
   (at level 200, p pattern, c1 at level 200, c2 at level 200).
 
 (* ---- m_rx_m (TCb.v:244-330) split at the points the binary branches to. The fields of the parse when it is
-   SPEC_OK (DgnSpec.v spec_read_frame, :243-250): src = bytes 6 .. 11, dst = bytes 0 .. 5, the rest below. ---- *)
+   SPEC_OK (spec_read_frame in common/Spec/DgnSpec.v): src = bytes 6 .. 11, dst = bytes 0 .. 5, the rest below. ---- *)
 Definition mrx_fc (fr : tframe) : Z := byte_at (zs (tf_bytes fr)) 28.
 Definition mrx_blen (fr : tframe) : Z := spec_be16 (zs (tf_bytes fr)) 14 - 16.
 Definition mrx_retry (fr : tframe) : Z := spec_be16 (zs (tf_bytes fr)) 26.
@@ -136,6 +140,9 @@ Definition mrx_top (I : timg) (fr : tframe) (B : list byte) : option (list byte 
   then Some (B, 0)
   else mrx_desk_m I fr B.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [mrx_fc mrx_blen mrx_retry mrx_send mrx_ack mrx_body mrx_src mrx_dst mrx_e1 mrx_e0w mrx_e0].
+Local Strategy expand [mrx_ann_tail mrx_ann mrx_ackb mrx_data mrx_data4 mrx_data5 mrx_sw mrx_k mrx_desk_m mrx_top].
 Lemma mrx_m_ok : forall I fr B n, 30 <= n <= Z.of_nat (length (tf_bytes fr)) ->
   spec_be16 (zs (tf_bytes fr)) 12 = SPEC_ETHERTYPE ->
   16 <= spec_be16 (zs (tf_bytes fr)) 14 <= n - 14 ->

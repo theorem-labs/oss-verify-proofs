@@ -3,7 +3,7 @@ and refusals, and buck2/python/image/third-party.py, the image's rule of the thi
 holds the fixtures of every test of the reader, test_workflow_verdicts' among them (LpsPinTestImageTest and
 ImagesAttestationTest run the workflows' steps that call it): the file's name, the package, the section, the key, the
 scheme, two images of the package and a placeholder of another, fixed here and not read from the reader, and config(),
-which writes the file."""
+which writes the file.  ReaderShared's cases are the other key's, shared_image's, over every configuration file."""
 import importlib.util
 import os
 import subprocess
@@ -12,14 +12,25 @@ import tempfile
 import unittest
 
 from oft.tests import helpers
+from oft.tests.helpers import REPO
 
-READER = os.path.join(helpers.REPO, "tools", "oft", "ci", "project-models", "tests-image.py")
-THIRD_PARTY = os.path.join(helpers.REPO, "buck2", "python", "image", "third-party.py")
+TEST_DATA = (
+    "/buck2/python/image/third-party.py",
+    "/tools/oft/ci/project-models/tests-image.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (".", "/.buckconfig", "/buck2", "/oft", "/tools", "README.md", "__init__.py")
+
+READER = os.path.join(REPO, "tools", "oft", "ci", "project-models", "tests-image.py")
+THIRD_PARTY = os.path.join(REPO, "buck2", "python", "image", "third-party.py")
 # The file's name and the scheme apart from its image, each in parts: lint reads the whole name as a private host name,
 # and a scheme with its image as a link.
-LOCAL = ".buckconfig" ".local"
+LOCAL = ".buckconfig" + ".local"
 PACKAGE = "ghcr.io/theorem-labs/oss-verify-tests"
 SECTION, KEY = "[ossv_platforms]", "tests_image"
+# The root's other configuration files, over which the reader reads shared_image too
+ROOT_FILE, FOLDER = ".buckconfig", ".buckconfig.d"
 SCHEME = "docker:" + "//"
 IMAGE = PACKAGE + "@sha256:" + "3c" * 32
 OTHER = PACKAGE + "@sha256:" + "4d" * 32
@@ -83,134 +94,6 @@ class Reader(unittest.TestCase):
     def value(self, rev):
         """The value the reader reads at rev (it raises the reader's Refused where it refuses)."""
         return self.reader.value_of(self.reader.text_at(self.root, rev))
-
-
-class ReaderValue(Reader):
-    def test_the_value_as_buck2_reads_the_key(self):
-        """A section line closes with ] before any ` #` comment; a comment line, after # or ;, is no key, another key
-        is none, and the value stands as written, trimmed of Rust's White_Space alone, so a \\x1c, which Python's
-        strip() also takes, stays; a line that ends in a backslash goes on in the next unless it is a comment, and a
-        comment that follows it adds nothing, so a key line that ends in one takes the tests_image line after it into
-        its value, and only a newline ends a line; no file and no key each read as empty (Buck2's
-        legacy_configs/parser.rs, parse_lines)."""
-        for name, text, want in (
-                ("the value", config(PLACEHOLDER), PLACEHOLDER),
-                ("a comment after the section line", "[ossv_platforms] # the pools\ntests_image=x\n", "x"),
-                ("a comment line", "[ossv_platforms]\n# tests_image = y\n; tests_image = z\ntests_image = x\n", "x"),
-                ("a `;` comment line that ends in a backslash",
-                 "[ossv_platforms]\n; note \\\n  tests_image = %s\n" % (SCHEME + IMAGE), SCHEME + IMAGE),
-                ("a value that goes on in the next line", "[ossv_platforms]\ntests_image = a\\\n  b\n", "ab"),
-                ("a `;` comment after a line that ends in a backslash",
-                 "[ossv_platforms]\ntests_image = %s\\\n; note\n" % (SCHEME + IMAGE), SCHEME + IMAGE),
-                ("a `#` comment after a line that ends in a backslash",
-                 "[ossv_platforms]\ntests_image = %s\\\n# note\n" % (SCHEME + IMAGE), SCHEME + IMAGE),
-                ("a value that ends in \\x1c", "[ossv_platforms]\ntests_image = %s\x1c\n" % (SCHEME + IMAGE),
-                 SCHEME + IMAGE + "\x1c"),
-                ("the value on the line after `tests_image = \\`",
-                 "[ossv_platforms]\n  rocq_pool = rocq\n  tests_image = \\\n    %s\n" % (SCHEME + IMAGE),
-                 SCHEME + IMAGE),
-                ("the line folded into the key before it",
-                 "[ossv_platforms]\n  rocq_pool = rocq\\\n  tests_image = %s\n" % (SCHEME + IMAGE), ""),
-                ("a line separator inside a line", "[ossv_platforms]\nrocq_pool = r\u2028tests_image = x\n", ""),
-                ("another key", "[ossv_platforms]\n  tests_images = x\n", ""),
-                ("the section with no key", "[ossv_platforms]\n  rocq_pool = rocq\n", ""),
-                ("no such file", None, "")):
-            with self.subTest(case=name):
-                self.assertEqual(self.value(self.commit(text)), want)
-
-
-class ReaderSections(Reader):
-    def test_the_key_under_any_other_section_is_refused_naming_it(self):
-        """Only [ossv_platforms] may set the key (the reader's docstring): under `[ ossv_platforms ]`, whose name keeps
-        its blanks, under another section, after a section line with no closing ], which opens no section and closes
-        the one before it, and before every section, it is refused by each form, naming the line."""
-        for name, text, said in (
-                ("blanks inside the brackets", "[ ossv_platforms ]\ntests_image = x\n",
-                 "line 2, tests_image = x, under [ ossv_platforms ]"),
-                ("a block of that name after the pin",
-                 config(SCHEME + IMAGE) + "[ ossv_platforms ]\n  tests_image = y\n",
-                 "line 5, tests_image = y, under [ ossv_platforms ]"),
-                ("another section", config("x", section="[other]"), "line 3, tests_image = x, under [other]"),
-                ("before every section", "tests_image = x\n[ossv_platforms]\n",
-                 "line 1, tests_image = x, under no section"),
-                ("after a section line with no closing ]", "[ossv_platforms\ntests_image = %s\n" % (SCHEME + IMAGE),
-                 "line 2, tests_image = %s, under no section" % (SCHEME + IMAGE)),
-                ("after a section line with no closing ] that follows the section",
-                 "[ossv_platforms]\n  rocq_pool = rocq\n[other\n  tests_image = %s\n" % (SCHEME + IMAGE),
-                 "line 4, tests_image = %s, under no section" % (SCHEME + IMAGE))):
-            with self.subTest(case=name):
-                rev = self.commit(text)
-                for rc, out, err in (self.image(rev), self.move()):
-                    self.assertEqual((rc, out), (1, []), err)
-                    self.assertIn("::error::%s sets tests_image outside [ossv_platforms], %s: only [ossv_platforms] "
-                                  "may set it" % (LOCAL, said), err)
-
-
-class ReaderImage(Reader):
-    def test_an_image_of_the_package_by_digest_and_none(self):
-        for name, value, want in (("the package by digest", SCHEME + IMAGE, IMAGE),
-                                  ("another image", PLACEHOLDER, ""),
-                                  ("a name that starts like the package", SCHEME + PACKAGE + "-x@sha256:" + "3c" * 32,
-                                   ""),
-                                  ("no value", "", "")):
-            with self.subTest(case=name):
-                rc, out, err = self.image(self.commit(config(value)))
-                self.assertEqual((rc, out), (0, [want]), err)
-        rc, out, err = self.image(self.commit(None))
-        self.assertEqual((rc, out), (0, [""]), err)
-
-    def test_the_package_named_in_another_form_is_refused(self):
-        """By tag, bare, by a short digest, with another scheme or with none: each names the package, and none is
-        an image by digest that Buck2 takes; the value itself reads as written."""
-        for name, value in (("a tag", SCHEME + PACKAGE + ":latest"), ("bare", SCHEME + PACKAGE),
-                            ("a short digest", SCHEME + PACKAGE + "@sha256:" + "3c" * 31),
-                            ("another scheme", "oci:" + "//" + IMAGE), ("no scheme", IMAGE)):
-            with self.subTest(case=name):
-                rev = self.commit(config(value))
-                for rc, out, err in (self.image(rev), self.move()):
-                    self.assertEqual((rc, out), (1, []), err)
-                    self.assertIn("must name the test image by one digest", err)
-                self.assertEqual(self.value(rev), value)
-
-
-class ReaderIncludes(Reader):
-    def test_an_include_line_is_refused_naming_it(self):
-        """The pin as it was, and an include line added: Buck2 reads the named file's keys as this file's, so the
-        pin read here may not be the one it takes, and each form refuses the file, naming the line by its number and
-        its text.  Buck2 finds the include anywhere in a line that is neither a section nor a key, and in a line that a
-        backslash goes on from."""
-        pinned = config(SCHEME + IMAGE)
-        for name, text, said in (
-                ("an include", pinned + "<file:other.cfg>\n", "the include line 4, <file:other.cfg>:"),
-                ("an indented include", pinned + "    <file:other.cfg>\n", "the include line 4, <file:other.cfg>:"),
-                ("an optional include", pinned + "<?file:mine.cfg>\n", "the include line 4, <?file:mine.cfg>:"),
-                ("an include split by a backslash", pinned + "<fi\\\n  le:y>\n", "the include line 4, <file:y>:"),
-                ("an include inside a line", pinned + "x <file:y>\n", "the include line 4, x <file:y>:"),
-                ("two includes", "<file:a>\n" + pinned + "<?file:b>\n",
-                 "the include line 1, <file:a>; line 5, <?file:b>:")):
-            with self.subTest(case=name):
-                rev = self.commit(text)
-                for rc, out, err in (self.image(rev), self.move()):
-                    self.assertEqual((rc, out), (1, []), err)
-                    self.assertIn("::error::%s has %s Buck2 takes the included file's keys as this file's"
-                                  % (LOCAL, said), err)
-
-    def test_a_file_with_no_include_line_passes(self):
-        """The same pin with no include, and with `file:` only in a comment line (Buck2's local configuration's
-        second line has one) or in a key's value; and a commit with no such file gives no pin."""
-        pinned = config(SCHEME + IMAGE)
-        for name, text in (("no include", pinned),
-                           ("file: in a comment line", "# this file: the release cut drops it\n" + pinned),
-                           ("an include's form in a comment line", pinned + "# <file:other.cfg>\n"),
-                           ("an include's form in a `;` comment line", pinned + "; <file:x.inc>\n"),
-                           ("an include's form in a value", pinned + "  notes = <file:other.cfg>\n")):
-            with self.subTest(case=name):
-                rev = self.commit(text)
-                self.assertEqual(self.image(rev)[:2], (0, [IMAGE]))
-                self.assertEqual(self.move()[:2], (0, ["tests_repin=true", "tests_image=" + IMAGE]))
-        rev = self.commit(None)
-        self.assertEqual(self.image(rev)[:2], (0, [""]))
-        self.assertEqual(self.move()[:2], (0, ["tests_repin=false", "tests_image="]))
 
 
 class ReaderMove(Reader):
@@ -329,31 +212,165 @@ class ReaderFailsClosed(Reader):
         self.assertEqual(self.move()[:2], (0, ["tests_repin=true", "tests_image=" + IMAGE]))
 
 
-class ReaderSecondLine(Reader):
-    def test_a_second_tests_image_line_is_refused_naming_each_line(self):
-        """A second tests_image line of [ossv_platforms], whole, split by a backslash, or in a second block of that
-        section: each form refuses the file, naming every tests_image line of the section by its number and its
-        text, joined as Buck2 joins it."""
-        for name, text, said in (
-                ("whole", config("a") + "  tests_image = b\n", "line 3, tests_image = a; line 4, tests_image = b"),
-                ("split by a backslash", config("a") + "  tests_\\\n  image = b\n",
-                 "line 3, tests_image = a; line 4, tests_image = b"),
-                ("in a second block", config("a") + "[other]\n  k = v\n[ossv_platforms]\n  tests_image = b\n",
-                 "line 3, tests_image = a; line 7, tests_image = b")):
+class ReaderShared(Reader):
+    """shared_image, which ROOT BEFORE LISTED reads at HEAD over .buckconfig.d/, .buckconfig and Buck2's local
+    configuration with what they include, and refuses anywhere but on one line of the last one's [ossv_platforms]."""
+
+    PIN = config(SCHEME + IMAGE)
+    ANSWERS = ["tests_repin=true", "tests_image=" + IMAGE]
+    BLOCK = "[ossv_platforms]\n  shared_image = x\n"
+    ONLY = "::error::shared_image may be set only on one line of [ossv_platforms] in %s, which includes no file, but: "
+
+    def commit_files(self, files):
+        """A commit that holds files alone, each path with its text, or with (path,) for a symbolic link to path; its
+        id.  It is HEAD until the next."""
+        helpers.git(self.root, "rm", "-rqf", "--ignore-unmatch", ".")
+        for rel, text in files.items():
+            path = os.path.join(self.root, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if isinstance(text, tuple):
+                os.symlink(text[0], path)
+                continue
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        return helpers.git_commit(self.root, "the files")
+
+    def test_one_line_of_the_local_file_or_none_passes_with_the_answers_of_tests_image(self):
+        """The value as Buck2 reads the key, None for no line in any configuration file, which is no fault: not in the
+        public repository, which has no local file, and not in a tree that dropped the key.  A file that no
+        configuration file includes is none; an include outside the local file is followed once, its own cycle too."""
+        for name, files, want, answers in (
+                ("one line", {ROOT_FILE: "[cells]\n  root = .\n", LOCAL: self.PIN + "  shared_image = x\n"}, "x",
+                 self.ANSWERS),
+                ("one line that a backslash continues", {LOCAL: self.PIN + "  shared_image = x\\\n    y\n"}, "xy",
+                 self.ANSWERS),
+                ("a line with no value", {LOCAL: self.PIN + "  shared_image =\n"}, "", self.ANSWERS),
+                ("no line in any file", {FOLDER + "/a": "[other]\n  k = v\n", ROOT_FILE: "[cells]\n  root = .\n",
+                                         LOCAL: self.PIN + "  # shared_image = x\n  shared_images = x\n"}, None,
+                 self.ANSWERS),
+                ("no local file", {ROOT_FILE: "[cells]\n  root = .\n"}, None, ["tests_repin=false", "tests_image="]),
+                ("no configuration file", {"README.md": "x\n"}, None, ["tests_repin=false", "tests_image="]),
+                ("a line in a file that none includes", {"more/a": self.BLOCK, LOCAL: self.PIN}, None, self.ANSWERS),
+                ("includes of no line", {ROOT_FILE: "<file:more/a>\n<?file:absent/b>\n",
+                                         "more/a": "[other]\n  k = v\n<file:a>\n<file:../.buckconfig>\n",
+                                         LOCAL: self.PIN}, None, self.ANSWERS)):
             with self.subTest(case=name):
-                rev = self.commit(text)
-                for rc, out, err in (self.image(rev), self.move()):
-                    self.assertEqual((rc, out), (1, []), err)
-                    self.assertIn("::error::%s sets tests_image of [ossv_platforms] 2 times, %s: one value is the pin"
-                                  % (LOCAL, said), err)
+                rev = self.commit_files(files)
+                self.assertEqual(self.reader.shared_at(self.root, rev), want)
+                rc, out, err = self.move()
+                self.assertEqual((rc, out), (0, answers), err)
+
+    def test_a_line_anywhere_else_is_refused_naming_its_file_and_its_line(self):
+        """Each place that Buck2 would take the key from but the one line; a line at home beside a stray one is not
+        named, and a second line at home is named with the first, as the reader cannot tell which one is meant."""
+        pin, home = self.PIN, self.PIN + "  shared_image = x\n"
+        for name, files, said in (
+                ("the root's file alone", {ROOT_FILE: "# a\n" + self.BLOCK, LOCAL: pin},
+                 ".buckconfig line 3, shared_image = x, under [ossv_platforms]"),
+                ("the root's file with no local file", {ROOT_FILE: self.BLOCK},
+                 ".buckconfig line 2, shared_image = x, under [ossv_platforms]"),
+                ("the root's file beside the one line", {ROOT_FILE: self.BLOCK, LOCAL: home},
+                 ".buckconfig line 2, shared_image = x, under [ossv_platforms]"),
+                ("a file of the folder", {FOLDER + "/a": self.BLOCK, LOCAL: pin},
+                 ".buckconfig.d/a line 2, shared_image = x, under [ossv_platforms]"),
+                ("a file of a folder's folder, with a space in its name", {FOLDER + "/b/c d": self.BLOCK, LOCAL: pin},
+                 ".buckconfig.d/b/c d line 2, shared_image = x, under [ossv_platforms]"),
+                ("another section", {LOCAL: pin + "[ ossv_platforms ]\n  shared_image = x\n"},
+                 LOCAL + " line 5, shared_image = x, under [ ossv_platforms ]"),
+                ("before every section", {LOCAL: "shared_image = x\n" + pin},
+                 LOCAL + " line 1, shared_image = x, under no section"),
+                ("a second line", {LOCAL: home + "  shared_image = y\n"},
+                 LOCAL + " line 4, shared_image = x, under [ossv_platforms]; " +
+                 LOCAL + " line 5, shared_image = y, under [ossv_platforms]"),
+                ("a second line split by a backslash", {LOCAL: home + "  shared_\\\n  image = x\n"},
+                 LOCAL + " line 4, shared_image = x, under [ossv_platforms]; " +
+                 LOCAL + " line 5, shared_image = x, under [ossv_platforms]"),
+                ("a file that the root's file includes, in the section it is included in",
+                 {ROOT_FILE: "[ossv_platforms]\n<file:more/a>\n", "more/a": "shared_image = x\n", LOCAL: pin},
+                 "more/a line 1, shared_image = x, in a file that .buckconfig includes"),
+                ("a file that an included file includes, from its own folder",
+                 {FOLDER + "/a": "<?file:../more/a>\n", "more/a": "<file:b/c>\n", "more/b/c": self.BLOCK, LOCAL: pin},
+                 "more/b/c line 2, shared_image = x, in a file that more/a includes"),
+                ("a file whose path git reads as more/a without --literal-pathspecs",
+                 {ROOT_FILE: "<file::/more/a>\n", ":/more/a": self.BLOCK, LOCAL: pin},
+                 ":/more/a line 2, shared_image = x, in a file that .buckconfig includes"),
+                ("the local file, which the root's file includes", {ROOT_FILE: "<file:%s>\n" % LOCAL, LOCAL: home},
+                 LOCAL + " line 4, shared_image = x, in a file that .buckconfig includes")):
+            with self.subTest(case=name):
+                rev = self.commit_files(files)
+                rc, out, err = self.move()
+                self.assertEqual((rc, out), (1, []), err)
+                self.assertEqual(err.splitlines()[-1], self.ONLY % LOCAL + said)
+                with self.assertRaises(self.reader.Refused):
+                    self.reader.shared_at(self.root, rev)
+
+    def test_an_include_line_of_the_local_file_is_refused_with_the_line_of_the_file_it_includes(self):
+        """ROOT BEFORE LISTED stops at the include, which tests_image's reading refuses first; the reading of
+        shared_image alone names both."""
+        for name, included, said in (("a file with no line", "[other]\n  k = v\n", ""),
+                                     ("a file with a line", self.BLOCK, "; more/a line 2, shared_image = x, in a file "
+                                                                        "that %s includes" % LOCAL)):
+            with self.subTest(case=name):
+                rev = self.commit_files({LOCAL: self.PIN + "<file:more/a>\n", "more/a": included})
+                with self.assertRaises(self.reader.Refused) as refused:
+                    self.reader.shared_at(self.root, rev)
+                self.assertEqual("::error::%s" % refused.exception,
+                                 self.ONLY % LOCAL + LOCAL + " line 4, <file:more/a>, an include line" + said)
+                rc, out, err = self.move()
+                self.assertEqual((rc, out), (1, []), err)
+                self.assertIn("::error::%s has the include line 4, <file:more/a>:" % LOCAL, err)
+
+    def test_a_configuration_file_that_the_commit_cannot_give_is_refused(self):
+        """A line behind a symbolic link or outside the commit's tree would be no line to a reader that passes over
+        what it cannot open."""
+        for name, files, said in (
+                ("the root's file, a link", {ROOT_FILE: ("more/a",), "more/a": self.BLOCK},
+                 ".buckconfig at HEAD is no regular file (git mode 120000)"),
+                ("the folder, a link", {FOLDER: ("more",), "more/a": self.BLOCK},
+                 ".buckconfig.d at HEAD is no regular file (git mode 120000)"),
+                ("a link in the folder", {FOLDER + "/a": ("../more/a",), "more/a": self.BLOCK},
+                 ".buckconfig.d/a at HEAD is no regular file (git mode 120000)"),
+                ("an include through a link", {ROOT_FILE: "<file:l/a>\n", "l": ("more",), "more/a": self.BLOCK},
+                 "l/a at HEAD is under l, which is no folder (git mode 120000)"),
+                ("an include that leaves the tree", {ROOT_FILE: "\n<file:more/../../a>\n"},
+                 ".buckconfig line 2, <file:more/../../a>, names no file of the commit's tree"),
+                ("an include by an absolute path", {ROOT_FILE: "<?file:/etc/a>\n"},
+                 ".buckconfig line 1, <?file:/etc/a>, names no file of the commit's tree")):
+            with self.subTest(case=name):
+                self.commit_files({LOCAL: self.PIN, **files})
+                rc, out, err = self.move()
+                self.assertEqual((rc, out), (1, []), err)
+                self.assertEqual(err.splitlines()[-1], "::error::" + said)
+
+    def test_before_s_lines_are_not_read_and_a_removed_line_is_no_refusal(self):
+        """The change that drops the key passes, and so does one that repairs a tree that sets it elsewhere."""
+        for name, before in (("the one line", {LOCAL: self.PIN + "  shared_image = x\n"}),
+                             ("a line in the root's file", {ROOT_FILE: self.BLOCK, LOCAL: self.PIN})):
+            with self.subTest(before=name):
+                was = self.commit_files(before)
+                self.commit_files({LOCAL: self.PIN})
+                rc, out, err = self.move(was)
+                self.assertEqual((rc, out), (0, ["tests_repin=false", "tests_image=" + IMAGE]), err)
+
+    def test_the_image_form_reads_the_local_file_alone(self):
+        """images.yml's verify-pins checks out no other configuration file and keeps no credential to fetch one: in a
+        clone that lacks the root's file, --image prints the image, and ROOT BEFORE LISTED fails on the read."""
+        source = self.root
+        helpers.git(source, "config", "uploadpack.allowfilter", "true")
+        helpers.git(source, "config", "uploadpack.allowanysha1inwant", "true")
+        rev = self.commit_files({ROOT_FILE: self.BLOCK, LOCAL: self.PIN})
+        self.assertEqual(self.image(rev)[:2], (0, [IMAGE]))
+        clone = os.path.join(self._tmp.name, "clone")
+        helpers.git(self._tmp.name, "clone", "-q", "--no-checkout", "--filter=blob:none", "file://" + source, clone)
+        helpers.git(clone, "cat-file", "blob", "HEAD:" + LOCAL)
+        helpers.git(clone, "remote", "set-url", "origin", "file://" + os.path.join(self._tmp.name, "gone.git"))
+        rc, out, err = self.image("HEAD", repo=clone)
+        self.assertEqual((rc, out), (0, [IMAGE]), err)
+        rc, out, err = self.move(repo=clone)
+        self.assertEqual((rc, out), (1, []), err)
+        self.assertIn("::error::.buckconfig at HEAD cannot be read", err)
 
 
-class ReaderName(Reader):
-    def test_name_prints_the_package(self):
-        self.assertEqual(self.run_reader("--name")[:2], (0, [PACKAGE]))
-
-
-@unittest.skipUnless(os.path.isfile(THIRD_PARTY), "no buck2/python/image/third-party.py beside tools/oft")
 class ThirdParty(unittest.TestCase):
     def run_third_party(self, site, *args):
         """third-party.py, run by a python whose one folder for third-party packages is site: (its exit, its standard

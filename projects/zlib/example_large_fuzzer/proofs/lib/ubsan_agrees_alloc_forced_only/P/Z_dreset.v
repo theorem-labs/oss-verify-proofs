@@ -1,8 +1,11 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Z_dreset.v,
+   SHA-256 8e3127361ac6573a73bbbc7f98e94a76d453c2825b789412d23f0cd886f26e8a, with the same code but for folder names and
+   the lemmas that go; the lemmas LM_rk1_fields, LM_RK1 and tr_init_matches, which no proof uses, are taken out;
+   comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -20,13 +23,9 @@ Definition Z_DRESETKEEP : Z := 0x16b84.
 Definition Z_DRESET : Z := 0x166dc.
 Definition Z_DRESET_STACK : Z := 64.
 
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Definition zs_raw (As ni ai ti no ao to : Z) (p1 p2 : list byte) (msg opq dt : word) (p3 : list byte) (adl resv : word) : list cell :=
   zs_pub ni ai ti no ao to p1 p2 ++ [C8 msg; C8 (wz As); C8 (wz Z_ZCALLOC); C8 (wz Z_ZCFREE); C8 opq; C4 dt; CB 4 p3; C8 adl; C8 resv].
 
-(* [comment removed for export] *)
 Ltac merge44 H k :=
   lazymatch type of H with rw_cells ?segs ?m ?A ?cs =>
     let pre := eval cbv beta iota delta [firstn] in (firstn k cs) in
@@ -40,21 +39,12 @@ Ltac split8 H k :=
     lazymatch rest with C8 (Z_to_bv 64 0) :: ?post =>
       let H' := fresh in pose proof (cells_split8_0 m A pre post H) as H'; cbn [app] in H'; clear H; rename H' into H end end.
 
-(* 1.4: deflateResetKeep also resets part of the match state after _tr_init (block_start := strstart read as an
+(* deflateResetKeep also resets part of the match state after _tr_init (block_start := strstart read as an
    unsigned word, match_length := prev_length := 2, match_available := lookahead := 0, matches := 0 when level <> 0)
-   and clears gzhead. lm_init (deflateReset) overwrites every one of those fields, so LM (RK1 s) = LM (tr_init (RK0 s)). *)
+   and clears gzhead. *)
 Definition rk1_fields (x : deflate_state) : deflate_state :=
   set_prev_length (set_lookahead (set_match_available (set_match_length (set_block_start x (ds_strstart x mod 2 ^ 32)) 2) 0) 0) 2.
 Definition RK1 (s : deflate_state) : deflate_state := rk1_fields (tr_init (RK0 s)).
-
-Lemma LM_rk1_fields : forall x, LM (rk1_fields x) = LM x.
-Proof. intros x. destruct x. reflexivity. Qed.
-
-Lemma LM_RK1 : forall s, LM (RK1 s) = LM (tr_init (RK0 s)).
-Proof. intros s. apply LM_rk1_fields. Qed.
-
-Lemma tr_init_matches : forall x, ds_matches (tr_init x) = 0.
-Proof. intros x. reflexivity. Qed.
 
 Section RESET.
   Hypothesis HTRI : tr_init_stmt.
@@ -71,7 +61,6 @@ Section RESET.
       /\ rw_cells psegs m' (dl_S L) (zs_raw (dl_As L) ni ai 0 no ao 0 p1 p2 (wz 0) opq (wz 2) p3 (wz 1) resv)
       /\ DST m' L (RK1 s).
 
-  (* [comment removed for export] *)
   Definition dreset_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
       (L : dlay) (s : deflate_state) (ni ai no ao : Z) (p1 p2 : list byte) (opq : word) (p3 : list byte) (resv : word) (lo : Z) (m : mem)
       : machine_state -> Prop :=

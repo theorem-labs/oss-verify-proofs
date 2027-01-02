@@ -6,6 +6,8 @@
    CHANGE from literal_x.v: v's shadow entry mkSHE 13 0 4 (was 13 0 8), the three sh_ok proofs from range_addressable v 4; the definitions (LBx, lit_facts, qreg, vreg, lit_regions, ss_lit, lit_extra, lit_entry, lit_q_chunk) are literal_x.v's, Required.
    Read-only premise (2026-10-29), as literal_x.v: tliteral_leafX at rlo := RLO, rhi := RHI (PI_literal's relro range); the strlen call is YGcallMxmn.aj_strlen_at_xro (ASTRLEN : YGcallMxmn.astrlen_realizes_xro), its arodata_okP carried from entry by lit_rod_keep.
    #102 (B', pin d663f82d7f48, unstripped twin c90d4fa54d43): relocated from the old-pin walk (pin f8f98a95bc52) by the alreloc of record c4338d099cfb8025; it moved only the three code addresses of the WHY line above (comment); the walk cites the #102 leaf listing by name. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; in
+   lit_awr_fr each case gets only the facts that it needs. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,6 +34,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition LSH4 : list shent := [mkSHE 10 0 16; mkSHE 13 0 4].
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
@@ -65,7 +69,8 @@ intros a' (r & Hin & Ha'); lazymatch type of Hin with In _ ?l => let l' := eval 
 repeat (destruct Hin as [<- | Hin]; [cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha';
 try rewrite Usp in Ha'; try (rewrite Fq in Ha'; rewrite unsigned_lit_small in Ha' by exact Hq64);
 try (rewrite Fv in Ha'; rewrite unsigned_lit_small in Ha' by exact Hv64);
-first [ exfalso; lia | left; left; lia | left; exact (proj1 (Hqwr a' ltac:(lia))) | exact (proj1 (Hvwr a' ltac:(lia))) ] |]);
+first [ exfalso; clear - Ha'; lia | left; left; clear - Ha' Hspl Hsph; lia
+| left; exact (proj1 (Hqwr a' ltac:(clear - Ha'; lia))) | exact (proj1 (Hvwr a' ltac:(clear - Ha'; lia))) ] |]);
 destruct Hin.
 Ltac lit_awr regs sp0 q v Usp E10 E13 Hqwr Hvwr :=
 lazymatch goal with |- awr_ok ?E ?rs ?stk ?s0 ?fp ?b0 ?bc ?ly ?own => let rs' := eval vm_compute in rs in change (awr_ok E rs' stk s0 fp b0 bc ly own) end;

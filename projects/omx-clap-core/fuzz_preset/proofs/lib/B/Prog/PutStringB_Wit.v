@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (#102 asan-ubsan pin d663f82d7f488d30, twin c90d4fa54d43160b), lane
    PutStringB (a Theorem Labs lane): the INSTANCE WITNESSES of the image facts the put_string walk keeps as Section hypotheses
    (lib/B/Prog/PutStringB_Base.v / PutStringB_A.v Section h, PutStringB_T.v Section h and its release lemma's FPRX).
@@ -307,7 +308,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}
 #[local] Abbreviation RHI := (@pa_relro_hi _ B_prog_listing PI_prog_B).
 #[local] Abbreviation PLO := (@pa_lo _ B_prog_listing PI_prog_B).
 #[local] Abbreviation PHI := (@pa_hi _ B_prog_listing PI_prog_B).
-(* the allocator relation of the walk at the instance (FuzzFreeB.v:296's ARcfx; YGcallcf.v's ARxs) *)
+(* the allocator relation of the walk at the instance (FuzzFreeB.v:320's ARcfx; YGcallcf.v's ARxs) *)
 #[local] Abbreviation ARcfx := (fun ly S Hp (W : world SEGS) mem md =>
   YG0ncf.ARcf (cp := CP) SEGS TB ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S).
 

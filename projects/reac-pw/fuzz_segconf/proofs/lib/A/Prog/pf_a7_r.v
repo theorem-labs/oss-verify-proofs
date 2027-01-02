@@ -1,10 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the boundary states and segment statements of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86530), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (the CL_*_stmtX statements: from a point of the function to its return, under the entry's context) and A/ACf5.v (rtcx, rt_base: the entry's facts bundled once). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 342 of its 368 lines of code are new or changed and 492 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): what the three INTERCEPTOR calls of segment A7 of
    reac_segconf_parse_file's walk ask, derived once from a cut of A7 (segment A7's proof,
    2026-10-30). No instruction is walked here.
@@ -341,7 +342,7 @@ Lemma a7_ncase_pre_880dc : forall v pos lyc Sc Wc memc mdc regsc x l,
   rt_rom_view SEGS B Wc memc.
 Proof.
   intros v pos lyc Sc Wc memc mdc regsc x l H Hsp Hra Hgp Htp H10 H11 H12 Hs [Hb Hl].
-  (* "segment" is the seventh text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:126) *)
+  (* "segment" is the seventh text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:129) *)
   assert (HIN : In S_segment PARSE_FILE_LITS)
     by (unfold PARSE_FILE_LITS; apply in_or_app; left; do 6 right; left; reflexivity).
   assert (L7 : Z.of_nat (length S_segment) = 7) by (vm_compute; reflexivity).

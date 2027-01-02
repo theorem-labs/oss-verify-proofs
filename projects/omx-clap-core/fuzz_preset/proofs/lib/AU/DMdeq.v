@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdeq.v (Quarantine::Drain walk set; file sha256 74a3254b72b5) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 7 image addresses moved by code-verified function pairs (6 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 1 code pcs the tool read as sizes, by the internal file funcpair.py), and 7 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdeq.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (14 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* The dequeue loop of Quarantine::Recycle AFTER MergeBatches (the real-merge drain, DMspec.v): from the loop head
    0x34558 to Recycle's call of DoRecycle (pc A_DoRecycle, ra 0x345cc).
 
@@ -54,6 +58,8 @@ Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize,
 TFIB_IMG_END, kBatchBytes, DRSTACK, LFRAME, A_QUAR, A_ALLOCATOR, o_quar, kQuarantineMin in *.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma apart8192 : forall x y, x mod 8192 = 0 -> y mod 8192 = 0 -> x <> y -> x + 8192 <= y \/ y + 8192 <= x.
 Proof.
 intros x y Hx Hy NE. pose proof (Z.div_mod x 8192 ltac:(lia)) as Ex. pose proof (Z.div_mod y 8192 ltac:(lia)) as Ey.
@@ -337,6 +343,8 @@ rewrite Z.add_0_r. replace (firstaddr R') with (match nth_error R' 0 with Some b
 unfold firstaddr, addr. destruct R'; reflexivity.
 - apply (chunk_atom1 _ _ 8 34%nat (b_bytes b)); [reflexivity | lia | exact V8 | r8 | cbn; lia]. }
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma PAIRS1_ok : pairwise_disjoint E1 YFgl.REG0.
 Proof.
 pose proof Usp1 as (U1 & U2 & U3 & U4 & U5). pose proof b_facts as (B1 & B2 & B3 & B4 & B5 & _).
@@ -349,6 +357,8 @@ rewrite !unsigned_lit_small by lia. unfold A_QUAR, A_ALLOCATOR, o_quar.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma FACTS1_ok : atoms_ok E1 (f_atoms YFgl.FFL).
 Proof.
 pose proof Usp1 as (U1 & U2 & U3 & U4 & U5). pose proof b_facts as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8). pose proof SUM as SBD.

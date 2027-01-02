@@ -48,7 +48,7 @@ The proof files of this entry point were made from final-anthropic-opensource-fo
 
 Where the library comes from:
 
-- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `simdjson/fuzz_atpointer` (`projects/simdjson/fuzz_atpointer/proofs/`), `simdjson/fuzz_ondemand` (`projects/simdjson/fuzz_ondemand/proofs/`) and `simdjson/fuzz_utf8` (`projects/simdjson/fuzz_utf8/proofs/`).
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `simdjson/fuzz_atpointer` (`projects/simdjson/fuzz_atpointer/proofs/`), `simdjson/fuzz_ondemand` (`projects/simdjson/fuzz_ondemand/proofs/`), `simdjson/fuzz_parser` (`projects/simdjson/fuzz_parser/proofs/`) and `simdjson/fuzz_utf8` (`projects/simdjson/fuzz_utf8/proofs/`).
 
 ## Compiler and linker flags
 

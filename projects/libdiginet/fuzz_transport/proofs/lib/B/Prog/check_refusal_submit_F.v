@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 2 comments reworded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -11,7 +14,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import ExecF Ste
 Import ListNotations.
 Open Scope Z_scope.
 
-Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DS := OSSVerify.Common.Spec.DgnSpec.
 
 (* Proof of check_refusal_submit_contract_F (image B, entry 0x8640c, frame 32 bytes), with StepF's step: each
    access side goal is closed from an rng fact for the accessed range.
@@ -43,7 +46,7 @@ Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
      - the trap path (0x8653c, and the unimp word 0x86544 after the call of abort): with no system command it
        needs rc = -10, with a system command rc <> -10 or a g_s.queued other than a2.
        check_refusal_submit_m Bw c rc before = Some _ rules out each case.
-   The loop is spec_system_at (zs c) len (DgnSpec.v:255-268), walked by induction on the remaining iteration
+   The loop is spec_system_at (zs c) len (common/Spec/DgnSpec.v), walked by induction on the remaining iteration
    count len - 3 - i with the invariant system_at_loop (zs c) len i (Z.to_nat len) = spec_system_at (zs c) len.
    The world relation after the run: the run writes only its frame (munch), and the frame lies outside the hull
    [G_HARNESS_B_LO, G_HARNESS_B_HI) of the 18 payload ranges (off_stk premise), so TMAP_B_kept gives tw_at of the
@@ -160,7 +163,7 @@ Lemma rdc : forall m p (l : list byte) (n : nat) (a : Z),
   ov_read_bytes rsegs m (wa a) 1 = Some [nth n l (Z_to_bv 8 0)].
 Proof. intros m p l n a H Hn ->. apply rd1. apply (bytes_nth m p l n H Hn). Qed.
 
-(* ---- spec_system_at's loop (DgnSpec.v:255-268, spec.h:264-270): the three bytes it tests at i ---- *)
+(* ---- spec_system_at's loop (common/Spec/DgnSpec.v, spec.h:264-270): the three bytes it tests at i ---- *)
 
 Definition hit3 (b : list Z) (i : Z) : bool :=
   (DS.byte_at b i =? 240) && (DS.byte_at b (i + 1) =? DS.SPEC_MAKER)

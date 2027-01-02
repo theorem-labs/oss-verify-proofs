@@ -45,7 +45,7 @@
      and pstr_shx is lib/A/ACep.v:203-213 (denot_shx) restated: ACex.v and ACep.v cannot be imported on this head
      (they Require A/ACej.v, which still carries RELOC's refusal marker port_core_refused_80878 at ACej.v:31, and
      A/AD25.v's file AD2i.v fails to compile too).
-   - the block arm is Reusable/YCbq.v:2686 range_addressable_of_block (imported, not restated).
+   - the block arm is Reusable/YCbq.v:2715 range_addressable_of_block (imported, not restated).
    - the stack's shadow under unpoison U is lib/A/FSupoisonStack.v's fsw_ARU_stack_ra (a working branch,
      a Theorem Labs lane's kit item; it replaced this file's own pstr_ush_stk). No existing lemma was found for the
      block case (pstr_ush_blk: no head of U covers a live block's user byte): FSupoisonU / FSupoisonStack have none on
@@ -82,6 +82,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the addresses of the walk (FSH_Base.A_parse_string and the listing) ---- *)
 Definition RA_PSTR_MALLOC : Z := 0x85184.      (* after `jal fuzz_malloc` 0x85180 *)
 Definition PSTR_SCAN : Z := 0x8513c.           (* the scan loop head *)
@@ -1121,10 +1123,10 @@ Lemma ps2_wr_eq : forall (H : word -> bool) m m' x, m' (Z_to_bv 64 x) = m (Z_to_
 Proof. intros H m m' x E. unfold writable_at, wview, mrestrict. rewrite E. reflexivity. Qed.
 Lemma ps2_bytes_at_eq : forall (H : word -> bool) m m' a bs,
   (forall k, (k < length bs)%nat -> m' (Z_to_bv 64 (a + Z.of_nat k)) = m (Z_to_bv 64 (a + Z.of_nat k))) ->
-  lib.Lib.Mem.bytes_at tfibsegs (mrestrict H m) a bs -> lib.Lib.Mem.bytes_at tfibsegs (mrestrict H m') a bs.
+  OSSVerify.Common.Lib.Mem.bytes_at tfibsegs (mrestrict H m) a bs -> OSSVerify.Common.Lib.Mem.bytes_at tfibsegs (mrestrict H m') a bs.
 Proof.
 intros H m m' a bs E (H0 & H1 & H2). split; [exact H0|]. split; [exact H1|]. intros k Hk.
-rewrite <- (H2 k Hk). unfold lib.Lib.Mem.mrd, lib.Lib.Mem.wa, mrestrict. rewrite (E k Hk). reflexivity.
+rewrite <- (H2 k Hk). unfold OSSVerify.Common.Lib.Mem.mrd, OSSVerify.Common.Lib.Mem.wa, mrestrict. rewrite (E k Hk). reflexivity.
 Qed.
 (* one byte of a region's 1-byte chunk *)
 Lemma ps2_chunk1 : forall E m n lo hi wlo whi cs off v,
@@ -1617,9 +1619,9 @@ split.
 { destruct HIN2 as (I1 & I2 & I3 & I4 & I5 & I6 & I7 & I8 & I9 & I10 & I11 & I12).
   refine (conj _ (conj _ (conj _ (conj _ (conj I5 (conj I6 (conj I7 (conj _ (conj I9 (conj _ (conj I11 I12))))))))))).
   - apply KindBGlue.word_mem_le8; [apply val_mem_word_mem; exact HP | lia | lia | lia].
-  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I2]. intros k Hk. rewrite lib.Lib.Mem.length_le8 in Hk.
+  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I2]. intros k Hk. rewrite OSSVerify.Common.Lib.Mem.length_le8 in Hk.
     apply KEEP; lia.
-  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I3]. intros k Hk. rewrite lib.Lib.Mem.length_le4 in Hk.
+  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I3]. intros k Hk. rewrite OSSVerify.Common.Lib.Mem.length_le4 in Hk.
     apply KEEP; lia.
   - destruct I4 as (W1 & W1' & W3). split; [lia|]. split; [lia|]. intros o Ho.
     destruct (Z_lt_le_dec o 8) as [Ho8|Ho8]; [exact (HPW o ltac:(lia))|].

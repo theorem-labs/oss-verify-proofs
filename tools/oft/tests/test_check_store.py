@@ -18,6 +18,33 @@ from oft.tests.helpers import tree
 from oft.tests.test_classifier_images import block_text, shapes_file
 from oft.tests.test_fetch_check import OWN_CHECKER, name_own_model
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "fixtures/lps-classifier-names-block.v",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/dune-project",
+    "/release.yaml",
+    "/theories/ClassifierShapes.v",
+    "/theories/Driver.v",
+    "/theories/Premises.v",
+    ".",
+)
+IMAGE_CASES = {
+    "checker": (
+        "OneCacheModePerTree::test_a_proofs_only_run_never_keeps_a_statement_file_from_the_caller_s_cache",
+        "OneCacheModePerTree::"
+        "test_in_these_environments_dune_runs_each_rule_once_and_the_store_gets_the_library_s_alone",
+    ),
+}
+NO_ACTION_SKIP_REASONS = ("dune is not installed",)
+
 UNIT_DIR = "projects/zlib/checksum_fuzzer"
 LIB = "proofs/zlib/checksum_fuzzer/lib"
 PD = "proofs/zlib/checksum_fuzzer/plain_halts"

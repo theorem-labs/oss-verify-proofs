@@ -3,11 +3,8 @@ From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_decode Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YM05 YO0d YO05 YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL0g YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YL0k YL0s.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YM05 YO0d YO05 YO09 YL0g YL0i DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import ZTraceSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZComplete ZAllocator Img0.
 Import ListNotations.

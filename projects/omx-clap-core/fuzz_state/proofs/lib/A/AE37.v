@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE37.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: exit-path data regenerated for fuzz_state's 34 instrumented globals from (internal path) (x2_windows.py on fuzz_state.asan sha256 64b53ff86172bb07): the asan_globals descriptor words in x2_rodata, their 35 shadow windows x2_shw (equal to AE23's XW2), the parts of those windows that AF0m's Tfib_const_shadow states x2_shw_const, and the remaining whole-granule body bytes x2_zbytes, which AF0m's Tfib_zero_shadow states; shw_ok is proved by computation over them, in the shape of proofs/omx-clap-core/fuzz_manifest/lib/A/AE37.v (a working branch), instead of the donor's 4-case analysis. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,6 +30,8 @@ Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Notation tbl2 := tbl_x213 (only parsing).
 Notation tbl2_ok := tbl_x213_ok (only parsing).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition x2_rodata : list (Z * Z * list (Z * N * Z)) :=
 [ (0x103c0, 8, [(0, 8%N, 0xafffff00000fffff)]);
 (0x9f6d0, 72, [(0, 8%N, 0x1379e0); (8, 8%N, 0xa15a8); (16, 8%N, 0x139a68); (24, 8%N, 0xa5738); (32, 8%N, 0xa7f38);

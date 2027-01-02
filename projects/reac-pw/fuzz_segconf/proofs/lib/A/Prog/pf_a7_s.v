@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the six PROGRAM call sites of segment A7 of
    reac_segconf_parse_file's walk (the header branch, HDR 0x87f6c -> TAIL / SEG; segment A7's proof,
    2026-10-30). The stream's rule that every call site is shown by its own lemma: one closed lemma per call site,
@@ -38,7 +41,7 @@
    - the line: lineno = ln + 1 (the cut's s10) is pf_lctx's line count at the next line, at most the text's
      length, which reader_pre bounds by 65535.
    - the format: In f REFUSE_FORMATS, its conversion kinds and In f PARSE_FILE_LITS by computation (all five
-     of A7's formats are in PARSE_FILE_LITS, reac_segconf_parse_file_c.v:125-129); sa_lit and refuse's own
+     of A7's formats are in PARSE_FILE_LITS, reac_segconf_parse_file_c.v:128-132); sa_lit and refuse's own
      literals (REFUSE_LITS, the tail of PARSE_FILE_LITS) from pf_obj; the format's address below 2 ^ 63 from its
      sa_pinned at the cut's AR state.
    - printf's machine: sa_frm0 is the walk's (a premise); sa_ssp rd gotwA guardA is pf_obj's last conjunct AT

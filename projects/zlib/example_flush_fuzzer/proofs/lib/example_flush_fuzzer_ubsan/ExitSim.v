@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0n.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 12-15, 59-85, 136-157, 237-248, 314-317, 334-335, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma star_halted_nil, which no proof uses, is taken out; files that nothing
+   here uses are no longer loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -83,15 +84,15 @@ Proof.
     match goal with H : mi_account_step segs ms model = MachineUnmodeled |- _ =>
       rewrite (mi_account_step_no_lazy segs ms model Hlazy) in H;
       rewrite Hstep in H; discriminate end.
-  - (* sstep_vdso_call: its first premise is the same [MachineUnmodeled] () *)
+  - (* sstep_vdso_call: its first premise is the same [MachineUnmodeled] *)
     match goal with H : mi_account_step segs ms model = MachineUnmodeled |- _ =>
       rewrite (mi_account_step_no_lazy segs ms model Hlazy) in H;
       rewrite Hstep in H; discriminate end.
-  - (* sstep_vdso_materialization_fault () *)
+  - (* sstep_vdso_materialization_fault *)
     match goal with H : mi_account_step segs ms model = MachineUnmodeled |- _ =>
       rewrite (mi_account_step_no_lazy segs ms model Hlazy) in H;
       rewrite Hstep in H; discriminate end.
-  - (* sstep_vdso_unmodeled () *)
+  - (* sstep_vdso_unmodeled *)
     match goal with H : mi_account_step segs ms model = MachineUnmodeled |- _ =>
       rewrite (mi_account_step_no_lazy segs ms model Hlazy) in H;
       rewrite Hstep in H; discriminate end.
@@ -101,17 +102,6 @@ Proof.
   - congruence.
   - congruence.
 Qed.
-
-
-Lemma star_halted_nil : forall c tr c',
-  m_halted (cfg_model c) <> None -> star segs c tr c' -> tr = [] /\ c' = c.
-Proof.
-  intros c tr c' Hh Hstar. inversion Hstar as [|c1 evs c2 tr2 c3 Hss Hstar2]; subst.
-  - split; reflexivity.
-  - exfalso. destruct c as [ms model]. cbn in Hh.
-    inversion Hss; subst; cbn in Hh; congruence.
-Qed.
-
 
 Definition exit_post (fs : Fs.Fs) : post :=
   fun tr o => tr = [ExitEv (bv_and code (Z_to_bv 64 255)) fs]
@@ -132,20 +122,3 @@ Definition on_path (c : config) : Prop :=
 
 
 End WithSegs.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

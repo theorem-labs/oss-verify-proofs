@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths, module names and numbers changed; 1072 of its 1332 lines of code are new or changed and 1047 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LLVMFuzzerTestOneInputEntry.v, with its module names changed; 657 of its 712 lines of code are new or changed and 1277 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* LLVMFuzzerTestOneInput on image A (fuzz_link.asan, the PUBLISHED pin, sha256 059dae63e07c...), the op_mark arm
    after mark_quietly returns (+0xcac, listing (internal path)
    (internal record, sha256 e84d6f0c6974)): `mv s2, a0; jal check_socket` (0x83484), `mv a0, s2; mv a1, s7; jal
@@ -174,6 +176,8 @@ Definition o2_y_inv (pc : Z) (r : bv 5) (i : Z) (cx : lcx) (fy : YK11.FPState) (
   nk_opened kbs <= 64 * (i + 1) /\ requests_are kbs mbs.
 
 (* +0xcd4 `j +0x1108`, +0x1108 `ld s7, 0xf0(s1)`, +0x110c `ld s5, 0x98(s1)`, +0x1110 = LF_tail *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma o2y_tail : forall POST i,
   FROM POST (lf_tail_inv B MT MS la_nul LF_MO_SET LF_MO_OP i) -> FROM POST (o2_y_inv (AFL + 0xcd4) 18%bv i).
 Proof.

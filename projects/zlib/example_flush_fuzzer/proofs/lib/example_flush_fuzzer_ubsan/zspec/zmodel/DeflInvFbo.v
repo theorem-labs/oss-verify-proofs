@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: dsr in place of dsf in one proof. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateInvHash DeflateInvKeep OverlayFBS DeflRoom.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import LmatchModel FillWinModel SendModel DeflFastModel TreesTab.
@@ -378,7 +379,7 @@ Section FBO.
       - intros _. rewrite F19. exact PO0.
       - lia. }
     assert (CL2 : dcall ILEN OCAP tot0 s2).
-    { subst s2. destruct CL; constructor; dsr; try rewrite F23; try rewrite F27; dsf; try assumption. }
+    { subst s2. destruct CL; constructor; dsr; try rewrite F23; try rewrite F27; dsr; try assumption. }
     assert (T2 : cty s2) by (subst s2; apply cty_set_block_start; exact T1).
     destruct (flush_pending_inv ILEN OCAP tot0 PBL s2 FP2 CL2 T2)
       as (FP3 & CL3 & T3 & B3 & V3 & FL3 & KP3 & N3a & N3b & N3c & N3d & N3e & N3f & N3g & N3h & N3i & EP3).

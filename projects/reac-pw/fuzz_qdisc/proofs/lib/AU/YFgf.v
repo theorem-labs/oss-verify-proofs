@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgf.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFgf.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFgf.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_qdisc's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFgf.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in four places vm_compute brings the symbolic state to normal form between the
+   steps that change it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -211,6 +214,8 @@ EQS mem4 (ms_mem ms) /\ (forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H W) (
 Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segCm1 : forall msD E3 regs4 mem4 mat4, after_D1 msD E3 regs4 mem4 ->
 SRr tfibsegs W (mkCfg (mkst regs4 (w64 0x34c10) mem4 (seg_rom tfibsegs)) (with_vm_backing (m_vm_lazy md0) mat4 md0)) (at_ENQ mem4).
 Proof.
@@ -375,8 +380,10 @@ assert (EQ5 : EQS mem4 mem5).
 clear EQM.
 apply (st_ok_forget_reg En5 _ _ 5%bv 108) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 7%bv 109) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_facts_leb tfibsegs _ _ _ YFfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
 lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with YFfw.SS_R in HS end.
@@ -487,8 +494,10 @@ assert (EQ5 : EQS mem4 mem5).
 clear EQM.
 apply (st_ok_forget_reg En5 _ _ 5%bv 108) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 7%bv 109) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_facts_leb tfibsegs _ _ _ YFfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
 lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with YFfw.SS_R in HS end.

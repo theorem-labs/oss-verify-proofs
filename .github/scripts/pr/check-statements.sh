@@ -12,11 +12,12 @@ want = sys.argv[1]
 # a file of a statement folder: projects/<p>/<h>/<name>.v, projects/<p>/<h>/dune, projects/<p>/<h>/images/dune
 name = re.compile(r"projects/[^/]+/[^/]+/(?:[^/]+\.v|dune|images/dune)")
 env = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-# the one setting of the global configuration these gits take: the stall guard's for github.com, which a lazy fetch
-# here goes through (tools/oft/README.md, "The stall guard"). Where it comes from the guard's include, a file of the
-# guard's supervisor under /proc/ in either of its forms, the include goes on, so that these gits lose the setting when
-# the guard ends; else the proxy does. The script ships to the public repository, whose tree has no tools/publish/,
-# so it reads as guard_proxy_entry of tools/publish/fetch-refs does, in a copy of its own.
+# what these gits take of the global configuration: the stall guard's proxy for github.com, which a lazy fetch here goes
+# through (tools/oft/README.md, "The stall guard"). Where it comes from the guard's include, a file of the guard's
+# supervisor under /proc/ in either of its forms, the include goes on, and with it the extra names that the file gives
+# git in the clones of the job's workspace, so that these gits lose both when the guard ends; else the proxy alone does.
+# The script ships to the public repository, whose tree has no tools/publish/, so it reads as guard_proxy_entry of
+# tools/publish/fetch-refs does, in a copy of its own.
 guard = "http.https://github.com/.proxy"
 read = subprocess.run(["git", "config", "--global", "--includes", "--show-origin", "--get", guard],
                       capture_output=True, text=True)

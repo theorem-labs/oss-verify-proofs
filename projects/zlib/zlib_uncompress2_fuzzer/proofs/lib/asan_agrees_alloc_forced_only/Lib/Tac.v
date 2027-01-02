@@ -1,29 +1,69 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 52 section lemmas; the one copy of
+   TOPOK_none (from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/F_printf_iface.v) moved
+   here; its other copies are deleted. *)
+(* Modified by Theorem Labs, 2026-12: its redefinitions of is_concrete_map, map_cbv_get, map_cbv_set, solve_load,
+   transport_chunks, mem_after_store and mem_after_store_opt made Local; names for the bodies it gives is_concrete_map,
+   map_cbv_get, map_cbv_set, solve_load, transport_chunks, mem_after_store and mem_after_store_opt; 3 Local
+   redefinitions of tactics from Stdlib's Zify and PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: new facts that two memory chunks do not overlap (chunk_apart, the lemmas
+   chunk_apart_use and chunk_apart_hull) and the tactics that prove such a fact once, keep it and use it for later
+   stores (apart_lia, apart_get, apart_lit, apart_move, apart_hull_fact); new module MemL2 with each_hyp and name_mem,
+   which visit the hypotheses on a memory once and name the memory after a store; store_ctx_of_facts takes the store's
+   context that is already there (its old body is store_ctx_new, which now first takes the hull fact from a kept fact);
+   transport_chunks_sc, footprint_after_store_sc and the store steps use them; cells_spine_closed, literal_cell_sizes
+   and simpl_sizes_goal are moved here from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/StoreFast.v, sha256
+   656042564d78a258b0c58f61c30881b7ab2d5bd274b650834891ed62ddff6cc9;
+   comments are added. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/Tac.v, SHA-256
+   2cf780268f5d119a19f57fc6252a3adc2a3ce92b790502583c216c78feb783c5; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: one tactic that nothing uses left out; loads and names of other files brought up
+   to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export PropExec MState Mem Cells Exec Step Frame Arr Image.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export StepDiet ExElim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec MemAnd3More Cells MachineStepsAndNumberGoals RegsEquivAnd2More Arr.
+Export MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState MemAnd3More.Mem Cells
+  MemAnd3More.Exec
+  MachineStepsAndNumberGoals.Step
+    RegsEquivAnd2More.Frame
+  Arr RegsEquivAnd2More.Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet.
+Export MachineSteps_FastStepsAndStepDiet.StepDiet.
 From Ltac2 Require Ltac2.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Ltac is_concrete_map R ::=
+Ltac is_concrete_map_of_tac R :=
   lazymatch R with
   | TNode _ _ _ => idtac
   | TEmpty => idtac
   | mkR _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => idtac
   end.
-Ltac map_cbv_get ::=
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Ltac map_cbv_get_of_tac :=
   let g := lazymatch goal with |- ?g => g end in
   let g' := eval cbv beta iota delta [tget mkR] in g in set_concl g'.
-Ltac map_cbv_set ::=
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Ltac map_cbv_set_of_tac :=
   let g := lazymatch goal with |- ?g => g end in
   let g' := eval cbv beta iota delta [tset mkR] in g in set_concl g'.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
 
 Ltac solve_load_image :=
   match goal with
@@ -45,12 +85,15 @@ Ltac solve_load_image :=
           end
       end
   end.
-Ltac solve_load ::= first [ solve_load_base | solve_load_image ].
+Ltac solve_load_of_tac := first [ solve_load_base | solve_load_image ].
+Local Ltac solve_load ::= solve_load_of_tac.
 
 Ltac simpl_arr_sizes := rewrite ?u32s_length, ?u64s_length, ?upd_length in *.
 
 
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition dfact (P : Prop) : Prop := P.
 
 Record ibnd := IB { ib_l : option Z; ib_h : option Z; ib_L : option Z; ib_U : option Z; ib_PQ : option (Z * Z) }.
@@ -132,238 +175,288 @@ Definition store_ctx (a n X : Z) (b : ibnd) : Prop :=
 
 Lemma store_ctx_intro : forall a n X b,
   (0 <= a)%Z -> (a + n <= 2^64)%Z -> ib_ok X a (a + n) b -> store_ctx a n X b.
-Proof. intros a n X b Ha Hl Hb. exact (conj Ha (conj Hl Hb)). Qed.
+Proof using . ltac2:(PinC.pin_clear [@segs]). intros a n X b Ha Hl Hb. exact (conj Ha (conj Hl Hb)). Qed.
 
 Lemma rw_cells_frame_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m A cs ->
   chk_lit b A (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame;
+  auto. eapply chk_lit_sound; eauto. Qed.
 
 Lemma rw_cells_frame_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame;
+  auto. eapply chk_sb_sound; eauto. Qed.
 
 Lemma rw_cells_frame_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m X cs ->
   chk_sb b 0 (Z.of_nat (cells_size cs)) = true ->
   rw_cells segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply rw_cells_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 
 Lemma rw_cells_frame_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> rw_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   rw_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply rw_cells_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply rw_cells_frame;
+  auto. Qed.
 
 Lemma ro_cells_frame_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m A cs ->
   chk_lit b A (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame;
+  auto. eapply chk_lit_sound; eauto. Qed.
 Lemma ro_cells_frame_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame;
+  auto. eapply chk_sb_sound; eauto. Qed.
 Lemma ro_cells_frame_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m X cs ->
   chk_sb b 0 (Z.of_nat (cells_size cs)) = true ->
   ro_cells segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply ro_cells_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma ro_cells_frame_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> ro_cells segs m A cs ->
   (A + Z.of_nat (cells_size cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   ro_cells segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply ro_cells_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply ro_cells_frame;
+  auto. Qed.
 
 Lemma bytes_at_write_other_lit : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m A cs ->
   chk_lit b A (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hc. apply
+  bytes_at_write_other; auto. eapply chk_lit_sound; eauto. Qed.
 Lemma bytes_at_write_other_sb : forall m a bs X b c cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m (X + c) cs ->
   chk_sb b c (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) (X + c) cs.
-Proof. intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c cs (Ha & Hl & Hb) H Hc. apply
+  bytes_at_write_other; auto. eapply chk_sb_sound; eauto. Qed.
 Lemma bytes_at_write_other_sb0 : forall m a bs X b cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m X cs ->
   chk_sb b 0 (Z.of_nat (length cs)) = true ->
   bytes_at segs (write_to_mem m (wa a) bs) X cs.
-Proof. intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b cs (Ha & Hl & Hb) H Hc. apply bytes_at_write_other;
+  auto. eapply chk_sb0_sound; eauto. Qed.
 Lemma bytes_at_write_other_h : forall m a bs X b A cs,
   store_ctx a (Z.of_nat (length bs)) X b -> bytes_at segs m A cs ->
   (A + Z.of_nat (length cs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   bytes_at segs (write_to_mem m (wa a) bs) A cs.
-Proof. intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply bytes_at_write_other; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A cs (Ha & Hl & Hb) H Hd. apply
+  bytes_at_write_other; auto. Qed.
 
 Lemma u8arr_frame_lit : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m A xs ->
   chk_lit b A (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u8arr_frame_sb : forall m a bs X b c xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m (X + c) xs ->
   chk_sb b c (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) (X + c) xs.
-Proof. intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u8arr_frame_sb0 : forall m a bs X b xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m X xs ->
   chk_sb b 0 (Z.of_nat (length xs)) = true ->
   u8arr segs (write_to_mem m (wa a) bs) X xs.
-Proof. intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u8arr_frame_h : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8arr segs m A xs ->
   (A + Z.of_nat (length xs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u8arr segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8arr_frame; auto.
+  Qed.
 
 Lemma u32arr_frame_lit : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m A ws ->
   chk_lit b A (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u32arr_frame_sb : forall m a bs X b c ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m (X + c) ws ->
   chk_sb b c (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) (X + c) ws.
-Proof. intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u32arr_frame_sb0 : forall m a bs X b ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m X ws ->
   chk_sb b 0 (4 * Z.of_nat (length ws)) = true ->
   u32arr segs (write_to_mem m (wa a) bs) X ws.
-Proof. intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u32arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u32arr_frame_h : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u32arr segs m A ws ->
   (A + 4 * Z.of_nat (length ws) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u32arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u32arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u32arr_frame; auto.
+  Qed.
 
 Lemma u64arr_frame_lit : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m A ws ->
   chk_lit b A (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u64arr_frame_sb : forall m a bs X b c ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m (X + c) ws ->
   chk_sb b c (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) (X + c) ws.
-Proof. intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u64arr_frame_sb0 : forall m a bs X b ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m X ws ->
   chk_sb b 0 (8 * Z.of_nat (length ws)) = true ->
   u64arr segs (write_to_mem m (wa a) bs) X ws.
-Proof. intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b ws (Ha & Hl & Hb) H Hc. apply u64arr_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u64arr_frame_h : forall m a bs X b A ws,
   store_ctx a (Z.of_nat (length bs)) X b -> u64arr segs m A ws ->
   (A + 8 * Z.of_nat (length ws) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u64arr segs (write_to_mem m (wa a) bs) A ws.
-Proof. intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u64arr_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A ws (Ha & Hl & Hb) H Hd. apply u64arr_frame; auto.
+  Qed.
 
 Lemma u8ro_frame_lit : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m A xs ->
   chk_lit b A (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_lit_sound; eauto. Qed.
 Lemma u8ro_frame_sb : forall m a bs X b c xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m (X + c) xs ->
   chk_sb b c (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) (X + c) xs.
-Proof. intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b c xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_sb_sound; eauto. Qed.
 Lemma u8ro_frame_sb0 : forall m a bs X b xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m X xs ->
   chk_sb b 0 (Z.of_nat (length xs)) = true ->
   u8ro segs (write_to_mem m (wa a) bs) X xs.
-Proof. intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto. eapply chk_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b xs (Ha & Hl & Hb) H Hc. apply u8ro_frame; auto.
+  eapply chk_sb0_sound; eauto. Qed.
 Lemma u8ro_frame_h : forall m a bs X b A xs,
   store_ctx a (Z.of_nat (length bs)) X b -> u8ro segs m A xs ->
   (A + Z.of_nat (length xs) <= a \/ a + Z.of_nat (length bs) <= A)%Z ->
   u8ro segs (write_to_mem m (wa a) bs) A xs.
-Proof. intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8ro_frame; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a bs X b A xs (Ha & Hl & Hb) H Hd. apply u8ro_frame; auto.
+  Qed.
 
 Lemma stk_write_h : forall m lo hi a bs X b,
   store_ctx a (Z.of_nat (length bs)) X b -> stk segs m lo hi -> stk segs (write_to_mem m (wa a) bs) lo hi.
-Proof. intros m lo hi a bs X b (Ha & Hl & Hb) H. apply stk_write; auto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m lo hi a bs X b (Ha & Hl & Hb) H. apply stk_write; auto. Qed.
 
 Definition call_ctx (m m' : word -> option byte) (X : Z) (B : list ibnd) : Prop :=
   exists W, munch W m m' /\ wmono segs m m' /\ ibs_ok X W B.
 
 Lemma call_ctx_intro : forall W m m' X B,
   munch W m m' -> wmono segs m m' -> ibs_ok X W B -> call_ctx m m' X B.
-Proof. intros W m m0 X B MU WM HB. exists W. exact (conj MU (conj WM HB)). Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros W m m0 X B MU WM HB. exists W. exact (conj MU (conj WM HB)).
+  Qed.
 
 Lemma bytes_at_transport_lit : forall m m' X B A bs,
   call_ctx m m' X B -> bytes_at segs m A bs -> chks_lit B A (Z.of_nat (length bs)) = true -> bytes_at segs m' A bs.
-Proof. intros m m' X B A bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A bs (W & MU & WM & HB) H Hc. eapply
+  bytes_at_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma bytes_at_transport_sb : forall m m' X B c bs,
   call_ctx m m' X B -> bytes_at segs m (X + c) bs -> chks_sb B c (Z.of_nat (length bs)) = true -> bytes_at segs m' (X + c) bs.
-Proof. intros m m' X B c bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c bs (W & MU & WM & HB) H Hc. eapply
+  bytes_at_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma bytes_at_transport_sb0 : forall m m' X B bs,
   call_ctx m m' X B -> bytes_at segs m X bs -> chks_sb B 0 (Z.of_nat (length bs)) = true -> bytes_at segs m' X bs.
-Proof. intros m m' X B bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B bs (W & MU & WM & HB) H Hc. eapply bytes_at_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma rw_cells_transport_lit : forall m m' X B A cs,
   call_ctx m m' X B -> rw_cells segs m A cs -> chks_lit B A (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' A cs.
-Proof. intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply
+  rw_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma rw_cells_transport_sb : forall m m' X B c cs,
   call_ctx m m' X B -> rw_cells segs m (X + c) cs -> chks_sb B c (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' (X + c) cs.
-Proof. intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply
+  rw_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma rw_cells_transport_sb0 : forall m m' X B cs,
   call_ctx m m' X B -> rw_cells segs m X cs -> chks_sb B 0 (Z.of_nat (cells_size cs)) = true -> rw_cells segs m' X cs.
-Proof. intros m m' X B cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B cs (W & MU & WM & HB) H Hc. eapply rw_cells_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma ro_cells_transport_lit : forall m m' X B A cs,
   call_ctx m m' X B -> ro_cells segs m A cs -> chks_lit B A (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' A cs.
-Proof. intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A cs (W & MU & WM & HB) H Hc. eapply
+  ro_cells_transport; eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma ro_cells_transport_sb : forall m m' X B c cs,
   call_ctx m m' X B -> ro_cells segs m (X + c) cs -> chks_sb B c (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' (X + c) cs.
-Proof. intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c cs (W & MU & WM & HB) H Hc. eapply
+  ro_cells_transport; eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma ro_cells_transport_sb0 : forall m m' X B cs,
   call_ctx m m' X B -> ro_cells segs m X cs -> chks_sb B 0 (Z.of_nat (cells_size cs)) = true -> ro_cells segs m' X cs.
-Proof. intros m m' X B cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B cs (W & MU & WM & HB) H Hc. eapply ro_cells_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u8arr_transport_lit : forall m m' X B A xs,
   call_ctx m m' X B -> u8arr segs m A xs -> chks_lit B A (Z.of_nat (length xs)) = true -> u8arr segs m' A xs.
-Proof. intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u8arr_transport_sb : forall m m' X B c xs,
   call_ctx m m' X B -> u8arr segs m (X + c) xs -> chks_sb B c (Z.of_nat (length xs)) = true -> u8arr segs m' (X + c) xs.
-Proof. intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u8arr_transport_sb0 : forall m m' X B xs,
   call_ctx m m' X B -> u8arr segs m X xs -> chks_sb B 0 (Z.of_nat (length xs)) = true -> u8arr segs m' X xs.
-Proof. intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u32arr_transport_lit : forall m m' X B A ws,
   call_ctx m m' X B -> u32arr segs m A ws -> chks_lit B A (4 * Z.of_nat (length ws)) = true -> u32arr segs m' A ws.
-Proof. intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u32arr_transport_sb : forall m m' X B c ws,
   call_ctx m m' X B -> u32arr segs m (X + c) ws -> chks_sb B c (4 * Z.of_nat (length ws)) = true -> u32arr segs m' (X + c) ws.
-Proof. intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u32arr_transport_sb0 : forall m m' X B ws,
   call_ctx m m' X B -> u32arr segs m X ws -> chks_sb B 0 (4 * Z.of_nat (length ws)) = true -> u32arr segs m' X ws.
-Proof. intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u32arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u32arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u64arr_transport_lit : forall m m' X B A ws,
   call_ctx m m' X B -> u64arr segs m A ws -> chks_lit B A (8 * Z.of_nat (length ws)) = true -> u64arr segs m' A ws.
-Proof. intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u64arr_transport_sb : forall m m' X B c ws,
   call_ctx m m' X B -> u64arr segs m (X + c) ws -> chks_sb B c (8 * Z.of_nat (length ws)) = true -> u64arr segs m' (X + c) ws.
-Proof. intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u64arr_transport_sb0 : forall m m' X B ws,
   call_ctx m m' X B -> u64arr segs m X ws -> chks_sb B 0 (8 * Z.of_nat (length ws)) = true -> u64arr segs m' X ws.
-Proof. intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u64arr_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B ws (W & MU & WM & HB) H Hc. eapply u64arr_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 Lemma u8ro_transport_lit : forall m m' X B A xs,
   call_ctx m m' X B -> u8ro segs m A xs -> chks_lit B A (Z.of_nat (length xs)) = true -> u8ro segs m' A xs.
-Proof. intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_lit_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B A xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_lit_sound; eauto. Qed.
 Lemma u8ro_transport_sb : forall m m' X B c xs,
   call_ctx m m' X B -> u8ro segs m (X + c) xs -> chks_sb B c (Z.of_nat (length xs)) = true -> u8ro segs m' (X + c) xs.
-Proof. intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_sb_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B c xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_sb_sound; eauto. Qed.
 Lemma u8ro_transport_sb0 : forall m m' X B xs,
   call_ctx m m' X B -> u8ro segs m X xs -> chks_sb B 0 (Z.of_nat (length xs)) = true -> u8ro segs m' X xs.
-Proof. intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8ro_transport; eauto. eapply chks_sb0_sound; eauto. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m m' X B xs (W & MU & WM & HB) H Hc. eapply u8ro_transport;
+  eauto. eapply chks_sb0_sound; eauto. Qed.
 
 End WithSegs.
 
@@ -489,7 +582,164 @@ Ltac zval a :=
   | _ => zlit_of a
   end.
 
-Ltac store_ctx_of_facts full a bs Ha Hl hullprover k :=
+Ltac cells_spine_closed cs :=
+  lazymatch cs with
+  | nil => idtac
+  | cons ?c ?tl =>
+      lazymatch c with C8 _ => idtac | C4 _ => idtac | C2 _ => idtac | C1 _ => idtac | CB ?n _ => is_natlit n end;
+      cells_spine_closed tl
+  end.
+Ltac literal_cell_sizes :=
+  repeat match goal with
+  | |- context [cells_size ?cs] =>
+      cells_spine_closed cs;
+      let n := eval cbv [cells_size csize Nat.add] in (cells_size cs) in
+      change (cells_size cs) with n
+  end.
+Ltac simpl_sizes_goal :=
+  literal_cell_sizes;
+  try match goal with |- context [length (_ ++ _)] => rewrite !length_app end;
+  cbn [cells_size csize length cbytes Nat.add Z.of_nat Pos.of_succ_nat Pos.succ];
+  try match goal with |- context [length (le8 _)] => rewrite !length_le8 end;
+  try match goal with |- context [length (le4 _)] => rewrite !length_le4 end;
+  try match goal with |- context [length (le2 _)] => rewrite !length_le2 end;
+  try match goal with |- context [length (le1 _)] => rewrite !length_le1 end;
+  try match goal with |- context [length (u32s _)] => rewrite !u32s_length end;
+  try match goal with |- context [length (u64s _)] => rewrite !u64s_length end;
+  try match goal with |- context [length (upd _ _ _)] => rewrite !upd_length end.
+
+
+(* Kept facts that two memory chunks do not overlap.  A store at A + k, inside a chunk [A, A + sz), leaves a chunk [B,
+   B + s) as it was when the two chunks do not overlap, whatever k is.  So lia proves that once for a pair of chunks,
+   the fact [chunk_apart A sz B s] stays in the context, and each later store into the first chunk moves the second
+   one by a computed check that the store stays inside its own chunk.  lia does not look inside [chunk_apart], so the
+   kept facts give it no "or" to split.  Nothing is kept for a pair for which lia fails: the next store tries it
+   again. *)
+Definition chunk_apart (A sz B s : Z) : Prop := (B + s <= A \/ A + sz <= B)%Z.
+Lemma chunk_apart_use : forall A sz B s k n, chunk_apart A sz B s -> andb (Z.leb 0 k) (Z.leb (k + n) sz) = true ->
+  (B + s <= A + k \/ A + k + n <= B)%Z.
+Proof.
+  intros A sz B s k n D C. apply Bool.andb_true_iff in C. destruct C as [C1 C2]. apply Z.leb_le in C1.
+  apply Z.leb_le in C2. unfold chunk_apart in D. lia.
+Qed.
+(* the same for the hull [lo, hi) of several chunks, in the form that a store's context keeps *)
+Lemma chunk_apart_hull : forall A sz lo s hi k n, chunk_apart A sz lo s ->
+  andb (andb (Z.leb 0 k) (Z.leb (k + n) sz)) (Z.eqb (lo + s) hi) = true -> (A + k + n <= lo \/ hi <= A + k)%Z.
+Proof.
+  intros A sz lo s hi k n D C. apply Bool.andb_true_iff in C. destruct C as [C E]. apply Z.eqb_eq in E.
+  destruct (chunk_apart_use A sz lo s k n D C) as [H|H]; [right|left]; lia.
+Qed.
+(* lia for such a fact: few tries, as a failure only sends the store to the disjointness goal of the store itself *)
+Ltac apart_lia := first [ zs_lia_plain | gs4_p3; gtail_lite | gs4_c3; zs_lia_stdlib ].
+(* the fact for one pair: kept already, or proved now; fails when lia does *)
+Ltac apart_get A sz B s :=
+  lazymatch goal with
+  | _ : chunk_apart A sz B s |- _ => idtac
+  | _ => let D := fresh "dApart" in
+         assert (D : chunk_apart A sz B s) by (unfold chunk_apart; simpl_sizes_goal; apart_lia)
+  end.
+(* move the chunk hypothesis H past the store by a kept fact on a chunk at a literal address that covers the written
+   one, [A, A + sz) *)
+Ltac apart_lit H A sz k n B s lem :=
+  match goal with
+  | D : chunk_apart ?A1 ?sz1 B s |- _ =>
+      is_Zlit A1;
+      lazymatch eval vm_compute in (andb (Z.leb A1 A) (Z.leb (A + sz) (A1 + sz1))) with true => idtac end;
+      let k1 := eval vm_compute in (A + k - A1)%Z in
+      apply lem in H; [ | exact (chunk_apart_use A1 sz1 B s k1 n D (@eq_refl bool true)) ]
+  end.
+(* move the chunk hypothesis H, at B with S2 bytes, past a store of n bytes at a = A + k.  [lem] is the frame lemma,
+   whose side goal is that the two do not overlap; the hypothesis [0 <= A /\ A + sz0 <= 2 ^ 64] names the written
+   chunk.  For a written chunk at a literal address the fact is first proved for the hull of all chunks at literal
+   addresses, as one fact then serves the stores to each of them. *)
+Ltac apart_move H B S2 a n lem :=
+  lazymatch a with
+  | (?A + ?k)%Z =>
+      lazymatch goal with
+      | HB : (0 <= A /\ A + ?sz0 <= 2 ^ 64)%Z |- _ =>
+          let sz := eval vm_compute in sz0 in is_Zlit sz;
+          let s := match S2 with _ => size_lit S2 | _ => S2 end in
+          tryif is_Zlit A then
+            (tryif is_Zlit B then fail else idtac;
+             first [ apart_lit H A sz k n B s lem
+                   | diet_hull ltac:(fun hv =>
+                       lazymatch hv with Some (?smin, ?emax) =>
+                         let hs := eval vm_compute in (emax - smin)%Z in apart_get smin hs B s end);
+                     apart_lit H A sz k n B s lem
+                   | apart_get A sz B s; apart_lit H A sz k n B s lem ])
+          else
+            (apart_get A sz B s;
+             lazymatch goal with
+             | D : chunk_apart A sz B s |- _ =>
+                 apply lem in H; [ | exact (chunk_apart_use A sz B s k n D (@eq_refl bool true)) ]
+             end)
+      end
+  end.
+(* HPQ, the fact of a store's context that the store misses the hull [smin, emax) of the chunks at literal addresses,
+   from a kept fact on the written chunk *)
+Ltac apart_hull_fact HPQ a nT smin emax :=
+  lazymatch a with
+  | (?A + ?k)%Z =>
+      lazymatch goal with
+      | HB : (0 <= A /\ A + ?sz0 <= 2 ^ 64)%Z |- _ =>
+          let sz := eval vm_compute in sz0 in is_Zlit sz;
+          let s := eval vm_compute in (emax - smin)%Z in
+          apart_get A sz smin s;
+          lazymatch goal with
+          | D : chunk_apart A sz smin s |- _ =>
+              pose proof (chunk_apart_hull A sz smin s emax k nT D (@eq_refl bool true)
+                            : dfact (a + nT <= smin \/ emax <= a)%Z) as HPQ
+          end
+      end
+  end.
+
+(* One pass over the hypotheses on a memory, in place of a repeated match on the whole context. *)
+Module MemL2.
+  Import Ltac2.
+  (* the test "is about the memory [m]"; true for every type when [m] is not a variable *)
+  Ltac2 on_mem (m : constr) : constr -> bool :=
+    match Constr.Unsafe.kind m with Constr.Unsafe.Var id => PinC.occurs id | _ => fun _ => true end.
+  Ltac2 each_hyp (m : constr) (f : Ltac1.t) : unit :=
+    let on := on_mem m in
+    List.iter (fun (id, body, ty) =>
+      match body with
+      | Some _ => ()
+      | None => if on ty then Ltac1.apply f [Ltac1.of_ident id] Ltac1.run else ()
+      end) (List.rev (Control.hyps ())).
+  (* does the term hold [w], here the constant of a store *)
+  Ltac2 rec stored (w : constr) (t : constr) : bool :=
+    match Constr.Unsafe.kind t with
+    | Constr.Unsafe.App h args =>
+        if Constr.equal h w then true else if stored w h then true else Array.exist (stored w) args
+    | Constr.Unsafe.Prod b c => if stored w (Constr.Binder.type b) then true else stored w c
+    | Constr.Unsafe.Lambda b c => if stored w (Constr.Binder.type b) then true else stored w c
+    | Constr.Unsafe.Cast c _ _ => stored w c
+    | _ => false
+    end.
+  (* Name the memory [t], a store to [m]: the hypotheses that hold a store go into the goal, [t] is generalized, and
+     they come back.  A hypothesis on the old memory alone stays where it is: moved, it would enter the proof term,
+     and with it any section variable it names. *)
+  Ltac2 name_mem (m : constr) (t : constr) : unit :=
+    let on := on_mem m in
+    let w := match Constr.Unsafe.kind t with Constr.Unsafe.App h _ => h | _ => t end in
+    let ids := List.map_filter (fun (id, body, ty) =>
+      match body with
+      | Some _ => None
+      | None => if on ty then (if stored w ty then Some id else None) else None
+      end) (Control.hyps ()) in
+    let m' := Fresh.in_goal @m in
+    match ids with [] => () | _ :: _ => Std.revert ids end;
+    Std.generalize [(t, Std.AllOccurrences, Some m')];
+    Std.intros false (List.map (fun i => Std.IntroNaming (Std.IntroIdentifier i)) (m' :: ids)).
+End MemL2.
+(* run [f] on each hypothesis that mentions the memory [m], newest first *)
+Ltac each_hyp m f :=
+  let g := ltac2:(m f |- Control.enter (fun () => MemL2.each_hyp (Option.get (Ltac1.to_constr m)) f)) in g m f.
+Ltac name_mem m t :=
+  let g := ltac2:(m t |- Control.enter (fun () =>
+             MemL2.name_mem (Option.get (Ltac1.to_constr m)) (Option.get (Ltac1.to_constr t)))) in g m t.
+
+Ltac store_ctx_new full a bs Ha Hl hullprover k :=
   let Hd := fresh "dHd" in let HPQ := fresh "dHPQ" in let SC := fresh "dSC" in
   let nT := constr:(Z.of_nat (@length byte bs)) in
   let n := len_term bs in
@@ -502,7 +752,10 @@ Ltac store_ctx_of_facts full a bs Ha Hl hullprover k :=
         | Some _ => idtac
         | None => diet_hull ltac:(fun hv =>
                     lazymatch hv with
-                    | Some (?smin, ?emax) => try (assert (HPQ : dfact (a + nT <= smin \/ emax <= a)%Z) by (unfold dfact; hullprover))
+                    | Some (?smin, ?emax) =>
+                        first [ apart_hull_fact HPQ a nT smin emax
+                              | try (assert (HPQ : dfact (a + nT <= smin \/ emax <= a)%Z)
+                                       by (unfold dfact; hullprover)) ]
                     | None => idtac
                     end)
         end
@@ -544,6 +797,13 @@ Ltac store_ctx_of_facts full a bs Ha Hl hullprover k :=
       | first [ exact I | lazymatch goal with |- ?G => lazymatch goal with Hf : dfact G |- _ => exact Hf end end ] ]
     | k SC X b;
       try clear SC; try clear HPQ; try clear Hd ]).
+(* a store has one context: a step inside [k] that asks for it again gets the one that is there *)
+Ltac store_ctx_of_facts full a bs Ha Hl hullprover k :=
+  let nT := constr:(Z.of_nat (@length byte bs)) in
+  lazymatch goal with
+  | SC : store_ctx a nT ?X ?b |- _ => k SC X b
+  | _ => store_ctx_new full a bs Ha Hl hullprover k
+  end.
 
 Ltac store_ctx_pose full a bs k kfail :=
   let Ha := fresh "dHa" in let Hl := fresh "dHl" in
@@ -589,44 +849,59 @@ Ltac tr_sb H lem lem0 chk b X A2 sz :=
   end.
 
 Ltac transport_chunks_sc segs m a bs SC X b :=
-  repeat match goal with
-  | H : bytes_at segs m ?A2 ?bs2 |- _ =>
+  each_hyp m ltac:(fun H => lazymatch type of H with
+  | bytes_at segs m ?A2 ?bs2 =>
       first [ tr_lit H (bytes_at_write_other_lit segs m a bs X b A2 bs2 SC) b A2 constr:(Z.of_nat (@length byte bs2))
             | tr_sb H (bytes_at_write_other_sb segs m a bs X b) (bytes_at_write_other_sb0 segs m a bs X b) chk_sb b X A2 constr:(Z.of_nat (@length byte bs2))
+            | apart_move H A2 constr:(Z.of_nat (@length byte bs2)) a constr:(Z.of_nat (@length byte bs))
+                (bytes_at_write_other_h segs m a bs X b A2 bs2 SC)
             | apply (bytes_at_write_other_h segs m a bs X b A2 bs2 SC) in H; [ | simpl_sizes; simpl_arr_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : wr_at segs m ?A2 ?n2 |- _ => apply (wr_at_write segs m A2 n2 (wa a) bs) in H
-  | H : rw_cells segs m ?A2 ?cs2 |- _ =>
+  | wr_at segs m ?A2 ?n2 => apply (wr_at_write segs m A2 n2 (wa a) bs) in H
+  | rw_cells segs m ?A2 ?cs2 =>
       first [ tr_lit H (rw_cells_frame_lit segs m a bs X b A2 cs2 SC) b A2 constr:(Z.of_nat (cells_size cs2))
             | tr_sb H (rw_cells_frame_sb segs m a bs X b) (rw_cells_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:(Z.of_nat (cells_size cs2))
+            | apart_move H A2 constr:(Z.of_nat (cells_size cs2)) a constr:(Z.of_nat (@length byte bs))
+                (rw_cells_frame_h segs m a bs X b A2 cs2 SC)
             | apply (rw_cells_frame_h segs m a bs X b A2 cs2 SC) in H; [ | simpl_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : ro_cells segs m ?A2 ?cs2 |- _ =>
+  | ro_cells segs m ?A2 ?cs2 =>
       first [ tr_lit H (ro_cells_frame_lit segs m a bs X b A2 cs2 SC) b A2 constr:(Z.of_nat (cells_size cs2))
             | tr_sb H (ro_cells_frame_sb segs m a bs X b) (ro_cells_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:(Z.of_nat (cells_size cs2))
+            | apart_move H A2 constr:(Z.of_nat (cells_size cs2)) a constr:(Z.of_nat (@length byte bs))
+                (ro_cells_frame_h segs m a bs X b A2 cs2 SC)
             | apply (ro_cells_frame_h segs m a bs X b A2 cs2 SC) in H; [ | simpl_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : u8arr segs m ?A2 ?xs |- _ =>
+  | u8arr segs m ?A2 ?xs =>
       first [ tr_lit H (u8arr_frame_lit segs m a bs X b A2 xs SC) b A2 constr:(Z.of_nat (@length byte xs))
             | tr_sb H (u8arr_frame_sb segs m a bs X b) (u8arr_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:(Z.of_nat (@length byte xs))
+            | apart_move H A2 constr:(Z.of_nat (@length byte xs)) a constr:(Z.of_nat (@length byte bs))
+                (u8arr_frame_h segs m a bs X b A2 xs SC)
             | apply (u8arr_frame_h segs m a bs X b A2 xs SC) in H; [ | simpl_sizes; simpl_arr_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : u32arr segs m ?A2 ?ws |- _ =>
+  | u32arr segs m ?A2 ?ws =>
       first [ tr_lit H (u32arr_frame_lit segs m a bs X b A2 ws SC) b A2 constr:((4 * Z.of_nat (@length word ws))%Z)
             | tr_sb H (u32arr_frame_sb segs m a bs X b) (u32arr_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:((4 * Z.of_nat (@length word ws))%Z)
+            | apart_move H A2 constr:((4 * Z.of_nat (@length word ws))%Z) a constr:(Z.of_nat (@length byte bs))
+                (u32arr_frame_h segs m a bs X b A2 ws SC)
             | apply (u32arr_frame_h segs m a bs X b A2 ws SC) in H; [ | simpl_sizes; simpl_arr_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : u64arr segs m ?A2 ?ws |- _ =>
+  | u64arr segs m ?A2 ?ws =>
       first [ tr_lit H (u64arr_frame_lit segs m a bs X b A2 ws SC) b A2 constr:((8 * Z.of_nat (@length word ws))%Z)
             | tr_sb H (u64arr_frame_sb segs m a bs X b) (u64arr_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:((8 * Z.of_nat (@length word ws))%Z)
+            | apart_move H A2 constr:((8 * Z.of_nat (@length word ws))%Z) a constr:(Z.of_nat (@length byte bs))
+                (u64arr_frame_h segs m a bs X b A2 ws SC)
             | apply (u64arr_frame_h segs m a bs X b A2 ws SC) in H; [ | simpl_sizes; simpl_arr_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  | H : u8ro segs m ?A2 ?xs |- _ =>
+  | u8ro segs m ?A2 ?xs =>
       first [ tr_lit H (u8ro_frame_lit segs m a bs X b A2 xs SC) b A2 constr:(Z.of_nat (@length byte xs))
             | tr_sb H (u8ro_frame_sb segs m a bs X b) (u8ro_frame_sb0 segs m a bs X b) chk_sb b X A2 constr:(Z.of_nat (@length byte xs))
+            | apart_move H A2 constr:(Z.of_nat (@length byte xs)) a constr:(Z.of_nat (@length byte bs))
+                (u8ro_frame_h segs m a bs X b A2 xs SC)
             | apply (u8ro_frame_h segs m a bs X b A2 xs SC) in H; [ | simpl_sizes; simpl_arr_sizes; slia ]
             | idtac "note: dropping hypothesis (not provably disjoint from store):" H; clear H ]
-  end.
+  | _ => idtac
+  end).
 
 Ltac transport_chunks_orig segs m a bs :=
   repeat match goal with
@@ -689,8 +964,8 @@ Ltac wdesc_of X W :=
   end.
 
 Ltac footprint_after_store_sc segs m a bs SC X b :=
-  repeat match goal with
-  | MU : munch ?Wq ?mq m |- _ =>
+  each_hyp m ltac:(fun H => lazymatch type of H with
+  | munch ?Wq ?mq m =>
       first [ let D := wdesc_of X Wq in
               let n := size_lit constr:(Z.of_nat (@length byte bs)) in
               lazymatch eval vm_compute in (chk_inside D b n) with true => idtac end;
@@ -699,20 +974,22 @@ Ltac footprint_after_store_sc segs m a bs SC X b :=
                 (cbv beta iota delta [wds_ok wd_ok opt_holds wd_l wd_h wd_lo wd_hi];
                  repeat match goal with |- _ /\ _ => split end;
                  first [ exact I | reflexivity | symmetry; apply Z.add_0_r ]);
-              apply (munch_write_wd Wq mq m a bs X b D SC WDH) in MU; [ | exact (@eq_refl bool true) ];
+              apply (munch_write_wd Wq mq m a bs X b D SC WDH) in H; [ | exact (@eq_refl bool true) ];
               clear WDH
-            | apply (munch_write_h Wq mq m a bs X b SC) in MU; [ | cbn [inside]; simpl_sizes; slia ]
+            | apply (munch_write_h Wq mq m a bs X b SC) in H; [ | cbn [inside]; simpl_sizes; slia ]
             | fail 100 "store outside the declared footprint:" a ]
-  | WMo : wmono segs ?mq m |- _ => apply (wmono_write segs mq m (wa a) bs) in WMo
-  | STq : stk segs m ?loq ?hiq |- _ => apply (stk_write_h segs m loq hiq a bs X b SC) in STq
-  end.
+  | wmono segs ?mq m => apply (wmono_write segs mq m (wa a) bs) in H
+  | stk segs m ?loq ?hiq => apply (stk_write_h segs m loq hiq a bs X b SC) in H
+  | _ => idtac
+  end).
 
-Ltac transport_chunks segs m a bs ::=
+Ltac transport_chunks_of_tac segs m a bs :=
   lazymatch goal with
   | SC : store_ctx a _ ?X ?b |- _ => transport_chunks_sc segs m a bs SC X b
   | _ => store_ctx_pose true a bs ltac:(fun SC X b => transport_chunks_sc segs m a bs SC X b)
                                 ltac:(transport_chunks_orig segs m a bs)
   end.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac segs m a bs.
 Ltac footprint_after_store segs m a bs :=
   lazymatch goal with
   | SC : store_ctx a _ ?X ?b |- _ => footprint_after_store_sc segs m a bs SC X b
@@ -720,7 +997,7 @@ Ltac footprint_after_store segs m a bs :=
                                 ltac:(footprint_after_store_orig segs m a bs)
   end.
 
-Ltac mem_after_store ::=
+Ltac mem_after_store_of_tac :=
   lazymatch goal with
   | |- evt ?segs ?Q (MS ?R ?F ?pc ?fc ?rv (write_to_mem ?m (wa (?A + Z.of_nat ?kn)) ?bs) ?ro) =>
     let c' := cell_of_bytes bs in
@@ -748,12 +1025,11 @@ Ltac mem_after_store ::=
                                footprint_after_store segs m (A + Z.of_nat kn)%Z (cbytes c'))
             ltac:(transport_chunks segs m (A + Z.of_nat kn)%Z (cbytes c');
                   footprint_after_store segs m (A + Z.of_nat kn)%Z (cbytes c'));
-          let m' := fresh "m" in
-          remember (write_to_mem m (wa (A + Z.of_nat kn)) (cbytes c')) as m' eqn:Heqm;
-          clear Heqm; clear HB; try clear m; try rename H' into H
+          clear HB; name_mem m (write_to_mem m (wa (A + Z.of_nat kn)) (cbytes c')); try clear m; try rename H' into H
         end
     end
   end.
+Local Ltac mem_after_store ::= mem_after_store_of_tac.
 
 Ltac ib_of_call X lo hi PQ :=
   let l := wd_off X lo in let h := wd_off X hi in
@@ -920,7 +1196,7 @@ Ltac norm_lit_store_bytes :=
            is_Zlit z; change (le1 (Z_to_bv 64 z)) with [Z_to_bv 8 z]
        end).
 
-Ltac mem_after_store_opt ::=
+Ltac mem_after_store_opt_of_tac :=
   norm_lit_store_bytes;
   lazymatch goal with
   | |- evt ?segs _ (MS _ _ _ _ _ (write_to_mem ?m (wa (?A + Z.of_nat _)) _) _) =>
@@ -930,18 +1206,9 @@ Ltac mem_after_store_opt ::=
       end
   | _ => idtac
   end.
+Local Ltac mem_after_store_opt ::= mem_after_store_opt_of_tac.
 
 Ltac fstep := step.
-
-Ltac fsteps n :=
-  lazymatch n with
-  | O => idtac
-  | S ?n' =>
-      lazymatch goal with
-      | |- evt _ _ (MS _ _ (Z_to_bv 64 _) _ _ _ _) => step; fsteps n'
-      | _ => idtac
-      end
-  end.
 
 Ltac destruct_exs_loop PO :=
   let T := type of PO in let T' := eval hnf in T in
@@ -1115,9 +1382,7 @@ Ltac store_done :=
       ltac:(fun _ _ _ => transport_chunks segs m E bs; footprint_after_store segs m E bs)
       ltac:(transport_chunks segs m E bs; footprint_after_store segs m E bs);
     try clear HBa;
-    let m' := fresh "m" in
-    remember (write_to_mem m (wa E) bs) as m' eqn:Heqm;
-    clear Heqm;
+    name_mem m (write_to_mem m (wa E) bs);
     repeat match goal with
     | H : store_ok segs m _ _ = true |- _ => clear H
     | H : ov_read_bytes segs m _ _ = Some _ |- _ => clear H
@@ -1129,4 +1394,6 @@ Ltac ftauto_leaf := lazymatch goal with |- ?g => tryif has_evar g then intuition
   first [exact I | assumption | reflexivity | solve [repeat first [left; reflexivity | right; reflexivity | right]] | intuition fail] end.
 Ltac ftauto := repeat match goal with |- _ /\ _ => split | |- True => exact I end; ftauto_leaf.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Export StepFast.
+Export MachineSteps_FastStepsAndStepDiet.StepFast.
+
+Definition TOPOK_none (sp : Z) : Prop := True.

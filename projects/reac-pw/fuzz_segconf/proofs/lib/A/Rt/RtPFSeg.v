@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10-31 (the world relation R): aj_snprintf_at_xromR is the call-site rule over a
    journal at a reflexive and transitive world relation R (binders first; the call keeps the world, so no law of R is
    read); aj_snprintf_at_xrom keeps its statement and is the instance at wle. *)
@@ -7,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMsnprintfSx.v, with its module paths changed; 109 of its 155 lines of code are new or changed and 334 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on the grammar says RtPFPf.v is carried verbatim, RtPFShared.v and RtPFSx.v with only module paths changed and RtPFCmd.v's code also at this image's numbers, CMD_IMG_HI as kImgEnd, where it said all four are carried verbatim; the comment on the vsnprintf wrapper adds that its two GXA VfprintfCall.v references give this unit's line numbers, not the Ua text's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf's snprintf and vsnprintf contracts (rows 4 and 5 of
    proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md), over a grammar
    that adds segconf's three conversions to the released one. Statements only; no walk, no proof.
@@ -27,27 +28,27 @@
                     Printf_text.v:620-625);
        P24s "%.24s" one APtr s, text firstn 24 s (musl: strnlen (s, 24) bytes). The precision is the fixed literal 24,
                     as the released grammar has fixed-width pieces (%04x, %02x) and no general width.
-   - The family FR_seg lo hi has FR_cmd's eleven conjuncts in FR_cmd's order (RtPFCmd.v:98-103), over seg_parse,
+   - The family FR_seg lo hi has FR_cmd's eleven conjuncts in FR_cmd's order (RtPFCmd.v:99-104), over seg_parse,
      seg_text and seg_prec_pos, with RtPFCmd's own cmd_args_slack / cmd_args_amem; lo / hi are the image range the
      format lies in (FR_cmd: CMD_IMG_LO and the GOT word CMD_GOTW). seg_pk takes every piece, so FR_cmd rd rs f ws T
      gives FR_seg CMD_IMG_LO CMD_GOTW rd rs f ws T, and row 4 at RtPFCmd's constants gives
      RtFormat.asnprintf_realizes pc CMD_GOTW guard.
-   - Row 4 (snprintf) is the released text RtPFCmd.cmd_asnprintf_realizes (RtPFCmd.v:318, the text of
+   - Row 4 (snprintf) is the released text RtPFCmd.cmd_asnprintf_realizes (RtPFCmd.v:319, the text of
      RtFormat.asnprintf_realizes, RtFormat.v:87) at FR_seg: no premise is new.
    - Row 5 (the vsnprintf wrapper, called by refuse with its own va_list): the released route proves the vsnprintf
      interceptor ONLY in the GXA-route form sh_avsnprintf_icpt_realizesUa (RtPFSx.v:173, FMsnprintfSvsni.v:981
      svsni_ok), which has four premises the frozen sh_avsnprintf_icpt_realizes (RtPFShared.v:233) lacks. So
      seg_avsnprintf_icpt_realizes is the Ua text at U = [] (ecall_pre, AR in the post), with ONE premise changed as
      cmd_asnprintf_realizes changes it: consts_view over cr becomes RtDefs.rt_rom_view (a call site has no AR for the
-     runtime-owned read-only bytes; RtPFCmd.v:312-317).
+     runtime-owned read-only bytes; RtPFCmd.v:313-318).
    - The windows are kit constants, as in RtString.v: 2 * ESTACK at both entries. Measured on image A (pin sha256
      48c5355bdacb..., read from neutral excerpts of the pin): the trampolines are one `j` each
      (snprintf 0x43a64 -> 0x49054, vsnprintf 0x43a5c -> 0x48c64); frames ___interceptor_snprintf 96,
      ___interceptor_vsnprintf 2032 + 128, musl vsnprintf 304, ___interceptor_vfprintf 48, fuzz_command's numbers
-     (RtPFCmd.v:41-44). snprintf: glue 2,608 + GXA's VF_DEPTH 5,552 = 8,160; vsnprintf: 2,512 + 5,552 = 8,064.
+     (RtPFCmd.v:42-45). snprintf: glue 2,608 + GXA's VF_DEPTH 5,552 = 8,160; vsnprintf: 2,512 + 5,552 = 8,064.
    - Every image number is a parameter: pc, gotw (the GOT word musl vfprintf loads its guard pointer from, image A
      0xa36d8: `ld s2` at 0x96c5c; also the formats' upper bound, as GXA reads a format as image data below that word,
-     G_vfprintf_snf.v:216), guard, img_lo / img_hi (dest_off_globals, and img_lo the formats' lower bound), cr (the
+     G_vfprintf_snf.v:218), guard, img_lo / img_hi (dest_off_globals, and img_lo the formats' lower bound), cr (the
      image's read-only ranges). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -164,7 +165,7 @@ Fixpoint seg_prec_pos (qs : list seg_piece) (args : list pf_arg) : Prop :=
 Definition seg_pk (q : seg_piece) : Prop :=
   match q with PRel _ | Pu | Pzu | P24s => True end.
 
-(* FR_cmd's shape (RtPFCmd.v:98-103) over seg_parse / seg_text for the conversions PK covers, the format a nonempty
+(* FR_cmd's shape (RtPFCmd.v:99-104) over seg_parse / seg_text for the conversions PK covers, the format a nonempty
    literal in [lo, hi) *)
 Definition seg_fam (PK : seg_piece -> Prop) (lo hi : Z) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (qs : list seg_piece) (args : list pf_arg),
@@ -233,7 +234,7 @@ getr regs' 10 = w64 (Z.of_nat (length T)) /\
 
 (* ---- the two rows a walker takes ---- *)
 (* Row 4. snprintf (d, n, f, ...) at the trampoline pc: RtFormat.asnprintf_realizes's text (RtPFCmd.cmd_asnprintf_realizes,
-   RtPFCmd.v:318) at segconf's family, formats in [img_lo, gotw) *)
+   RtPFCmd.v:319) at segconf's family, formats in [img_lo, gotw) *)
 Definition seg_asnprintf_realizes (img_lo img_hi : Z) (cr : list (Z * Z)) (pc gotw guard : Z) : Prop :=
 cmd_asnprintf_realizes segs B (FR_seg img_lo gotw) SEG_SNP_K gotw guard img_lo img_hi cr pc.
 

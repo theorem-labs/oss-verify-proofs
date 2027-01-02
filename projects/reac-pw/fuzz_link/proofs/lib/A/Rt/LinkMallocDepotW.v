@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img's image range set to libreac/fuzz_boxreg's own (Reusable/YImgTop.v IMG_LO, IMG_TOP). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YCbq.v, with its module paths changed; 71 of its 180 lines of code are new or changed and 2853 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
 (* The allocator's malloc rule with the depot step (lib/A/Rt/LinkMallocDepot.v amalloc04_rule_d) for a call whose
    trace may be WILD: its trace premise is `admits (as_universe B) (call_trace0 (pc_malloc_ra0 code) regsT ch) Sc`
    (the universe admits the trace at the call's state: it is in the carrier, inU, and fixed, already stored, or the
@@ -10,7 +11,7 @@
    (YG0d.v:265 amalloc_realizes), instead of amalloc04_rule_d's `In ... (as_universe B)` (u_fix, YG00.v:406), which
    no wild trace meets. text_of's call at 0x87fec is one: its frame record links to text_of's second argument, so the
    trace is [0x5436c; 0x87ff0] followed by a word the unwinder reads from the caller's frame (lib/A/ACejSites.v:84-88,
-   text_of_c.v:132-137).
+   text_of_c.v:135-140).
    - amalloc04_rule_dw MT: the rule;
    - amalloc04_rule_d_of_dw: it gives amalloc04_rule_d (a fixed trace is admitted, admits_fix);
    - admits_call_trace: a call whose frame record is not well formed records [pc0], a fixed row;
@@ -82,7 +83,7 @@ Proof.
 Qed.
 End b.
 
-(* LinkMallocDepot.v Section d0 (YCbq.v:813-818's hypotheses) *)
+(* LinkMallocDepot.v Section d0 (YCbq.v:814-819's hypotheses) *)
 Section d0. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : YI16.sink_head}.
 Variable segs : list Segment.

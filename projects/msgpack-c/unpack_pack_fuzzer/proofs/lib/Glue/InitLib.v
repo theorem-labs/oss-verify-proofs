@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start state's environment and regions over the launch's whole ProcInput and mmap base, with the launch and E2BIG premises in place of entry_stack_fits: region 3 the auxv at the run's CONFIG_RSEQ value by Auxv.R3Tb, its launch-chosen words read from the vector's bytes (R3L_true, R3L_false, nth_flat_le8, nth_bg_bytes, bg_word_flat, bytes_val_word_le8); a cell holding another word of its region's background (slot_bg_copy); the region both CONFIG_RSEQ values imply holds wherever either value's does (R3A_of_R3Tb), and the same for the ASan and ASan+UBSan images' region 3, whose AT_PHNUM value is 11 (R3A_asan_of_R3Tb_asan; its end bound the plain regions' by end3_R3Tb_asan and end3_R3A_asan); the auxv's end bound at region 3's own size (f_end3T, f_end3A); region 1 from the start state's floor; argv[0]'s and argv[1]'s ends at most 2^47 - 9, was 2^47 - 16 (f_a0_end9, f_a1_end9), and the string area's end 8-aligned (f_str_end) in place of its start (f_align12); two_elems and nth_second_string at module level; imports Auxv, Regen, OblsLib, InitMem; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-12: [end3_R3A_asan] is proved by [vm_compute]; the first direction of [R3A_find_low] and of [R3A_asan_find_low] applies [filter_In] with its arguments given. *)
 From Stdlib Require Import ZArith NArith Bool List Lia.
 From Stdlib Require Import PrimInt63 Uint63.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -140,7 +141,7 @@ Proof.
   split; intros H.
   - apply (proj1 (IMap.elements_spec g gr _ Bb)). apply (proj2 (IMap.elements_spec g gr _ R3A_bst)) in H.
     assert (X : In (g, gr) (List.filter low52 (IMap.elements (rg_cells (R3Tb b)))))
-      by (rewrite <- (R3A_low b); apply filter_In; split; [exact H | exact P]).
+      by (rewrite <- (R3A_low b); exact (proj2 (filter_In low52 (g, gr) (IMap.elements (rg_cells R3A))) (conj H P))).
     exact (proj1 (proj1 (filter_In _ _ _) X)).
   - apply (proj1 (IMap.elements_spec g gr _ R3A_bst)). apply (proj2 (IMap.elements_spec g gr _ Bb)) in H.
     assert (X : In (g, gr) (List.filter low52 (IMap.elements (rg_cells R3A))))
@@ -209,7 +210,7 @@ Proof.
   split; intros H.
   - apply (proj1 (IMap.elements_spec g gr _ Bb)). apply (proj2 (IMap.elements_spec g gr _ R3A_asan_bst)) in H.
     assert (X : In (g, gr) (List.filter low52 (IMap.elements (rg_cells (R3Tb_asan b)))))
-      by (rewrite <- (R3A_asan_low b); apply filter_In; split; [exact H | exact P]).
+      by (rewrite <- (R3A_asan_low b); exact (proj2 (filter_In low52 (g, gr) (IMap.elements (rg_cells R3A_asan))) (conj H P))).
     exact (proj1 (proj1 (filter_In _ _ _) X)).
   - apply (proj1 (IMap.elements_spec g gr _ R3A_asan_bst)). apply (proj2 (IMap.elements_spec g gr _ Bb)) in H.
     assert (X : In (g, gr) (List.filter low52 (IMap.elements (rg_cells R3A_asan))))
@@ -262,7 +263,7 @@ Qed.
 Lemma end3_R3Tb_asan : forall b, Regen.end3_fact (R3Tb_asan b) = Regen.end3_fact (R3Tb b).
 Proof. intros b. reflexivity. Qed.
 Lemma end3_R3A_asan : Regen.end3_fact R3A_asan = Regen.end3_fact R3A.
-Proof. reflexivity. Qed.
+Proof. vm_compute. reflexivity. Qed.
 
 Lemma nth_flat_le8 : forall (l : list word) (i : nat), (i < 8 * length l)%nat ->
   nth i (flat_map word_le8 l) (Z_to_bv 8 0) = nth (i mod 8) (word_le8 (nth (i / 8) l (Z_to_bv 64 0))) (Z_to_bv 8 0).

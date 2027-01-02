@@ -1,17 +1,68 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/ItA_cnt2.v, SHA-256
+   24efe62c4f21c39981b74eb0ac9976662b5e21c3da4bf8efee5c3cab6652d823; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 (* inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152, 792, 1368, 7144) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState Inftrees ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure ItA_base ItA_ldefs ItA_here ItA_fill.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState Inftrees ItCovMathAnd3More.
+Import ZIface InflateState
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require LB_WSlot_general.
+Import LB_WSlot_general.ItA_base.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow
+  U2AArrAnd3More U2AKit ItAKit ItAPureAndItBridgeA It_baseAndIt_ldefs ItA_hereAnd2More ItA_fill.
+Import U2AShadow U2AArrAnd3More.U2AArr U2AKit ItAKit ItAPureAndItBridgeA.ItAPure It_baseAndIt_ldefs.ItA_base
+  It_baseAndIt_ldefs.ItA_ldefs ItA_hereAnd2More.ItA_here
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.ItA_fill.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require PropExec.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -28,9 +79,7 @@ Section P.
   Hypothesis C : itc ty lf lo codes nx bits cf wf.
 
   Notation LP := (S + 168 + 2 * lo).
-  Notation cntAr := (cntA lf lo codes).
   Notation mx := (mxA lf lo codes).
-  Notation mn := (mnA lf lo codes).
   Notation rt := (rootA lf lo codes bits).
   Notation work1Ar := (work1A lf lo codes wf).
   Notation w1 := (arr_get (work1A lf lo codes wf)).
@@ -75,8 +124,7 @@ Section P.
 
   Definition cnt2_post (st : ItSt) (x7 : word) (v0 v96 v104 v112 : word) (of : Z -> Z) : machine_state -> Prop :=
     fun ms' =>
-      (* 1.4 keeps the constant 1 in s9 (0x96000 li s9,1; 1.3.1: t3) and has reloaded match
-         into t4 (0x962e8 ld t4,72(s1)) *)
+      (* 1.4 keeps the constant 1 in s9 (li s9,1; 1.3.1: t3) and has reloaded match into t4 (ld t4,72(s1)) *)
       (exists (m : amem) (q1 q6 q10 q11 q16 q17 q28 : word),
          ms' = MST (tr_st1 X st) q1 q6 x7 q10 q11 q16 q17 (Z_to_bv 64 1) q28 (Z_to_bv 64 (it_match ty)) 0x9639c m
          /\ MINV m (tr_st1 X st) v0 v96 v104 v112 of /\ tr_brk X st = false)
@@ -90,8 +138,9 @@ Section P.
     cbn [Z_to_le_bytes]. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 8) with 256.
     f_equal; [| f_equal]; apply zbv8_congr; Z.div_mod_to_equations; lia.
   Qed.
-  Lemma sx16_swrap : forall c, 0 <= c < 18446744073709551616 -> sx16 (Z_to_bv 64 c) = Z_to_bv 64 (bv_swrap 16 c).
-  Proof. intros c Hc. unfold sx16. rewrite unsigned_lit by lia. reflexivity. Qed.
+  Lemma sx16_swrap : forall c, 0 <= c < 18446744073709551616 -> Common.PropExec.v_lh (Z_to_bv 64 c) = Z_to_bv 64
+    (bv_swrap 16 c).
+  Proof. intros c Hc. unfold Common.PropExec.v_lh. rewrite unsigned_lit by lia. reflexivity. Qed.
 
   Lemma it_count2 : forall (st : ItSt) (m : amem) (v0 v96 v104 v112 : word) (of : Z -> Z)
       (x1 x6 x7 x10 x11 x16 x17 x25 x28 x29 : word),
@@ -134,7 +183,7 @@ Section P.
     unfold mst, bst.
     zs. zs. setreg 10 (Z_to_bv 64 (2 * t_len st)) ltac:(rewrite zext32_x2 by lia; reflexivity).
     zs. do 4 zs.
-    (* 1.4 reloads match into t4 here (0x962e8 ld t4,72(s1)), one instruction more than 1.3.1 *)
+    (* 1.4 reloads match into t4 here (ld t4,72(s1)), one instruction more than 1.3.1 *)
     zs. zs. zs. zs. zs.
     setreg 5 (Z_to_bv 64 (Z.land (tr_incr2 st - 1) (t_huff st)))
       ltac:(change 18446744073709551616 with (2 ^ 64); rewrite (Z.land_comm ((tr_incr2 st + -1) mod 2 ^ 64)), (land_mod_pow2_r (t_huff st) (tr_incr2 st + -1) 64) by lia;
@@ -173,15 +222,17 @@ Section P.
     assert (DONE : forall (pc : Z) (brk : bool) (mm : amem) (lenv : Z) (y1 y6 y10 y11 y16 y17 y28 : word),
               tr_len X st = lenv -> tr_brk X st = brk ->
               itb_inv SPA S F PB m1 mm v0 (Z_to_bv 64 (isD ty)) (Z_to_bv 64 (isL ty)) (Z_to_bv 64 (Z.shiftr (S + 160) 3 + 2147450880))
-                (Z_to_bv 64 (t_used st)) (Z_to_bv 64 (EXA ty S)) (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (2 ^ rt - 1))   (* [P14] 1.4: extra in slot 40, base in 48 *)
+                (Z_to_bv 64 (t_used st)) (Z_to_bv 64 (EXA ty S)) (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (2 ^ rt - 1))
+                  (* 1.4: extra in slot 40, base in 48 *)
                 (Z_to_bv 64 (lowS (t_low st))) (Z_to_bv 64 (it_match ty)) (Z_to_bv 64 (2 ^ t_curr st)) (Z_to_bv 64 (S + 160))
                 v96 v104 v112 (arr_get (tr_count st)) of lf w1 (arr_get (tr_tbl1 X st))
                 (Z_to_bv 64 (S + 1384 + 4 * nx)) (Z_to_bv 64 bits) ->
-              (pc = 0x9639c /\ brk = false) \/ (pc = 0x96564 /\ brk = true) ->   (* [P14] 1.4's beq a5,a4 targets 0x96534 (ld a6,32(s1)), one before the tail's beqz *)
+              (pc = 0x9639c /\ brk = false) \/ (pc = 0x96564 /\ brk = true) ->
+                (* 1.4's beq a5,a4 targets ld a6,32(s1), one before the tail's beqz *)
               cnt2_post st x7 v0 v96 v104 v112 of
                 (bst SP SPA S F PB LP gp tp FR fc y1 y17 x7 y6 y10 y11 (Z_to_bv 64 (Z.shiftr PB 3 + 2147450880))
                      (Z_to_bv 64 rt) (Z_to_bv 64 mx) (Z_to_bv 64 lenv) y16 (Z_to_bv 64 (t_drop st)) (Z_to_bv 64 (tr_huff st))
-                     (Z_to_bv 64 1) y28 (Z_to_bv 64 (it_match ty))   (* [P14] s9 = 1, t4 = match at 1.4 *)
+                     (Z_to_bv 64 1) y28 (Z_to_bv 64 (it_match ty))   (* s9 = 1, t4 = match at 1.4 *)
                      (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (t_sym st + 1)) pc mm)).
     { intros pc brk mm lenv y1 y6 y10 y11 y16 y17 y28 EL EB INVm [[-> ->]|[-> ->]]; unfold cnt2_post; [left|right];
         (exists mm; do 7 eexists; split; [unfold mst; cbn [t_drop t_len t_huff t_next t_sym tr_st1]; rewrite EL, ESY; reflexivity|];

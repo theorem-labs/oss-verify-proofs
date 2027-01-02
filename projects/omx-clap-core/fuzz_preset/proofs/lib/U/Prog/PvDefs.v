@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
@@ -7,7 +9,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjIn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -80,7 +82,7 @@ Definition pv_num_post (rao spo gp tp s0o s1o s2o s3o s4o s5 s6 s7 s8 s9 s10 s11
     ms' = MS (mkR rao spo gp tp t0' t1' t2' s0o s1o a0' a1' a2' a3' a4' a5' a6' a7'
                   s2o s3o s4o s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
              F' (ret_pc rao) fc' None m' (seg_rom rsegs) /\
-    wmono rsegs m m' /\ U.MemNorm.ro_agree rsegs m' /\
+    wmono rsegs m m' /\ MemNorm.ro_agree rsegs m' /\
     ( (res = 0 /\ a0' = Z_to_bv 64 (-1) /\ F' = F /\ fc' = fc /\
        munch [(v + 16, v + 24)] m m' /\ pj_zero rsegs m' v /\ pj_in_ok rsegs m' q text len P d tb)
     \/ (res <> 0 /\

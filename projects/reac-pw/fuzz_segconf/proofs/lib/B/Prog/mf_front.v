@@ -40,6 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_longp.v, with its module paths and module names changed; 33 of its 57 lines of code are new or changed and 16 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3): the segment S_MF_FRONT of lib/B/Prog/m_file_m.v
    (HEAD 0x86378 -> LONG 0x863d4, HDR 0x864f4, KEY 0x8661c, TAIL 0x86820; the image-B m_file segment table section 2), proved at
    every FP state from its seven pieces by mf_front_m.v's fr_chain. A walk lane of the image-B m_file-family owner's G2B (on
@@ -117,4 +118,3 @@ End f.
 End d.
 
 About S_MF_FRONT_ok.
-Print Assumptions S_MF_FRONT_ok.

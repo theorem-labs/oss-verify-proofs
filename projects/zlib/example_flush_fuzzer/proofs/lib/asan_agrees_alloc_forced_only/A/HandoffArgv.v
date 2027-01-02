@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments no longer have
+   tags of work steps. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs StackLayout.
@@ -9,6 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
   AsanPlanCore AsanPlan AsanPlanSound CatExec FileSim RefLayout AsanInit AgentLib StepTac.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Frame Mem Arr RzCPS ImageA.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import RT_iface D_defs HandoffKit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import AX2. Import AX2S. Import AP.
@@ -48,12 +51,12 @@ Proof. intros []; split; reflexivity. Qed.
 Lemma e_str1_vars : forall b : bool, expr_vars_lt NX0 (e_str1 (rseq_z b)) = true /\ ev_only (e_str1 (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 
-(* 727: the three expressions take the rseq constant; the core builds them with its normalising constructors
+(* the three expressions take the rseq constant; the core builds them with its normalising constructors
    (mkAlu: a linear normal form that reads the constant's VALUE), so the facts are stated at the two values
    rseq_z b, the only ones the Section uses, and checked by computation at each *)
 
 
-(* 727: the exec name has one byte or more (from valid_execfn, a conjunct of valid_launch) *)
+(* the exec name has one byte or more (from valid_execfn, a conjunct of valid_launch) *)
 
 Lemma argc_vars : expr_vars_lt NX0 (EVar V_ARGC) = true /\ ev_only (EVar V_ARGC) = true.
 Proof. split; reflexivity. Qed.
@@ -170,7 +173,7 @@ Proof.
   rewrite Up. unfold cat_string_off. lia.
 Qed.
 
-(* 727: the pointer of argv string k, in the core's layout terms (RefLayout's u_cat_argv_ptr at this input) *)
+(* the pointer of argv string k, in the core's layout terms (RefLayout's u_cat_argv_ptr at this input) *)
 Lemma ha_ptr0 : edenot E (e_str0 RZ) = cat_argv_ptr (ed_top rdraw) argv envp efn 0.
 Proof.
   destruct ha_lens as (L1 & L2 & S1 & S2).
@@ -219,12 +222,12 @@ Proof.
 Qed.
 
 
-(* 727: the image from sp is head ++ pad ++ strings ++ 8 zero bytes and ends at the stack top *)
+(* the image from sp is head ++ pad ++ strings ++ 8 zero bytes and ends at the stack top *)
 
-(* 727: the stack top is at most 2^47 and page-aligned (from entry_launch_ok_va), and the strings end 8 below it *)
+(* the stack top is at most 2^47 and page-aligned (from entry_launch_ok_va), and the strings end 8 below it *)
 
 
-(* 727: the address after string k's NUL: the exec name (one byte or more) and its NUL stand above it, then 8 bytes *)
+(* the address after string k's NUL: the exec name (one byte or more) and its NUL stand above it, then 8 bytes *)
 Lemma ha_bsb : usp + Z.of_nat (length (entry_stack_image INP mbase ph ENTW sp rdraw)) <= 2 ^ 47
   /\ Z.of_nat (length (entry_stack_image INP mbase ph ENTW sp rdraw)) = CHEAD + WPAD + LSTR + 8.
 Proof.

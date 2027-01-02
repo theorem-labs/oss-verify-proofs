@@ -7,6 +7,7 @@
    donor keeps the file that names both ASan images (proofs/cgif/cgif_file_fuzzer/lib/Theorems.v): it is Required by
    the asan closer lib/A/PcapClose.v and by the asan-ubsan closer lib/B/PcapCloseB.v. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out. *)
 (* fuzz_link's asan_agrees and asan_halts, each from ONE ASan-side obligation, in the form of the file named above:
    - ASAN_T: from every valid start, the ASan build realizes, with no cut (Reusable/YK18.v srealizes), the trace set
      SPECX at link_shape, the library shape of the ASan driver's statement (lib/ZTraceSpec.v checksum_shape: each
@@ -191,6 +192,3 @@ Proof.
     exact (TFIB sp brk mb rnd inp Hsp Hbrk Hmb Hfit Hinp Hlau).
   - exact (SPECX_shape_ok inp).
 Qed.
-
-Print Assumptions asan_agrees_of_asan_side.
-Print Assumptions asan_halts_of_asan_side.

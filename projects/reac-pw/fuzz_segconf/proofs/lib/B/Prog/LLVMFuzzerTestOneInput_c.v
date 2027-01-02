@@ -58,6 +58,7 @@
    - The T0.6 witness (this pre satisfiable at segconf's own entry state) waits on the start-up state
      (the image-A owner's start-up lane). *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/LLVMFuzzerTestOneInput_c.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -95,7 +96,7 @@ Definition LIT_NOSUCH : list Z := SegModel.sb "nosuch0"%string.
 Definition LIT_ENP : list Z := SegModel.sb "enp1s0"%string.
 Definition LTOI_LITS : list (list Z) := [LIT_LABEL; LIT_PROBE; LIT_NOSUCH; LIT_ENP].
 
-(* the program's writable statics: longl only (the plain / UBSan owner's frame_G, lib/FrameAPI.v:14) *)
+(* the program's writable statics: longl only (the plain / UBSan owner's frame_G, lib/FrameAPI.v:19) *)
 Definition ltoi_PG (LONGL : Z) : list (Z * Z) := [(LONGL, LONGL + LONGL_N)].
 (* the global invariant at call j: longl[120] is 0 (plain GI_SLOT, lib/Prog/SlotFR.v:42-44, over the reader); the
    body is SegGlob.zero_atA's at (LONGL + 120, 1) *)

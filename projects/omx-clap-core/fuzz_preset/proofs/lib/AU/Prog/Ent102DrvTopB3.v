@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/AU/Prog/Ent102DrvTopB3.v, with its module paths and module names changed; 215 of its 321 lines of code are new or changed and 46 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b): THE THIRD
    COMPOSED TOP of the B' driver. The second composed top Ent102DrvTopB2.TFIB_T_closed_B_walked2
@@ -20,10 +24,10 @@
                                       HSAME drv3_same_B below, AFREE the shared drv3_afree_B, HPJF drv3_pj_free_B
                                       below, ASETSH FCxmCfxB.set_shadow_f5_contract_xm_cfx_B (lib/AU/FCxmCfxB.v:51); HPAD
                                       below;
-     H_txt_check_as_written_B         a Theorem Labs lane's Caw102B_Img.caw_B_top_inst (lib/B/Prog/Caw102B_Img.v:186; Caw102B*.v and
+     H_txt_check_as_written_B         a Theorem Labs lane's Caw102B_Img.caw_B_top_inst (lib/B/Prog/Caw102B_Img.v:187; Caw102B*.v and
                                       lib/A/Prog/S1ImgCheck.v taken BY PATH from a working branch)
                                       at CTX0 := iface_ctx0: TEXV a Theorem Labs lane's ExvB_Inst.ex_value_holds_B_closed
-                                      (lib/B/Prog/ExvB_Inst.v:175; its re-fitted closure, 19 files, taken BY PATH from
+                                      (lib/B/Prog/ExvB_Inst.v:174; its re-fitted closure, 19 files, taken BY PATH from
                                       a working branch, ExwB.v the blob of
                                       a working branch), TEXWS a Theorem Labs lane's ex_ws_cf.ex_ws_holds_B
                                       (lib/B/Prog/ex_ws_cf.v:55, on the cut), TRO the driver's ran_out citation, AFREE the shared
@@ -44,7 +48,7 @@
                                       XMS drv3_memset_B, XFF drv3_fuzz_free_B below;
      XM_LIB, XN_LIB                   := fun _ => 0: they occur neither in TFIB_T_closed_B nor in any remaining hypothesis.
    drv3_same_B (tsame_specX at DOC_D for cnb_B_top_inst's HSAME) is a Theorem Labs lane's SameB_final.same_holds_B_TfibBx
-   (lib/B/Prog/SameB_final.v:63; SameB_defs.v, SameB_final.v, SameB_walk.v taken BY PATH from
+   (lib/B/Prog/SameB_final.v:65; SameB_defs.v, SameB_final.v, SameB_walk.v taken BY PATH from
    a working branch), its strcmp row PSstrRo.ps_strcmp_xrom_xs_B (lib/AU/PSstrRo.v:70) at
    the B' relro bounds, its bcmp row the driver's PRowCmp citation (PresetD2pBPf.crc_bcmp_B_holds).
    drv3_pj_write_B (crs_holds_Bp's HT_pj_write) is a Theorem Labs lane's PRW_pj_writeB_Inst.pj_write_holds_B_inst
@@ -84,7 +88,7 @@
    drv3_apoison_B. (The composition is a Theorem Labs lane's lib/AU/HaltsClosedB.v own_B / fuzz_malloc_B / fuzz_realloc_B,
    a working branch, a file not on this line.)
    drv3_snprintf_B (put_string_holds_B_owner's snprintf row) is a Theorem Labs lane's PSnpRowB.snprintf_row_B_inst
-   (lib/B/Prog/PSnpRowB.v:58, taken BY PATH from a working branch) at
+   (lib/B/Prog/PSnpRowB.v:59, taken BY PATH from a working branch) at
    K := STK_RT_PRINTF (8160 <= K by computation); its cr snr_cr is PutStringB_SnpWit.psn_cr's body.
    drv3_aread_check_B (walked2's H_aread_check_stmt_cf_B) is a Theorem Labs lane's YD2mcfh.tfib_ARDCHK at TfibB (its TfibSyms by
    YD2l.TfibB_syms; the cfh set taken BY PATH from a working branch).
@@ -394,7 +398,7 @@ eapply (FuzzReallocB_p102.fuzz_realloc_holds_B' (fx := fx) (rc := rc) (SK := SKc
 Qed.
 
 (* pj_write_holds_B_inst's HPUT, IndentB_Top's H_put and write_value_holds_B's PUT: a Theorem Labs lane's PutB.put_holds_B
-   (lib/B/Prog/PutB.v:109; PutB*.v taken BY PATH from a working branch), its H_real
+   (lib/B/Prog/PutB.v:125; PutB*.v taken BY PATH from a working branch), its H_real
    drv3_fuzz_realloc_B and H_amc drv3_memcpy_B *)
 Lemma drv3_put_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState) (CTX0 : list (list Z)),
   PRH_FnWriter.tput_specX (fx := fx) (rc := rc) (cp := CP) (PI := PIc) (PA := PAr rc) TB (ARi rc) SKc CTX0.
@@ -404,7 +408,7 @@ exact (PutB.put_holds_B (fx := fx) (rc := rc) (SK := SKc) (drv3_fuzz_realloc_B r
   (drv3_memcpy_B rc fx _ _ (YGcallcf.AR_laws_x_xs (cp := CP) _ TB (YG0lawscf.AR_laws_ok_cf (cp := CP) _ TB))) CTX0).
 Qed.
 
-(* write_value_holds_B's INDENT: a Theorem Labs lane's IndentB_Top.indent_holds_B (lib/B/Prog/IndentB_Top.v:77; IndentB*.v taken
+(* write_value_holds_B's INDENT: a Theorem Labs lane's IndentB_Top.indent_holds_B (lib/B/Prog/IndentB_Top.v:78; IndentB*.v taken
    BY PATH from a working branch), its H_put drv3_put_B at every universe closure *)
 Lemma drv3_indent_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   PRH_FnWriter.tindent_specX (fx := fx) (rc := rc) (cp := CP) (PI := PIc) (PA := PAr rc) TB (ARi rc) SKc C0.
@@ -413,7 +417,7 @@ intros rc fx.
 exact (IndentB_Top.indent_holds_B (fx := fx) (rc := rc) (SK := SKc) (fun CTX0 => drv3_put_B rc fx CTX0) C0).
 Qed.
 
-(* write_value_holds_B's PUTSTR: a Theorem Labs lane's PutStringB_SnpWit.put_string_holds_B_owner (lib/B/Prog/PutStringB_SnpWit.v:187;
+(* write_value_holds_B's PUTSTR: a Theorem Labs lane's PutStringB_SnpWit.put_string_holds_B_owner (lib/B/Prog/PutStringB_SnpWit.v:190;
    PutStringB*.v taken BY PATH from a working branch) at CTX0 := iface_ctx0: PUT drv3_put_B,
    ASM0 drv3_asmr0_B, AMCPY drv3_memcpy_B, K := STK_RT_PRINTF; the snprintf row drv3_snprintf_B *)
 Lemma drv3_put_string_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
@@ -426,7 +430,7 @@ exact (PutStringB_SnpWit.put_string_holds_B_owner (rc := rc) (SK := SKc) C0 (fun
   PRH_Base.STK_RT_PRINTF (Z.le_refl _) (fun fz => drv3_snprintf_B rc fz) fx).
 Qed.
 
-(* pj_write_holds_B_inst's HWV: a Theorem Labs lane's WriteValueB_Inst.write_value_holds_B (lib/B/Prog/WriteValueB_Inst.v:71;
+(* pj_write_holds_B_inst's HWV: a Theorem Labs lane's WriteValueB_Inst.write_value_holds_B (lib/B/Prog/WriteValueB_Inst.v:72;
    WriteValueB_*.v taken BY PATH from a working branch) at every depth *)
 Lemma drv3_write_value_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState) (n : nat),
   PRH_FnWriter.twrite_value_specX (fx := fx) (rc := rc) (cp := CP) (PI := PIc) (PA := PAr rc) TB (ARi rc) SKc C0 n.
@@ -528,10 +532,6 @@ Proof.
 intros sp brk mbase rnd inp en_p Hsp Hbrk Hmb Hfit Hinp Hlau _.
 exact (TFIB_T_room_all_B_walked3 sp brk mbase rnd inp Hsp Hbrk Hmb Hfit Hinp Hlau (fun _ _ _ _ _ => I)).
 Qed.
-
-(* inside the Section: the remaining hypotheses by name, and the allowed axioms *)
-Print Assumptions TFIB_T_room_all_B_walked3.
-Print Assumptions TFIB_T_closed_B_walked3.
 End walked3.
 
 (* the elaborated statement (implicit arguments shown, notations off): its Section names are now its binders, every

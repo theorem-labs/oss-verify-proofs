@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK09.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed kn_grant_filterB_eqf, gap_ok, e_atrandom, e_str0, e_str1, e_atr8 and 15 more; added V_G, rseq_z, rseq_z_range, AUXSZ, AUXSZ_of, auxt and 2 more). *)
+(* Modified by Theorem Labs, 2026-12: entails looks for each fact of the second list from the place where it found the one before, and in the whole first list only when it is not there (kn_incl), with the same verdict; the code for it is taken from another project's file (its SHA-256 is at end of file). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -2331,11 +2332,45 @@ end
 end
 | _ => None
 end.
+(* the facts [tk] are among [k0]: each fact is looked for from the place where the one before it was found, and in all
+   of [k0] only when it is not there.  One pass when both lists have their common facts in one order (the case at a
+   hand-off), and a fact that is missing ends the pass.  [kn_incl_ok] gives back the plain search. *)
+Fixpoint from_kn (T : kentry) (k : list kentry) : option (list kentry) :=
+match k with [] => None | K :: k' => if kentry_eqb T K then Some k' else from_kn T k' end.
+Fixpoint incl_kn (k0 tk k : list kentry) {struct tk} : bool :=
+match tk with
+| [] => true
+| T :: tk' =>
+match from_kn T k with
+| Some k' => incl_kn k0 tk' k'
+| None => if existsb (kentry_eqb T) k0 then incl_kn k0 tk' k else false
+end
+end.
+Definition kn_incl (k tk : list kentry) : bool := incl_kn k tk k.
+Lemma from_kn_ok : forall T k k', from_kn T k = Some k' -> existsb (kentry_eqb T) k = true /\ (forall X, In X k' -> In X k).
+Proof.
+intros T k. induction k as [|K k0 IH]; intros k' H; [discriminate H|]. cbn [from_kn existsb] in H |- *.
+destruct (kentry_eqb T K) eqn:E.
+- injection H as <-. split; [reflexivity | intros X HX; right; exact HX].
+- destruct (IH _ H) as [HE HI]. split; [rewrite HE; reflexivity | intros X HX; right; exact (HI X HX)].
+Qed.
+Lemma incl_kn_ok : forall k0 tk k, (forall X, In X k -> In X k0) -> incl_kn k0 tk k = true ->
+forallb (fun K => existsb (kentry_eqb K) k0) tk = true.
+Proof.
+intros k0 tk. induction tk as [|T tk' IH]; intros k HI H; [reflexivity|]. cbn [incl_kn forallb] in H |- *.
+destruct (from_kn T k) as [k'|] eqn:E.
+- destruct (from_kn_ok _ _ _ E) as [HE HS]. apply existsb_exists in HE as (X & HX & EX).
+apply andb_true_intro. split; [apply existsb_exists; exists X; split; [exact (HI X HX) | exact EX]|].
+exact (IH k' (fun Y HY => HI Y (HS Y HY)) H).
+- destruct (existsb (kentry_eqb T) k0); [|discriminate H]. exact (IH k HI H).
+Qed.
+Lemma kn_incl_ok : forall k tk, kn_incl k tk = true -> forallb (fun K => existsb (kentry_eqb K) k) tk = true.
+Proof. intros k tk H. exact (incl_kn_ok k tk k (fun X HX => HX) H). Qed.
 Definition entails (cs : acs) (ch : acs) : bool :=
 (Z.eqb (pc cs) (pc ch)
 && match s_log (a_ss ch) with [] => true | _ => false end
 && list_eqb expr_eqb (s_regs (a_ss cs)) (s_regs (a_ss ch))
-&& forallb (fun K => existsb (kentry_eqb K) (kn cs)) (kn ch)
+&& kn_incl (kn cs) (kn ch)
 && list_eqb amap_eqb (a_maps cs) (a_maps ch)
 && list_eqb pair_eqb (a_vis cs) (a_vis ch)
 && list_eqb pair_eqb (a_ghost cs) (a_ghost ch)
@@ -2799,3 +2834,4 @@ Definition BOTH_TEXT_LO : Z := 0x4ba54.
 Definition BOTH_TEXT_N : nat := 252267.
 Definition both_init (r : Z) : acs := init_acs_of r BOTH.
 End APC.
+(* SHA-256 of the other project's file named above: 2574341918266ac093e156e2b82dd41dd398ae4f2736f8ae921bafd9f0cc6dd1 *)

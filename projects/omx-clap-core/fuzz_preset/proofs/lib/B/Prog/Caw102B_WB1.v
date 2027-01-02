@@ -17,6 +17,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_drain_tophead.v, with its module paths and module names changed; 2374 of its 2506 lines of code are new or changed and 4077 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/read_members.v, with its module paths and module names changed; 598 of its 674 lines of code are new or changed and 2430 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (asan-ubsan, harness fix #102: pin sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b):
    check_as_written's segment WB1 (row R7-2 of the #102 re-walk; the NULL arm, NEW in #102) in the continuation
    form of lib/B/Prog/Caw102B.v (re-fitted to the f97c re-keyed base by the #102 re-walk for
@@ -35,7 +36,7 @@
    trap 0x8207c is WB0's (refuted there); the abort tail 0x82080 is WB5's.
    On the kit's cut of the #102 batch, preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record) (prepared at preset-tree-at-2026-10-30T02-53-02Z.tsv (sha256 477c088a7ad3; internal record) on the batch tip preset-tree-at-2026-10-30T02-01-18Z.tsv (sha256 a12cae64b2b5; internal record)).
    BASE OF RECORD (statements, not edited here): this row's lib/B/Prog/Caw102B.v, statements of blob 5a8082469eb1
-   (caw_pre: the text's 25 premises at that blob, 27 now with the hull budget and HPOS (Caw102B.v:140-166), read BY NAME through caw_pre_fpre .. caw_pre_frm0;
+   (caw_pre: the text's 25 premises at that blob, 27 now with the hull budget and HPOS (Caw102B.v:141-167), read BY NAME through caw_pre_fpre .. caw_pre_frm0;
    caw_cnt, the conjunction of the two count premises (caw_pre_cnt); caw_prog, caw_ev1, caw_evs, caw_dead,
    caw_run_at_nth; cut_mal / caw_K_mal, cut_ev / caw_K_ev, cut_end / caw_K_end; caw_ledger (the LAST conjunct of every
    cut); caw_req, caw_hblock, caw_chain, caw_scr_new), on the kit's cut of the #102 batch,
@@ -52,9 +53,9 @@
    hull_used_of_call (YGcfSecsStep.secs_malloc_step). caw_WB1's statement inside the section is unchanged.
    WHAT CHANGED (vs the P'' file of the caw102b universe trial, blob 9d006284ad1e), and why:
    the batch text c40cf3fdcd2a.
-   - NO RUN-WORD LIST (:841): prh_univ_closure takes CTX0 only (PRH_Base.v :1203) and cawB has no c_DW, so w1_trace
+   - NO RUN-WORD LIST (:842): prh_univ_closure takes CTX0 only (PRH_Base.v :1203) and cawB has no c_DW, so w1_trace
      drops its DW binder and the malloc's trace HTR is read off caw_pre_univ at c_CTX0 C alone.
-   - THE ROOM COUNTS ARE ENTRY PREMISES (:862-863): caw_pre now has 27 conjuncts (the hull budget and HPOS follow, Caw102B.v:140-166); caw_WB1 still takes caw_cnt C right
+   - THE ROOM COUNTS ARE ENTRY PREMISES (:862-863): caw_pre now has 27 conjuncts (the hull budget and HPOS follow, Caw102B.v:141-167); caw_WB1 still takes caw_cnt C right
      after caw_pre (the top supplies caw_pre_cnt). NO STATEMENT CHANGE.
    - caw_pre IS READ BY NAME: the positional destruct (it would now mis-bind: ck_frm0 moved by four) is replaced by the
      base's projections caw_pre_fpre .. caw_pre_frm0, under the same hypothesis names.

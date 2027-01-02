@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/MallocU/RF_alloc_slot.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and numbers changed; 526 of its 567 lines of code are new or changed and 11386 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemma zx32_wz, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -38,11 +39,6 @@ Proof.
   unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul Z.div].
   change (2 ^ 31) with 2147483648 in Hv. change (4294967296 / 2) with 2147483648.
   Z.div_mod_to_equations. lia.
-Qed.
-Lemma zx32_wz : forall v, 0 <= v < 2^32 -> zx32 (wz v) = wz v.
-Proof.
-  intros v Hv. unfold zx32. f_equal. rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. cbn [Z.of_N].
-  change (2 ^ 32) with 4294967296 in *. rewrite (Z.mod_small v) by lia. apply Z.mod_small. lia.
 Qed.
 Lemma zx32_mod : forall v, zx32 (wz v) = wz (v mod 4294967296).
 Proof.

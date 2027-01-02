@@ -36,6 +36,7 @@
        drv_after_call_cf / st_ok_add_cond keep the memory.
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -67,8 +68,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Section pf.
-Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.     (* CwPinvA, lib/A/PresetPinvAPf.v:117 *)
-Let Hfinv_site : finv_site_pinv_A := finv_site_pinv_A_holds.  (* CwPinvA, lib/A/PresetPinvAPf.v:156 *)
+Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.     (* CwPinvA, lib/A/PresetPinvAPf.v:118 *)
+Let Hfinv_site : finv_site_pinv_A := finv_site_pinv_A_holds.  (* CwPinvA, lib/A/PresetPinvAPf.v:157 *)
 
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape} {ci : CfImg} {cp : CfParams}.
 Section M1.
@@ -157,7 +158,7 @@ srealizes tfibsegs (mkCfg ms md) KB.
 Proof.
 intros KB CONT.
 assert (EL0 : bv_unsigned (ew EL 0) = usp) by reflexivity.
-(* AD26.v:88 EL6, over this Section's names *)
+(* AD26.v:92 EL6, over this Section's names *)
 assert (EL6 : usp <= bv_unsigned (ew EL 6)).
 { change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).
 assert (Hz : z_rand usp (kb_rseq (in_kernel inp)) (in_argv inp) envp + 16 < 2 ^ 63)
@@ -174,7 +175,7 @@ pose proof (st_ok_restrict_mkst tfibsegs (w_H W) EL ss_m1c ms' HS eq_refl) as Hs
 set (regs := ms_regs ms') in *. set (mem := ms_mem ms') in *.
 set (md' := with_vm_backing (m_vm_lazy md) mat md) in *.
 (* PROVISIONAL: 0x81194 = main's return address after its first malloc call (main+0x54), the same literal as the core's
-   AD26.v:29 ss_m1r_eq / AF0m.v DRV_TRACES; no generated name yet (re-pin list). *)
+   AD26.v:33 ss_m1r_eq / AF0m.v DRV_TRACES; no generated name yet (re-pin list). *)
 assert (R1 : getr regs 1%bv = w64 0x81194) by (rewrite (st_ok_restrict_reg tfibsegs (w_H W) EL ss_m1c ms' 1%bv HS); reflexivity).
 assert (R2 : getr regs 2%bv = Z_to_bv 64 (usp + -128)).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H W) EL ss_m1c ms' 2%bv HS). eval_sr_get. cbn [sv_denot]. rewrite EL0. reflexivity. }

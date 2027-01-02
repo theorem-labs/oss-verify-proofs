@@ -287,7 +287,7 @@ destruct (Z_lt_le_dec (k + c) (2 ^ 64)) as [Hn|Hw].
   rewrite acc_lor_ones by lia. rewrite (proj2 (Z.ltb_ge k (2 ^ 64 - 1 - c))) by lia. reflexivity.
 Qed.
 
-(* image facts of a PrhImg's seven statics, by computation on concrete segments (S1ImgA.v:26-55's checkers, as
+(* image facts of a PrhImg's seven statics, by computation on concrete segments (S1ImgCheck.v's checkers, as
    PwAllocSurf.v copies them; neither file is Required) *)
 Definition acc_wv_b (segs : list Segment) (a : Z) : bool :=
   match wview segs (fun _ => None) (Z_to_bv 64 a) with Some _ => true | None => false end.

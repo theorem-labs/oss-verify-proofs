@@ -12,6 +12,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgM3dDisp.v, with its module names and addresses changed; 1442 of its 1596 lines of code are new or changed and 516 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/AU/HPgM3dDispU.v, with its module paths and module names changed; 1491 of its 1785 lines of code are new or changed and 1302 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, the same loaded bytes except .note.gnu.build-id): the float step from cut FA of the
@@ -81,11 +84,11 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-(* the kit's modules whose short names lib/U/Reusable also uses, by full path (a file that loads lib/U/Reusable
+(* the kit's modules by full path: lib/U/Reusable also uses the short name YN0d (a file that loads lib/U/Reusable
    next to this one then still reads them as the kit's) *)
 Module FP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.HPgM3dFp.
-Module KI16 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.YI16.
-Module KO0c := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.YO0c.
+Module KI16 := OSSVerify.Common.Reusable.YI16.
+Module KO0c := OSSVerify.Common.Reusable.YO0c.
 Module KN0d := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.YN0d.
 
 (* ================================ the pcs and the kept registers ================================ *)
@@ -916,7 +919,7 @@ End fxs.
 
 (* ================================ the two float-cast checks ================================
    lib/U/Prog/HeadCheck/Near.v hn_traps (its first two conclusions) restated over lib/Prog/HeadCheck/NearVal.v and
-   lib/CJ/Spec/NearSF.v: that file loads lib/U/Reusable, whose YI16 / YO0c / YN0d shadow the kit's. hvf_D5f and
+   lib/CJ/Spec/NearSF.v: that file loads lib/U/Reusable, whose YI04 / YI08 / YI09 shadow the kit's. hvf_D5f and
    hvf_flt_2p63 are its D5f and flt_2p63, unchanged but for the names. *)
 Lemma hvf_D5f : fp_decode fmt_single 0x5f000000 = SpecFloat.S754_finite false 8388608 40.
 Proof. vm_compute. reflexivity. Qed.

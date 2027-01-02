@@ -7,6 +7,10 @@
    tfibsegs). Statements and proofs verbatim.
    The A header, kept: *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, READER lane (a Theorem Labs lane), free hand B of a Theorem Labs lane: the STATE-SURGERY kit that the
    parse_items segment runs use at every resume. Generic over the engine: no parse_items fact, no callee spec, no
    machine run. A kit (rule 24: no function proved here).
@@ -29,7 +33,7 @@
      the same ed (fun _ => []), so the premise is eq_refl at a Theorem Labs lane's call steps.
    - pik_alias_ok_lin is ONE lemma for both forms: the conjunction of the slli-3 alias (t = A + 8 N) and the mul-56
      alias (t = A + 56 N), each under its own range and t equation.
-   COPIED, never imported (the implicit-instance guard of FSH_Gen.v:29): A/AF0r.v:312 env_agree_Ereg_app, as
+   COPIED, never imported (the implicit-instance guard of FSH_Gen.v:34): A/AF0r.v:312 env_agree_Ereg_app, as
    pik_env_agree_Ereg_app, unchanged but for its name. pik_atoms_ok_app / pik_conds_ok_app / pik_alias_ok_app are
    Reusable/YN07.v:402-407 (not in this file's import block), unchanged but for their names. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

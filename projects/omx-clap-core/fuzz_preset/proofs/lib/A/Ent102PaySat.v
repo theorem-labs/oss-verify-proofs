@@ -198,7 +198,10 @@ Lemma sat_live_crs_eq : forall (x : list Z) (t : jv),
 Proof. reflexivity. Qed.
 Lemma sat_live_crt_eq : forall t,
   LIVE_check_round_trip t = PjLiveBound.live_check_round_trip YGcfNames.cf_head ReaderRes.jr_strtod t.
-Proof. reflexivity. Qed.
+Proof.
+intros t. unfold LIVE_check_round_trip, PjLiveBound.live_check_round_trip.
+refine (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add _ _) _) _) _) _); reflexivity.
+Qed.
 
 Lemma sat_maxb : forall x : list Z, Z.of_nat (length x) <= EC_NMAX -> Z.of_nat (length x) <= PresetReqAt.MAXB.
 Proof. intros x H. unfold PresetReqAt.MAXB, EC_NMAX in *. lia. Qed.

@@ -16,10 +16,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PvDefs Pv
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
 Lemma pvk_items : forall d, (d <= MAXD)%nat -> PARSE_VALUE_K d = PARSE_VALUE_F + Z.max PV_LEAF (PARSE_ITEMS_K d).
 Proof.

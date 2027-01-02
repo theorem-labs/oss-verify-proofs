@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD22.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; other line numbers in 1 comment. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD22.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -46,7 +47,7 @@ Hypothesis ARL : AR_laws tfibsegs B.
 Hypothesis RDERR : rderr_leaf_tfa B.
 Theorem tfib_rd0_dir : rd0_dir_tfa B.
 Proof.
-(* [rd0_dir_tfa] is launch-indexed now (AD1v.v:282-297): it carries [brk mbase rnd] and the
+(* [rd0_dir_tfa] is launch-indexed now (AD1v.v:283-298): it carries [brk mbase rnd] and the
    three launch premises in place of [entry_stack_fits], in YL0q's order
    [Hsp Hargv Hva Hve Hvl Hlau Hvi]. *)
 intros sp brk mbase inp xw xd ws W ms md ly S a0 p pb rnd
@@ -112,7 +113,7 @@ apply (RDERR E2 W (ms_regs ms') (ms_mem ms') md' ly S (bv_unsigned sp) p
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 12%bv HS2). pose proof S_DIR_facts as (_ & _ & _ & D12 & _). rewrite D12. cbn [sv_denot]. rewrite Z.add_0_r.
 rewrite (proj1 HE2 2%nat) by (unfold K_M1; lia). subst EL.
 (* [YP08.ew2'] carries the full section prefix and the unused window parameters
-   (YP08:482-496,819-831); [Hargv] converts its [in_argv inp] spelling. *)
+   (YP08); [Hargv] converts its [in_argv inp] spelling. *)
 assert (H2 : bv_unsigned (ew (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 (in_argv inp) (in_envp inp) (in_execfn inp) xw xd) 2)
 = z_argv (bv_unsigned (ed_top rnd)) (in_argv inp) (in_envp inp) (in_execfn inp) 1)

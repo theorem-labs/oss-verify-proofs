@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AB01.v, with its module paths changed; its 50 hand-off states generated from libreac/fuzz_disco's ASan build by a Theorem Labs lane's start-up collector. *)
 (* Modified by Theorem Labs, 2026-11: the computations of this unit's A/AB01r.v at CONFIG_RSEQ flag 0 (A/AB01r1.v holds flag 1): the band join state and the hand-off states, collected arm by arm (A/AB01rb.v), each arm's in one run of the check; the layout of plugin-hostd/fuzz_command's A/AB01r0.v and A/AB01r1.v. *)
 (* Modified by Theorem Labs, 2026-11: the computations of this unit's BudgetWit/AW/AB01r_w.v at CONFIG_RSEQ flag 0 (BudgetWit/AW/AB01r1_w.v holds flag 1): the band join state and the hand-off states, collected arm by arm (BudgetWit/AW/AB01rb_w.v), each arm's in one run of the check; the layout of plugin-hostd/fuzz_command's A/AB01r0.v and A/AB01r1.v; taken from projects/libreac/fuzz_disco/proofs/lib/A/AB01r0.v, lines 7-8, 11-12 and 16-21, as in the LPS 727298f3 update. *)
+(* Modified by Theorem Labs, 2026-12: CS_VIA_0, JS_0 and the first case split's arms moved to AB01r0_ws.v, and each arm's hand-off states to AB01r0_wa0.v to AB01r0_wa2.v; HSL_0 joins them in arm order, the value of HSL_arms 0 JS_0. *)
 (* The band join state and the hand-off states of the start-up run at CONFIG_RSEQ flag 0. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool.
@@ -15,6 +16,8 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.A Require Import AB12. From OSSVeri
 Import ListNotations. Import AX2. Import APG.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.BudgetWit.AW Require Import AB01rb_w.
 Open Scope Z_scope.
-Definition CS_VIA_0 : acs := Eval vm_compute in cs_via 0.
-Definition JS_0 : acs := Eval vm_compute in js_of 0 CS_VIA_0.
-Definition HSL_0 : list (nat * acs) := Eval vm_compute in HSL_arms 0 JS_0.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib.BudgetWit.AW Require Export AB01r0_ws.
+(* Each arm's states are a file of their own, so that the arms compile side by side. *)
+From OSSVerify.Proofs.libreac.fuzz_disco.lib.BudgetWit.AW Require AB01r0_wa0 AB01r0_wa1 AB01r0_wa2.
+Definition HSL_0 : list (nat * acs) := Eval vm_compute in
+  AB01r0_wa0.HSL_0_0 ++ AB01r0_wa1.HSL_0_1 ++ AB01r0_wa2.HSL_0_2.

@@ -78,8 +78,53 @@ Definition gzhdr2_st (s : deflate_state) : deflate_state :=
                           (ds_pending s + 1 + 1))
              BUSY_STATE.
 
+(* many range side goals of the steps hold without the disjunctive separation facts of the blocks *)
+Local Ltac lia_nd := (repeat match goal with H : _ \/ _ |- _ => clear H end); lia.
+(* a separation goal between two blocks of the layout needs at most the separation facts that name those blocks *)
+Local Ltac lia_rel :=
+  (repeat match goal with
+   | L0 : dlay, H : _ \/ _ |- ?G =>
+       match type of H with
+       | context [?f L0] => lazymatch G with context [f L0] => fail | _ => clear H end
+       end
+   end); lia.
+Local Ltac lia_sep := first [ lia_rel | sf_unhide; lia_rel ].
+Local Ltac sp_lin :=
+  lazymatch goal with
+  | |- context [Z.shiftl _ _] => fail
+  | |- context [bv_swrap _ _] => fail
+  | _ => idtac
+  end.
+Local Ltac flia ::= first [ assumption | sp_lin; first [ lia_nd | lia | slim; lia ] ].
+Local Ltac tslia ::= first [ exact I | solve [ repeat match goal with |- _ /\ _ => split end; first [ exact I | lia_sep ] ]
+                           | lia_sep | split; [ lia_sep | exact I ] ].
+Local Ltac store_ctx_pose full a bs k kfail ::=
+  let Ha := fresh "dHa" in let Hl := fresh "dHl" in
+  let nT := constr:(Z.of_nat (@length byte bs)) in
+
+  tryif (first [ assert (Ha : (0 <= a)%Z) by first [ lia_rel | lia ]
+               | lazymatch a with
+                 | (?A0 + ?k)%Z =>
+                     lazymatch goal with
+                     | HB : (0 <= A0 /\ A0 + ?sz <= 2 ^ 64)%Z |- _ =>
+                         pose proof (store_lb_of_bound A0 sz k nT HB (@eq_refl bool true)) as Ha
+                     end
+                 end ])
+  then (
+   tryif (first [ assert (Hl : (a + nT <= 2^64)%Z) by (simpl_sizes; slia)
+                | lazymatch a with
+                  | (?A0 + ?k)%Z =>
+                      lazymatch goal with
+                      | HB : (0 <= A0 /\ A0 + ?sz <= 2 ^ 64)%Z |- _ =>
+                          pose proof (store_ub_of_bound A0 sz k nT HB (@eq_refl bool true)) as Hl
+                      end
+                  end ])
+   then (store_ctx_of_facts full a bs Ha Hl ltac:(simpl_sizes; slia) k; clear Ha Hl)
+   else (clear Ha; kfail))
+  else kfail.
+Local Ltac gXT ::= rewrite xor_guard by first [ lia_rel | lia ]; gT.
 Lemma gzhdr2_gzh8 : forall s, gzhdr2_st (gzh8_st s) = gzhdr_st s.
-Proof. intros s. destruct s. reflexivity. Qed.
+Proof. intros s. unfold gzhdr2_st, gzh8_st, DAB_GzModel.gzhdr_st, gzh8_pb, DAB_GzModel.gzhdr_pb. reflexivity. Qed.
 
 (** ** The machine arms *)
 
@@ -180,19 +225,19 @@ Proof.
   zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT.
   zstep. pbs Gpend (dl_Ab L) (ds_pending X) (wrap8 31) ltac:(vm_compute; reflexivity).
   (* put_byte 139, put_byte 8 *)
-  pb_checks.
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT.
   zstep. pbs Gpend (dl_Ab L) (ds_pending X + 1) (wrap8 139) ltac:(vm_compute; reflexivity).
-  pb_checks.
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT.
   zstep. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1) (wrap8 8) ltac:(vm_compute; reflexivity).
   (* gzhead (read through 128(sp) = s + 56) == Z_NULL *)
   rewrite GZH in GA.
   zstep. ck3. slT. zs. zstep. closed_br.
   (* four zero MTIME bytes and a zero FLG byte (sb zero) *)
-  pb_checks. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
-  pb_checks. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
-  pb_checks. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
-  pb_checks. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
-  pb_checks. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
+  zstep. slT. zstep. zstep. slT. zs. zs. zstep. zstep. zs. zstep. brT. zstep. zstep. zstep. gXT. zstep. brT. ck3. slT. pbs Gpend (dl_Ab L) (ds_pending X + 1 + 1 + 1 + 1 + 1 + 1 + 1) (wrap8 0) ltac:(vm_compute; reflexivity).
   name_mem mC.
   (* the state is gzh8_st X, at the XFL code; 128(sp) holds s + 56 as its le8 bytes *)
   unfold DKGZ2 in K2; eapply (K2 F fc).
@@ -203,7 +248,7 @@ Proof.
            split;
            [ exists q1, q2, q3, q4; unfold zs_call_cells, zs_priv_cells, gzh8_st, crc32_init;
              cbn [app msg_ptr di_zcalloc di_zcfree haI]; unfold ZA_ZCALLOC, ZA_ZCFREE; dsred; close_cells ZS
-           | tr_groupsA MUf; unfold gzh8_st;
+           | clear - GZH MUf GA hA1 hA2 hA3 hA4 hA5 GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY0 LAY IO IOi IOo Bs Bw Bp Bh BS Blh Bimg Bb LO SPH LOS Rs Rw Rp Rh Rb RS SEPSs SEPzs SEPzb SEPsb SEPSb SEPzS SEPos SEPob; tr_groupsA MUf; unfold gzh8_st;
              constructor; [exists hA1, hA2, hA3, hA4, hA5; unfold dsA_cells; dsred; rewrite GZH; close_cells GA
                           | exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
                           | exact Gwin| exact Gprev| exact Ghead| unfold dpend; dsred; exact Gpend| unfold gzh8_pb; close_lens_set LENS
@@ -211,7 +256,7 @@ Proof.
        | |- dout _ _ _ _ _ =>
            unfold gzh8_st; dsred;
            replace (dout bsegs mC L rest0 (cset_adler (ds_strm X) crc32_init)) with (dout bsegs mC L rest0 (ds_strm X)) by reflexivity;
-           apply (dout_agree bsegs m mC L rest0 _ DOUT RM0); apply (agree_iv_of_munch _ m mC _ _ MUf); [lia| lia| cbn [disjoint_from]; slia]
+           apply (dout_agree bsegs m mC L rest0 _ DOUT RM0); apply (agree_iv_of_munch _ m mC _ _ MUf); [lia| lia| clear - LAY IO IOi IOo Bs Bw Bp Bh BS Blh Bimg Bb LO SPH LOS Rs Rw Rp Rh Rb RS SEPSs SEPzs SEPzb SEPsb SEPSb SEPzS SEPos SEPob; cbn [disjoint_from]; slia]
        | |- Box _ => unfold gzh8_st; dsred; exact ROOM
        | |- rw_cells _ _ _ _ =>
            unfold spF, deflA_saved; cbn [app];

@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 261 of its 302 lines of code are new or changed and 412 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, 0x86140): the ONE shared fold call step of the
    image-B m_file segment walks, stated over lib/B/Prog/m_file_m.v's cut predicates, in the continuation form of
    lib/B/Prog/m_file_iq.v's mf_ieq_call. A walk lane of the image-B m_file-family owner's G2B (owner's decision 18:4xZ: the shared
@@ -162,6 +164,8 @@ Hypothesis KCHAIN : forall v lyc Sc Wc memc mdc pos lowsh mcc,
 
 (* every fact of a cut carried across a memory change inside a window [lo, hi) between the allocator ceiling (with
    room for a block's 8-byte slack) and s1, and inside a window [wlo, whi) of low.i [FB + 32, FB + 96) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma fd_keep : forall v lyc Sc Wc memc mdc pos lowsh mcc cur line p rest np S2 W2 mem2 md2 lo hi wlo whi,
   mf_cx B v -> mf_ls v lyc Sc ->
   mf_core B v lyc Sc Wc memc mdc pos lowsh mcc -> mf_cells v lyc pos memc Wc cur ->

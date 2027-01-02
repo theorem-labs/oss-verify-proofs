@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* preset_base64_decode (fs.asan 0x8481c), part L of the Theorem Labs lane walk (a Theorem Labs lane): the loop 0x848bc from any head to
    the end (dec_stage_loop): the success arm returns into dec_post's third arm, a refused text reaches the call of
    fuzz_free (dec_at_free). Canonical states and the builder: FSW_dec_L0.v. SCRATCH part (owner a Theorem Labs lane). *)
@@ -35,7 +40,7 @@ Let XLB_text := decLB_text B.
 Let XLB_q := decLB_q B.
 Let XLB_keep := decLB_keep B.
 
-(* the image facts (FSH_Rt.v:73-76) and the memchr interceptor's contract at fs.asan's PC_memchr (FSH_Gen.v:480,
+(* the image facts (FSH_Rt.v:73-76) and the memchr interceptor's contract at fs.asan's PC_memchr (FSH_Gen.v:485,
    FSH_Rt.v FsRt.fr_memchr): the memchr arm FSW_dec_L4.decL_arm_other takes them *)
 Hypothesis HIMG : fs_img_facts tfibsegs B.
 Hypothesis HMEMCHR : amemchr_realizesU tfibsegs B PC_memchr.

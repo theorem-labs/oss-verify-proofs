@@ -6,7 +6,7 @@
      FS0   (PItems_body_free.v)                   by pii_fs0    (lib/B/PRH_ImgB.v:380, pi_s0cur F_parse_items = Some 16)
      FSITE (PItems_body_free.v)                   by pii_fsite  (lib/B/PRH_ImgB.v:162, the free site 0x87f34)
      PIF_PSTRO / PIK_PSTRO / HPSTRO               by pii_pstro  (lib/B/Prog/S1ImgB.v pst_not_ro_B)
-     HW : prh_head_wide                           by pii_hw     (lib/A/CfParamsPreset.v:95 preset_head_wide)
+     HW : prh_head_wide                           by pii_hw     (lib/A/CfParamsPreset.v:204 preset_head_wide)
    The live class-24 count (fuzz_free's ccnt24 premise) is NOT an image fact: it is a cut premise of pi_free_pre
    (PItems_pres.v), discharged by the kit's batch (iface_room_pos + counts_of_room_pos_rl).
    Rule 24: proves no function (kind: image facts). *)
@@ -39,7 +39,7 @@ Proof. reflexivity. Qed.
 Lemma pii_s0str : @pi_s0cur prh_img_B F_parse_string = Some 0.
 Proof. reflexivity. Qed.
 
-(* every frame length is a length (PItemsBody.Key's PIK_FR0; the PrhImg field pi_frame_nonneg, PRH_ImgB.v:386) *)
+(* every frame length is a length (PItemsBody.Key's PIK_FR0; the PrhImg field pi_frame_nonneg, PRH_ImgB.v:413) *)
 Lemma pii_fr0 : forall F, 0 <= @PRH_Base.pi_frame prh_img_B F.
 Proof. exact (@pi_frame_nonneg prh_img_B). Qed.
 

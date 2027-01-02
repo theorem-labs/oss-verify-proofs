@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* m_file (fuzz_segconf.c:259-293, static void; it inlines m_header c:159-194, m_key c:197-257, blank c:113-116,
    strip c:119-125 and fold c:141-148; fuzz_segconf.asan 0x85ebc, 4,496 bytes, 1,124 instructions; frame 288 bytes
    realigned down to 32 (`andi sp,sp,-32` at 0x85efc, frame pointer s0 = the entry sp), a class-1 side-stack frame
@@ -109,7 +112,7 @@
      `__asan_memcpy` / `__asan_memset`: aintrin_realizes OCpy / OSet (lib/Reusable/YG0d.v:326) at the listing's
        SS___asan_memcpy / SS___asan_memset;
      row 4 RtPFSeg.seg_asnprintf_realizes (img_lo img_hi cr pc gotw guard;,
-       RtPFSeg.v:229) at SS___interceptor_trampoline_snprintf, GOTW, GUARD;
+       RtPFSeg.v:230) at SS___interceptor_trampoline_snprintf, GOTW, GUARD;
      row 6 RtSeg.astrchr_realizes (pc) (accepted at RtSeg.v:72; its strchr
        site 0x860d8 takes its premises from m_file_pre's text facts, with amem_range t (|s| + 8) added for it
        after the interceptor lane's review, O3), row 16 RtString.astrlen_realizes, row 19 abcmp_realizes, row 20

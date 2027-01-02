@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemma lxor_zero_iff, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac ZBridge.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ZBridge.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateState RefInflateArmLib.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState RefInflateArmLib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -99,9 +101,6 @@ Proof.
     rewrite (lor_hi_lo 8 b1 b0) by lia. rewrite Z.shiftl_mul_pow2 by lia. reflexivity. }
   rewrite EA. rewrite (lor_hi_lo 16 (b2 * 2 ^ 8 + b3) (b0 * 2 ^ 8 + b1)) by lia. lia.
 Qed.
-
-Lemma lxor_zero_iff : forall a b, Z.lxor a b = 0 <-> a = b.
-Proof. intros a b. split; [apply Z.lxor_eq| intros ->; apply Z.lxor_nilpotent]. Qed.
 
 Lemma lor_lxor_lt1 : forall i h o l, 0 <= i -> 0 <= h -> 0 <= o -> 0 <= l ->
   (Z.lor (Z.lxor i h) (Z.lxor o l) <? 1) = ((i =? h) && (o =? l))%bool.

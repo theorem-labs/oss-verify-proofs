@@ -21,6 +21,7 @@
    strcmp / set_shadow_f5 / snprintf wrappers are image B's runtime walks (lib/AU/Rt/Strlen.v, Strcmp.v, SetShadow.v,
    SnprintfRate.v). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_rate image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14; addresses from the unstripped twin
    a1e5fa55ae27e657ea2719297ec4c037110f10fa9047c3ea7bb6ea7fcb358cb1): THE ENTRY FUNCTION'S PROGRAM CONTRACT,
@@ -254,4 +255,3 @@ all: first
   | (apply Z.leb_le; vm_compute; reflexivity)
   | (split; apply Z.ltb_lt; vm_compute; reflexivity) ].
 Qed.
-Print Assumptions rate_lib_x_all_B.

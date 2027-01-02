@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas OUT_stderr_leaves and outsk_flush_leaves, which no proof uses, are
+   taken out, and so is what is left of the section OnePiece; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim Monad PrintfModel Stdio.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import PrintfFormats.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Printf_lib Printf_mlib F_printf_iface Printf_stdio_iface Printf_pieces Printf_sn.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Printf_lib Printf_mlib F_printf_iface Printf_stdio_iface Printf_pieces.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -87,24 +89,6 @@ Section StderrBridge.
     tforall (fun r => match r with Ok q => snd q = st | Unr => True end) (stdio_writev fd buf s st).
   Proof. intros fd buf s st. unfold stdio_writev. apply wv_loop_leaves. Qed.
 
-  Lemma OUT_stderr_leaves : forall p buf (st : St),
-    tforall (fun r => match r with Ok q => snd (snd q) = st | Unr => True end) (OUT_stderr p (buf, st)).
-  Proof.
-    intros p buf st. unfold OUT_stderr.
-    destruct (OUT_MAX <? zlength p); [cbn; exact I|].
-    destruct (INTERNAL_BUFSIZ - zlength buf <? zlength p); [|cbn; reflexivity].
-    unfold ebind. eapply tforall_bind; [apply stdio_writev_leaves|]. intros [|[a s']] H; cbn; [exact I | exact H].
-  Qed.
-
-  Lemma outsk_flush_leaves : forall ps buf (st : St),
-    tforall (fun r => match r with Ok q => snd (snd q) = st | Unr => True end) (outsk OUT_stderr ps FLUSH_stderr (buf, st)).
-  Proof.
-    induction ps as [|p ps IH]; intros buf st; cbn [outsk].
-    - unfold FLUSH_stderr, ebind. eapply tforall_bind; [apply stdio_writev_leaves|]. intros [|[a s']] H; cbn; [exact I | exact H].
-    - unfold mbind at 1. unfold ebind. eapply tforall_bind; [apply OUT_stderr_leaves|].
-      intros [|[[] [buf' st']]] H; cbn in H |- *; [exact I|]. subst st'. apply IH.
-  Qed.
-
   Lemma stderr_bridge : forall ps buf (st : St) (Q : St -> machine_state -> Prop) ms,
     Forall (fun p => zlength p <= OUT_MAX) ps ->
     impl (outsk OUT_stderr ps FLUSH_stderr (buf, st)) (epost (fun p ms' => Q (snd (snd p)) ms')) ms ->
@@ -133,9 +117,3 @@ Section StderrBridge.
         apply IH; [exact SZ | exact H].
   Qed.
 End StderrBridge.
-
-Section OnePiece.
-  Context {St : Type}.
-  Let zlength_app := @Printf_sn.zlength_app Z.
-
-End OnePiece.

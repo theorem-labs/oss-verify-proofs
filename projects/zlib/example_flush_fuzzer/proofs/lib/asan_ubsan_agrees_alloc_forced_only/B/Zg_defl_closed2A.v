@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma deflate_in_closedG2, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -21,10 +22,5 @@ Let AF : art_facts RT := rc_facts RT RC.
 
 Theorem deflate_fast_closedG : deflate_fast_cpsG RT.
 Proof. exact (deflate_fast_proofG RT AF (fill_window_closedG RT RC) (tr_flush_block_closedA RT RC) (flush_pending_closedG RT RC)). Qed.
-
-Theorem deflate_in_closedG2 : deflate_in_cpsG2 RT.
-Proof.
-  exact (deflate_in_proofG2 RT AF (flush_pending_closedG RT RC) (deflate_stored_closedG RT RC) deflate_fast_closedG (deflate_slow_closedG RT RC)).
-Qed.
 
 End CLOSED2.

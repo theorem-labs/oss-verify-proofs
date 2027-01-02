@@ -2,23 +2,32 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN14.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 28 other modules in place of removed files with the same code; Reusable.YK02 and 30 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the list of registers is unfolded by cbv, not by cbn. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15
+  YK0v YK02 YP0n YM06 YK1j YM00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g YP01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02
-YN2b YN2e YN0g YN0d YN0c YN25 YN0a YN0p
-YN2j YN2h YN2n YN2m YN2d YN2i
-YN2k YN0j YN0h YN0i YN1k YN1l YN2w YN1d YN31 YN0z YN13.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z
+  YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02 YN2b YN2e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0g YN0d YN0c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN25.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0a YN0p.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN2j YN2h YN2n YN2m YN2d YN2i YN2k.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0j YN0h YN0i YN1k YN1l.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN2w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN1d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YN0z YN13.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -29,6 +38,8 @@ Ltac inlist := cbn; repeat (first [left; reflexivity | right]).
 Ltac lits := unfold LOCK, CTX, LIBC, ERRNO, TP, GOT, GUARD, SCT, SCNT, MCNT, ASF, src0_D_malloc_lock, src0_D_malloc_context, src0_D_libc, src0_tp,
 src0_D_got_stack_chk_guard, src0_D_stack_chk_guard, src0_D_size_classes, src0_D_small_cnt_tab, src0_D_med_cnt_tab in *.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition mp_usage (s : astate) (sc u : Z) : Z := if Z.even sc && (sc <? 32) then u + usage_of s (sc + 1) else u.
 Definition mp_red (sc size cnt0 : Z) : Z :=
 if (Z.land sc 3 =? 1) && (8 * PGSZ <? size * cnt0) then 2
@@ -347,9 +358,11 @@ unfold cn_check in CK. apply andb_prop in CK as [CK MG]. apply andb_prop in CK a
 assert (NZ : forallb (fun r : reg => negb (bv_eqb r 0)) CN_JUNK = true) by (vm_compute; reflexivity).
 destruct (junk_regs_ok src0segs CN_JUNK 74 E4 ss ms HS AT NZ) as (E5 & [Y D5] & HS5).
 assert (R25 : sr_get (ss_regs (junk_regs CN_JUNK 74 ss)) 25 = SOff 74 0).
-{ unfold CN_JUNK. cbn [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate). apply sr_get_set_same. reflexivity. }
+{ unfold CN_JUNK. cbv beta iota zeta delta [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate).
+apply sr_get_set_same. reflexivity. }
 assert (R10' : sr_get (ss_regs (junk_regs CN_JUNK 74 ss)) 10 = SOff 75 0).
-{ unfold CN_JUNK. cbn [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate). apply sr_get_set_same. reflexivity. }
+{ unfold CN_JUNK. cbv beta iota zeta delta [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate).
+apply sr_get_set_same. reflexivity. }
 assert (E74 : ew E5 74 = Z_to_bv 64 cnt1).
 { pose proof (st_ok_regs_ok _ E5 _ ms HS5 25%bv) as X1. pose proof (st_ok_regs_ok _ E4 _ ms HS 25%bv) as X2. rewrite R25 in X1. rewrite D25 in X2.
 cbn [sv_denot] in X1. rewrite Z.add_0_r, Z_to_bv_bv_unsigned in X1. rewrite <- X1. exact X2. }
@@ -964,9 +977,11 @@ unfold mm_check in CK. apply andb_prop in CK as [CK MG]. apply andb_prop in CK a
 assert (NZ : forallb (fun r : reg => negb (bv_eqb r 0)) MM_JUNK = true) by (vm_compute; reflexivity).
 destruct (junk_regs_ok src0segs MM_JUNK 81 E5 ss ms HS AT NZ) as (E6 & [Y D6] & HS6).
 assert (R19 : sr_get (ss_regs (junk_regs MM_JUNK 81 ss)) 19 = SOff 81 0).
-{ unfold MM_JUNK. cbn [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate). apply sr_get_set_same. reflexivity. }
+{ unfold MM_JUNK. cbv beta iota zeta delta [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate).
+apply sr_get_set_same. reflexivity. }
 assert (R25 : sr_get (ss_regs (junk_regs MM_JUNK 81 ss)) 25 = SOff 82 0).
-{ unfold MM_JUNK. cbn [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate). apply sr_get_set_same. reflexivity. }
+{ unfold MM_JUNK. cbv beta iota zeta delta [junk_regs ss_regs]. rewrite !sr_get_set_other by (intros H; discriminate).
+apply sr_get_set_same. reflexivity. }
 assert (E81 : ew E6 81 = Z_to_bv 64 nv).
 { pose proof (st_ok_regs_ok _ E6 _ ms HS6 19%bv) as X1. pose proof (st_ok_regs_ok _ E5 _ ms HS 19%bv) as X2. rewrite R19 in X1. rewrite D19 in X2.
 cbn [sv_denot] in X1. rewrite Z.add_0_r, Z_to_bv_bv_unsigned in X1. rewrite <- X1. exact X2. }

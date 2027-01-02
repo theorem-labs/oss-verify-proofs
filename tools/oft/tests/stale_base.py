@@ -81,6 +81,8 @@ FEEDS_THE_CHECKS = (
     # the shared actions each job runs from the base, and this workflow, which a pull request runs as its merge
     # commit has it: a base change to it is in the merge that lands and in every run after this one
     (r"\.github/", "the workflows"),
+    # the programs that the workflows run from the base
+    (r"workflow_steps/", "the tools"),
     # the skills the tools' tests read (test_facts_review_scripts, above)
     (r"\.claude/", "the tools"),
     # the checker and runner Dockerfiles, lps-core.paths, and the axiom allowlist every proof is judged against
@@ -117,12 +119,6 @@ FEEDS_THE_CHECKS = (
 #
 # Counted as read by every run instead, one statements pull request would fail `required` on every open pull
 # request: #427 brought the statements of five projects, and #461 is to touch 159 fuzz targets.
-# One coupling it passes over: `oft lint` judges every file's links against the URLs of EVERY project's facts and
-# findings (lint.fact_urls, which scan_file takes as `known`), so a base move that REMOVES a URL from another
-# project's facts could turn a link in this change's own file from accepted to refused in the merged tree.  It is
-# accepted: the move this narrowing is about adds facts, which only widens `known`; a contrib file's links outside
-# its own project's facts are public repositories the tools' own lists accept, not `known`; and the next pull
-# request's whole-tree lint finds it.
 THE_FACTS = (r"projects/", r"patches/")
 
 # What a move of the base may touch while this run's verdict still holds, read before FEEDS_THE_CHECKS:
@@ -355,10 +351,10 @@ def named(items, most=SHOWN, total=None):
     return shown if whole <= most else "%s and %d more" % (shown, whole - min(most, len(items)))
 
 
-def judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree):
+def judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree, rerun=True):
     """(exit code, [(message, to the step summary)]) for one comparison of base with tip.  It prints nothing: a
     pass is only told once the base has been read again and is still at tip (run, below).  `when` names the moment
-    the verdict belongs to, for the message."""
+    the verdict belongs to, for the message, and `rerun` says whether a re-run judges the new base."""
     if tip == base:
         return 0, [("the base %s is still at %s, the commit the verdict was made on" % (base_ref, base[:7]), False)]
     commits, total = commits_between(repo, base, tip)
@@ -375,12 +371,13 @@ def judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree):
     kinds = sorted({what for _p, what in read}, key=lambda w: (order.index(w) if w in order else len(order), w))
     return 1, [
         ("::error::the base moved by a change to %s since %s: %d commit(s) on %s after %s (%s); "
-         "push or re-run" % (" and ".join(kinds), when, total, base_ref, base[:7], moved), False),
+         "%s" % (" and ".join(kinds), when, total, base_ref, base[:7], moved, "push or re-run" if rerun else "push"),
+         False),
         ("the base %s moved from %s to %s and the checks read %d of the path(s) it changed: %s. The verdict was "
          "made against %s, which the base no longer is, so its green says nothing about merging now. "
-         "Push to the pull request, or re-run all jobs, to judge this head against %s."
+         "Push to the pull request%s to judge this head against %s."
          % (base_ref, base[:7], tip[:7], len(read), ", ".join("%s (%s)" % (p, what) for p, what in read), base[:7],
-            tip[:7]), True)]
+            ", or re-run all jobs," if rerun else "", tip[:7]), True)]
 
 
 # How many times the comparison is made again when the base moves while it runs.  A pass must rest on a tip the base
@@ -390,14 +387,14 @@ def judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree):
 ROUNDS = 3
 
 
-def run(root, repo, base_ref, whole_tree=False):
+def run(root, repo, base_ref, whole_tree=False, rerun=True):
     base = base_of_the_run(root)
     fetch(root, base)
     units, projects = own_units(root, base)
     tip = tip_of(repo, base_ref)
     when = "this run started"
     for _ in range(ROUNDS):
-        code, lines = judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree)
+        code, lines = judge(root, repo, base_ref, base, tip, units, projects, when, whole_tree, rerun)
         after = tip if code else tip_of(repo, base_ref)
         if after == tip:
             for message, summary in lines:
@@ -417,9 +414,11 @@ def main(argv=None):
                    help="this run read every file of the tree (the tools' tests ran, the whole-tree lint among them "
                         "where pr.yml's whole_tree_lint job started: its reach step), so the facts of any fuzz target "
                         "are read, not only this change's")
+    p.add_argument("--no-rerun", action="store_true",
+                   help="a re-run takes this run's merge commit again, so the message asks for a push alone")
     args = p.parse_args(argv)
     try:
-        return run(args.root, args.repo, args.base_ref, args.whole_tree)
+        return run(args.root, args.repo, args.base_ref, args.whole_tree, not args.no_rerun)
     except CannotTell as e:
         say("::error::whether the base moved since this run started cannot be told, so this run cannot be trusted: "
             "%s" % e, summary=False)

@@ -25,7 +25,10 @@
    the draft a working branch: grow_stageA / grow_stageB / grow_stageC, grow_FP, grow_post),
    copied here and re-measured for B's code. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* the IMAGE B (fs.asan-ubsan, UBSan trap mode) walk of grow against lib/B/FSH_Fn_reader.v grow_spec (:575, CTX-free; the text of S0 a working branch = a working branch on this branch): the STAGES.
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* the IMAGE B (fs.asan-ubsan, UBSan trap mode) walk of grow against lib/B/FSH_Fn_reader.v grow_spec (:589, CTX-free; the text of S0 a working branch = a working branch on this branch): the STAGES.
    B's CODE, MEASURED (capstone 5.0.7, CS_ARCH_RISCV, CS_MODE_RISCV64 | CS_MODE_RISCVC, over the pinned
    projects/omx-clap-core/bin/fuzz_state/fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d...: the PT_LOAD with vaddr 0x30d20
    at file offset 0x1fd20 holds 0x83ca8 .. 0x83e58 at file offset 0x72ca8; command

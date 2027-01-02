@@ -24,6 +24,8 @@
    (internal path). Addresses are cited at each definition. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the carried comment above describes libreac/fuzz_pcap's file and images, which this file was copied from; this library has no lib/A/Stdio/PSourceK.v and no file of it builds an asource_syms, so no statement here is given an image's values. The comments of this file that gave fuzz_link's addresses as fuzz_pcap's, or fuzz_pcap's rb and rwa literals, harness buffer and PSourceK.v as this library's, now say whose they are and what this library uses instead: lib/A/AMemFile.v's link_amf and link_asink_head, and lib/A/Rt/LinkFoSpec.v's LA_RWA; the comment lines this change rewrote write those literals without double quotes, and its two references to lib/Reusable/YE00.v's ak_rwa name that field, where they gave another line. The comment on the Require of YI00 and YI04 calls the Reusable layer that gives val_mem, garr8 and bytes_ok this unit's, where it called it pcap's. The comments on the open-file links and on getln_buf now say that the fclose addresses they give are fuzz_pcap.asan's. Ten other line references named other lines and now point at what they name: those to mfile_cells and mstl of fuzz_pcap's plain proof and to mfile_cells of this unit's lib/Prog/StdioModel.v, the two to cgif's lib/YE00.v ak_rwa, those to its pins of prev / next and of getln_buf, and those to this unit's val_mem, ajournal's freed-block footprint clause, and sink_open_fp and sink_open_token; the one to ajournal's fp_spares clause in lib/Reusable/YCbq.v, which named another line, now names that clause; the comment on asource_at's no-wrap conjunct now says that every spec over asource_at gets it, lib/A/Stdio/PFmopsM.v's amseek_rewind_spec here and fuzz_pcap's afflush_source_spec and afread_spec, where it named only those two, which this library lacks, as the specs that get it. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 (* val_mem / garr8 / bytes_ok come from this unit's own Reusable layer, which is
@@ -163,7 +165,7 @@ Definition source_static (m : word -> option byte) (f b : Z) (n : Z) : Prop :=
      through it without these (a Theorem Labs lane point 5). *)
   fld m f 32 8 0 /\ fld m f 40 8 0 /\ fld m f 48 8 0 /\ fld m f 56 8 0 /\
   (* the open-file list links at +104 (prev) / +112 (next), PINNED TO 0, as the donor pins them
-     (YE00.v:89). They were existential here until a Theorem Labs lane's MISMATCH #10a (21:17Z), and that
+     (YE00.v:90). They were existential here until a Theorem Labs lane's MISMATCH #10a (21:17Z), and that
      made fclose UNPROVABLE: fuzz_pcap.asan's fclose sets *head = f->next (0x8e2a4-0x8e2a8) and writes prev->next /
      next->prev only when those are non-zero (0x8e28c / 0x8e298), so asource_none's `head = 0`
      after the close holds only if next = 0. The fact is that f is the ONLY stream on musl's
@@ -174,7 +176,7 @@ Definition source_static (m : word -> option byte) (f b : Z) (n : Z) : Prop :=
   fld m f 104 8 0 /\ fld m f 112 8 0 /\
   (* getln_buf at +168, PINNED TO 0 (donor YE00.v:92; a Theorem Labs lane MISMATCH #10b). fuzz_pcap.asan's fclose loads it
      at 0x8e2b0 and passes it to free at 0x8e2b4; free(0) is a no-op, but a non-zero value would
-     be a block that is not in the block list, and YCbq.v:376's footprint law would fail. musl
+     be a block that is not in the block list, and YCbq.v:379's footprint law would fail. musl
      sets it only inside getline/getdelim, which pcap never calls. *)
   fld m f 168 8 0 /\
   (* +120 is fd (int; musl sets -1 for a memory stream), and +140 / +144 are lock and lbf, all
@@ -296,8 +298,8 @@ Definition asource_at (m : word -> option byte) (f b : Z) (C : list Z) (p : Z) :
    lib/Reusable/YCbq.v) that ajournal keeps EVERY image byte outside owned-static / errno unless
    `fp_spares FP a` spares it, and fp_spares spares musl's open-file-list head
    [AOFL_HEAD, AOFL_HEAD + 8) ONLY when the footprint is sink-open -- `sink_open_fp FP = in_fp FP 0`,
-   which `In sink_token FP` gives (YI16.v:74-76). A footprint of the FILE block alone would therefore
-   keep the head pinned at f while fclose's post says asource_none (head 0): unprovable. cgif carries
+   which `In sink_token FP` gives (sink_open_token of common/Reusable/YI16.v). A footprint of the FILE block alone would
+   therefore keep the head pinned at f while fclose's post says asource_none (head 0): unprovable. cgif carries
    the same token in asink_fp (YE00.v:47) for exactly this reason. *)
 Definition asource_fp (f : Z) : list (Z * Z) :=
   [(f, f + SRC_FILE_BLOCK); YI16.sink_token].

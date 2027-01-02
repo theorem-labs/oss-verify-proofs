@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the image-B twin of fuzz_manifest's lib/A/FMworldH8.v
     and of W8-A's lib/A/PWorldH8.v, with the same lemma
    names and Section shape, over image B's core: Reusable/YD2i (generated), YD1g, YB01, YB12, YB1h, YB13.
@@ -13,24 +16,24 @@
    value: the two KRWLAZY bands of YD1g.TFIB_TAIL12, STK_P, usp_range, shadow_off, YA02.argH0_high; avis8_all holds
    over the regenerated HS_tfib_list.
 
-   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 at image B (YD2i.v:768): on the two shadow
-   bands, H1 (YD2i.v:506) is constant on each 8-byte-aligned word.  YD2i states it as its section hypothesis H1_8
-   (:507), and this file proves it; W1's callers pass AU.PWorldH8.H1_H8 in by name (YD1d.v:232, YD1f.v:99, :275).
+   w_H8 (YA0n.v:26, the W8-core field) for preset's entry world W1 at image B (YD2i.v:769): on the two shadow
+   bands, H1 (YD2i.v:730) is constant on each 8-byte-aligned word.  YD2i states it as its section hypothesis H1_8
+   (:508), and this file proves it; W1's callers pass AU.PWorldH8.H1_H8 in by name (YD1d.v:232, YD1f.v:99, :275).
    Against the four-field form of this file (proved on s1b)
-   two things differ: (1) the local Notation SINV applies YA02.SINV0 (YA02.v:89) to TSEGS as its first
+   two things differ: (1) the local Notation SINV applies YA02.SINV0 (YA02.v:90) to TSEGS as its first
    argument (route R1, a Theorem Labs lane; YA02.SINV0 carries memnorm over the section variable segs, as
-   YD1g.v:279 and YD2i.v:165 do); (2) poke_no_world is fm's own form (FMworldH8.v:474-475), proved by `w_H8 W`.
+   YD1g.v:279 and YD2i.v:166 do); (2) poke_no_world is fm's own form (FMworldH8.v:474-475), proved by `w_H8 W`.
    H1_H8 names only YD2i.H1 and YG0f.in_band_rw.
 
    Why it holds.  On a band byte every disjunct of vis (YA0e.v:139-145) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy (the two KRWLAZY maps of
    YD1g.TFIB_TAIL12, YD1g.v:39), the image hull ends at img_hi TFIB = YImgTop.IMG_TOP_B (YB12.v:14), TOP =
-   usp - 8388608 (YA02.TOP, YA02.v:71) lies above both bands, and every argH byte lies at or above TOP
-   (YA02.argH0_high, YA02.v:94).  So there H1 = negb (in_allow || sliverb).
+   usp - 8388608 (YA02.TOP, YA02.v:158) lies above both bands, and every argH byte lies at or above TOP
+   (YA02.argH0_high, YA02.v:235).  So there H1 = negb (in_allow || sliverb).
    in_allow runs over a_vis ch (YA0e.v:132-136).  Every entry of every a_vis of HS_tfib_list (YB01.v:602) has a
-   base and a length that are multiples of 4096, except YD1g.STK_P (YD1g.v:101); a multiple of 4096 is a multiple
+   base and a length that are multiples of 4096, except YD1g.STK_P (YD1g.v:104); a multiple of 4096 is a multiple
    of 8 in app space and, after the division by 8, in shadow space, so every window of every other entry has ends
-   that are multiples of 8.  STK_P's app window starts at usp - 8388608 (YD1g.stk_val, YD1g.v:572), above both
+   that are multiples of 8.  STK_P's app window starts at usp - 8388608 (YD1g.stk_val, YD1g.v:591), above both
    bands, and its shadow window is [SL, SHE) with SL = shadow_off + (usp - 8388608) / 8, which usp's 16-alignment
    can leave unaligned, and SHE = shadow_off + 2 ^ 47 / 8.  sliverb (YD1h.v:10) is exactly [S0, SL) with
    S0 = shadow_off + run_ceil usp / 8, so the union of the two is [S0, SHE), whose ends are multiples of 8 (run_ceil
@@ -414,11 +417,11 @@ apply (existsb_one_out _ YD1g.STK_P (a_vis ch) (fun p => Qc p a) (fun p => Qc p 
 Qed.
 
 (* ---- the companion fact: in_vis0 is constant on an 8-byte-aligned band word ----
-   ahs_pres (YG0n.v:442-444) gives presence only for a band byte that is hidden or not in_vis0, so a
+   ahs_pres (YG0n.v:462-464) gives presence only for a band byte that is hidden or not in_vis0, so a
    reader of a whole 8-byte-aligned shadow word needs to know that its eight bytes agree on in_vis0.
    They do: image B's ly_vis0 is VIS0 = map shz VZ (YD1g.v:743-745), and every zone of VZ is a vm map or
    one of ly_T, ly_C, ly_D and the region-info page, each with a base and a length that are multiples
-   of 4096 (vm_bound YD1g.v:472, uT/uC/uD :379-381, uSp :421), so each VIS0 range has both ends at a
+   of 4096 (vm_bound YD1g.v:472, uT/uC/uD :379-381, uSp :440), so each VIS0 range has both ends at a
    multiple of 8. *)
 Context {rc : YM05.RunCeil}.
 Hypothesis Hceil : YM05.ceil_of_top (bv_unsigned sp - stack_max_size).

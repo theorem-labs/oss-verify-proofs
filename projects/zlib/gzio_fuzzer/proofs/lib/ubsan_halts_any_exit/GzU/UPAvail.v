@@ -339,7 +339,7 @@ Proof using READ zri_keeps zrd_keeps zri_frame zrd_frame law_below law_img LAWS 
     cbv beta in B1, B2.
     pose proof (owned_sep_hz addr dblocks iblocks g iv Hdisj Hiv) as B3. unfold hz_iv in B3.
     cbn [disjoint_from] in B3 |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in B3. destruct B3 as [B3 _].
-    split; [lia| split; [lia| split; [lia| split; [lia| exact I]]]]. }
+    split; [lia| split; [lia| split; [(clear - B1 B2 B3; lia)| split; [(clear - B1 B2 B3; lia)| exact I]]]]. }
   assert (MU1o : munch ((lo, bv_unsigned spo) :: (bv_unsigned tp + -164, bv_unsigned tp + -160) :: fp_of addr (own (Some g))) m m1).
   { eapply munch_weaken; [|exact MU1]. intros x Hx. cbn [outside] in Hx |- *.
     destruct Hx as (Hx1 & Hx2 & Hx3).
@@ -443,7 +443,7 @@ Proof using READ zri_keeps zrd_keeps zri_frame zrd_frame law_below law_img LAWS 
   - assert (ZP1 : rw_cells usegs m1 (addr (g_self g) + GZ_OFF_STRM) (zs_head ni (s_ain (g_strm g)) ti no ao to p1 p2)).
     { eapply rw_cells_transport; [exact Hzs| exact MU1| exact WM1|]. rewrite zs_head_size. cbn [disjoint_from].
       unfold GZ_OFF_STRM, ZSTREAM_PUB, GZ_STATE_SIZE in *.
-      split; [lia| split; [lia| split; [lia| split; [lia| exact I]]]]. }
+      split; [lia| split; [lia| split; [lia| split; [(clear - TP3; lia)| exact I]]]]. }
     pose proof (pa_keeps_cells _ _ _ _ _ _ _ _ ZP1 Hk2 (in_gzfp_self addr dblocks iblocks g)) as ZP2.
     rewrite zs_head_size in ZP2. unfold GZ_STATE_SIZE, GZ_OFF_STRM, ZSTREAM_PUB in ZP2.
     specialize (ZP2 ltac:(lia) ltac:(lia)).

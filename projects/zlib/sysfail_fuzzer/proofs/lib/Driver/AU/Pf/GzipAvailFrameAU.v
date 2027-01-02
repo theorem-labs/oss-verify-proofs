@@ -13,7 +13,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_if
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require GzipErrorDeniedAU .
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzCloseRInstAU GlobalShadowAU GzLocpinXsysTopAU GzipRuntimePinAU.
 Import ListNotations. Local Open Scope Z_scope.
-Module C:=GzCallInstSAU. Module P:=TrampSysStmt.
 Local Notation wz:=(Z_to_bv 64).
 Local Notation pin:=(GzCallAU.gz_locale_pinA psegsAUS AciLocaleSAU.LOCP_SAU).
 Local Notation strong:=(GzipRuntimePinAU.pin psegsAUS AciLocaleSAU.LOCP_SAU).
@@ -21,21 +20,21 @@ Local Notation strong:=(GzipRuntimePinAU.pin psegsAUS AciLocaleSAU.LOCP_SAU).
 Definition state {ptr obj:Type} (d:DState.dstate ptr DslZlibS.zt obj) sy err :=
   DState.sd_t d (DslZlibS.zt_set_errno (DslZlibS.zt_set_sys (DState.d_t d) sy) err).
 Definition writes (lo hi:Z) (tp:word) (a n:Z) :=
-  [(lo,hi);(P.PLAN_TAB AddrAUS.d_fabsent,P.SYS_END AddrAUS.d_fabsent);(a,a+n);P.errno_ivl tp].
+  [(lo,hi);(TrampSysStmt.PLAN_TAB AddrAUS.d_fabsent,TrampSysStmt.SYS_END AddrAUS.d_fabsent);(a,a+n);TrampSysStmt.errno_ivl tp].
 
 Section Frame.
 Context {rc:runConstT} (resv:list (Z*Z)).
 Local Notation AI:=AInstanceFSAU.AI_SA.
-Definition pre := (@GzOpenSAU.cpreA rc (AMalloc_iface.AHEAP AI) C.gzc_sched_repA C.gzc_rauxv_okA C.gzc_sys_preA
-  C.gzc_errno_preA C.gzc_errno_addrA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSAU.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv)).
-Definition post := (@GzOpenSAU.cpostA rc (AMalloc_iface.AHEAP AI) (C.gzc_apresA AI) C.gzc_sched_repA
-  C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA C.gzc_rt_cellsA C.gzc_glob_shzA).
+Definition pre := (@GzOpenSAU.cpreA rc (AMalloc_iface.AHEAP AI) GzCallInstSAU.gzc_sched_repA GzCallInstSAU.gzc_rauxv_okA GzCallInstSAU.gzc_sys_preA
+  GzCallInstSAU.gzc_errno_preA GzCallInstSAU.gzc_errno_addrA GzCallInstSAU.gzc_RATPA GzCallInstSAU.gzc_rt_cellsA GzCallInstSAU.gzc_glob_shzA ArmStmtSAU.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv)).
+Definition post := (@GzOpenSAU.cpostA rc (AMalloc_iface.AHEAP AI) (GzCallInstSAU.gzc_apresA AI) GzCallInstSAU.gzc_sched_repA
+  GzCallInstSAU.gzc_sched_fpA GzCallInstSAU.gzc_rauxv_okA GzCallInstSAU.gzc_sys_cellsA GzCallInstSAU.gzc_errno_addrA GzCallInstSAU.gzc_sys_fpA GzCallInstSAU.gzc_rt_cellsA GzCallInstSAU.gzc_glob_shzA).
 Local Ltac cover := rewrite AInstanceFSAU.AI_SA_aci;apply GlobalShadowAU.covb_ok;vm_compute;reflexivity.
 Lemma restore D T L R m m' st d lb lib fk ra sp tp fc lo B low high a n obj sy err :
   pre D T L R m st d lb lib fk ra sp tp fc lo B -> In obj lib ->
   lo<=low -> high<=bv_unsigned sp -> ab3_addr obj<=a -> a+n<=ab3_addr obj+ab3_size obj ->
   munch (writes low high tp a n) m m' -> wmono psegsAUS m m' -> mem_inv psegsAUS m' -> stk psegsAUS m' lo (bv_unsigned sp) ->
-  C.gzc_sys_cellsA m' sy -> rw_cells psegsAUS m' (C.gzc_errno_addrA tp) [C4 (wz err)] ->
+  GzCallInstSAU.gzc_sys_cellsA m' sy -> rw_cells psegsAUS m' (GzCallInstSAU.gzc_errno_addrA tp) [C4 (wz err)] ->
   post D sp tp L R lb lib fk (fun x=>a<=x<a+n) lo m st (state d sy err) m' lib fc B R.
 Proof.
   intros call member floor ceiling begin end_ actual mono valid stack sys errno.
@@ -64,14 +63,14 @@ Proof.
     by (intros x where_;apply off;now left).
   pose proof call as [_ (_ & _ & even & _ & _ & _ & _ & _ & ticks & _)].
   assert (result:pre D T L R m' st (state d sy err) lb lib fk ra sp tp fc lo B /\ pin m' tp).
-  { eapply (GzDpostSeqAU.gz_call_pre_nextA psegsAUS AddrAUS.img_lo AddrAUS.img_hi (AMalloc_iface.AHEAP AI) (C.gzc_apresA AI)
-      C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA
-      C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA ArmStmtSAU.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv) AciLocaleSAU.LOCP_SAU)
+  { eapply (GzDpostSeqAU.gz_call_pre_nextA psegsAUS AddrAUS.img_lo AddrAUS.img_hi (AMalloc_iface.AHEAP AI) (GzCallInstSAU.gzc_apresA AI)
+      GzCallInstSAU.gzc_sched_repA GzCallInstSAU.gzc_sched_fpA GzCallInstSAU.gzc_rauxv_okA GzCallInstSAU.gzc_sys_preA GzCallInstSAU.gzc_errno_preA GzCallInstSAU.gzc_sys_cellsA GzCallInstSAU.gzc_errno_addrA GzCallInstSAU.gzc_sys_fpA
+      GzCallInstSAU.gzc_RATPA GzCallInstSAU.gzc_rt_cellsA GzCallInstSAU.gzc_glob_shzA ArmStmtSAU.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv) AciLocaleSAU.LOCP_SAU)
       with (X:=X)(D:=D)(TICKS:=T).
-    all: first [exact call|exact completed|exact weak|exact pinned|exact even|exact ticks|reflexivity|exact C.gzc_sys_pre_lawA|exact C.gzc_sys_nextA|
-      exact C.gzc_errno_nextA|exact GzLocpinXsysTopAU.gzv_top_locpin_xsysAU|exact C.gzc_errno_zapartA|
+    all: first [exact call|exact completed|exact weak|exact pinned|exact even|exact ticks|reflexivity|exact GzCallInstSAU.gzc_sys_pre_lawA|exact GzCallInstSAU.gzc_sys_nextA|
+      exact GzCallInstSAU.gzc_errno_nextA|exact GzLocpinXsysTopAU.gzv_top_locpin_xsysAU|exact GzCallInstSAU.gzc_errno_zapartA|
       solve [apply Z.leb_le;reflexivity]|solve [change (DState.d_alloc_n d<=DState.d_alloc_n d);lia]|lia|idtac].
-    apply C.gzc_locpin_apresA;first [solve [split;apply Z.leb_le;reflexivity]|cover]. }
+    apply GzCallInstSAU.gzc_locpin_apresA;first [solve [split;apply Z.leb_le;reflexivity]|cover]. }
   split;[exact (proj1 result)|]. split;[exact (proj2 result)|]. intros initial.
   exact (proj2 (GzipErrorDeniedAU.after_effect resv D T L R R m m' st st d (state d sy err) lb lib lib fk ra sp tp fc fc lo B X
     call initial completed off eq_refl eq_refl eq_refl deep)).

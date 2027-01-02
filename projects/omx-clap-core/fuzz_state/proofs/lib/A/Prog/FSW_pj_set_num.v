@@ -208,7 +208,7 @@ lia.
 Qed.
 
 (* ... and fuzz_strdup_spec's room premise (FSH_Fn_alloc.v:170, cs = the key, klen = Z.of_nat (length cs)) at the
-   state after grow, from pj_set_spec's entry premise (FSH_Fn_reader.v:552) *)
+   state after grow, from pj_set_spec's entry premise (FSH_Fn_reader.v:558) *)
 Lemma pSn_strdup_room : forall ly S ly' S' n cap kids keys k' y' cap' (Dold Dnew U U' : list (Z * Z)) klen,
   grow_res 6 n cap kids keys k' y' cap' Dold Dnew U U' -> 0 <= cap -> 0 <= klen ->
   Permutation (ablocks B ly' S' ++ rd_hblocks Dold) (ablocks B ly S ++ rd_hblocks Dnew) ->

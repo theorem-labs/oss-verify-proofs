@@ -1,9 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/LB_Inv.v, SHA-256
+   5fb46a2ffb1ca6a426c64317e6b6acd89bca7c4ae90f6d2ec7176a2e01d14a8f; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc KInv MI_Inv LB_Tables.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MI_Inv_general.
+Import MI_Inv_general.MI_Inv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  KInv MI_Inv.
+Import STree MallocAnd3More.Malloc KInv
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.MI_Inv
+  MallocAnd3More.LB_Tables.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -33,7 +44,6 @@ Definition nsc (c : Z) : Z :=
 Definition nstd (c : Z) : Z := zcount (fun mb => (cls (fst mb) =? c) && stdg (fst mb)) gmetas.
 Definition hosted (c : Z) : Z :=
   zcount (fun mb => (m_maplen (R (fst mb)) =? 0) && match slotcls (snd mb) with Some c' => c' =? c | None => false end) gmetas.
-Definition n63g : Z := zcount (fun mb => cls (fst mb) =? 63) gmetas.
 Definition ngroups : Z := zlen gmetas.
 
 Definition isbig (k : blk) : bool := MMAP_THRESHOLD <=? bsize k.
@@ -52,7 +62,6 @@ Definition brk_pages : Z :=
   zsum (map (fun kr : N * region => match r_kind (snd kr) with RKBrk => r_len (snd kr) / PGSZ | _ => 0 end) regions_l).
 Definition meta_bytes : Z :=
   zsum (map (fun kr : N * region => match r_kind (snd kr) with RKMeta => r_len (snd kr) | _ => 0 end) regions_l).
-Definition regbytes : Z := zsum (map (fun kr : N * region => round_up_pg (r_len (snd kr))) regions_l).
 Definition group_bytes : Z :=
   zsum (map (fun kr : N * region => match r_kind (snd kr) with RKGroup => round_up_pg (r_len (snd kr)) | _ => 0 end) regions_l).
 End Q.
@@ -83,33 +92,6 @@ Variable st : mstate.
 Variable BL : list blk.
 Let R := MR st.
 Let cx := s_ctx st.
-
-Record SINV : Prop := mkSINV {
-  qb_cls : forall k, In k BL -> exists m i, s_slots st !! bslot k = Some (m, i)
-      /\ (m_sizeclass (R m) < 48 -> bsize k < MMAP_THRESHOLD
-            /\ (size_to_class (bsize k) = m_sizeclass (R m) \/ size_to_class (bsize k) = m_sizeclass (R m) - 1))
-      /\ (m_sizeclass (R m) = 63 -> MMAP_THRESHOLD <= bsize k /\ m_maplen (R m) * 4096 = round_up_pg (bsize k + IB + UNIT));
-  qb_mis : forall c, MIS st BL c <= 13;
-  qg_map : forall b m ai, s_groups st !! b = Some (mkGhdr (Some m) ai) -> m_sizeclass (R m) < 48 -> m_maplen (R m) <> 0 ->
-      m_maplen (R m) * 4096 <= cnt_of (R m) * S_ (m_sizeclass (R m)) + 4111;
-  qg_std : forall b m ai, s_groups st !! b = Some (mkGhdr (Some m) ai) -> stdg st m = true ->
-      (m_maplen (R m) = 0 <-> std_nested (m_sizeclass (R m)) = true)
-      /\ (m_maplen (R m) = 0 -> exists p i, s_slots st !! b = Some (p, i) /\ m_sizeclass (R p) = bighost (m_sizeclass (R m)))
-      /\ (m_maplen (R m) <> 0 -> m_maplen (R m) * 4096 = std_len (m_sizeclass (R m)));
-  qg_small : forall c, 0 <= c < 48 -> nsc st c < 160;
-  qg_63 : forall b m ai, s_groups st !! b = Some (mkGhdr (Some m) ai) -> m_sizeclass (R m) = 63 ->
-      In (slot_start' (R m) 0) (map bslot BL);
-  qg_host : forall b m ai p i, s_groups st !! b = Some (mkGhdr (Some m) ai) -> m_maplen (R m) = 0 ->
-      s_slots st !! b = Some (p, i) -> m_sizeclass (R p) <= 23;
-  qm_leak : forall m mr, s_metas st !! m = Some mr -> m_mem mr = None -> m_next mr <> None \/ In m (x_idle X);
-  qm_pages : 101 * apages st <= ncarved st + c_avail_meta_count cx;
-  qm_brk : forall rid r, s_regions st !! rid = Some r -> r_kind r = RKBrk -> 101 * (r_len r / PGSZ - 2) <= ncarved st;
-  qm_len : forall rid r, s_regions st !! rid = Some r -> r_kind r = RKMeta ->
-      exists j, 1 <= j <= c_meta_alloc_shift cx /\ r_len r = 2 ^ j * PGSZ;
-  qm_dist : forall rid1 rid2 r1 r2, s_regions st !! rid1 = Some r1 -> s_regions st !! rid2 = Some r2 ->
-      r_kind r1 = RKMeta -> r_kind r2 = RKMeta -> rid1 <> rid2 -> r_len r1 <> r_len r2;
-  qm_shift : 1 <= c_meta_alloc_shift cx -> 101 * (2 ^ c_meta_alloc_shift cx - 1) <= 2 * ncarved st + 101
-}.
 
 Record AQ (P : Z -> Z) : Prop := mkAQ {
   aq_live : forall c, 0 <= c < 48 -> LR BL c <= P c;

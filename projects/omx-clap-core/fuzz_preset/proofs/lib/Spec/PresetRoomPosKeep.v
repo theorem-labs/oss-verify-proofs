@@ -6,7 +6,7 @@
    (iface_room_pos_set_fs / iface_room_pos_stack_free). The parse_value proof walk (lib/A/VrdTop.v) cites them at the frame take
    and release; the names are stable.
    WHY THEY HOLD: iface_room_pos (lib/Spec/PresetRoomPos.v) reads blocks, st_chunks, the two quarantine caches and the
-   batch list - never st_fs. set_fs changes st_fs alone (YG01.v:1843 stack_free_state is a set_fs too), so both are
+   batch list - never st_fs. set_fs changes st_fs alone (YG01.stack_free_state is a set_fs too), so both are
    true BY CONVERSION, the same argument as the allocator-model owner's room_live_set_fs / room_live_stack_free. A fake-frame take
    (__asan_stack_malloc, astack_malloc_realizes_cf's post at S' = set_fs f S) and its release therefore keep the run
    position. The one kit text that needs them is ex_value (lib/A/PRH_FnEx.v), whose body takes a class-1 fake frame.
@@ -16,6 +16,7 @@
    `req_size r <= kQuarantineMax`), rp_free_parts_big the recycle side; the free history is PresetRunQ.hfrees_q,
    so room_pos_keep_free / _realloc / _bulk_free hold for both sides and keep int102's statements;
    iface_room_pos_bulk reads PresetRunQ.qfilter (firstn k L). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PresetRoomPos.
 
@@ -37,7 +38,7 @@ Proof. intros sm x os i H0 hist S c p H. exact H. Qed.
    directly (fuzz_copy, expected's scratch, tx_put's raw realloc) carries its request as made. HRe m n: m the old
    block's request, n the new one (PresetReqAt.v:86); HFr n: the freed block's request (:88). A refused allocation is
    no model event (rd_hev (EFail _) = [], :87): the position stays (the *_null keeps).
-   THE CALL PREMISES are amalloc_realizes_cf's / afree_realizes_cf's (YG0dcf.v:335-342, :447-455), which every kit call site
+   THE CALL PREMISES are amalloc_realizes_cf's / afree_realizes_cf's (YG0dcf.v:337-344, :449-457), which every kit call site
    holds: acall_pre_cf first (it gives Wf_cf, universe_ok, qtight and ROOM_cf), the request bound, blocks_bytes,
    the trace in the universe; the realloc keep also takes ROOM_cf_k S RK_realloc (from room_live_cf, room_live_room_k),
    which pays the batch room of the inner free.

@@ -3,7 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; munmap's ENOMEM refusal arm; Linux's mmap placement for the NULL hint; the run_segments robustness facts of the syscall nodes; the launch's channel-reader fact for fdchan's third conjunct; the model's mmap grant test; the allocator ledger's new fields; the mprotect gate over the reservations). *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 12 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader; 1 line number in comments corrected. *)
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,11 +15,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK0p YK02 YK15.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM00.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.Z Require Import Placement.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.R Require Import Place Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import RomBase RomWritev.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15 YM00
+  RomBase RomWritev.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK0p.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.Z Require Import Placement.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 (* Not imported: its page_round_up_Z_aligned would shadow the one this file uses. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
@@ -1561,7 +1565,7 @@ split; [| split; [| exact (rob_pend_mf regs pc mem rom model ltac:(rewrite Hno; 
 apply (proj2 (syscall_spec_mmap segs _ _ _ _ Hno)). apply check_mmap_sound_ok.
 unfold check_mmap, check_mmap_fixed_overflow. cbv beta. rewrite Ho, Han, Hl, Hmb. cbn [negb]. cbv beta iota zeta.
 (* the decline stands between this arm and its [CheckOk] too, not only on the
-grant side: a kit round stopped here at YP0n.v:1560 without it. *)
+grant side: a kit round stopped here at YP0n.v:1564 without it. *)
 rewrite Hdeclms. cbv beta iota zeta.
 rewrite (errno_ret_in_intro _ _ He). reflexivity.
 * apply nonspurious_m. intros E. apply (if_amf_elim _ E) in Hrf. rewrite <- (pend_gpr0 regs pc mem rom), <- (pend_gpr1 regs pc mem rom) in Hrf.

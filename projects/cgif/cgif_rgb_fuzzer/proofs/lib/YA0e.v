@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ flag rz is threaded into node_x and APG.check; the plan's PMunmap2 node covers munmap's refused -ENOMEM answer, with node_munmap2_sound; the reserved ledger is the image plus a bounded list of vDSO entries, with the new conjuncts co_mres and co_vdso, and frames keep the kernel field; cs_ok's new last field co_rdr, the launch's channel-reader flag that fdchan asks for, kept by cs_ok_frame through m_proc). *)
+(* Modified by Theorem Labs, 2026-12: entails_sound uses kn_incl_ok, as in projects/curl/fuzz_bufq/proofs/lib/R/Reusable/YA0e.v, to recover the original inclusion test from the ordered scan. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -1936,7 +1937,7 @@ match goal with Hg : list_eqb pair_eqb (a_ghost cs) _ = true |- _ => apply (list
 match goal with Hb : expr_eqb (a_brk cs) _ = true |- _ => apply expr_eqb_eq in Hb; rename Hb into Hbrk end.
 match goal with Hf : afd_eqb _ _ = true |- _ => apply afd_eqb_eq in Hf; rename Hf into Hfd end.
 match goal with Ht : Bool.eqb _ _ = true |- _ => apply eqb_prop in Ht; rename Ht into Htid end.
-match goal with Hk : forallb _ (kn ch) = true |- _ => rename Hk into Hkn end.
+match goal with Hk : kn_incl _ (kn ch) = true |- _ => apply kn_incl_ok in Hk; rename Hk into Hkn end.
 repeat match goal with Hz : Z.leb _ _ = true |- _ => apply Z.leb_le in Hz end.
 assert (HA : allowA E ch = allowA E cs) by (unfold allowA; rewrite Hallow, Hghost; reflexivity).
 assert (HH : hid E ch model = hid E cs model) by (apply hid_ext; symmetry; exact Hallow).

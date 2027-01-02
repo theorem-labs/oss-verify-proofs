@@ -80,6 +80,8 @@ Local Open Scope Z_scope.
 
 (* ---- the pure model of the number arm (PjGrammar.v:272-300); no machine state ---- *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the leading '-' the model skips before the first digit (PjGrammar.v:273) *)
 Definition vrd_j (b : Z) : nat := if b =? 45 then 1%nat else 0%nat.
 
@@ -235,7 +237,7 @@ Qed.
 
 (* ---- the pure facts of rows 312..315 (fclass.d and the mask 0x381 = 897): the class mask is zero exactly when
    the double is finite (neither an infinity nor a NaN), i.e. PjGrammar.finite. RESTATEMENT of the released plain
-   lib/Prog/PvNum.v:191 pvn_fclass and :311 pvn_fclass_range (machine-state-free; restated, not imported, because
+   lib/Prog/PvNum.v:199 pvn_fclass and :323 pvn_fclass_range (machine-state-free; restated, not imported, because
    PvNum.v loads the plain kit). ---- *)
 Lemma vrd_fclass : forall x, (Z.land (fp_class fmt_double x) 897 =? 0) = finite x.
 Proof.

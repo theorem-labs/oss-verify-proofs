@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_K.v; 121 of its 179 lines of code are new or changed and 1315 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_ret.v; 338 of its 365 lines of code are new or changed and 152 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* The struct pj kit for fs's ASan walks: the reader specs' Lib form of a struct pj field (lib/Prog/PjStruct.v pj_u64 /
    pj_u32 / pj_hdr, over Lib/Mem.v bytes_at) carried to YI04's val_mem form, and from a spec's pj_hdr to the object
    region a walk puts in FSW_K.v fsw_entryT_argsX's rs, with the atom facts for its gf. ONE copy for pj_set, grow,
@@ -119,7 +120,7 @@ Proof.
   intros i Hi. unfold Mem.le8, word_to_le_bytes. rewrite fpj_nth_le_bytes by exact Hi.
   rewrite MState.unsigned_lit by lia. rewrite <- fpj_le_byte_bv8 by exact Hv. exact (Hw i Hi).
 Qed.
-(* NEW: the measured route (a Theorem Labs lane): split pj_u64, bytes_at_le8_word, MState.unsigned_lit, YI04.v:143
+(* NEW: the measured route (a Theorem Labs lane): split pj_u64, bytes_at_le8_word, MState.unsigned_lit, YI04.v:144
    val_mem_word_mem. *)
 Lemma fsw_pj_u64_val : forall m a v, PjStruct.pj_u64 segs m a v -> val_mem segs m a 8 v.
 Proof.
@@ -135,7 +136,7 @@ Proof.
 Qed.
 
 (* ---- the 4-byte field ---- *)
-(* Port-from: lib/Prog/pj_write.v:92 pjw_word4_iff, RESTATED over segs: word4_mem B (Prog/put_c.v:44, the body of
+(* Port-from: lib/Prog/pj_write.v:105 pjw_word4_iff, RESTATED over segs: word4_mem B (Prog/put_c.v:44, the body of
    YI04's val_mem m a 4) -> val_mem segs, bytes_at rsegs -> Mem.bytes_at segs, and Hypothesis SEGS (pj_write.v:85,
    ms_segs B = rsegs) dropped. Body changes: `unfold word4_mem. rewrite SEGS.` -> `unfold val_mem.`; length_le4 / le4
    -> Mem.length_le4 / Mem.le4; mbyte_mrd / nth_Z_to_le / le_byte_bv / le4_byte -> fpj_mbyte_mrd (restated over segs) /

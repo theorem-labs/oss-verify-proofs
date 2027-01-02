@@ -10,8 +10,28 @@ import unittest
 
 from oft import facts, generate, layout, names, paths, port
 from oft.tests import helpers
-from oft.tests.helpers import HAVE_WORKFLOWS, NO_WORKFLOWS, REPO
+from oft.tests.helpers import REPO
 from oft.tests.test_release_tree import add_proof
+
+TEST_DATA = (
+    "/.gitattributes",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/common",
+    "/common/dune",
+    "/oft",
+    "/theories/Shapes.v",
+    "/tools",
+    ".",
+    "README.md",
+)
 
 
 def canon(error):
@@ -266,11 +286,9 @@ class Rows(unittest.TestCase):
         self.assertTrue(paths.ignored("findings/zlib/bin/checksum_fuzzer/plain.elf"))
         self.assertTrue({"patches", "unpatched-bin"} <= names.RESERVED_HARNESS_NAMES)
 
-    @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
     def test_a_moved_counterexample_keeps_its_checkout_attributes(self):
         """.gitattributes holds the new layout's twin of the counterexamples rule, so a moved input checks out as the
-        same bytes: binary, text unset, in both places.  It skips where the checkout around tools/oft is not, as in
-        the runner image (toolchain/runner.Dockerfile); a checkout without .gitattributes fails it."""
+        same bytes: binary, text unset, in both places."""
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(["git", "init", "-q", d], check=True)
             shutil.copy(os.path.join(REPO, ".gitattributes"), d)

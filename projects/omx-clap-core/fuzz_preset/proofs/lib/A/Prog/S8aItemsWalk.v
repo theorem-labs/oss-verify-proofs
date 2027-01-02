@@ -146,7 +146,7 @@ Lemma evf_cstr : forall (m m' : word -> option byte) lblk a k s,
   PRH_Reader.pj_cstrR SEGS m lblk a k s -> PRH_Reader.pj_cstrR SEGS m' lblk a k s.
 Proof.
 intros m m' lblk a k s E (Hl & Hk & Hf & Hc & Hg). split; [exact Hl|]. split; [exact Hk|]. split; [exact Hf|].
-(* the kit's pj_cbytesR (PRH_Reader.v:107) is `Forall (fun c => 0 < c < 256) s /\ garr8 segs m a (s ++ [0])` *)
+(* the kit's pj_cbytesR (PRH_Reader.v:110) is `Forall (fun c => 0 < c < 256) s /\ garr8 segs m a (s ++ [0])` *)
 split; [exact Hc|].
 apply (evf_garr8 m m'); [|exact Hg]. intros z Hz. apply E. rewrite length_app in Hz. cbn [length] in Hz. lia.
 Qed.
@@ -1734,7 +1734,7 @@ Proof. intros f1 f2 f3 H12 H23 r Hr. rewrite (H23 r Hr). exact (H12 r Hr). Qed.
 
 Definition ev7_e1 (a : ev_act) : Z := ea_sp0 a + ea_d a - ea_S1 a.
 
-(* ev_mid across a caller-window call: S8aP7a's p7a_mid_call (S8aP7a.v:555), its statement plus the callee's
+(* ev_mid across a caller-window call: S8aP7a's p7a_mid_call (S8aP7a.v:872), its statement plus the callee's
    (room_live_cf S -> room_live_cf S2) and its hull use hull_used S S2 [] for ev_mid's room conjunct (the pair; the
    hull composed with ev_mid's by hull_used_app), its run-position keep
    (iface_room_pos .. S -> iface_room_pos .. S2) for ev_mid's position conjunct, and memnorm at the call's end memory

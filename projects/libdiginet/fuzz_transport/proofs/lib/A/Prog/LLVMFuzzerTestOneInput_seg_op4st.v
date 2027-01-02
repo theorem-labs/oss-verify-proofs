@@ -6,9 +6,13 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 2309 of its 2385 lines of code are new or changed and 689 lines of the source are left out. *)
-(* lc_op4st_ok (LLVMFuzzerTestOneInput_segs.v:1085): op 4's segment OP4ST of the image-A walk, from the cut CMDW
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* lc_op4st_ok (LLVMFuzzerTestOneInput_segs.v:1087): op 4's segment OP4ST of the image-A walk, from the cut CMDW
    (+0x119c, the return of check_latest_submit) to the cut S4 (+0x12c8, `li a0, 0` before the call of settle).
-   The code (LLVMFuzzerTestOneInput_cg.v :187-192, A.s +0x119c .. +0x12c8):
+   The code (LLVMFuzzerTestOneInput_cg.v :189-194, A.s +0x119c .. +0x12c8):
      +0x119c .. +0x11a0  s4 = 160(s1) (g_fail_next's page), `bnez s6` on want;                            run 1
      want <> 0 (+0x12ac): the plain load of g_ncmd, g_ncmd + 1, s3 / s7 the cursor, `j` to S4;             run A
      want = 0 (+0x11a4 ..): the four checked stores of g_cmd[serial]'s st = PENDING, key, display (4 bytes
@@ -70,7 +74,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -82,8 +86,8 @@ Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
 Module LOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LoopOk.
 Module LP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LinksProof.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module LMem := OSSVerify.Common.Lib.Mem.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -1282,7 +1286,7 @@ Ltac o4_low HS E0 HEX :=
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
@@ -1295,7 +1299,7 @@ Ltac o4_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -2458,7 +2462,7 @@ psrr_branch_tok RUN BR HS SHOK YC4b.Bspan.
     destruct Hin. }
   try clear HF; try clear HFr; try clear HG.
   (* the stored bytes, from the chunks of the run's last state *)
-  lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
     set (Eb := Ex) in * end.
   assert (U27b : bv_unsigned (ew Eb 27) = TA_g_cmd + 40 * tg_serial tv) by (rewrite HEXb by lia; exact U27).
   assert (HEIb : img_env VAL A_LIM Eb)

@@ -39,6 +39,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module names changed; 1639 of its 1698 lines of code are new or changed and 467 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_preset lib/A, slice S4 (parse_string, image A, ASan): THE \u SUB-STRETCH ps_seg_u of S4_PsDecKit.v - from the
    decode loop head PS_DEC when the text at the read cursor is a backslash and a u, through the dispatch (408..443),
    the four-hex-digit loop at PS_HEX (452..551), the tail at 880 (the cp = 0 refusal, the surrogate split by the stack
@@ -136,6 +139,8 @@ Hypothesis HPUTU : tput_utf8_specX B ARx SK.
 (* the free cut of the stretch (S4_PsDecKit.v), the walk's other exit *)
 Hypothesis HFREE : ps_seg_freeP B ARx SK P CTX CW.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- THE TWO CALLEES' POST BODIES Q0 (the texts' `fun ly' S' Hp' W' regs' mem' md' => ..`, copied verbatim from
    PRH_FnReader.v blob 0af3032ed375 (preset-tree-at-2026-10-29T17-47-10Z.tsv (sha256 9d6fcfaf6b8e; internal record), Batch-2 ledger: most own), hex4 / put_utf8), named for S4_PsTop.
    Each text's post is

@@ -3,12 +3,22 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/A/RTW_q_rec2.v, with its module paths and module names changed; 648 of its 746 lines of code are new or changed and 1953 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, addresses and numbers changed; 976 of its 1075 lines of code are new or changed and 647 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 8 other modules in place of removed files with the same code; AllocSlots and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: after the second group of loads lia is YM05.v's lf_lia_fast, which tries
+   without the equations of quotients and remainders first; the symbolic step is the faster one of StepFast.v; slow
+   calls of congruence and tauto get only the facts that they need. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import fuzz_alloc_live_c fuzz_alloc_fail_c check_reject_clean_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma crs_fail0 : forall c, bv_unsigned c < 2 ^ 63 -> fail_at_of c (Z_to_bv 64 0) = c.
@@ -254,20 +264,27 @@ Proof.
 Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YI04.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract MemNorm AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YI04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract MemNorm AllocSlots AllocRoom.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState WriterSpec.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import HStateRoom
-  check_as_written_c fuzz_malloc_c preset_base64_decode_c preset_base64_encode_c check_reject_clean_starved_c.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_as_written_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.fuzz_malloc_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.preset_base64_decode_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.preset_base64_encode_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_reject_clean_starved_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpecFacts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
 Local Open Scope Z_scope.
+
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 
 Lemma crs_fs_hi : forall a, 0x55000 <= a -> find_segment rsegs a 1 = None.
 Proof. intros a Ha. apply (HsKindB.find_segment_above rsegs 0x55000 a 1 HsKindB.rsegs_top); lia. Qed.
@@ -450,7 +467,7 @@ Proof.
     destruct (F1 a Ha Ho Ho1 Hs ltac:(tauto)) as [E1a E1w].
     destruct (F2 a Ha Ho1 Ho2 ltac:(intros [Hx|Hx]; apply Hs; [left; lia | right; exact Hx]) ltac:(tauto))
       as [E2a E2w].
-    split; [congruence | tauto]. }
+    split; [clear - E1a E2a; congruence | clear - E1w E2w; tauto]. }
   split.
   { intros p n i Hp Hp2 Hi. pose proof (HUB p n Hp Hp2) as Hp1.
     rewrite <- (P1 p n Hp Hp1). rewrite (K2' p n i Hp1 Hp2 Hi). rewrite (P1 p n Hp Hp1). exact (K1 p n i Hp Hp1 Hi). }

@@ -11,6 +11,8 @@
    spill slots, ExvB_Stmt.v CUT_CL), 34, 58, 123 (WORD: ASCII the code compares), 2, 9, 10, 18, 19, 20, 21, 22, 23,
    24, 25, 27, 32 .. 37 (WORD / DERIVED: register numbers and the symbolic atoms of ExvB_Loop_A2_ss.v), 4096, 2 ^ 46,
    2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: address-space bounds). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia is not tried on goals of one form that it never proves here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -45,6 +47,10 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- exv_spill _ _ _ _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- pure ---- *)
 Lemma a2_skip_suffix : forall l, exists k, PjGrammar.skip l = skipn k l.
 Proof.

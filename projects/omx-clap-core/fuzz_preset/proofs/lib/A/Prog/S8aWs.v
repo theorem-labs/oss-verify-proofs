@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: the contract and walk of reac_ctrl_identity_poll_block on fuzz_grant.asan, written for libreac/fuzz_grant with proof steps adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AC8a.v, proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlIdentityPollBlock.v, with its module paths and module names changed; 2273 of its 2322 lines of code are new or changed and 374 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aOpen.v, with its module paths, module names and numbers changed; 968 of its 1085 lines of code are new or changed and 2205 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; tauto gets no hypothesis
+   where it needs none; a member of a short list is found by steps along the list, not by intuition or tauto. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102, 1be0f53d / bff8519b): the SHARED WHITESPACE LOOP of ex_value.
    Three of the five inlined ex_ws loops (fuzz_preset.c :103-107) have equal words except their two report targets:
    at A' 0x838a4 (piece 7, before an object's key), 0x839c0 (piece 7, before ':') and 0x83a7c (piece 8, after an
@@ -164,7 +166,7 @@ Lemma ws_reg_cases : forall r : bv 5, r <> 10%bv -> r <> 12%bv -> r <> 13%bv -> 
 Proof.
 intros r H10 H12 H13 H14. pose proof (all_regs_in r) as Hin. cbv [all_regs In] in Hin.
 repeat (destruct Hin as [<-|Hin]; [first [contradiction | left; reflexivity | right; left; reflexivity
-  | right; right; left; reflexivity | right; right; right; cbv; tauto] |]).
+  | right; right; left; reflexivity | right; right; right; cbv; (clear; tauto)] |]).
 destruct Hin.
 Qed.
 Lemma ws_ws_big : forall b, 32 < b -> PjGrammar.ws b = false.
@@ -364,7 +366,7 @@ assert (HS : st_ok_pi SEGS VAL E (ss_ws b)
       by (unfold kHighMemBeg, SHADOW_OFF in *; lia).
     change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
     unfold kHighMemBeg, SHADOW_OFF in *.
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; try (clear - Hx1 Hi Hx2 Hq3 Hq4 Hq8 Hsq Hbi; lia). }
 assert (SHOK : sh_ok SEGS WS_Bx ws_SH E (mrestrict (w_H W) mem)).
 { unfold sh_ok, ws_SH. constructor; [|constructor].
   assert (UBx : U E WS_Bx = SHADOW_OFF) by (unfold WS_Bx; apply (U_atom E 24 SHADOW_OFF E24); unfold SHADOW_OFF; lia).
@@ -452,7 +454,7 @@ psrr_branch_tok RUNh BRh HS SHOK WS_Bspan.
           | |- getr _ 12 = _ => rewrite R12; ws_den; rewrite unsigned_lit_small by lia; rewrite Hp1; reflexivity
           | |- getr _ 27 = _ => rewrite R27; exact H27
           | |- getr _ 22 = _ => rewrite R22; exact H22
-          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbv; tauto)); assumption
+          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbn; repeat (first [left; reflexivity | right]))); assumption
           | |- garr8 _ _ _ _ => apply (ws_garr8_keep _ mem); [|exact Hgx]; intros a Ha; apply (ws_av_raw _ _ _ q KM4); lia
           | |- range_addressable _ _ _ _ =>
               intros a Ha; destruct (Hrax a Ha) as (sv & Hsv & Hok); exists sv; split; [|exact Hok];
@@ -562,7 +564,7 @@ assert (HS : st_ok_pi SEGS VAL E (ss_ws b)
       by (unfold kHighMemBeg, SHADOW_OFF in *; lia).
     change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
     unfold kHighMemBeg, SHADOW_OFF in *.
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; try (clear - Hx1 Hi Hx2 Hq3 Hq4 Hq8 Hsq Hbi; lia). }
 assert (SHOK : sh_ok SEGS WS_Bx ws_SH E (mrestrict (w_H W) mem)).
 { unfold sh_ok, ws_SH. constructor; [|constructor].
   assert (UBx : U E WS_Bx = SHADOW_OFF) by (unfold WS_Bx; apply (U_atom E 24 SHADOW_OFF E24); unfold SHADOW_OFF; lia).
@@ -650,7 +652,7 @@ psrr_branch_tok RUNh BRh HS SHOK WS_Bspan.
           | |- getr _ 12 = _ => rewrite R12; ws_den; rewrite unsigned_lit_small by lia; rewrite Hp1; reflexivity
           | |- getr _ 27 = _ => rewrite R27; exact H27
           | |- getr _ 22 = _ => rewrite R22; exact H22
-          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbv; tauto)); assumption
+          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbn; repeat (first [left; reflexivity | right]))); assumption
           | |- garr8 _ _ _ _ => apply (ws_garr8_keep _ mem); [|exact Hgx]; intros a Ha; apply (ws_av_raw _ _ _ q KM4); lia
           | |- range_addressable _ _ _ _ =>
               intros a Ha; destruct (Hrax a Ha) as (sv & Hsv & Hok); exists sv; split; [|exact Hok];
@@ -760,7 +762,7 @@ assert (HS : st_ok_pi SEGS VAL E (ss_ws b)
       by (unfold kHighMemBeg, SHADOW_OFF in *; lia).
     change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
     unfold kHighMemBeg, SHADOW_OFF in *.
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; try (clear - Hx1 Hi Hx2 Hq3 Hq4 Hq8 Hsq Hbi; lia). }
 assert (SHOK : sh_ok SEGS WS_Bx ws_SH E (mrestrict (w_H W) mem)).
 { unfold sh_ok, ws_SH. constructor; [|constructor].
   assert (UBx : U E WS_Bx = SHADOW_OFF) by (unfold WS_Bx; apply (U_atom E 24 SHADOW_OFF E24); unfold SHADOW_OFF; lia).
@@ -848,7 +850,7 @@ psrr_branch_tok RUNh BRh HS SHOK WS_Bspan.
           | |- getr _ 12 = _ => rewrite R12; ws_den; rewrite unsigned_lit_small by lia; rewrite Hp1; reflexivity
           | |- getr _ 27 = _ => rewrite R27; exact H27
           | |- getr _ 22 = _ => rewrite R22; exact H22
-          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbv; tauto)); assumption
+          | |- getr _ ?r = _ => rewrite (HK r ltac:(cbn; repeat (first [left; reflexivity | right]))); assumption
           | |- garr8 _ _ _ _ => apply (ws_garr8_keep _ mem); [|exact Hgx]; intros a Ha; apply (ws_av_raw _ _ _ q KM4); lia
           | |- range_addressable _ _ _ _ =>
               intros a Ha; destruct (Hrax a Ha) as (sv & Hsv & Hok); exists sv; split; [|exact Hok];

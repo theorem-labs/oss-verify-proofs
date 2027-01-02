@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1d.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 47-51, 61-76, 432-439, 498-533, 540-553, 775-780, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma msteps_to_wr, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
@@ -116,14 +117,6 @@ Definition ReadPend (ms : machine_state) : Prop :=
      to_wr bs (advance_past_svc (apply_effect ms
         (mkEffect (len_word bs) [(buf, bs)] [])))).
 
-Lemma msteps_to_wr : forall bs ms ms',
-  msteps segs ms ms' -> to_wr bs ms' -> to_wr bs ms.
-Proof.
-  intros bs ms ms' H; induction H; [auto|].
-  intro Hwr. eapply twr_step; eauto.
-Qed.
-
-
 Inductive to_rd : machine_state -> Prop :=
 | trd_here : forall ms, ReadPend ms -> to_rd ms
 | trd_step : forall ms ms',
@@ -168,6 +161,3 @@ Definition sinv (c : config) : Prop :=
 
 
 End Loop.
-
-
-

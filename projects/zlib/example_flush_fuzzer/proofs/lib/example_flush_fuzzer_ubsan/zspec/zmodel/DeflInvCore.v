@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas level_put_byte and strategy_put_byte, which no proof uses, are taken
+   out; files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateInvHash DeflateInvKeep OverlayFBS DeflRoom.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import LmatchModel FillWinModel SendModel AdlerModel DeflFastModel TreesTab.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import RefFlushBlk11 RefFlushPend1 RefDeflFastOk RefDeflSlowOk RefDeflStoredOk RefDeflHuffOk RefDeflRleOk RefDeflMidOk RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4 RefDeflateHdr5 RefDeflateTrl1 RefDeflateCore_run RefDeflateEnd1 RefDeflateRel RefDeflatePost RefDeflateSafe.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import RefFlushBlk11 RefFlushPend1 RefDeflFastOk RefDeflSlowOk RefDeflStoredOk RefDeflHuffOk RefDeflRleOk RefDeflMidOk RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4 RefDeflateHdr5 RefDeflateTrl1 RefDeflateEnd1 RefDeflateRel RefDeflatePost RefDeflateSafe.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflateInv.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflInvTally DeflInvBits DeflInvStep DeflInvFbo DeflInvFw DeflInvFast DeflInvSlow2 DeflInvHuff DeflInvRle DeflInvStored DeflInvBk.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -76,10 +78,6 @@ Proof. intros s b. unfold putShortMSB, put_byte. dsr. reflexivity. Qed.
 Lemma strm_put_byte : forall s c, ds_strm (put_byte s c) = ds_strm s.
 Proof. intros s c. unfold put_byte. dsr. reflexivity. Qed.
 Lemma status_put_byte : forall s c, ds_status (put_byte s c) = ds_status s.
-Proof. intros s c. unfold put_byte. dsr. reflexivity. Qed.
-Lemma level_put_byte : forall s c, ds_level (put_byte s c) = ds_level s.
-Proof. intros s c. unfold put_byte. dsr. reflexivity. Qed.
-Lemma strategy_put_byte : forall s c, ds_strategy (put_byte s c) = ds_strategy s.
 Proof. intros s c. unfold put_byte. dsr. reflexivity. Qed.
 
 Lemma clear_hash_head0 : forall s h, arr_len (ds_head s) = ds_hash_size s -> 0 <= h < ds_hash_size s ->
@@ -1104,7 +1102,3 @@ Proof.
   rewrite Hto. repeat split; try assumption; try lia.
   all: unfold Z_OK, Z_STREAM_END, Z_BUF_ERROR, Z_STREAM_ERROR in RC; lia.
 Qed.
-
-
-
-

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -87,7 +90,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -144 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ bset i _ BSm); [rewrite BL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -144 + 8 * i)) with (wa (bv_unsigned sp + -144 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   3: apply u64arr_write; [exact BSm | lia].
   all: tf_frame.
 Qed.
@@ -101,7 +104,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -2192 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ tbl i _ TBm); [rewrite TL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -2192 + 8 * i)) with (wa (bv_unsigned sp + -2192 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   2: apply u64arr_write; [exact TBm | lia].
   all: tf_frame.
 Qed.
@@ -234,7 +237,7 @@ Proof.
   - lia.
   - lia.
   - exact EB0.
-  - unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits; eassumption.
+  - unfold FOK. OSSVerify.Common.Lib.AndN.and_splits; eassumption.
   - exact tw_BSET_nil.
   - apply tw_TBL_nil. exact TL0.
   - apply sb_u_byte.

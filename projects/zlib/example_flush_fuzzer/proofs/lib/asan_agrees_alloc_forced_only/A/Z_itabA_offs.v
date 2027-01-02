@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; the faster step tactics of Lib/WalkMem.v are
+   loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,6 +14,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Z_infl_iface.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow RT_iface R_cache_defs R_isPoisoned D_defs ZG_dview ZG_drep ZG_dkit ZA_kit ZG_irep Z_iimgA ZA_itab_kit Z_infl_ifaceA Z_itabA_defs Z_itabA_ldefs Z_itabA_cnt Z_itabA_sort Z_itabA_max.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -83,7 +86,7 @@ Proof.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mf _) =>
     assert (OFS : u8arr asegs mf (tx_Fr X + 98) (u16s (av16s (itm_offs cnt) 1 15))) end.
   { lazymatch goal with |- u8arr _ ?mf _ _ => apply (ofs_arr_of_cells mf) end.
-    eapply OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A.Zh_kit.rw_cells_recast; [exact OFSC| cbn; tauto|].
+    eapply OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A.Zh_kit.rw_cells_recast; [exact OFSC| clear; cbn; tauto|].
     unfold ofs_cells. rewrite !itm_offs_psum by lia. cbn [cells_bytes cbytes app].
     repeat (apply (f_equal2 (@app byte)); [rewrite <- le2_wz_wrap16; f_equal; f_equal; norm_psum; lia|]). reflexivity. }
   clear OFSC. apply evt_done. unfold offs_post, PC_IT_SORT0, mx_regs. do 5 eexists. split; [reflexivity|]. split; assumption.

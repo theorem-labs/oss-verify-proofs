@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2d.v, with its module paths changed, names TfibSyms -> CmdBSyms, its addresses moved to plugin-hostd/fuzz_command's ASan build, and ro_cover_chk run with fuel 1000 (fuzz_command's read-only partition needs 371 steps; cgif's fit in 200); run_QM_tfa and the run_Q arms carry stk_top and frm0 (AD1v.v) to the loop. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD2d.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -112,7 +113,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
@@ -400,7 +401,7 @@ apply (RUNQM sp brk mbase inp xw xd ws W ms1 _ ly S a0 p data pb cap rnd Hsp Har
 [| exact E60 | exact (stk_top_drv E3 _ _ _ usp HFr1 WOK ltac:(rewrite E3_0; lia) Ulo HTk) | exact HFRM].
 fold buf E3. change (if config_len data =? 0 then sPM0 else sPM1 (Z.of_nat (calls data))) with (if c0 then sPM0 else sPM1 k).
 split; [exact HS2|]. split; [exact E41|]. split; [exact E42|]. split.
-(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (AD1w.v:69-70).  This is a
+(* [tail_at]'s [runs_at] conjunct is EXISTENTIAL at 75d69e00 (AD1w.v:70-71).  This is a
    CONSTRUCTION site: the witness comes out of the consumed [HR] and goes straight back. *)
 { destruct HR as (rnd0 & HR0). exists rnd0.
 eapply (runs_at_frame E3 (ss_facts (if c0 then sPM0 else sPM1 k)) (ss_mem (sQ c0 k)));

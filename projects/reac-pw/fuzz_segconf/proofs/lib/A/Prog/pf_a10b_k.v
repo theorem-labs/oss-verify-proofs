@@ -4,8 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: the boundary states and segment statements of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86530), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (the CL_*_stmtX statements: from a point of the function to its return, under the entry's context) and A/ACf5.v (rtcx, rt_base: the entry's facts bundled once). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 63 of its 87 lines of code are new or changed and 494 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, ASan image A: the kit of segment A10b of reac_segconf_parse_file's walk
-   (S_A10b, lib/A/Prog/pf_pieces.v:765: INTENT 0x88450 -> TAIL 0x88068, 87 instructions, checks 31 and 32,
+   (S_A10b, lib/A/Prog/pf_pieces.v:768: INTENT 0x88450 -> TAIL 0x88068, 87 instructions, checks 31 and 32,
    five bcmp calls, one refuse call, one snprintf call).
 
    THE CODE (dis/reac_segconf_parse_file.fuzz_segconf.asan.s; listing offsets against

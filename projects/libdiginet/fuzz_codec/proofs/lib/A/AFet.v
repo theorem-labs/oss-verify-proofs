@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFet.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AFet.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in four places a new tactic, const_cell_zero, gives the value of a cell by one
+   boolean check over the list of constant cells, not by a case split for each cell. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -192,6 +194,17 @@ Local Notation XT := (AFey.XT X).
 Local Notation HTB := (AFev.HTB B ly X W regs mem md PRE).
 Lemma S'_nil : AFey.S' X [] L = XT.
 Proof. unfold AFey.S', AFey.XT, AFer.L. cbn [sum_bytes fold_right st_qglobal qc_bytes set_qglobal set_qthread]. unfold set_qglobal. cbn. f_equal. f_equal. lia. Qed.
+(* Hc : In (ACell (ANum A) W v) l for one address A and one width W, and by TC the list l is the list of constant cells:
+   one boolean check over the list shows v = AV (ANum 0) *)
+Local Ltac const_cell_zero Hc TC v :=
+let K := fresh "K" in let K' := fresh "K'" in let e := fresh "e" in let m := fresh "m" in let z := fresh "z" in
+clear - Hc TC; rewrite TC in Hc;
+lazymatch type of Hc with In (ACell (ANum ?A) ?W _) ?L =>
+assert (K : forallb (fun c => negb (match c_at c with ANum a => Z.eqb a A && Nat.eqb (c_w c) W | _ => false end) ||
+match c_val c with AV (ANum Z0) => true | _ => false end) L = true) by (clear; vm_compute; reflexivity) end;
+pose proof (proj1 (forallb_forall _ _) K _ Hc) as K'; cbn in K'; clear - K';
+destruct v as [e|m z]; [destruct e; try discriminate K' | discriminate K'];
+match goal with y : Z |- _ => destruct y; [reflexivity | discriminate K' | discriminate K'] end.
 Lemma FIN_a : forall W' c', AFgj.at_RETD W ly regs mem md gq tq W' c' -> drain_leaf B ly X W regs mem md (tt, XT) W' c'.
 Proof.
 intros W' c' HR.
@@ -291,16 +304,14 @@ destruct (proj1 (Forall_forall _ _) (AFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ const_cell_zero Hc TC v. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa318a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ const_cell_zero Hc TC v. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.
@@ -480,16 +491,14 @@ destruct (proj1 (Forall_forall _ _) (AFev.CONST_OUT B TB ly X W regs mem md PRE 
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ const_cell_zero Hc TC v. }
 subst v. intros k Hk. subst rd'. unfold aview. cbn [aeval]. rewrite (C152 (0xa318a + Z.of_nat k)) by (rewrite EAQ, (ts_inst _ TB); unfold TFIB_INST, o_quar; lia).
 cbn [option_map]. f_equal. unfold YG0f.le_byte. rewrite Z.shiftr_0_l. reflexivity.
 -
 unfold cell_holds in OLDc |- *. destruct c as [e w v]; cbn [c_at c_w c_val] in *. subst e w.
 pose proof (ts_const _ TB) as TC.
 assert (Hv : v = AV (ANum 0)).
-{ clear - Hc TC. rewrite TC in Hc. cbv [Tfib_const Tfib_const_sym Tfib_const_abs Tfib_const_shadow app In z8 z4 z2 z1 c8 c4 c2 c1] in Hc.
-repeat (destruct Hc as [Hc|Hc]; [first [congruence | discriminate] |]). destruct Hc. }
+{ const_cell_zero Hc TC v. }
 subst v. intros k Hk. subst rd'.
 rewrite <- (OLDc k Hk). apply AG.
 + cbn [aeval]. lia.

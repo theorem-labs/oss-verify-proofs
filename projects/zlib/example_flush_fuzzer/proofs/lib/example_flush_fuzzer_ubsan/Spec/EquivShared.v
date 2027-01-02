@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 7 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import String.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -39,40 +40,14 @@ Proof. intros H. unfold fsimeq. apply fsim_ret. intros; split; [reflexivity| app
 Lemma fsimeq_munr {A} (R : rel) (Q : A -> rel) : fsimeq R (munr (A:=A)) (munr (A:=A)) Q.
 Proof. unfold fsimeq. apply fsim_munr. Qed.
 
-Lemma fsimeq_conseq {A} (R R' : rel) (mG : M StG A) (mC : M StC A) (Q Q' : A -> rel) :
-  fsimeq R mG mC Q -> (forall sG moG sC moC, R' sG moG sC moC -> R sG moG sC moC) ->
-  (forall a sG moG sC moC, Q a sG moG sC moC -> Q' a sG moG sC moC) -> fsimeq R' mG mC Q'.
-Proof. intros H HR HQ. unfold fsimeq in *. eapply fsim_conseq; [exact H| exact HR|]. intros a b sG moG sC moC [-> HQa]. auto. Qed.
-
-Lemma fsimeq_pre {A} (R R' : rel) (mG : M StG A) (mC : M StC A) (Q : A -> rel) :
-  fsimeq R mG mC Q -> (forall sG moG sC moC, R' sG moG sC moC -> R sG moG sC moC) -> fsimeq R' mG mC Q.
-Proof. intros H HR. eapply fsimeq_conseq; eauto. Qed.
-
-Lemma fsimeq_post {A} (R : rel) (mG : M StG A) (mC : M StC A) (Q Q' : A -> rel) :
-  fsimeq R mG mC Q -> (forall a sG moG sC moC, Q a sG moG sC moC -> Q' a sG moG sC moC) -> fsimeq R mG mC Q'.
-Proof. intros H HQ. eapply fsimeq_conseq; eauto. Qed.
-
 Lemma fsimeq_seq {A B} (R R1 : rel) (mG : M StG A) (mC : M StC A) (kG : A -> M StG B) (kC : A -> M StC B) Q :
   fsimeq R mG mC (fun _ => R1) -> (forall a, fsimeq R1 (kG a) (kC a) Q) -> fsimeq R (mbind mG kG) (mbind mC kC) Q.
 Proof. intros H1 H2. eapply fsimeq_bind; [exact H1| exact H2]. Qed.
-
-Lemma fsimeq_pointwise {A} (R : rel) (mG : M StG A) (mC : M StC A) Q :
-  (forall sG moG sC moC, R sG moG sC moC -> fsimeq (fun sG' moG' sC' moC' => sG' = sG /\ moG' = moG /\ sC' = sC /\ moC' = moC) mG mC Q) ->
-  fsimeq R mG mC Q.
-Proof. intros H. unfold fsimeq. apply fsim_pointwise. exact H. Qed.
 
 Lemma fsimeq_if {A} (b : bool) (R : rel) (m1G m2G : M StG A) (m1C m2C : M StC A) Q :
   (b = true -> fsimeq R m1G m1C Q) -> (b = false -> fsimeq R m2G m2C Q) -> fsimeq R (if b then m1G else m2G) (if b then m1C else m2C) Q.
 Proof. intros H1 H2. destruct b; auto. Qed.
 
-
-Lemma fsimeq_loop {X A} (I : X -> rel) (Q : A -> rel) (bodyG : X -> M StG (X + A)) (bodyC : X -> M StC (X + A)) :
-  (forall x, fsimeq (I x) (bodyG x) (bodyC x) (fun r => match r with inl x' => I x' | inr a => Q a end)) ->
-  forall fuel x, fsimeq (I x) (mloop fuel bodyG x) (mloop fuel bodyC x) Q.
-Proof.
-  intros Hb fuel. induction fuel as [|fuel IH]; intros x; cbn [mloop]; [apply fsimeq_munr|].
-  eapply fsimeq_bind; [apply Hb|]. intros [x'|a]; cbn beta; [apply IH| apply fsimeq_ret; auto].
-Qed.
 End FsimEq.
 
 
@@ -230,14 +205,6 @@ Definition diag_short (d : diag_msg) : Prop :=
   | DUsage a | DCannotOpen a | DReadError a => zlength a <= PIECE_MAX
   | _ => True
   end.
-
-Lemma digits_aux_length : forall f n acc, (length (digits_aux f n acc) <= f + length acc)%nat.
-Proof.
-  induction f as [|f IH]; intros n acc; cbn [digits_aux]; [lia|].
-  destruct (n =? 0); [cbn; lia|]. specialize (IH (n / 10) (48 + n mod 10 :: acc)). cbn in IH. lia.
-Qed.
-Lemma fmt_u_length : forall n, (length (fmt_u n) <= 20)%nat.
-Proof. intros n. unfold fmt_u. pose proof (digits_aux_length 20 n []). cbn [length Nat.add] in H. exact H. Qed.
 
 Section IOS.
 Context {St : Type} (get_so : St -> stdout_st) (set_so : stdout_st -> St -> St).

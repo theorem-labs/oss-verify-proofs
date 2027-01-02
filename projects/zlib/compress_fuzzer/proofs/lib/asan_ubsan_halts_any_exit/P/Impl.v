@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
-(* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/P/Impl.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/P/Impl.v (SHA-256 6c66be698e38d01006e7cabd16ec3de84e4b377470c4c64245903ee13150c751) of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2027-01: the SHA-256 in an older line above is added, because the file that this line
+   names is gone; the copy of 2026-11 also has one comment that its source lacks; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -42,7 +44,7 @@ Section Compose.
            (ms0 psegs Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs en inp).
   Proof.
     intros [sp0 brk mbase draw] inp VE VI.
-    (* 's entry carries the launch conjunct (LOK) beside entry_stack_fits, and the
+    (* [valid_entry] carries the launch conjunct (LOK) beside entry_stack_fits, and the
        start-up reads the launch (VLAUNCH, from valid_input) *)
     pose proof (valid_input_launch inp VI) as VLAUNCH.
     rewrite (valid_entry_sv48 _ _ _ (valid_input_va_size _ VI)) in VE.

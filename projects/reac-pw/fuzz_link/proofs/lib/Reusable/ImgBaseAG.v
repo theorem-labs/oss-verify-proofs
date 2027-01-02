@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v at a working branch (sha256 2cba3ca83d61) into lib/Reusable (shared by both images), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 27 comments. *)
 (* The image facts of the PRIMARY Allocate interface (AGif0n), and the image-free geometry it borrows.
 
    [AGImg] holds what AGif0n's statements say about the image beyond [AImg] (ImgBase.v): the allocator instance's
@@ -58,7 +59,7 @@ Context {IM : AImg} {AG : AGImg}.
 Definition rz_of (k : Z) : Z := 16 * 2 ^ k.
 (* copy of AGhy.v:39, remove when AGhy.v is ported *)
 Definition AFSTACK : Z := 4096.
-(* copy of AGis.v:68, remove when AGis.v is ported *)
+(* copy of AGis.v:71, remove when AGis.v is ported *)
 Definition hdr_byte1 (jb : Z) : Z :=
 zcanon (Z.lor (zcanon (Z.land (zcanon (Z.lor (zcanon (Z.land (zcanon (Z.lor (zcanon (Z.land (zcanon (jb + 0)) (zcanon (-4)))) (zcanon 1))) (zcanon 143))) (zcanon 16))) (zcanon 243))) (zcanon 0)).
 (* The shadow map's offset, as the interface sees it (the walk files write the literal). *)
@@ -101,32 +102,32 @@ Variable kz : Z.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
-(* copy of AGis.v:160, remove when AGis.v is ported *)
-Definition RZ : Z := rz_of kz.
-(* copy of AGis.v:162, remove when AGis.v is ported *)
-Definition N8D : Z := n / 8 * 8.
 (* copy of AGis.v:163, remove when AGis.v is ported *)
-Definition Pv : Z := T + t_cache + 80 * cl.
-(* copy of AGis.v:164, remove when AGis.v is ported *)
-Definition PVv : Z := Pv + 16 + 4 * (cnt - 1).
+Definition RZ : Z := rz_of kz.
 (* copy of AGis.v:165, remove when AGis.v is ported *)
-Definition Kv : Z := SB + cl * 2 ^ 32 + 16 * v.
+Definition N8D : Z := n / 8 * 8.
+(* copy of AGis.v:166, remove when AGis.v is ported *)
+Definition Pv : Z := T + t_cache + 80 * cl.
 (* copy of AGis.v:167, remove when AGis.v is ported *)
-Definition SKv : Z := SHBv + Kv / 8.
+Definition PVv : Z := Pv + 16 + 4 * (cnt - 1).
 (* copy of AGis.v:168, remove when AGis.v is ported *)
-Definition SSLOTv : Z := T + t_stats + 112 + 8 * cl.
-(* copy of AGis.v:169, remove when AGis.v is ported *)
-Definition PBv : Z := SHBv + (Kv + RZ + N8D) / 8.
+Definition Kv : Z := SB + cl * 2 ^ 32 + 16 * v.
 (* copy of AGis.v:170, remove when AGis.v is ported *)
-Definition Uv : Z := Kv + RZ.
+Definition SKv : Z := SHBv + Kv / 8.
 (* copy of AGis.v:171, remove when AGis.v is ported *)
+Definition SSLOTv : Z := T + t_stats + 112 + 8 * cl.
+(* copy of AGis.v:172, remove when AGis.v is ported *)
+Definition PBv : Z := SHBv + (Kv + RZ + N8D) / 8.
+(* copy of AGis.v:173, remove when AGis.v is ported *)
+Definition Uv : Z := Kv + RZ.
+(* copy of AGis.v:174, remove when AGis.v is ported *)
 Definition SUv : Z := SHBv + Uv / 8.
-(* copy of AGis.v:204, remove when AGis.v is ported *)
+(* copy of AGis.v:207, remove when AGis.v is ported *)
 Definition WINT (a : Z) : Prop :=
 (Pv <= a < Pv + 4) \/ (T + 2768 <= a < T + 2824) \/ (SSLOTv <= a < SSLOTv + 8) \/ (T + t_unwinding <= a < T + t_unwinding + 1).
-(* copy of AGis.v:206, remove when AGis.v is ported *)
+(* copy of AGis.v:209, remove when AGis.v is ported *)
 Definition PBW (odd : bool) (a : Z) : Prop := odd = true /\ PBv <= a < PBv + 1.
-(* copy of AGis.v:207, remove when AGis.v is ported *)
+(* copy of AGis.v:210, remove when AGis.v is ported *)
 Definition WIN (odd : bool) (a : Z) : Prop :=
 (sp0 - AFSTACK <= a < sp0) \/ WINT a \/ ((Kv <= a < Kv + 16) \/ (Uv - 16 <= a < Uv)) \/ PBW odd a.
 End g.
@@ -136,7 +137,7 @@ End a.
 
 (* The k path's geometry (AGj6's Section g: redzone 16, and the header size is NPv).                                *)
 Module K6.
-(* copy of AGj6.v:68, remove when AGj6.v is ported *)
+(* copy of AGj6.v:71, remove when AGj6.v is ported *)
 Definition hdr_byte1 (jb : Z) : Z :=
 zcanon (Z.lor (zcanon (Z.land (zcanon (Z.lor (zcanon (Z.land (zcanon (Z.lor (zcanon (Z.land (zcanon (jb + 0)) (zcanon (-4)))) (zcanon 1))) (zcanon 143))) (zcanon 16))) (zcanon 243))) (zcanon 0)).
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {IM : AImg} {AG : AGImg}.
@@ -148,30 +149,30 @@ Variables (cl cnt v : Z).
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
-(* copy of AGj6.v:158, remove when AGj6.v is ported *)
-Definition RZ : Z := 16.
-(* copy of AGj6.v:159, remove when AGj6.v is ported *)
-Definition NPv : Z := Z.max n 1.
 (* copy of AGj6.v:161, remove when AGj6.v is ported *)
-Definition N8D : Z := NPv / 8 * 8.
+Definition RZ : Z := 16.
 (* copy of AGj6.v:162, remove when AGj6.v is ported *)
-Definition Pv : Z := T + t_cache + 80 * cl.
+Definition NPv : Z := Z.max n 1.
 (* copy of AGj6.v:164, remove when AGj6.v is ported *)
-Definition Kv : Z := SB + cl * 2 ^ 32 + 16 * v.
+Definition N8D : Z := NPv / 8 * 8.
+(* copy of AGj6.v:165, remove when AGj6.v is ported *)
+Definition Pv : Z := T + t_cache + 80 * cl.
 (* copy of AGj6.v:167, remove when AGj6.v is ported *)
-Definition SSLOTv : Z := T + t_stats + 112 + 8 * cl.
-(* copy of AGj6.v:168, remove when AGj6.v is ported *)
-Definition PBv : Z := SHBv + (Kv + RZ + N8D) / 8.
-(* copy of AGj6.v:169, remove when AGj6.v is ported *)
-Definition Uv : Z := Kv + RZ.
+Definition Kv : Z := SB + cl * 2 ^ 32 + 16 * v.
 (* copy of AGj6.v:170, remove when AGj6.v is ported *)
+Definition SSLOTv : Z := T + t_stats + 112 + 8 * cl.
+(* copy of AGj6.v:171, remove when AGj6.v is ported *)
+Definition PBv : Z := SHBv + (Kv + RZ + N8D) / 8.
+(* copy of AGj6.v:172, remove when AGj6.v is ported *)
+Definition Uv : Z := Kv + RZ.
+(* copy of AGj6.v:173, remove when AGj6.v is ported *)
 Definition SUv : Z := SHBv + Uv / 8.
-(* copy of AGj6.v:204, remove when AGj6.v is ported *)
+(* copy of AGj6.v:207, remove when AGj6.v is ported *)
 Definition WINT (a : Z) : Prop :=
 (Pv <= a < Pv + 4) \/ (T + 2768 <= a < T + 2824) \/ (SSLOTv <= a < SSLOTv + 8) \/ (T + t_unwinding <= a < T + t_unwinding + 1).
-(* copy of AGj6.v:206, remove when AGj6.v is ported *)
+(* copy of AGj6.v:209, remove when AGj6.v is ported *)
 Definition PBW (odd : bool) (a : Z) : Prop := odd = true /\ PBv <= a < PBv + 1.
-(* copy of AGj6.v:207, remove when AGj6.v is ported *)
+(* copy of AGj6.v:210, remove when AGj6.v is ported *)
 Definition WIN (odd : bool) (a : Z) : Prop :=
 (sp0 - AFSTACK <= a < sp0) \/ WINT a \/ ((Kv <= a < Kv + 16) \/ (Uv - 16 <= a < Uv)) \/ PBW odd a.
 End g.

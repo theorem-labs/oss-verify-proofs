@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMseg_dmn.v (blob 31dcbe0790c7) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 4 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactics tA, tV and tR try the case that mostly succeeds first and
+   give it only the facts that it needs; the tactic off_by tries off_T, the lemma that mostly fits, first and with only
+   the facts that it needs; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -23,6 +27,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, A_QUAR, A_ALLOCATOR, o_quar, kQuarantineMax, kQuarantineMin, kQuarantineCacheMax in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition dT : nat := 32.
 Definition dSB : nat := 33.
 Definition dGSZ : nat := 34.
@@ -121,7 +127,9 @@ Local Notation SKEL_TAIL := AFgj.SKEL_TAIL.
 Ltac open_FH := pose proof FH as FH_; destruct FH_ as [LY IMG Htp Hra Hra4096 Hsp Hsp_al Hpres Hg Ht Hglast SEED].
 Local Notation off_T := (AFgj.off_T ly).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img;
+unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
@@ -196,7 +204,8 @@ lazymatch r with Some ?rg =>
 let cs := eval cbv in (YP09.r_chunks rg) in
 let j := chunk_index cs off 0%nat in memv HS i j end end.
 Ltac tA := cbn [base_val YP09.r_base]; rewrite ?Z.add_0_l;
-first [ reflexivity | zlia | numconst; zlia
+first [ reflexivity | match goal with B : bv_unsigned (ew _ ?k) = _ |- context [ew _ ?k] => rewrite B end; clear;
+numconst; lia | zlia | numconst; zlia
 | match goal with B : bv_unsigned (ew _ 32) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 2) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 36) = _ |- _ => rewrite B end; numconst; zlia ].
@@ -204,16 +213,23 @@ Ltac tV HG := first
 [ reflexivity
 | cbn [sv_denot]; rewrite ?AFgj.EqT, ?AFgj.EqSB, ?AFgj.EqGSZ, ?AFgj.EqGF, ?AFgj.EqGL, ?AFgj.EqGB,
 ?AFgj.EqTSZ, ?AFgj.EqTF, ?AFgj.EqTL, ?AFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
-first [ reflexivity | f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia
-| first [ rewrite (AFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 8 8%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 9 9%bv eq_refl)
+first [ reflexivity | first [ rewrite (AFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 8 8%bv eq_refl) |
+rewrite (AFgj.Er _ _ _ _ 9 9%bv eq_refl)
 | rewrite (AFgj.Er _ _ _ _ 18 18%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 19 19%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 20 20%bv eq_refl)
 | rewrite (AFgj.Er _ _ _ _ 12 12%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 13 13%bv eq_refl) ];
-rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ] ]
+rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ]
+| f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; match goal with DR :
+0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; zlia ]
 | apply denot_by_zev; [ reflexivity | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ] ].
-Ltac tR HG := first [ zlia | apply u64_range | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
+unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ]
+| cbn [sv_denot]; rewrite ?AFgj.EqT, ?AFgj.EqSB, ?AFgj.EqGSZ, ?AFgj.EqGF, ?AFgj.EqGL, ?AFgj.EqGB,
+?AFgj.EqTSZ, ?AFgj.EqTF, ?AFgj.EqTL, ?AFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
+f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia ].
+Ltac tR HG := first [ clear; lia | apply u64_range | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota;
+cbn [length Z.of_nat]; match goal with DR : 0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; numconst; zlia
+| zlia | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
 Ltac reg_zev HS r HG :=
 let Q := fresh "Q" in
 pose proof (st_ok_reg_denot (w_H W) E0 _ _ r HS) as Q; cbn [ms_regs restrict] in Q;

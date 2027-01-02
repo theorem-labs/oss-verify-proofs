@@ -44,6 +44,9 @@
    tag); 3 * 2 ^ 20 (LENGTH: EXV_PRE's text bound); 4096, 2 ^ 44 = 17592186044416, 2 ^ 32, 2 ^ 47, 2 ^ 63, 2 ^ 64
    (LENGTH: the low page, the shadow's size, the length, address-space and word bounds). No ADDRESS: every pc is
    exv_pc of a DERIVED offset or a callee's B_prog_sigma; the hex addresses above name listing lines only. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need; one
+   command that only wrote text is taken out; lia is not tried on goals of six forms that it never proves here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -94,6 +97,11 @@ Hypothesis EF : EXN_F B ARx SK E pos.
 Hypothesis MK : EXN_keepM B ARx SK E pos.
 Hypothesis MC : EXN_keepM_cur B ARx SK E pos.
 Hypothesis KS : EXN_keep_spill E.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- getr _ _ = _ => fail | |- ret_ok _ => fail | |- YGcallMx.amem_range8 _ _ => fail
+  | |- amem_range _ _ => fail | |- src_ok _ _ _ _ _ _ => fail | |- val_mem _ _ _ _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 Let LAWS := eh_laws B ARx SK HYP.
 
 (* ---- after __wrap_strcmp: the text of v->str against in->scratch ---- *)
@@ -261,17 +269,19 @@ exw_branch HS SHOK.
     assert (Vb2c : val_mem rsegs (rdW Wc (ms_mem mx)) (e_v E + 8) 8 bits2)
       by (apply (exe_val_move rsegs (w_H Wc) memc (ms_mem mx) (e_v E + 8) 8 bits2); [|exact Vb2];
           intros i Hi; apply KC;
-            [lia | intros Hcon; destruct (HVDJ (e_v E + 8 + i) ltac:(lia)) as (Hst & _); apply Hst; lia
-             | intros Hcon; destruct (HVDJ (e_v E + 8 + i) ltac:(lia)) as (_ & Hqq); apply Hqq; lia]);
+            [(clear - Hv4096 Hv47 Hi; lia) | intros Hcon; destruct (HVDJ (e_v E + 8 + i) ltac:((clear - Hi; lia))) as
+            (Hst & _); apply Hst; (clear - HSTK HS1 HESTK Hcon; lia)
+             | intros Hcon; destruct (HVDJ (e_v E + 8 + i) ltac:((clear - Hi; lia))) as (_ & Hqq); apply Hqq;
+             (clear - Hcon; lia)]);
     assert (Vfc : val_mem rsegs (rdW Wc (ms_mem mx)) (frame_addr lyc 1 pos + 64) 8 bits)
       by (apply (exe_val_move rsegs (w_H Wc) memc (ms_mem mx) (frame_addr lyc 1 pos + 64) 8 bits); [|exact Cnum];
-          intros i Hi; apply KC; lia);
+          intros i Hi; apply KC; (clear - Hf1 Hf2 AC Hi HSTK Hcsp HS1 HESTK Hspq; lia));
     assert (Cq32c : val_mem rsegs (rdW Wc (ms_mem mx)) (e_q E + 32) 4 (e_dl E))
       by (pose proof (exw_region_nth rsegs _ _ _ 1%nat _ HS eq_refl) as RQ0; cbn [ms_mem restrict] in RQ0;
           exact (exw_field rsegs _ _ 19%nat (e_q E) _ _ _ _ _ 32 4 (SOff 33 0) (e_dl E) RQ0 U19
             ltac:(left; reflexivity)
-            ltac:(rewrite (exe_den_off E2 33 (e_dl E) 0 E33) by lia; rewrite Z.add_0_r; reflexivity)
-            ltac:(cbn; lia) ltac:(cbn; lia)))
+            ltac:(rewrite (exe_den_off E2 33 (e_dl E) 0 E33) by (clear - Hdl01; lia); rewrite Z.add_0_r; reflexivity)
+            ltac:(cbn; (clear - Hdl01; lia)) ltac:(cbn; (clear; lia))))
   end.
   pose proof (st_ok_restrict_reg rsegs (w_H Wc) _ _ _ 10%bv HS) as Pa0.
   lazymatch type of Pa0 with _ = sv_denot ?Ex (sr_get ?l _) =>
@@ -329,15 +339,16 @@ exw_branch HS SHOK.
     - intros x0 Hx0. exists 0. split; [|left; reflexivity].
       replace (shadow_of_addr SHADOW_OFF x0) with (shadow_addr (frame_addr lyc 1 pos) + 8)
         by (unfold shadow_of_addr, shadow_addr; lia).
-      rewrite (KC (shadow_addr (frame_addr lyc 1 pos) + 8)) by (unfold shadow_addr, SHADOW_OFF; lia).
+      rewrite (KC (shadow_addr (frame_addr lyc 1 pos) + 8)) by
+      (unfold shadow_addr, SHADOW_OFF; (clear - Hf1 Hf2 AC Hsplo HS1 HESTK Hspq; lia)).
       exact (proj2 HFSH).
     - intros _ s0 Hs0. unfold shadow_addr in Hs0.
-      rewrite (KC s0) by (unfold SHADOW_OFF in *; lia).
+      rewrite (KC s0) by (unfold SHADOW_OFF in *; (clear - Hf1 Hf2 AC Hs0 Hsplo HS1 HESTK Hspq; lia)).
       apply (exe_apresent_aview rsegs (w_H Wc)).
       destruct (alx_frames rsegs B ARx LAWS lyc Sc Hpc Wc memc mdc 1 pos HAR HIN) as (_ & _ & _ & Hfsh).
       replace s0 with (shadow_addr (frame_addr lyc 1 pos) + (s0 - shadow_addr (frame_addr lyc 1 pos))) by lia.
       apply (proj1 (Hfsh (s0 - shadow_addr (frame_addr lyc 1 pos))
-        ltac:(change (fs_frame_bytes 1 / 8) with 16; unfold shadow_addr, SHADOW_OFF in *; lia))). }
+        ltac:(change (fs_frame_bytes 1 / 8) with 16; unfold shadow_addr, SHADOW_OFF in *; (clear - Hf32 Hs0; lia)))). }
   cbv beta. intros W3 c3 _ (-> & regs3 & mem3 & md3 & rv2 & -> & HJ3 & HP3 & Hres3 & Hcmp2 & Hfr3 & Hpres3 & Hmn3).
   rewrite Pra.
   lazymatch goal with |- SRr _ _ (mkCfg (@YK11.mkst ?f ?rg ?pc ?mm ?rom) ?md) _ =>
@@ -345,9 +356,9 @@ exw_branch HS SHOK.
   lazymatch type of KC with
   | forall _, _ -> _ -> _ -> aview _ _ ?mx _ = _ =>
     apply (exe_arm_r2 B ARx SK E pos HYP EF MK MC KS fxc lyc Sc Hpc Wc regs memc mdc k c j bits regs3 mem3 md3 _ rv2 HPRE HCC Hvn HJ3);
-    [ intros z Hz Hw Hq; rewrite (Hfr3 z Hz ltac:(lia)); exact (KC z Hz Hw Hq)
+    [ intros z Hz Hw Hq; rewrite (Hfr3 z Hz ltac:((clear - Hw; lia))); exact (KC z Hz Hw Hq)
     | apply (exe_val_move rsegs (w_H Wc) mx mem3 (e_q E + 32) 4 (e_dl E));
-        [intros i Hi; apply Hfr3; lia | exact Cq32c]
+        [intros i Hi; apply Hfr3; (clear - Hsplo Hspd Hhi47 Hspq Hqd Hi HS1; lia) | exact Cq32c]
     | intros a Ha; apply Hpres3; apply GC; exact Ha
     | intros Hm; exact (Hmn3 (MN2 (MN1 (HMN2 Hm))))
     | intros r Hr; rewrite (exe_kept_of_pres _ _ HP3 r Hr); rewrite (RK1 r Hr); exact (HR2 r Hr)
@@ -414,10 +425,13 @@ assert (HS : st_ok rsegs (Ereg regs [Z_to_bv 64 (e_v E); Z_to_bv 64 (e_scr E); Z
   (restrict (w_H Wc) (@YK11.mkst fxc regs (Z_to_bv 64 EXE_CC) memc (YK11.seg_rom rsegs)))).
 { apply (exe_st_v fxc Wc regs memc (exv_s1 E) (e_q E) (frame_addr lyc 1 pos) (e_v E) (e_scr E) (e_dl E)
            (PjTree.tag (e_t E)) str R9 R19 R24 R25 R20 R27);
-  [ lia | exact Hs18 | lia | lia | lia | exact Hq8 | lia | lia | lia | exact Hv8
-  | lia | lia | exact Htg6 | lia | exact Hvq | exact Hvs1
+  [ (clear - HSTK Hcsp HS1 AC; lia) | exact Hs18 | (clear - HS1 Hspq; lia) | (clear - Hsplo Hspq; lia) |
+  (clear - Hspd Hhi47 Hqd; lia) | exact Hq8 | (clear - Hf1 Hf2 AC; lia) | (clear - Hv4096; lia) | (clear - Hv47; lia) |
+  exact Hv8
+  | (clear - Hscr0 Hscrc AC Hlen0; lia) | (clear - Hdl01; lia) | exact Htg6 | (clear - Hstrr; lia) | exact Hvq | exact
+  Hvs1
   | exact C136 | exact S144 | exact S152 | exact Cq24 | exact Cq32
-  | intros o Ho; apply (apresent_writable rsegs); apply HpresJ; lia
+  | intros o Ho; apply (apresent_writable rsegs); apply HpresJ; (clear - HSTK Hspq Hqd Ho; lia)
   | exact Vtg | exact Vstr ]. }
 set (E1 := Ereg regs [Z_to_bv 64 (e_v E); Z_to_bv 64 (e_scr E); Z_to_bv 64 (e_dl E);
     Z_to_bv 64 (PjTree.tag (e_t E)); Z_to_bv 64 str]) in HS.
@@ -457,7 +471,7 @@ exw_branch HS SHOK.
   rewrite branch_ne_U, (U_atom E1 35 (PjTree.tag (e_t E)) E35 ltac:(lia)), (U_lit E1 3 ltac:(lia)) in Hc.
   apply negb_true_iff, Z.eqb_neq in Hc.
   assert (Hne : e_t E <> PjTree.JNum (exn_sub (e_x E) (EXN_i1 E) j) bits)
-    by (intros Heq; rewrite Heq in Hc; cbn [PjTree.tag] in Hc; lia).
+    by (intros Heq; rewrite Heq in Hc; cbn [PjTree.tag] in Hc; (clear - Hc; lia)).
   exw_run_to RUNTO HS HJ SHOK EXE_CD.
   { exe_awr U19. }
   exw_kept_of HFr (fun a => e_q E + 32 <= a < e_q E + 36) ltac:(fun h => rewrite ?U19 in h).
@@ -534,16 +548,18 @@ exw_branch HS SHOK.
   | st_ok _ _ _ (restrict _ ?ms0) =>
     assert (GX : garr8 rsegs (rdW Wc (ms_mem ms0)) str (txt2 ++ [0]))
       by (apply (exe_garr_move rsegs (w_H Wc) memc (ms_mem ms0));
-          [intros i Hi; rewrite length_app in Hi; cbn [length] in Hi; apply KC; lia | exact G0]);
+          [intros i Hi; rewrite length_app in Hi; cbn [length] in Hi; apply KC;
+          (clear - AC CH0 Hkk Hstrlo Hstrhi Hrq2 Hi HSTK Hcsp Hspq; lia) | exact G0]);
     assert (GY : garr8 rsegs (rdW Wc (ms_mem ms0)) (e_scr E) (exn_sub (e_x E) (EXN_i1 E) j ++ [0]))
       by (apply (exe_garr_move rsegs (w_H Wc) memc (ms_mem ms0));
-          [intros i Hi; rewrite length_app in Hi; cbn [length] in Hi; apply KC; lia | exact Hgarr]);
+          [intros i Hi; rewrite length_app in Hi; cbn [length] in Hi; apply KC;
+          (clear - Hscr0 Hscrc AC HTL Hi HSTK Hcsp Hspq; lia) | exact Hgarr]);
     assert (Cq32c : val_mem rsegs (rdW Wc (ms_mem ms0)) (e_q E + 32) 4 (e_dl E))
       by (pose proof (exw_region_nth rsegs _ _ _ 1%nat _ HS eq_refl) as RQ0; cbn [ms_mem restrict] in RQ0;
           exact (exw_field rsegs _ _ 19%nat (e_q E) _ _ _ _ _ 32 4 (SOff 34 0) (e_dl E) RQ0 U19
             ltac:(right; left; reflexivity)
-            ltac:(rewrite (exe_den_off E1 34 (e_dl E) 0 E34) by lia; rewrite Z.add_0_r; reflexivity)
-            ltac:(cbn; lia) ltac:(cbn; lia)));
+            ltac:(rewrite (exe_den_off E1 34 (e_dl E) 0 E34) by (clear - Hdl01; lia); rewrite Z.add_0_r; reflexivity)
+            ltac:(cbn; (clear - Hdl01; lia)) ltac:(cbn; (clear; lia))));
     assert (Vb2c : PRH_Reader.rd_u64 rsegs (rdW Wc memc) (e_v E + 8) bits2) by exact Hb2;
     assert (HJc : ajournal_x (SK := SK) rsegs B prh_pst ARx (exv_STK E + e_d E) (exv_sp E + e_d E) (exv_FP E)
        (e_ly E) (e_S E) (e_Hp E) (e_W E) (e_mem E) (e_md E) [(1, pos)] lyc Sc Hpc Wc (ms_mem ms0) _ k) by exact HJ;
@@ -552,29 +568,34 @@ exw_branch HS SHOK.
             HPRE HB HJc);
           [ intros a Ha _ Hf; apply KC; [exact Ha|];
             intros Hq; apply Hf; split; [unfold exv_FP; exists (e_q E + 32, e_q E + 36);
-              split; [cbn [In]; tauto | cbn [fst snd]; lia] | lia]
+              split; [cbn [In]; (clear; tauto) | cbn [fst snd]; (clear - Hq; lia)] | (clear - Hq; lia)]
           | intros a Ha; apply GC; exact Ha
           | intros Hm0; exact (MN2 (MN1 (proj2 HRM Hm0)))
-          | intros r Hr; apply RK1; cbv [exe_kept]; cbn [In] in Hr |- *; tauto ]);
+          | intros r Hr; apply RK1; cbv [exe_kept]; cbn [In] in Hr |- *; (clear - Hr; tauto) ]);
     destruct (exv_kit_rodata B ARx SK HYP fxc E lyc Sc Hpc Wc (ms_regs ms0) (ms_mem ms0) _ k pos HPRE HBc)
       as (HROD & _);
     pose proof HBc as HBc0; unfold EXB in HBc0; cbv zeta in HBc0;
     destruct HBc0 as (_ & _ & _ & _ & _ & _ & _ & HLEDc & _);
     destruct (exe_blk_op B ARx SK HYP lyc Sc Hpc Wc (ms_mem ms0) _ (str - cf_head) (kk + cf_head) str txt2
-       (proj1 HJc) Hblk ltac:(lia) ltac:(lia) GX FX) as (X1 & X2 & X3 & X4 & X5 & X6 & X7);
+       (proj1 HJc) Hblk ltac:((clear - CH0; lia)) ltac:((clear - Hkk; lia)) GX FX) as (X1 & X2 & X3 & X4 & X5 & X6 &
+       X7);
     destruct (exe_blk_op B ARx SK HYP lyc Sc Hpc Wc (ms_mem ms0) _ b2 m2 (e_scr E) (exn_sub (e_x E) (EXN_i1 E) j)
-       (proj1 HJc) Hin2 Hb2l ltac:(lia) GY FY) as (Y1 & Y2 & Y3 & Y4 & Y5 & Y6 & Y7);
+       (proj1 HJc) Hin2 Hb2l ltac:((clear - Hm2 HTL; lia)) GY FY) as (Y1 & Y2 & Y3 & Y4 & Y5 & Y6 & Y7);
     destruct (exv_sh_lam B ARx SK HYP lyc Sc Hpc Wc (ms_mem ms0) _ (e_Lam E) (e_peak E) (e_cnt E) (e_fail E) (e_ran E) (e_most E) (e_own E)
        str kk str (Z.of_nat (length txt2) + 1) (proj1 HJc) HLEDc
-       HLk ltac:(lia) ltac:(lia) ltac:(lia)) as (XS1 & XS2);
+       HLk ltac:((clear; lia)) ltac:((clear - Hkk; lia)) ltac:((clear; lia))) as (XS1 & XS2);
     assert (HYRA : range_addressable (aview rsegs (w_H Wc) (ms_mem ms0)) SHADOW_OFF (e_scr E)
                      (Z.of_nat (length (exn_sub (e_x E) (EXN_i1 E) j)) + 1))
-      by (apply (exv_ra_keep (aview rsegs (w_H Wc) memc)); [intros s0 Hs0; apply KC; lia | lia | lia |];
-          apply (range_addressable_sub _ _ (e_scr E) (exv_len E + 1)); [exact Hscrra | lia | lia]);
+      by (apply (exv_ra_keep (aview rsegs (w_H Wc) memc)); [intros s0 Hs0; apply KC;
+      (clear - AC Hs0 HSTK Hcsp Hspq; lia) | (clear - Hscr0; lia) | (clear - AC Y3; lia) |];
+          apply (range_addressable_sub _ _ (e_scr E) (exv_len E + 1));
+          [exact Hscrra | (clear; lia) | (clear - HTL; lia)]);
     assert (HYHU : shadow_hull_vis (aview rsegs (w_H Wc) (ms_mem ms0)) (e_scr E)
                      (Z.of_nat (length (exn_sub (e_x E) (EXN_i1 E) j)) + 1))
-      by (apply (exv_hull_keep (aview rsegs (w_H Wc) memc)); [intros s0 Hs0; apply KC; lia | lia | lia |];
-          apply (exv_hull_sub _ (e_scr E) (exv_len E + 1)); [apply Hscrhull; lia | lia | lia])
+      by (apply (exv_hull_keep (aview rsegs (w_H Wc) memc));
+      [intros s0 Hs0; apply KC; (clear - AC Hs0 HSTK Hcsp Hspq; lia) | (clear - Hscr0; lia) | (clear - AC Y3; lia) |];
+          apply (exv_hull_sub _ (e_scr E) (exv_len E + 1)); [apply Hscrhull; (clear - Hlen0; lia) | (clear; lia) |
+          (clear - HTL; lia)])
   end.
   pose proof (st_ok_restrict_reg rsegs (w_H Wc) _ _ _ 10%bv HS) as Pa0.
   lazymatch type of Pa0 with _ = sv_denot ?Ex (sr_get ?l _) =>
@@ -629,9 +650,9 @@ exw_branch HS SHOK.
   | forall _, _ -> _ -> aview _ _ ?mx _ = _ =>
     apply (exe_arm_r1 fxc lyc Sc Hpc Wc regs memc mdc k c j bits regs2 mem2 md2 _ rv txt2 bits2
              HPRE HCC Hvn Et Vb2c HJ2);
-    [ intros z Hz Hw Hq; rewrite (Hfr2 z Hz ltac:(lia)); exact (KC z Hz Hq)
+    [ intros z Hz Hw Hq; rewrite (Hfr2 z Hz ltac:((clear - Hw; lia))); exact (KC z Hz Hq)
     | apply (exe_val_move rsegs (w_H Wc) mx mem2 (e_q E + 32) 4 (e_dl E));
-        [intros i Hi; apply Hfr2; lia | exact Cq32c]
+        [intros i Hi; apply Hfr2; (clear - Hsplo Hspd Hhi47 Hspq Hqd Hi HS1; lia) | exact Cq32c]
     | intros a Ha; apply Hpres2; apply GC; exact Ha
     | intros Hm; exact (Hmn2 (MN2 (MN1 Hm)))
     | intros r Hr; rewrite (exe_kept_of_pres _ _ HP2 r Hr); exact (RK1 r Hr)
@@ -650,5 +671,3 @@ destruct (Z.eq_dec (e_v E) 0) as [Hv0|Hvn].
 - exact (exe_arm_v fxc lyc Sc Hpc Wc regs memc mdc k c j bits HPRE HCC Hvn).
 Qed.
 End p.
-
-Print Assumptions exn_Ec.

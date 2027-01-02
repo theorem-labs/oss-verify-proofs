@@ -14,6 +14,7 @@
    G_HARNESS_B, lib/B/YD1q.v, which takes no hull premise); the conclusion is lib/B/TransportTFIBB.v TFIB_TB and the two
    ASan+UBSan statements of lib/B/AsanUbsanTop.v; module paths and names changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/TransportCloseB.v, with its module names changed; 383 of its 454 lines of code are new or changed and 716 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The closing instantiation of lib/B/TransportCloseB.v (rule 24: no function proved; this file is assembly).
 
    lib/B/TransportCloseB.v proves TFIB_TB (transport_TFIB_B) and the two ASan+UBSan statements of image B
@@ -565,10 +566,7 @@ Proof.
 Qed.
 End close_allB.
 
-(* Each top, which takes no premise, and the axioms it rests on. *)
+(* Each top, which takes no premise. *)
 About transport_TFIB_B_all.
-Print Assumptions transport_TFIB_B_all.
 About transport_asan_ubsan_agrees_all.
-Print Assumptions transport_asan_ubsan_agrees_all.
 About transport_asan_ubsan_halts_all.
-Print Assumptions transport_asan_ubsan_halts_all.

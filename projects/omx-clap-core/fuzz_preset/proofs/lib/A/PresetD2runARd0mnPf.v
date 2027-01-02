@@ -29,6 +29,8 @@
    AD2h.v:60 at a working branch) is fixed (generated AD2j roster + agreed DRV_IVS), merged here
    through a working branch. The kit of record (reached only through lib/A/PresetCfnA.v). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -66,7 +68,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 
 (* ---------------------------------------------------------------------- *)
-(* 1. RDD: AD22.v:45 tfib_rd0_dir, over ARcf. The directory arm reads once (EISDIR) and goes to the read-error leaf;
+(* 1. RDD: AD22.v:47 tfib_rd0_dir, over ARcf. The directory arm reads once (EISDIR) and goes to the read-error leaf;
       no allocator call, so the leaf state's room (iface_room_np S), its qtight and its xs_placed_cf are not used. *)
 Theorem tfib_rd0_dir_cf_A_holds : tfib_rd0_dir_cf_A.
 Proof.
@@ -115,7 +117,7 @@ apply (SRr_srealizes tfibsegs W (mkCfg ms0 md0) _ _
 ltac:(lia) HAR0 HTOP ltac:(subst md0; rewrite wvb_fds'; exact Hfds)) HAI0).
 intros W' c' _ HAI' (-> & ms' & md' & -> & HS2 & HAI2 & HAR2 & Hfds2 & Hfs2 & Hcr2 & HF & HFr). cbn [cfg_model] in HAI'.
 pose proof (st_ok_restrict_mkst tfibsegs (w_H W) E2 S_DIR ms' HS2 eq_refl) as Hshape. rewrite Hshape.
-(* ADDRESS 0x42d54: the read-error leaf's entry pc exactly as lane CwPreA states it (PresetD1preA.v:225, rderr_leaf_tfa_cf);
+(* ADDRESS 0x42d54: the read-error leaf's entry pc exactly as lane CwPreA states it (PresetD1preA.v:234, rderr_leaf_tfa_cf);
    the `change` checks it by conversion against the core's generated state S_DIR. PROVISIONAL with that statement. *)
 change (Z_to_bv 64 (ss_pc S_DIR)) with (w64 0x42d54).
 pose proof (st_ok_mem_ok tfibsegs E2 S_DIR _ HS2) as HM2. cbn [restrict ms_mem] in HM2.
@@ -135,8 +137,8 @@ apply (RDERR E2 W (ms_regs ms') (ms_mem ms') md' ly S (bv_unsigned sp) p
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 11%bv HS2); reflexivity.
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 12%bv HS2). pose proof S_DIR_facts as (_ & _ & _ & D12 & _). rewrite D12. cbn [sv_denot]. rewrite Z.add_0_r.
 rewrite (proj1 HE2 2%nat) by (unfold K_M1; lia). subst EL.
-(* [YP08.ew2'] carries the full section prefix and the unused window parameters
-   (YP08:482-496,819-831); [Hargv] converts its [in_argv inp] spelling. *)
+(* [YP08.ew2'] carries the full section prefix and the unused window parameters (its Section
+   [t]); [Hargv] converts its [in_argv inp] spelling. *)
 assert (H2 : bv_unsigned (ew (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 (in_argv inp) (in_envp inp) (in_execfn inp) xw xd) 2)
 = z_argv (bv_unsigned (ed_top rnd)) (in_argv inp) (in_envp inp) (in_execfn inp) 1)
@@ -149,7 +151,7 @@ rewrite Hargv in H2. rewrite H2. reflexivity.
 - rewrite (st_ok_restrict_reg tfibsegs (w_H W) E2 S_DIR ms' 4%bv HS2); reflexivity.
 - lia.
 - (* TOP-anchored: [argv_str_fits'] now wants [bv_unsigned top <= kHighMemEnd]
-     (AD1v.v:77-78), which is [YP08.top_le] against [SP_HI = kHighMemEnd = 2^47]. *)
+     (AD1v.v:78-79), which is [YP08.top_le] against [SP_HI = kHighMemEnd = 2^47]. *)
 assert (Htl : bv_unsigned (ed_top rnd) <= kHighMemEnd).
 { pose proof (YP08.top_le TSEGS TPH inp mbase Asan.M.init_pc sp brk rnd Hsp Hva Hve Hvl Hlau) as H.
 unfold SP_HI, kHighMemEnd in *. lia. }
@@ -220,8 +222,8 @@ Hypothesis MCPY : memcpy_site_tfa_cf B.
 Hypothesis FREE : free_site_cf B NP.
 Hypothesis REFUSED : refused_leaf_tfa_cf B.
 Hypothesis HDR : hdr_tfa_cf (LS := LS) B NP NR.
-(* The grow arm's two cases, lane CwPinvA's statements (lib/A/PresetPinvAcf.v:81-125, a working branch),
-   proved there (PresetPinvA23Pf.v:631 / :638); the closed result below cites the proofs. *)
+(* The grow arm's two cases, lane CwPinvA's statements (lib/A/PresetPinvAcf.v:82-126, a working branch),
+   proved there (PresetPinvA23Pf.v:632 / :639); the closed result below cites the proofs. *)
 Hypothesis GRR : gr_refused_cf_A.
 Hypothesis GRG : gr_grow_cf_A.
 (* launch-indexed, as the core's AD23.v Section Gr / AD25.v Section f at LPS 727298f3: the binders [sp brk mbase]
@@ -718,7 +720,7 @@ apply (loop_RP_cf 10 ER W ms md ly S data pb (sptr_addr B ly pb) 0 65536); try a
 Qed.
 End rf.
 
-(* The closed result, at lane CwRunqA's statement (lib/A/PresetD2runA.v:231-238, memnorm after PINV in rd0_file_tfa_cf
+(* The closed result, at lane CwRunqA's statement (lib/A/PresetD2runA.v:233-240, memnorm after PINV in rd0_file_tfa_cf
    and hdr_tfa_cf). The grow arm's cases are CwPinvA's proofs, cited (lib/A/PresetPinvA23Pf.v gr_refused_cf_A_holds /
    gr_grow_cf_A_holds, gr_grow_cf_A with memnorm in its pre and its continuation). *)
 Theorem tfib_rd0_file_cf_A_holds : tfib_rd0_file_cf_A.

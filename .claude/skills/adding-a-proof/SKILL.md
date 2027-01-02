@@ -22,27 +22,9 @@ files stay.
 
 ## 3. Give every file its licence lines
 
-Read requirement 7 of [docs/adding-a-proof.md](../../../docs/adding-a-proof.md) whole first. It gives the forms of the
-licence lines, the four cases, the rules for files made from other files, and what the checks do with licence lines and
-provenance lines.
-A review sends back a pull request that skips this step. Then:
-
-1. Go through your `.v` files one at a time.
-2. Split the copied code first (the second bullet of "Files made from other files, and code that you write").
-3. Give each file the licence lines of its case (the table at the start of requirement 7). The paragraph after the
-   rules says which cases are yours to apply.
-4. Give each changed file of case 1, 2 or 3 its own `Modified by` line, as that paragraph says.
-5. Make each provenance line (`copied from`, `relocated from`, `ported from` or `made from`, in any case, and a path as
-   the next word, in a file's first 10 lines, or a line that holds `by derive_y.py`) name a path that the repository
-   holds. A line that does not hold `by derive_y.py` may instead pin its source by a commit. `oft lint`'s
-   `provenance-path` rule refuses such a line whose path the repository does not hold, in every kind of run, a
-   contributor's included. When a file names another fuzz target's proofs folder, that fuzz target goes in the build
-   record's `proofs.sources` (in a pull request from outside, the maintainer adds it): in every lint whose kind is not
-   `contributor` (for example the lint job of a pull request that is not a contributor's, the merge queue and a
-   whole-tree lint), and not in the lint job of a contributor's pull request, the `sources` rule refuses a record that
-   misses it. In theorem-labs/oss-verify-proofs the `whole_tree_lint` job lints every pull request that is not a draft,
-   a contributor's included, so there a missing name fails that job until the maintainer adds it. Requirement 7 says
-   when a file names a fuzz target, which provenance lines are exempt, and where the whole rules are.
+Read requirement 7 of [docs/adding-a-proof.md](../../../docs/adding-a-proof.md) whole, and do as it says. Ask nobody
+which licence lines a file gets, and do not search the repository for similar text. Where requirement 7 leaves a step to
+a maintainer, name that step in your pull request.
 
 ## 4. Check, then open the pull request
 

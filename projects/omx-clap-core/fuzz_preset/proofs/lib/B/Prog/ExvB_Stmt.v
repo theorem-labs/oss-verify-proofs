@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value (B 0x8352c, 850 instructions, 31 UBSan checks, recursive, class-1 fake frame): the STATEMENTS of its
    walk. Text of record: the draft's tex_value_specX (lib/A/PRH_FnEx.v),
@@ -384,7 +386,7 @@ Record EXV_HYP : Prop := {
   eh_blk_amem8 : forall ly S Hp W mem md p n k, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> 0 <= k <= n ->
     YGcallMx.amem_range8 p (k + 1);
   (* image facts of B's start-up tables (the kit's gap EX-LIT-SHADOW, closed, PRH_FnEx.v:48-50; the internal working note, not in this delivery, rows 7.5-7.6;
-     discharged at the instance by alx_const_cells / alx_zshadow, ExvB_ImgFacts.v:269 exvi_eh_litsh): the literals' shadow,
+     discharged at the instance by alx_const_cells / alx_zshadow, ExvB_ImgFacts.v:270 exvi_eh_litsh): the literals' shadow,
      for ex_word's cstr_ok (ExvDisp) *)
   eh_litsh : forall ly S Hp W mem md, ARx ly S Hp W mem md -> forall c w ty wl u, exvd_lit c w ty wl u ->
     range_addressable (aview rsegs (w_H W) mem) SHADOW_OFF w (Z.of_nat (length wl) + 1) /\
@@ -412,7 +414,7 @@ Record EXV_HYP : Prop := {
   eh_frame_hull : forall ly S Hp W mem md cid pos x n, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
     frame_addr ly cid pos <= x -> x + n <= frame_addr ly cid pos + fs_frame_bytes cid -> 0 < n ->
     shadow_hull_vis (aview rsegs (w_H W) mem) x n;
-  (* MARKED, owner: the allocator-model owner (at ARcf the second conjunct of frame_facts_cf, lib/Reusable/YG0scf.v:323): a live fake
+  (* MARKED, owner: the allocator-model owner (at ARcf the second conjunct of frame_facts_cf, lib/Reusable/YG0scf.v:327): a live fake
      frame's position is in range, so the frame lies above the image (strtod_site_x's si_globals_top <= e at B 0x83dfc;
      ExvNum) *)
   eh_fpos : forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) -> 0 <= pos < fs_frames cid;

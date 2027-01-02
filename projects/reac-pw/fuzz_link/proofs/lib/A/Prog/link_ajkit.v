@@ -1,12 +1,16 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_link, image A: the journal steps the walks of link's own functions take at a call of the runtime's checked
    copy / checked fill (checked_memcpy, checked_memset) and of the string wrappers (wrapper_strnlen, wrapper_strlen,
    wrapper_strncmp), on the caller's program-global journal `ajournal_gx G XO OUT` of lib/A/W_journalG.v (link-a/form/FORM.md
    (internal record, sha256 13aeff774164) sections 0 and 3a: every own-function contract states the caller's journal).
 
-   The kit already lifts these calls onto the donor journal `ajournal` (Reusable/YCbq.v:347-369): YC85G.v:243
+   The kit already lifts these calls onto the donor journal `ajournal` (Reusable/YCbq.v:348-370): YC85G.v:243
    aj_intrin_atS (checked copy / fill), and pcap's aj_strcmp_at (libreac/fuzz_pcap lib/A/Prog/PcapFuzzFopen.v:109).
    Neither applies at a call whose destination lies in G, because the donor journal keeps every image byte outside
-   the runtime's statics and errno (YCbq.v:359-360), so aj_intrin_atS asks each destination byte to be an `awr_byte`
+   the runtime's statics and errno (YCbq.v:360-361), so aj_intrin_atS asks each destination byte to be an `awr_byte`
    (YC85G.v:249). Link's own code makes such calls: fuzz_send +0xcc (0x8235c) copies the request into g_nl's ring
    (a0 = g_nl + 0x40224 + 512 * i), kernel +0x1ee4 (0x85c14) copies into g_nl (a0 = g_nl + 4096 * i, g_nl's address
    from the frame word +0x38), kernel +0xaf8 (0x84828) fills msg_build.long_alias with 0x61 for 0x12c bytes, and
@@ -16,9 +20,9 @@
    - ajournal_gx_after_write: W_journalG.v's ajournal_gx_exec for a step whose effect is given by a runtime
      contract (views kept outside the write set, presence kept, AR at the end) instead of by the program runner.
      Each written byte is an awr_byte of the journal's own window, a byte of G, or an out cell: the per-byte
-     condition of ajournal_gx_exec (W_journalG.v:304-305), which is link_amem.v's `ajw` unfolded. Proof: the G
+     condition of ajournal_gx_exec (W_journalG.v:306-307), which is link_amem.v's `ajw` unfolded. Proof: the G
      bytes are moved into the start memory by W_journalG.v's ajournal_rebase, the other bytes go through the donor's
-     ajournal_after_write (YCbq.v:514), at the AR the contract gives.
+     ajournal_after_write (YCbq.v:515), at the AR the contract gives.
    - aj_gx_ecall_pre: the runtime-call pre-state (YG0d.v:285 ecall_pre, and a scratch window of w bytes below the
      call's sp; for w = 2 * ESTACK the premise of the strnlen / bcmp contracts, for w = stk the RtDefs.v
      ecall_pre_stk) at a call whose window lies inside the journal's window.
@@ -80,7 +84,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module LStrFun := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Spec.StrFun.
+Module LStrFun := OSSVerify.Common.Spec.StrFun.
 
 (* A byte of a range of G is a byte of G. *)
 Lemma inG_of_In : forall G b n a, In (b, n) G -> b <= a < b + n -> inG G a.

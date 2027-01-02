@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: 1 more comment reworded. *)
 (* libreac/fuzz_decode's ASan calloc runtime contract: the unit-generic kit of lib/Reusable/YGCalloc.v at the
    addresses measured in this unit's two ASan images.  fuzz_decode is the only unit of the 14 whose ASYMS has
    as_calloc = Some 0x51f68: check_round_trip calls calloc, so its TFIB_T walk needs this contract where
@@ -75,13 +80,11 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt Require RtLCallocR.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* The ASan images' own sink heads: musl's open-file list head `ofl_head` (8 bytes, .bss), by symbol in the
-   ORIGINAL unstripped twins - fuzz_decode.asan 0x5f4450, fuzz_decode.asan-ubsan 0x5f49d0 (the plain build's is
-   0x4eb00).  The type is written by its full path: this unit carries two modules named YI16 (lib/Reusable,
-   which YCbq.v uses, and lib/U/Reusable), and the short name resolves to the ubsan one in lib/A. *)
+(* The ASan images' own sink heads: musl's open-file list head `ofl_head` (8 bytes, .bss), at the
+   address of A_ofl_head in A/AE2k.v.  The type is written by its full path (lib/Reusable's YI16, which YCbq.v uses). *)
 Definition DEC_A_ofl_head : Z := 0x5ff730.
-Definition dec_A_sink_head : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head :=
-{| OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sk_ofl_head := DEC_A_ofl_head |}.
+Definition dec_A_sink_head : OSSVerify.Common.Reusable.YI16.sink_head :=
+{| OSSVerify.Common.Reusable.YI16.sk_ofl_head := DEC_A_ofl_head |}.
 
 (* Image A (fuzz_decode.asan). *)
 Definition DEC_A_wrap_calloc : Z := 0x56c38.

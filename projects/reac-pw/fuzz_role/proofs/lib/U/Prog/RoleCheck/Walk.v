@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** The walk of reac-pw/fuzz_role's LLVMFuzzerTestOneInput (UBSan) from malloc(pod)'s return (0x13f34) to the pc
     after check_code's return (0x141b4), against U/Prog/LLVMFuzzerTestOneInput_c.v's role_check_contract, with the
     callee contracts (U/Prog/*_c.v) as Section hypotheses. As the plain walk (Prog/RoleCheck/Walk.v), walked
@@ -14,7 +16,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Prog Require Import memcpy_c reac_role_prop_parse_c strcmp_c
   pod_nearest_c check_absent_c check_role_c check_malformed_c reac_role_cfg_changes_c reac_role_cfg_apply_state_c
   check_answer_c reac_role_refuse_code_c check_code_c SlotInv LLVMFuzzerTestOneInput_c.

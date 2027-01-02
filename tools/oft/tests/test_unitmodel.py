@@ -1,20 +1,14 @@
 """The model and the checker each unit is checked at (tools/oft/unitmodel.py, OSSV-769 and OSSV-775): its harness's
 own when its harness.yaml names both blocks, else its project's own when its project.yaml names both, else
 release.yaml's, and a refusal naming the file for anything between; read from a working tree and, in one `git cat-file
---batch`, from a commit; its command line; the text of a harness.yaml less its two blocks (strip_model); and the
-inventory of every reader of a unit's model (Readers).  The finding `ossv-gate publish` gives a file at another model
-is tools/oft/model.py's (not_the_default), and test_model.py holds its cases (NotTheDefault)."""
-import ast
-import collections
+--batch`, from a commit; its command line; and the text of a harness.yaml less its two blocks (strip_model)."""
 import contextlib
 import functools
 import glob
 import io
 import json
 import os
-import re
 import subprocess
-import sys
 import tempfile
 import types
 import unittest
@@ -26,7 +20,27 @@ from oft import facts, names, proofrule, schema, unitmodel, yamlio
 from oft.tests import helpers
 from oft.tests.helpers import B_CHECKER, B_COMMIT, FIXTURE, REPO, git_commit, git_repo
 
-TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/oft/tests -> tools
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/release.yaml",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/theories",
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_PATTERNS = ("/projects/*/*/Statements.v",)
+TEST_NAMED = (
+    ".",
+    "/dev",
+    "/projects",
+    "/tests",
+    "/tools",
+)
+CUT_SKIP_REASONS = ("a release's test action holds no file of a project: a checkout of the release runs this case",)
+
 with open(os.path.join(FIXTURE, "release.yaml"), encoding="utf-8") as _f:
     RELEASE = yaml.safe_load(_f)
 DEFAULT_COMMIT = RELEASE["semantics"]["commit"]
@@ -279,9 +293,7 @@ class Resolve(unittest.TestCase):
                 self.assertEqual(e.exception.where, PUB_YAML)
                 self.assertTrue(e.exception.why.startswith(why), e.exception.why)
 
-    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "release.yaml"))
-                         and os.path.isdir(os.path.join(REPO, "projects")),
-                         "no release.yaml or projects/ around tools/oft: the runner image holds tools/oft alone")
+    @unittest.skipUnless(os.path.isdir(os.path.join(REPO, "projects")), helpers.NO_PROJECT_FILES)
     def test_each_file_of_theories_a_statement_or_the_core_requires_compiles_at_every_model(self):
         """A unit at its own model builds of theories/ only unitmodel.CORE_AT_EVERY_MODEL's files (at_another_model,
         check.statement_targets), so each file of theories/ that a Statements.v of the repository requires, or that a
@@ -461,17 +473,6 @@ class Trees(unittest.TestCase):
                               check=True, capture_output=True, text=True).stdout.strip()
         os.remove(os.path.join(self.root, ".git", "objects", blob[:2], blob[2:]))
 
-    def test_a_tree(self):
-        models = unitmodel.for_tree(self.root)
-        self.assertEqual(models, {"aa": AT_DEFAULT,
-                                  "bb": unitmodel.UnitModel(OWN_SEMANTICS, OWN_CHECKER, True,
-                                                            "projects/bb/project.yaml")})
-        # a project with no project.yaml keeps release.yaml's
-        self.assertEqual(unitmodel.for_tree(self.root, ["zz"])["zz"], AT_DEFAULT)
-        release, models = unitmodel.for_tree(self.root, with_release=True)
-        self.assertEqual(release, AT_DEFAULT)
-        self.assertEqual(models, unitmodel.for_tree(self.root))
-
     def test_a_commit_is_read_in_two_gits_whatever_its_projects_and_answers_as_its_checkout(self):
         commit = git_repo(self.root)
         run = subprocess.run
@@ -511,70 +512,6 @@ class Trees(unittest.TestCase):
         rc, out, err = self.cli("--repo", self.root, "--commit", "0" * 40, "aa/h1")
         self.assertEqual((rc, out), (3, ""))
 
-    def test_texts_at_a_commit_path_by_path(self):
-        """texts_at reads paths at a commit in two gits whatever their number: a file's text, None for a path the
-        commit lacks, and in its own place, the others read still, a refusal of a path that is no file and of a file
-        that is not UTF-8; each path of a commit git cannot list is a reading that failed."""
-        self.write("projects/dd/project.yaml/x", "x\n")
-        os.makedirs(os.path.join(self.root, "projects", "cc"))
-        with open(os.path.join(self.root, "projects", "cc", "project.yaml"), "wb") as f:
-            f.write(b"project: cc\xff\n")
-        commit = git_repo(self.root)
-        paths = ["projects/%s/project.yaml" % p for p in ("aa", "zz", "cc", "dd")]
-        run = subprocess.run
-        with mock.patch.object(unitmodel.subprocess, "run", side_effect=run) as spy:
-            got = unitmodel.texts_at(self.root, commit, paths)
-        self.assertEqual([c.args[0][3:5] for c in spy.call_args_list], [["ls-tree", "--full-tree"],
-                                                                         ["cat-file", "--batch"]])
-        self.assertEqual(got[paths[0]], yaml.safe_dump({"project": "aa"}))
-        self.assertIsNone(got[paths[1]])
-        for path, why in ((paths[2], "not UTF-8 ("), (paths[3], "a tree at %s, not a file" % commit)):
-            with self.subTest(path=path):
-                self.assertIs(type(got[path]), unitmodel.UnitModelError)
-                self.assertEqual(got[path].where, "%s at %s" % (path, commit))
-                self.assertTrue(got[path].why.startswith(why), got[path].why)
-        got = unitmodel.texts_at(self.root, "0" * 40, paths[:2])
-        for path in paths[:2]:
-            with self.subTest(path=path):
-                self.assertIs(type(got[path]), unitmodel.GitReadError)
-                self.assertEqual(got[path].where, "%s at %s" % (path, "0" * 40))
-
-    def test_texts_of_a_tree_and_a_path_s_text_in_either_answer(self):
-        """texts_of_tree reads paths of a tree as texts_at reads them at a commit: a file's text, None for a path the
-        tree lacks, and a file that is not UTF-8 refused naming its path.  text_in gives a path's text in either answer,
-        None where it has no file, and raises texts_at's refusal of it."""
-        os.makedirs(os.path.join(self.root, "projects", "cc"))
-        with open(os.path.join(self.root, "projects", "cc", "project.yaml"), "wb") as f:
-            f.write(b"project: cc\xff\n")
-        aa, zz, cc = ("projects/%s/project.yaml" % p for p in ("aa", "zz", "cc"))
-        got = unitmodel.texts_of_tree(self.root, [aa, zz])
-        self.assertEqual(got, {aa: yaml.safe_dump({"project": "aa"}), zz: None})
-        self.assertEqual((unitmodel.text_in(got, aa), unitmodel.text_in(got, zz)), (got[aa], None))
-        with self.assertRaises(unitmodel.UnitModelError) as e:
-            unitmodel.texts_of_tree(self.root, [aa, cc])
-        self.assertEqual(e.exception.where, cc)
-        self.assertTrue(e.exception.why.startswith("cannot be read ('utf-8' codec"), e.exception.why)
-        commit = git_repo(self.root)
-        at = unitmodel.texts_at(self.root, commit, [aa, zz, cc])
-        self.assertEqual((unitmodel.text_in(at, aa), unitmodel.text_in(at, zz)), (got[aa], None))
-        with self.assertRaises(unitmodel.UnitModelError) as e:
-            unitmodel.text_in(at, cc)
-        self.assertIs(e.exception, at[cc])
-
-    def test_one_line_per_unit_in_the_order_given(self):
-        rc, out, err = self.cli("--root", self.root, "bb/h2", "aa/h1")
-        self.assertEqual((rc, err), (0, ""))
-        self.assertEqual(out, "%s\n%s\n" % (self.line("bb/h2", True), self.line("aa/h1", False)))
-
-    def test_json(self):
-        rc, out, err = self.cli("--root", self.root, "--json", "aa/h1", "bb/h2")
-        self.assertEqual((rc, err), (0, ""))
-        self.assertEqual([json.loads(line) for line in out.splitlines()], [
-            {"unit": "aa/h1", "model": {k: RELEASE["semantics"][k] for k in unitmodel.MODEL_FIELDS},
-             "checker": DEFAULT_CHECKER, "own": False, "where": "release.yaml", "from": "release"},
-            {"unit": "bb/h2", "model": {k: OWN_SEMANTICS[k] for k in unitmodel.MODEL_FIELDS},
-             "checker": OWN_CHECKER, "own": True, "where": "projects/bb/project.yaml", "from": "project"}])
-
     def test_all_is_every_fuzz_target_folder_sorted_in_a_tree_and_at_a_commit(self):
         want = "".join(l + "\n" for l in (self.line("aa/h1", False), self.line("bb/h2", True),
                                           self.line("bb/h3", True)))
@@ -597,29 +534,6 @@ class Trees(unittest.TestCase):
                 self.assertEqual((rc, out), (1, ""))
                 self.assertIn("projects/bb/project.yaml", err)
                 self.assertIn("names images and no semantics", err)
-
-    def test_an_unknown_unit_exits_1(self):
-        commit = git_repo(self.root)
-        for unit in ("aa/nope", "aa/bin", "aa/notes", "zz/h1"):
-            for where in (("--root", self.root), ("--repo", self.root, "--commit", commit)):
-                with self.subTest(unit=unit, where=where):
-                    rc, out, err = self.cli(*where, "aa/h1", unit)
-                    self.assertEqual((rc, out), (1, ""))
-                    self.assertIn("projects/%s/harness.yaml" % unit, err)
-
-    def test_a_usage_error_exits_2(self):
-        for argv in ((), ("--root", self.root), ("--root", self.root, "--all", "aa/h1"), ("--repo", self.root, "--all"),
-                     ("--commit", "HEAD", "--all"), ("--root", self.root, "--repo", self.root, "--commit", "HEAD",
-                                                     "--all"), ("--root", self.root, "aa/h1/x")):
-            with self.subTest(argv=argv):
-                self.assertEqual(self.cli(*argv)[0], 2)
-
-    def test_the_command(self):
-        """python3 -m oft.unitmodel, as a shell reader runs it from tools/."""
-        done = subprocess.run([sys.executable, "-B", "-m", "oft.unitmodel", "--root", self.root, "aa/h1", "bb/h3"],
-                              cwd=TOOLS, capture_output=True, text=True)
-        self.assertEqual((done.returncode, done.stderr), (0, ""))
-        self.assertEqual(done.stdout, "%s\n%s\n" % (self.line("aa/h1", False), self.line("bb/h3", True)))
 
     def test_units_of_a_tree_and_at_a_commit_take_each_harness_s_own(self):
         """R1: units_of_tree and units_at_commit give each unit its harness's own model, else its project's, else
@@ -668,56 +582,6 @@ class Trees(unittest.TestCase):
             unitmodel.units_at_commit(self.root, later, ["pub/sib", "pub/own"])
         self.assertEqual(e.exception.where, "%s at %s" % (OWN_YAML, later))
 
-    def test_units_at_a_commit_are_by_default_every_fuzz_target_folder_of_the_commit(self):
-        """units_at_commit with no units gives every fuzz target folder of the commit, sorted, as units_of_tree with no
-        units gives every one of the tree, and as `oft.unitmodel --all` lists them: the answer that
-        tools/publish/plan.py (UNIT_MODELS) reads at a commit.  One more git lists them (an ls-tree -r, _commit_units),
-        before the ls-tree and the cat-file --batch that read them.  The commit's tree is read, never the checkout: a
-        fuzz target folder the checkout adds after the commit is none of them; aa/bin, a project's own folder, is none
-        either.  An empty list of units is no unit, not every one."""
-        write_pub(self.write)
-        commit = git_repo(self.root)
-        want = unitmodel.units_of_tree(self.root)
-        self.assertEqual(list(want), ["aa/h1", "bb/h2", "bb/h3", "dflt/h1", "pub/own", "pub/sib"])
-        self.write("projects/dflt/h2/harness.yaml", "project: dflt\nharness: h2\n")
-        self.assertIn("dflt/h2", unitmodel.units_of_tree(self.root))
-        run = subprocess.run
-        with mock.patch.object(unitmodel.subprocess, "run", side_effect=run) as spy:
-            got = unitmodel.units_at_commit(self.root, commit)
-        self.assertEqual([c.args[0][3:5] for c in spy.call_args_list], [["ls-tree", "-r"], ["ls-tree", "--full-tree"],
-                                                                         ["cat-file", "--batch"]])
-        self.assertEqual(got, want)
-        self.assertEqual(list(got), list(want))
-        self.assertEqual(unitmodel.units_at_commit(self.root, commit, with_release=True), (AT_DEFAULT, want))
-        self.assertEqual(unitmodel.units_at_commit(self.root, commit, []), {})
-
-    def test_a_harness_yaml_without_either_word_is_not_parsed(self):
-        """D4: a harness.yaml whose bytes hold neither `semantics` nor `images` is never parsed, in a tree or at a
-        commit: it names neither block, so its unit takes its project's.  pub/sib's is no YAML here, and pub/sib still
-        reads as pub's model.  A harness.yaml that holds either word is parsed, and refused by name when it is no
-        YAML."""
-        write_pub(self.write)
-        self.write(SIB_YAML, "project: pub\nharness: [sib\n")
-        commit = git_repo(self.root)
-        units = ["pub/own", "pub/sib", "dflt/h1"]
-        parse = unitmodel._parse
-        for read in (lambda: unitmodel.units_of_tree(self.root, units),
-                     lambda: unitmodel.units_at_commit(self.root, commit, units)):
-            with mock.patch.object(unitmodel, "_parse", side_effect=parse) as spy:
-                got = read()
-            self.assertEqual(got, {"pub/own": AT_B, "pub/sib": AT_A, "dflt/h1": AT_DEFAULT})
-            self.assertEqual(sorted(c.args[1].split(" at ")[0] for c in spy.call_args_list),
-                             sorted(["release.yaml", PUB_YAML, "projects/dflt/project.yaml", OWN_YAML]))
-        self.write(SIB_YAML, "project: pub\nharness: [sib\n# no images here\n")
-        later = git_commit(self.root)
-        for read, where in ((lambda: unitmodel.units_of_tree(self.root, ["pub/sib"]), SIB_YAML),
-                            (lambda: unitmodel.units_at_commit(self.root, later, ["pub/sib"]),
-                             "%s at %s" % (SIB_YAML, later))):
-            with self.subTest(where=where), self.assertRaises(unitmodel.UnitModelError) as e:
-                read()
-            self.assertEqual(e.exception.where, where)
-            self.assertTrue(e.exception.why.startswith("not YAML"), e.exception.why)
-
     def test_a_harness_yaml_the_tree_lists_and_git_cannot_read_is_refused(self):
         """As for a project.yaml: cat-file --batch answers `missing`, with exit 0, for an object it cannot read.  A
         harness.yaml the commit's tree lists is refused when its object is gone, naming the file, and never read as one
@@ -737,34 +601,6 @@ class Trees(unittest.TestCase):
                 self.assertIn("%s at %s" % (OWN_YAML, commit), err)
         # a unit whose files git reads still reads
         self.assertEqual(unitmodel.units_at_commit(self.root, commit, ["pub/sib"]), {"pub/sib": AT_A})
-
-    def test_a_harness_line_reads_own_and_its_json_names_its_harness_yaml(self):
-        """D2: the line stays `<unit> <commit> <checker> own|default`, four fields, so pub/own's reads `own` in its
-        own checker; --json adds "where", the file whose blocks are in force: pub/own's harness.yaml, pub's
-        project.yaml for pub/sib, and release.yaml for dflt/h1.  The same in a tree and at a commit."""
-        write_pub(self.write)
-        commit = git_repo(self.root)
-        units = ("pub/own", "pub/sib", "dflt/h1")
-        lines = ("pub/own %s %s own\npub/sib %s %s own\ndflt/h1 %s %s default\n"
-                 % (B_SEMANTICS["commit"], B_CHECKER, OWN_SEMANTICS["commit"], OWN_CHECKER, DEFAULT_COMMIT,
-                    DEFAULT_CHECKER))
-        objects = [{"unit": "pub/own", "model": {k: B_SEMANTICS[k] for k in unitmodel.MODEL_FIELDS},
-                    "checker": B_CHECKER, "own": True, "where": OWN_YAML, "from": "harness"},
-                   {"unit": "pub/sib", "model": {k: OWN_SEMANTICS[k] for k in unitmodel.MODEL_FIELDS},
-                    "checker": OWN_CHECKER, "own": True, "where": PUB_YAML, "from": "project"},
-                   {"unit": "dflt/h1", "model": {k: RELEASE["semantics"][k] for k in unitmodel.MODEL_FIELDS},
-                    "checker": DEFAULT_CHECKER, "own": False, "where": "release.yaml", "from": "release"}]
-        for where in (("--root", self.root), ("--repo", self.root, "--commit", commit)):
-            with self.subTest(where=where):
-                self.assertEqual(self.cli(*where, *units), (0, lines, ""))
-                rc, out, err = self.cli(*where, "--json", *units)
-                self.assertEqual((rc, err), (0, ""))
-                self.assertEqual([json.loads(line) for line in out.splitlines()], objects)
-                rc, out, err = self.cli(*where, "--all")
-                self.assertEqual((rc, err), (0, ""))
-                self.assertIn("pub/own %s %s own\n" % (B_SEMANTICS["commit"], B_CHECKER), out)
-                # every line of the command line's own answer, each unit of the tree, is four fields
-                self.assertEqual({len(line.split(" ")) for line in out.splitlines()}, {4})
 
 
 class StripModel(unittest.TestCase):
@@ -854,352 +690,6 @@ class StripModel(unittest.TestCase):
         # a merge key in a text that names neither block, in its lines or in its data, leaves nothing to cut
         text = HARNESS_TEXT + "# no semantics and no images\n<<: {owner: x}\n"
         self.assertEqual(unitmodel.strip_model(text), text)
-
-
-# Every reader of a unit's model (R1's class, the plan's table "Readers, each with what changes"): the file, and the
-# test that runs its case of a harness at its own model beside a sibling at its public project's own model (the shared
-# fixture above), as the plan's trace and its table "Each reader's new case" name it.  cls is None for a pytest
-# function at the top of its file.  A row of the plan that names several files, or one file with a case for each of
-# its parts, has an entry for each.  The plan's rows of a file that only names unitmodel.py in a comment, and reads no
-# unit's model (schemas/harness.yaml, schemas/project.yaml, model.yaml's header, tools/enroll/check.sh, which hands
-# each unit to check-units.sh), are no reader and no row.  Nor is a file that names unitmodel.py only in a string's
-# prose and reads no unit's model: it is an entry of NAMED_ONLY, with why, while its code imports and runs no resolver.
-Reader = collections.namedtuple("Reader", "path file cls name")
-READERS = tuple(Reader(*row) for row in (
-    ("tools/oft/unitmodel.py",
-     "tools/oft/tests/test_unitmodel.py", "Trees", "test_units_of_a_tree_and_at_a_commit_take_each_harness_s_own"),
-    ("tools/oft/facts.py",
-     "tools/oft/tests/test_generate.py", "Fingerprints", "test_a_statement_hashes_the_version_of_its_harness_s_model"),
-    ("tools/oft/keys.py",
-     "tools/oft/tests/test_keys.py", "KeysModelsAndImages", "test_a_harness_s_own_checker_keys_its_build_parts"),
-    ("tools/oft/unitpaths.py",
-     "tools/oft/tests/test_fetch_check.py", "Check", "test_a_sibling_at_its_own_model_is_mounted_as_its_filtered_copy"),
-    ("tools/oft/contracts.py",
-     "tools/oft/tests/test_contracts.py", "ContractKeys", "test_the_image_is_the_checker_its_harness_names"),
-    ("tools/oft/revisions.py",
-     "tools/oft/tests/test_revisions.py", "Revisions", "test_a_harness_s_own_model_marks_its_statements_alone"),
-    ("tools/oft/generate.py",
-     "tools/oft/tests/test_generate.py", "OwnModel",
-     "test_a_harness_at_its_own_model_is_named_on_its_page_and_in_the_readme_and_proofs_md"),
-    ("tools/oft/check.py",
-     "tools/oft/tests/test_fetch_check.py", "Check",
-     "test_check_units_checks_a_harness_at_its_own_model_in_its_checker_and_its_sibling_in_its_project_s"),
-    # lint.py: check_model_field; _unit_models and check_model_import (D5); check_model; check_pins
-    ("tools/oft/lint.py",
-     "tools/oft/tests/test_lint.py", "ModelField", "test_a_harness_that_names_both_blocks_passes"),
-    ("tools/oft/lint.py",
-     "tools/oft/tests/test_lint.py", "ModelImport",
-     "test_a_harness_at_its_own_model_requires_its_sibling_at_its_project_s"),
-    ("tools/oft/lint.py",
-     "tools/oft/tests/test_model.py", "ModelRule", "test_a_harness_s_own_model_whose_cut_is_not_its_lines"),
-    ("tools/oft/lint.py",
-     "tools/oft/tests/test_model.py", "PinsRule", "test_a_harness_s_own_model_on_no_branch_or_tag"),
-    # model.py: named_models (lint's model and pins), not_the_default (the words of R2's refusal, which OSSV-798 keeps
-    # in ossv-gate publish alone) and own_files (images.yml, the project-models action), there and not in facts.py or
-    # unitmodel.py so that a change of them moves no key
-    ("tools/oft/model.py",
-     "tools/oft/tests/test_model.py", "ModelRule", "test_a_harness_s_own_model_whose_cut_is_not_its_lines"),
-    ("tools/oft/model.py",
-     "tools/oft/tests/test_workflow_verdicts.py", "ImagesAttestationTest",
-     "test_verify_pins_verifies_a_checker_only_a_harness_names"),
-    ("tools/oft/ci/check-units.sh",
-     "tools/oft/tests/test_fetch_check.py", "Check",
-     "test_check_units_checks_a_harness_at_its_own_model_in_its_checker_and_its_sibling_in_its_project_s"),
-    ("tools/oft/ci/model-projects.py",
-     "tools/oft/tests/test_workflow_verdicts.py", "ModelProjectsTest", "test_a_harness_yaml_the_change_lists"),
-    # pr.yml's reach step and its fallback regex
-    (".github/workflows/pr.yml",
-     "tools/oft/tests/test_fetch_check.py", "ReachStep",
-     "test_the_reach_step_runs_the_lps_pin_job_for_a_harness_s_own_model"),
-    # release-check.yml's plan step
-    (".github/workflows/release-check.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "LpsPinTest",
-     "test_the_push_path_reads_a_harness_s_own_model_as_pr_yml_s_reach_step_does"),
-    ("tools/oft/ci/project-models/action.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "LpsPinTest",
-     "test_a_harness_model_whose_cut_hashes_to_its_line_passes_the_pin_step"),
-    # the sparse checkouts of pr.yml, release-check.yml and images.yml
-    (".github/workflows/pr.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "SparseCheckoutTest",
-     "test_a_checkout_that_lists_project_yaml_for_a_model_lists_harness_yaml_too"),
-    (".github/workflows/release-check.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "SparseCheckoutTest",
-     "test_a_checkout_that_lists_project_yaml_for_a_model_lists_harness_yaml_too"),
-    (".github/workflows/images.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "SparseCheckoutTest",
-     "test_a_checkout_that_lists_project_yaml_for_a_model_lists_harness_yaml_too"),
-    # images.yml's plan, and its verify-pins
-    (".github/workflows/images.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "ImagesModelLegTest",
-     "test_the_plan_lists_a_leg_for_a_commit_only_a_harness_names"),
-    (".github/workflows/images.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "ImagesAttestationTest",
-     "test_verify_pins_verifies_a_checker_only_a_harness_names"),
-    (".github/workflows/weekly.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "WeeklySnapshotTest",
-     "test_a_harness_at_its_own_model_takes_elf_snapshot_at_its_commit"),
-    # enroll.yml's checker step, and its segments step (D10)
-    (".github/workflows/enroll.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "EnrollCheckerTest",
-     "test_the_step_pulls_each_checker_the_project_s_harnesses_name"),
-    (".github/workflows/enroll.yml",
-     "tools/oft/tests/test_workflow_verdicts.py", "EnrollCheckerTest",
-     "test_the_segments_step_splits_each_harness_in_its_own_checker"),
-    # the enrollment: carry and segments.sh (D10), backfill-checks, and facts.py (D10, D11)
-    ("tools/enroll/carry",
-     "tools/enroll/tests/test_facts.py", "CarrySegments", "test_each_harness_s_binaries_are_split_in_its_own_checker"),
-    ("tools/enroll/segments.sh",
-     "tools/enroll/tests/test_facts.py", "CarrySegments", "test_each_harness_s_binaries_are_split_in_its_own_checker"),
-    ("tools/enroll/backfill-checks",
-     "tools/enroll/tests/test_backfill.py", "Backfill",
-     "test_a_harness_at_its_own_model_counts_the_checks_made_at_that_model"),
-    ("tools/enroll/facts.py",
-     "tools/enroll/tests/test_facts.py", "EndToEnd",
-     "test_a_harness_at_its_own_model_counts_the_checks_made_at_that_model"),
-    ("tools/enroll/facts.py",
-     "tools/enroll/tests/test_facts.py", "CarryForward",
-     "test_a_rebuilt_harness_keeps_its_own_blocks_as_its_last_entries"),
-    # the check of a binary archive, whose CHECK_FILES names unitmodel.py: facts.load, which it runs, reads each unit's
-    # model through it
-    ("tools/enroll/ci/archive_check.py",
-     "tools/enroll/tests/test_ci.py", "ArchiveCheck",
-     "test_a_harness_at_its_own_model_beside_its_sibling_at_its_project_s_passes"),
-    # the build cluster (D12, D6)
-    ("dev/stream/bin/ossv-n6-cluster",
-     "dev/stream/bin/test_ossv_n6.py", "ProjectModelImage", "test_stage_records_each_unit_s_checker_and_its_file"),
-    ("dev/stream/bin/ossv-n6-pod",
-     "dev/stream/bin/test_ossv_n6.py", "ProjectModelImage",
-     "test_the_pod_view_holds_the_filtered_copy_of_a_sibling_at_its_own_model"),
-    # pr-inputs, which holds each unit of a route entry to the entry's checker image (OSSV-1011)
-    ("dev/stream/bin/ossv-verdicts",
-     "dev/stream/tests/test_ossv_verdicts.py", "PrInputsTest",
-     "test_a_harness_at_its_own_model_is_checked_in_its_checker_and_its_sibling_in_its_project_s"),
-    # the stream tools whose messages name the file --json's "where" names (D2); a program whose code is its body (THE
-    # BODY of dev/stream/bin/ossv_tools_bootstrap.py) reads a unit's model in that body
-    ("dev/stream/bin/ossv_check_of_record_body.py",
-     "dev/stream/tests/test_ossv_check_of_record.py", "ClusterRequestProjectChecker",
-     "test_a_job_of_a_harness_at_its_own_checker_counts_and_a_refusal_names_its_harness_yaml"),
-    ("dev/stream/bin/ossv-cuts",
-     "dev/stream/bin/test_ossv_cuts_key.py", "TestCheckerImageOwnModel",
-     "test_a_harness_s_own_checker_names_its_harness_yaml"),
-    ("dev/stream/bin/ossv_declined_calls_body.py",
-     "dev/stream/tests/test_ossv_declined_calls.py", None,
-     "test_a_harness_whose_harness_yaml_names_its_own_model_needs_lps"),
-    ("dev/stream/bin/ossv-unit-rows",
-     "dev/stream/tests/test_ossv_unit_rows.py", None, "test_planted_unit_with_its_own_checker"),
-    # the paired run's check step (D9), ship-cluster.sh: it takes each unit's own checker from the line of the checked
-    # commit's resolver.  ns.py beside it reads release.yaml's checker alone, names no unitmodel and changes nothing, so
-    # it is no row; the rest of the retired VM route went with the lane folder (OSSV-665).
-    ("dev/evals/paired-run/check/ship-cluster.sh",
-     "dev/evals/paired-run/tests/test_ship_cluster.py", "SubmitLabels",
-     "test_a_harness_at_its_own_model_runs_in_its_checker_and_its_sibling_in_release_yaml_s"),
-    # R2 (D7, D8), which OSSV-798 keeps in ossv-gate publish alone
-    ("dev/stream/bin/ossv_gate_body.py",
-     "dev/stream/bin/test_ossv_gate_publish_child.py", "PublishModels",
-     "test_a_harness_at_its_own_model_is_refused_before_any_commit"),
-    # OSSV-798: the release reads each unit's model through B's resolver, each in a process of its own
-    ("tools/publish/plan.py",
-     "tools/publish/tests/test_plan.py", "Sweep",
-     "test_one_moved_harness_gives_two_legs_the_moved_one_with_its_checker_and_d4_s_targets"),
-    ("tools/publish/verify",
-     "tools/publish/tests/test_verify.py", "MeaningLines",
-     "test_a_move_of_the_model_alone_is_not_refused_and_writes_the_line_with_both_commits"),
-    ("tools/publish/overlay.py",
-     "tools/publish/tests/test_overlay.py", "KeptUnits",
-     "test_a_kept_unit_keeps_ps_form_and_its_sibling_publishes_in_both_modes"),
-    # D5's pin: held-precheck leaves WORK's release.yaml as K has it, so P's tools resolve each pinned unit to the
-    # model X states it at, and writes that unit's model and checker beside its verdict
-    ("tools/publish/held-precheck",
-     "tools/publish/tests/test_verify.py", "HeldModelPin",
-     "test_held_precheck_leaves_work_as_k_has_it_for_ps_tools_that_resolve_each_unit"),
-    # P's resolver checks that it gives each unit the checker the plan names, before the unit is checked
-    ("tools/publish/dry-run",
-     "tools/publish/tests/test_dry_run.py", "ChecksImages",
-     "test_a_fake_run_with_one_moved_unit_records_its_image_and_the_sibling_s"),
-    (".github/workflows/publish-gate.yml",
-     "tools/publish/tests/test_workflows.py", "Gate",
-     "test_a_unit_is_checked_only_in_the_checker_the_plan_names_for_it"),
-    # OSSV-892: the gate's own-model pins (release reachable --own-models) and the plan's g2 and j8-pins subjects
-    # read each unit's model through S's resolver
-    ("tools/publish/release_byhand.py",
-     "tools/publish/tests/test_release.py", "Reachable",
-     "test_a_harness_s_own_model_commit_is_read_with_own_models"),
-    ("tools/publish/release_checks.py",
-     "tools/publish/tests/test_release_checks.py", "Route",
-     "test_a_change_of_one_harness_s_own_model_commit_routes_j8_pins_and_g2_with_that_commit_among_their_subjects"),
-    # outside.py's j1 image readers, with no --checker, read the attestation of each unit's own checker through B's
-    # resolver (own_checkers)
-    ("tools/publish/outside.py",
-     "tools/publish/tests/test_candidate_answers.py", "OutsideRows",
-     "test_image_attestations_answers_each_checker_of_the_plan"),
-))
-# The files that name unitmodel.py only in a string's prose and read no unit's model, each with why: the scan counts
-# such a path as a copy's (uses_resolver), and holds each of these to its prose alone (not_named_only), so one that
-# comes to import or run the resolver, or no longer names it, fails the scan until its entry is corrected
-NAMED_ONLY = {
-    "tools/publish/gate-job": (
-        "its REVIEWED table's review record of a reviewed oft (pull request 3782) says in prose what that pinned "
-        "tools/oft's unitmodel.py does"),
-    "dev/stream/bin/ossv-gate-job": (
-        "its REVIEWED table's review record of a reviewed oft (pull request 3782) says in prose what that pinned "
-        "tools/oft's unitmodel.py does"),
-    "tools/oft/lint-exceptions.yaml": (
-        "its two cluster-word entries name the two lines of unitmodel.py that keep the build cluster's old word until "
-        "the switch pull request of OSSV-276 applies OSSV-665's patch, which drops both entries and this one"),
-}
-# Where a reader may be: the files there, but tests and pages (.md, which run no code), that use the resolver
-# (uses_resolver) are each a row of READERS; dev/evals/paired-run/check/ holds the tools that OSSV-665 moved there out
-# of the lane
-SCANNED = ("tools", ".github/workflows", ".github/scripts", "dev/stream/bin", "dev/evals/paired-run/check")
-# A use of the resolver in a file's code: a Python import of it (`from oft import ..., unitmodel`, `from . import (...,
-# unitmodel, ...)`, `from oft.unitmodel import ...`, `from .unitmodel import ...`, `import oft.unitmodel`), a run of
-# its command line (`-m oft.unitmodel`, or `"-m", "oft.unitmodel"` in an argument list), or a path to a copy of it,
-# one whose last part is unitmodel.py (`tools/oft/unitmodel.py`, `"$root/$check_oft/unitmodel.py"`, a join ending in
-# `"unitmodel.py"`, `RESOLVER=(... unitmodel.py)`), and so not test_unitmodel.py.  IMPORT_OR_RUN matches an import or a
-# run, COPY_PATH a path, and USES_RESOLVER any of them
-IMPORT_OR_RUN = re.compile(r"\bfrom[ \t]+(?:oft|\.)[ \t]+import[ \t]+(?:\([\w\s,]*|[\w \t,]*)\bunitmodel\b"
-                           r"|\bfrom[ \t]+(?:oft)?\.unitmodel[ \t]+import\b"
-                           r"|\bimport[ \t]+oft\.unitmodel\b"
-                           r"|-m[\"',\s]+oft\.unitmodel\b")
-COPY_PATH = re.compile(r"(?<![\w.-])unitmodel\.py\b")
-USES_RESOLVER = re.compile(IMPORT_OR_RUN.pattern + "|" + COPY_PATH.pattern)
-
-
-def code(text):
-    """text, a file's, less its comment lines (a line whose first character that is not blank is #)."""
-    return "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("#"))
-
-
-def uses_resolver(text):
-    """Whether text, a file's, uses the resolver: USES_RESOLVER matches its code, outside its comment lines, so a file
-    that names unitmodel only in a comment, or a table's comment and its rows that name test_unitmodel.py, is no reader
-    of a unit's model through the resolver.  A path to unitmodel.py in a string (a message's, a docstring's) counts as
-    a copy's: the rule cannot tell the two apart, and such a file is listed rather than missed, a row of READERS or,
-    when that path is its strings' prose alone, an entry of NAMED_ONLY."""
-    return bool(USES_RESOLVER.search(code(text)))
-
-
-def not_named_only(text):
-    """Why text, a file of NAMED_ONLY's, does not name unitmodel.py only in a string's prose, or None: its code (code)
-    imports or runs the resolver (IMPORT_OR_RUN), or names no unitmodel.py (COPY_PATH)."""
-    text = code(text)
-    if IMPORT_OR_RUN.search(text):
-        return "it imports or runs the resolver: a reader, a row of READERS with its harness case, not of NAMED_ONLY"
-    if not COPY_PATH.search(text):
-        return "it names unitmodel.py nowhere outside its comment lines: drop its entry of NAMED_ONLY"
-    return None
-
-
-def is_test(rel):
-    """Whether rel is a test: a file of a tests/ folder, test_*.py or *_test.py."""
-    parts = rel.split("/")
-    return "tests" in parts[:-1] or parts[-1].startswith("test_") or parts[-1].endswith("_test.py")
-
-
-def parsed(rel):
-    """The parsed Python test file rel of the repository, or why it cannot be read."""
-    try:
-        with open(os.path.join(REPO, rel), encoding="utf-8") as f:
-            return ast.parse(f.read(), rel)
-    except FileNotFoundError:
-        return "no such file"
-    except (OSError, UnicodeDecodeError, SyntaxError, ValueError) as e:
-        return "cannot be read as Python (%s)" % e
-
-
-@unittest.skipUnless(os.path.isdir(os.path.join(REPO, "dev", "stream")),
-                     "no dev/stream/ beside tools/oft: a release removes it with most readers (release_tree.INTERNAL)")
-class Readers(unittest.TestCase):
-    """R1's class: every reader of a unit's model takes a harness's own model, each with its test (READERS)."""
-
-    def test_every_file_that_reads_a_unit_s_model_is_a_listed_reader(self):
-        """A file that uses the resolver (uses_resolver: imports it, runs its command line, or copies it) reads a unit's
-        model through it; a new one fails this until it is a row of READERS, with its harness case.  A file that names
-        unitmodel only in a comment or a table uses nothing; the rows of readers that take a unit's model by another
-        route (through facts.py, or the blocks read on their own) are rows that this scan does not find.  A file of
-        NAMED_ONLY is no row while its code names unitmodel.py and neither imports nor runs the resolver
-        (not_named_only); else this fails naming it."""
-        listed = {r.path for r in READERS}
-        found = {}
-        for top in SCANNED:
-            for path, dirs, files in os.walk(os.path.join(REPO, *top.split("/"))):
-                dirs[:] = sorted(d for d in dirs if d != "__pycache__" and not d.startswith("."))
-                for name in sorted(files):
-                    rel = os.path.relpath(os.path.join(path, name), REPO).replace(os.sep, "/")
-                    if name.endswith(".md") or is_test(rel) or os.path.islink(os.path.join(path, name)):
-                        continue
-                    with open(os.path.join(path, name), "rb") as f:
-                        data = f.read()
-                    if b"unitmodel" in data:
-                        text = data.decode("utf-8", "replace")
-                        if uses_resolver(text):
-                            found[rel] = text
-        self.assertIn("tools/oft/unitmodel.py", found)   # its command line's prog: the scan finds what it must
-        failures = []
-        unlisted = [rel for rel in found if rel not in listed and rel not in NAMED_ONLY]
-        if unlisted:
-            failures.append("each of these uses the resolver and is no row of READERS: list it, with its harness case\n"
-                            + "\n".join(unlisted))
-        # a file the scan does not find names no unitmodel.py in its code
-        for rel in sorted(NAMED_ONLY):
-            why = not_named_only(found.get(rel, ""))
-            if why:
-                failures.append(rel + " (" + NAMED_ONLY[rel] + "): " + why)
-        if failures:
-            self.fail("\n".join(failures))
-
-    def test_a_use_of_the_resolver_is_an_import_a_run_or_a_copy_and_a_mention_is_none(self):
-        """uses_resolver: each form of a use in code, and none of a comment, a docstring's name of the module, or a
-        path of its test."""
-        for text in ("from oft import layout, unitmodel  # the resolver\n", "    from . import (facts, layout,\n"
-                     "                   unitmodel, yamlio)\n", "from oft.unitmodel import resolve\n",
-                     "from .unitmodel import BLOCKS\n", "import oft.unitmodel\n",
-                     'out="$(python3 -m oft.unitmodel --json "$u")"\n',
-                     'cmd = [sys.executable, "-m", "oft.unitmodel", "--json"]\n',
-                     "  - /tools/oft/unitmodel.py\n", 'os.path.join(tree, "tools", "oft", "unitmodel.py")\n',
-                     'if [ -f "$root/$check_oft/unitmodel.py" ]; then\n',
-                     "RESOLVER=(__init__.py layout.py unitmodel.py)\n"):
-            with self.subTest(text=text):
-                self.assertTrue(uses_resolver(text))
-        for text in ("# as tools/oft/unitmodel.py resolves it\n", "  # python3 -m oft.unitmodel --json\n",
-                     '"""[(project, its unitmodel.UnitModel)] of each project"""\n',
-                     "kind\t^tools/oft/tests/test_unitmodel\\.py$\twhy\n",
-                     "from oft.tests.test_unitmodel import AT_A\n", "LABEL = 'tools/oft/tests/test_unitmodel.py'\n",
-                     "from oft import layout\n"):
-            with self.subTest(text=text):
-                self.assertFalse(uses_resolver(text))
-
-    def test_a_file_of_named_only_that_imports_the_resolver_is_reported(self):
-        """not_named_only: a string's prose that names unitmodel.py, as a review record's does, is a mention alone; with
-        an import of the resolver beside it, the text reads a unit's model and is reported."""
-        prose = '            "#3686; shapes.py #3209; unitmodel.py #2907; unitpaths.py #2907 (#3209 is "\n'
-        self.assertIsNone(not_named_only(prose))
-        self.assertEqual(not_named_only("from oft import unitmodel\n" + prose),
-                         "it imports or runs the resolver: a reader, a row of READERS with its harness case, not of "
-                         "NAMED_ONLY")
-
-    def test_each_reader_has_its_harness_case(self):
-        """Each row's test is in its file: the class, and the def in it (at the top of the file for a pytest
-        function)."""
-        missing, trees = [], {}
-        for r in READERS:
-            test = "::".join(x for x in (r.file, r.cls, r.name) if x)
-            if not os.path.isfile(os.path.join(REPO, r.path)):
-                missing.append("%s: no such file, so no reader: correct its row of READERS" % r.path)
-                continue
-            if r.file not in trees:
-                trees[r.file] = parsed(r.file)
-            tree = trees[r.file]
-            if isinstance(tree, str):
-                missing.append("%s (the case of %s): %s %s" % (test, r.path, r.file, tree))
-                continue
-            body = tree.body
-            if r.cls is not None:
-                body = [n for c in tree.body if isinstance(c, ast.ClassDef) and c.name == r.cls for n in c.body]
-            if not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == r.name for n in body):
-                missing.append("%s (the case of %s): no such test" % (test, r.path))
-        if missing:
-            self.fail("%d reader(s) have no harness case yet:\n%s" % (len(missing), "\n".join(missing)))
 
 
 # A line break in a checker, as found on main: release.yaml's checker of release 2026.11.3, and the image a

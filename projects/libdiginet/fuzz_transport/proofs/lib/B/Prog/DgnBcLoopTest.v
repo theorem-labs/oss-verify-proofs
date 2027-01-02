@@ -8,6 +8,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcRel.v; 509 of its 547 lines of code are new or changed and 278 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcLoopTest.v, with its module paths and module names changed; 17 of its 549 lines of code are new or changed and 15 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's lib/A/Prog/DgnBcLoopTest.v: module paths lib/B (the image-B core's YB1v / YE2k / YCbq / YC5d, lib/B/Prog/PaJournal.v, the listing files lib/B/Prog/FrameBSyms.v .. FrameBCJ.v, lib/B/Prog/CanLeafb.v, DgnFrameCg.v, diginet_body_check_cg.v, diginet_msg_next_cg.v, DgnBcCut.v, DgnBcLoopCut.v), the listing names of image B (frameb_listing, PI_frameb), the engine-run kit of image B's lib/B/Prog/DgnBcScan.v for lib/A/Prog/DgnBcScan.v's, and image B's code after +0x198: the segment bt_t2 also passes the two UBSan guards +0x198 `beqz a0` and +0x1b8 `bgeu a0,a1` (a1 = -2) to the `unimp` word at +0x444, which the engine decides not taken from the fact 4096 <= p <= 0x7fffff800000 on a0 = p, and the release is reached through +0x43c. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* DgnBcLoopTest (image B): Lemma bl_test : bl_test_stmt (lib/B/Prog/DgnBcLoopCut.v), the second half of one turn
    of the msg_next loop of diginet_body_check (fuzz_decode.asan-ubsan 0x82970 = dgndecb_sigma DDB_diginet_body_check),
    offsets +0x178 .. +0x1dc and +0x43c of the listing lib/B/Prog/DgnDecodeBList.v. No function is proved here.
@@ -69,10 +73,10 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module BMN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_msg_next_cg.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
-Module BTMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LC := OSSVerify.Common.Lib.Cells.
+Module BTMem := OSSVerify.Common.Lib.Mem.
 Module PMsg := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_msg_next_c.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink

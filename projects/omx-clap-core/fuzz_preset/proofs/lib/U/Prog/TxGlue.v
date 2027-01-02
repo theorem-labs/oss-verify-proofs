@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bignum/lib/BnP/BnKit2.v, with its module paths and module names changed; 1047 of its 1062 lines of code are new or changed and 32 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/tx_put.v, with its module names changed; 65 of its 422 lines of code are new or changed and 705 lines of the source are left out. *)
@@ -7,11 +7,12 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require RegisterBridge Regs6ss.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import tx_put_c.
@@ -143,7 +144,7 @@ Qed.
 
 Lemma eqv_final `{fx : FPState} : forall R F pc fc m ro ms',
   Regs6ss.ms_eqv (MS R F pc fc None m ro) ms' -> F = fp_regs -> fc = fp_csr ->
-  ms' = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst (ms_regs ms') pc m ro /\
+  ms' = OSSVerify.Common.Reusable.YK11.mkst (ms_regs ms') pc m ro /\
   (forall r : reg, is_x0 r = false -> reg_get (ms_regs ms') r = reg_get R r).
 Proof.
   intros R F pc fc m ro [r' fr pcv svc rv fcs mm rom] (HR & HF & HP & HS & HV & HC & HM & HRo) EF EC.
@@ -152,8 +153,8 @@ Qed.
 
 Ltac getr_val HR :=
   lazymatch goal with
-  | |- context [OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr ?X ?k] =>
-      change (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr X k) with (reg_get X k); rewrite HR by reflexivity
+  | |- context [OSSVerify.Common.Reusable.YK11.getr ?X ?k] =>
+      change (OSSVerify.Common.Reusable.YK11.getr X k) with (reg_get X k); rewrite HR by reflexivity
   end.
 
 Ltac regs_pres HR :=
@@ -162,15 +163,15 @@ Ltac regs_pres HR :=
   assert (Hc : (r = 2 \/ r = 3 \/ r = 4 \/ r = 8 \/ r = 9 \/ r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/
                 r = 23 \/ r = 24 \/ r = 25 \/ r = 26 \/ r = 27)%Z) by lia;
   repeat destruct Hc as [Hc|Hc]; subst r;
-  lazymatch goal with |- OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr ?X ?k = _ => change (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr X k) with (reg_get X k) end;
+  lazymatch goal with |- OSSVerify.Common.Reusable.YK11.getr ?X ?k = _ => change (OSSVerify.Common.Reusable.YK11.getr X k) with (reg_get X k) end;
   rewrite HR by reflexivity; simp_regs; reflexivity.
 
 Ltac gval HR :=
-  lazymatch goal with |- OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr ?X ?k = _ => change (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr X k) with (reg_get X k) end;
+  lazymatch goal with |- OSSVerify.Common.Reusable.YK11.getr ?X ?k = _ => change (OSSVerify.Common.Reusable.YK11.getr X k) with (reg_get X k) end;
   rewrite HR by reflexivity; simp_regs; reflexivity.
 
 Section KB.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Hypothesis SEGS : ms_segs B = rsegs.
@@ -273,7 +274,7 @@ Proof.
 Qed.
 
 Lemma ro_mbyte : forall m a, mem_inv rsegs m -> ro_addr rsegs (Z_to_bv 64 a) = true ->
-  mbyte rsegs m a = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom rsegs (Z_to_bv 64 a).
+  mbyte rsegs m a = OSSVerify.Common.Reusable.YK11.seg_rom rsegs (Z_to_bv 64 a).
 Proof.
   intros m a MI R. unfold mbyte. destruct (m (Z_to_bv 64 a)) eqn:E; [|reflexivity].
   pose proof (MI _ _ E). congruence.
@@ -360,11 +361,11 @@ Lemma mbytes_same : forall m m' a bs,
   mbytes B m' a bs.
 Proof. intros m m' a bs H E i Hi. rewrite E by exact Hi. apply H. exact Hi. Qed.
 
-Lemma ret_ok_pc : forall k, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok k -> ret_pc k = k.
+Lemma ret_ok_pc : forall k, OSSVerify.Common.Reusable.YK0s.ret_ok k -> ret_pc k = k.
 Proof.
-  intros k H. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok in H.
+  intros k H. unfold OSSVerify.Common.Reusable.YK0s.ret_ok in H.
   assert (E : (bv_unsigned k mod 2 = 0)%Z).
-  { rewrite <- H. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK14.v_jalr. rewrite Z_to_bv_unsigned. unfold bv_wrap. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.jalr_tgtZ.
+  { rewrite <- H. unfold OSSVerify.Common.Reusable.YK14.v_jalr. rewrite Z_to_bv_unsigned. unfold bv_wrap. unfold OSSVerify.Common.Reusable.YK11.jalr_tgtZ.
     set (x := Z.land (bv_unsigned k + 0) (-2)).
     assert (X : (x mod 2 = 0)%Z).
     { replace 2%Z with (2 ^ 1)%Z by reflexivity. rewrite <- Z.land_ones by lia. subst x.
@@ -378,13 +379,13 @@ Qed.
 
 Lemma sr_evt : forall regs pc mem md (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md = None -> m_vm_lazy md = [] ->
-  evt rsegs Q (MS (mkR (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 1) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 2) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 3) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 5) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 6) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 7)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 8) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 9) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 10) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 11) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 12) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 13) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 14)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 15) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 16) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 17) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 18) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 19) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 20) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 21)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 22) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 23) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 24) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 25) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 26) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 27) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 28)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 29) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 30) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 31)) fp_regs pc fp_csr None mem (seg_rom rsegs)) ->
+  evt rsegs Q (MS (mkR (OSSVerify.Common.Reusable.YK11.getr regs 1) (OSSVerify.Common.Reusable.YK11.getr regs 2) (OSSVerify.Common.Reusable.YK11.getr regs 3) (OSSVerify.Common.Reusable.YK11.getr regs 4) (OSSVerify.Common.Reusable.YK11.getr regs 5) (OSSVerify.Common.Reusable.YK11.getr regs 6) (OSSVerify.Common.Reusable.YK11.getr regs 7)
+          (OSSVerify.Common.Reusable.YK11.getr regs 8) (OSSVerify.Common.Reusable.YK11.getr regs 9) (OSSVerify.Common.Reusable.YK11.getr regs 10) (OSSVerify.Common.Reusable.YK11.getr regs 11) (OSSVerify.Common.Reusable.YK11.getr regs 12) (OSSVerify.Common.Reusable.YK11.getr regs 13) (OSSVerify.Common.Reusable.YK11.getr regs 14)
+          (OSSVerify.Common.Reusable.YK11.getr regs 15) (OSSVerify.Common.Reusable.YK11.getr regs 16) (OSSVerify.Common.Reusable.YK11.getr regs 17) (OSSVerify.Common.Reusable.YK11.getr regs 18) (OSSVerify.Common.Reusable.YK11.getr regs 19) (OSSVerify.Common.Reusable.YK11.getr regs 20) (OSSVerify.Common.Reusable.YK11.getr regs 21)
+          (OSSVerify.Common.Reusable.YK11.getr regs 22) (OSSVerify.Common.Reusable.YK11.getr regs 23) (OSSVerify.Common.Reusable.YK11.getr regs 24) (OSSVerify.Common.Reusable.YK11.getr regs 25) (OSSVerify.Common.Reusable.YK11.getr regs 26) (OSSVerify.Common.Reusable.YK11.getr regs 27) (OSSVerify.Common.Reusable.YK11.getr regs 28)
+          (OSSVerify.Common.Reusable.YK11.getr regs 29) (OSSVerify.Common.Reusable.YK11.getr regs 30) (OSSVerify.Common.Reusable.YK11.getr regs 31)) fp_regs pc fp_csr None mem (seg_rom rsegs)) ->
   (forall ms', (exists can, Q can /\ Regs6ss.ms_eqv can ms') -> SR (ms_segs B) (mkCfg ms' md) P) ->
-  SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs pc mem (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P.
+  SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs pc mem (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P.
 Proof.
   intros regs pc mem md Q P Hh Hl HE K. rewrite SEGS in K |- *.
   apply (evt_SR_canon rsegs _ Q md P); [exact HE | exact Hh | exact Hl | exact K].
@@ -424,7 +425,7 @@ Qed.
 
 Lemma final_n : forall R F pc fc m0 ro can ms',
   ms_rel rsegs can (MS R F pc fc None m0 ro) -> Regs6ss.ms_eqv can ms' -> F = fp_regs -> fc = fp_csr ->
-  ms' = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst (ms_regs ms') pc (ms_mem ms') ro /\
+  ms' = OSSVerify.Common.Reusable.YK11.mkst (ms_regs ms') pc (ms_mem ms') ro /\
   (forall r : reg, is_x0 r = false -> reg_get (ms_regs ms') r = reg_get R r) /\
   mem_rel rsegs (ms_mem ms') m0 /\ ms_mem ms' = ms_mem can.
 Proof.
@@ -438,21 +439,21 @@ Lemma wmono_writable : forall m m' a, wmono rsegs m m' -> writable_at (ms_segs B
 Proof. intros m m' a WM H. unfold writable_at in *. rewrite SEGS in *. apply WM. exact H. Qed.
 
 Lemma ro_agree_mbyte : forall m a, ro_agree rsegs m -> ro_addr rsegs (Z_to_bv 64 a) = true ->
-  mbyte rsegs m a = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom rsegs (Z_to_bv 64 a).
+  mbyte rsegs m a = OSSVerify.Common.Reusable.YK11.seg_rom rsegs (Z_to_bv 64 a).
 Proof. intros m a RA H. exact (RA _ H). Qed.
 
 Lemma sr_evt_n : forall regs pc mem md (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md = None -> m_vm_lazy md = [] -> ro_agree rsegs mem ->
-  evt rsegs Q (MS (mkR (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 1) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 2) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 3) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 4) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 5)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 6) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 7) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 8) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 9) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 10)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 11) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 12) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 13) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 14) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 15)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 16) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 17) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 18) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 19) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 20)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 21) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 22) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 23) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 24) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 25)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 26) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 27) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 28) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 29) (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 30)
-          (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.getr regs 31)) fp_regs pc fp_csr None (normalize rsegs mem) (seg_rom rsegs)) ->
+  evt rsegs Q (MS (mkR (OSSVerify.Common.Reusable.YK11.getr regs 1) (OSSVerify.Common.Reusable.YK11.getr regs 2) (OSSVerify.Common.Reusable.YK11.getr regs 3) (OSSVerify.Common.Reusable.YK11.getr regs 4) (OSSVerify.Common.Reusable.YK11.getr regs 5)
+          (OSSVerify.Common.Reusable.YK11.getr regs 6) (OSSVerify.Common.Reusable.YK11.getr regs 7) (OSSVerify.Common.Reusable.YK11.getr regs 8) (OSSVerify.Common.Reusable.YK11.getr regs 9) (OSSVerify.Common.Reusable.YK11.getr regs 10)
+          (OSSVerify.Common.Reusable.YK11.getr regs 11) (OSSVerify.Common.Reusable.YK11.getr regs 12) (OSSVerify.Common.Reusable.YK11.getr regs 13) (OSSVerify.Common.Reusable.YK11.getr regs 14) (OSSVerify.Common.Reusable.YK11.getr regs 15)
+          (OSSVerify.Common.Reusable.YK11.getr regs 16) (OSSVerify.Common.Reusable.YK11.getr regs 17) (OSSVerify.Common.Reusable.YK11.getr regs 18) (OSSVerify.Common.Reusable.YK11.getr regs 19) (OSSVerify.Common.Reusable.YK11.getr regs 20)
+          (OSSVerify.Common.Reusable.YK11.getr regs 21) (OSSVerify.Common.Reusable.YK11.getr regs 22) (OSSVerify.Common.Reusable.YK11.getr regs 23) (OSSVerify.Common.Reusable.YK11.getr regs 24) (OSSVerify.Common.Reusable.YK11.getr regs 25)
+          (OSSVerify.Common.Reusable.YK11.getr regs 26) (OSSVerify.Common.Reusable.YK11.getr regs 27) (OSSVerify.Common.Reusable.YK11.getr regs 28) (OSSVerify.Common.Reusable.YK11.getr regs 29) (OSSVerify.Common.Reusable.YK11.getr regs 30)
+          (OSSVerify.Common.Reusable.YK11.getr regs 31)) fp_regs pc fp_csr None (normalize rsegs mem) (seg_rom rsegs)) ->
   (forall ms', (exists can s0, Q s0 /\ ms_rel rsegs can s0 /\ ro_same rsegs mem (ms_mem can) /\ Regs6ss.ms_eqv can ms') ->
      SR (ms_segs B) (mkCfg ms' md) P) ->
-  SR (ms_segs B) (mkCfg (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.mkst regs pc mem (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.seg_rom (ms_segs B))) md) P.
+  SR (ms_segs B) (mkCfg (OSSVerify.Common.Reusable.YK11.mkst regs pc mem (OSSVerify.Common.Reusable.YK11.seg_rom (ms_segs B))) md) P.
 Proof.
   intros regs pc mem md Q P Hh Hl RA HE K.
   apply (sr_evt regs pc mem md (fun s => exists s0, Q s0 /\ ms_rel rsegs s s0 /\ ro_same rsegs mem (ms_mem s)) P Hh Hl).

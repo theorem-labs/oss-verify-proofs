@@ -13,6 +13,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 673 of its 801 lines of code are new or changed and 399 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The image-B port of lib/A/Prog/reac_segconf_declared_s1.v.
    Segment S1 of the image-B walk of reac_segconf_declared (fuzz_segconf.asan-ubsan, entry 0x89e7c; the interface is
    reac_segconf_declared_d.v): from the entry to the loop head KL (0x8a000) at pass 0, or to the join KX (0x8a0fc)
@@ -381,6 +383,8 @@ split; [|split; [|split; [lia | lia]]].
 Qed.
 
 (* ---------- the entry seed ---------- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dc1_entry : forall ly S W (regs : bvmap 5 word) mem md ch (c nn : Z),
   afn_pre SEGS B DC_STK ly S W regs mem md ch ->
   getr regs 10 = w64 c -> 4096 <= c <= 2 ^ 47 - 2 ^ 23 -> c mod 16 = 0 -> 0 <= nn <= 32 ->

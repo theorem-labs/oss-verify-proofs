@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code; other line numbers in 1 comment. *)
 (** The walk of reac-pw/fuzz_rate's LLVMFuzzerTestOneInput (UBSan) from malloc(pod)'s return (0x1420c) to the pc
     after check_code(refuse_code(MALFORMED), MALFORMED) returned (0x14614), against U/Prog/LLVMFuzzerTestOneInput_c.v's
     rate_check_contract, with the callee contracts (U/Prog/*_c.v) as Section hypotheses. The form is reac-pw/fuzz_role's
@@ -11,7 +13,7 @@
     0x142b4; at 0x142dc an empty key slot, none_ok, or a key in it, some_ok with strcmp against "reac.cfg.rate" at
     0x1045e and s10 spilled to sp + 0xe0; next_ent_ok 0x14330), by induction on the entries left (scan_ok); setup_ok
     (0x1426c), after_parse (0x14248), MemP_parse, after_cpy (0x14228, the hz cell sp + 0x188) and head_ok (0x1420c,
-    memcpy). The head (from `Variable r` on) was written from role's lines 270-989.
+    memcpy). The head (from `Variable r` on) was written from role's lines 272-991.
 
     The six UBSan checks of the range (all to the `unimp` at 0x146bc) are each shown not taken, as role's: the bound 33
     of ent[*at] (0x142e0 `beq a2,s11`) and of ent[v] (0x1437c `bgeu s11,a0`) by n_ent <= 32; the pointer overflow of
@@ -30,7 +32,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import memcpy_c reac_rate_prop_parse_c strcmp_c
   pod_nearest_c check_absent_c check_rate_c check_malformed_c reac_rate_cfg_decide_c check_decide_c
   reac_rate_refuse_code_c check_code_c reac_rate_bit_c reac_rate_is_closed_c reac_rate_best_drivable_c check_list_c

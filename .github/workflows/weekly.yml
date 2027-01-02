@@ -47,8 +47,7 @@ on:
 permissions:
   contents: read
   packages: read   # to pull the pinned checker and runner images from ghcr.io
-# No job reads or writes the Actions cache (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py),
-# whatever the calling workflow sets.
+# No job reads or writes the Actions cache, whatever the calling workflow sets.
 cache-mode: none
 defaults:
   run:
@@ -310,7 +309,6 @@ jobs:
       - run: python -m pip install --quiet --require-hashes -r tools/oft/requirements.txt
       - name: snapshot a sample of ELF files with the pinned elf-snapshot
         env:
-          GH_TOKEN: ${{ github.token }}
           # the plan job's sample (its step says which), not the whole plan, which can outgrow an environment value
           SAMPLE: ${{ needs.plan.outputs.sample }}
           SAMPLE_PROJECTS: ${{ needs.plan.outputs.sample_projects }}
@@ -345,20 +343,13 @@ jobs:
           done 3< "$RUNNER_TEMP/models.txt"
           mkdir -p "$RUNNER_TEMP/snap"
           read -r -a projects <<< "$SAMPLE_PROJECTS"
-          releases="$(PYTHONPATH=tools python -c 'from oft import fetch; print("/".join(fetch.RELEASES.split("/")[3:5]))')"
           # One project at a time: its builds are downloaded, unpacked, snapshotted and deleted before the next
           # project's.  The sample's builds do not fit on the runner's disk together: at release 2026.12.0 their
           # archives alone are 6.9 GB (ffmpeg's 1.9 GB), and unpacked beside the archives they filled the disk.
           n=0 m=0
           for p in "${projects[@]}"; do
-            mkdir -p "$RUNNER_TEMP/assets"
-            ./oft fetch --list "$p" | while read -r rel file _; do
-              case "$file" in *-bin.tar.zst)
-                gh release download "$rel" --repo "$releases" --pattern "$file" --dir "$RUNNER_TEMP/assets" ;;
-              esac
-            done
-            ./oft fetch --source "$RUNNER_TEMP/assets" "$p"
-            rm -rf -- "$RUNNER_TEMP/assets"
+            # with no --source, from the plain address of the published release, which takes no call of GitHub's API
+            ./oft fetch "$p"
             for unit in "${sample[@]}"; do
               [ "${unit%%/*}" = "$p" ] || continue
               m=$((m + 1))

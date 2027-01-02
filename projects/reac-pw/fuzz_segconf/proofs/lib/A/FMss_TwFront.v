@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrBytes and 5 other modules in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* lib/A/Prog/TwFront.v (RtStr's port, unchanged), re-run over the
    local-shadow TW_ASAN / TW_STATIC / twoway contract (FMss_TwAsan.v, FMss_TwSetup_c.v, FMss_twoway_strstr_c.v);
    only the imports differ. *)
@@ -6,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrFun U.Spec.StrStr U.Spec.StrBytes U.Spec.TwoWay U.Spec.TwSearch U.Spec.TwSearchPf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import twoway_strstr_c TwFrame1 TwFrame2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import FMss_TwAsan FMss_twoway_strstr_c FMss_TwFrame3 FMss_TwSetup_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require TacDiet2.
@@ -91,7 +95,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -144 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ bset i _ BSm); [rewrite BL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -144 + 8 * i)) with (wa (bv_unsigned sp + -144 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   3: apply u64arr_write; [exact BSm | lia].
   all: tf_frame.
 Qed.
@@ -105,7 +109,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -2192 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ tbl i _ TBm); [rewrite TL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -2192 + 8 * i)) with (wa (bv_unsigned sp + -2192 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   2: apply u64arr_write; [exact TBm | lia].
   all: tf_frame.
 Qed.
@@ -240,7 +244,7 @@ Proof.
   - lia.
   - lia.
   - exact EB0.
-  - unfold FOK. OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.AndN.and_splits; eassumption.
+  - unfold FOK. OSSVerify.Common.Lib.AndN.and_splits; eassumption.
   - exact tw_BSET_nil.
   - apply tw_TBL_nil. exact TL0.
   - apply sb_u_byte.

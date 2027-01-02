@@ -1,4 +1,6 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgW8.v; module paths fuzz_role -> fuzz_headamp, RPgBase / RPgCSpec / RPgImgA / RPgMem / RPgSeg -> HPgBase / HPgCSpec / HPgImgA / HPgMem / HPgSeg, the rl_ / rm_ / rs_ prefixes -> hd_ / hm_ / hs_; the call steps use HPgIntrin.hd_intrin_at (the port of role's RPgW8Call.w_intrin_at already in this unit); the Section hypotheses at __asan_memcpy 0x51d0c and __asan_memset 0x521a8 and the return addresses 0x824c4 / 0x82510 / 0x82570 (alreloc a5c53bb2bed4); class-4 frame (1024 bytes, 128 shadow bytes), 80-granule frame-shadow patterns, hm_sh / hm_A_ra_e with headamp's six scope flags. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -146,6 +148,8 @@ Qed.
 Lemma hs_PJ_e : hs_PJ = hm_sh false false false true false false.
 Proof. vm_compute. reflexivity. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem hs_piece_W8 : hs_piece_W8_stmt rsegs B MT.
 Proof.
 intros cx POST rest i k HST HFC HFCL ly2 S2 W2 regs2 mem2 md2 sh np ps cnt es rr r ed Hi Hk HJ.

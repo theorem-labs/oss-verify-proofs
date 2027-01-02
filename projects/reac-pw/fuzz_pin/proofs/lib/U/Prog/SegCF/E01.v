@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* Cut-free (agreement) copy of lib/U/Prog/Seg/E01.v, over U/Prog/SlotInvCF.v (SR := SRcf) as
    libreac/fuzz_ctrl's released U/Prog/SegCF/*.v copy its U/Prog/Seg/*.v: the same text with SlotInv -> SlotInvCF,
    Seg -> SegCF, the segment statements from SegCF/StmtsCF.v, frame_facts_ubsan -> SlotInvCF.frame_facts_cf and the
@@ -22,20 +25,16 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Contract Img0 FrameAPI.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import ZBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Regs6ss RegisterBridge.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require Import memchr_c LLVMFuzzerTestOneInput_c SlotInvCF.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.SegCF Require Import StmtsCF.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.SegCF Require Import Tac_slot Tac_b1.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.SegCF Require Import StmtsCF Tac_slot Tac_b1.
 Import ListNotations.
 Open Scope Z_scope.
 

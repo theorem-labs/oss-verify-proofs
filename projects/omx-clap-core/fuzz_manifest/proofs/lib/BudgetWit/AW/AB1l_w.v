@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest (no address literal changed). *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1l.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack). *)
+(* Modified by Theorem Labs, 2026-12: the words that are read from the image are computed by vm_compute. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -112,7 +113,8 @@ Proof.
 (* [asan_startup_init] is applied by unification: its Section grew ([kb], [execfn], [apc]
    and the launch premises), and the entry pc [apc] is fixed by the goal. *)
 eapply asan_startup_init;
-try solve [ assumption | reflexivity
+try solve [ assumption
+| lazymatch goal with |- fetch_word _ _ = Some _ => vm_compute end; reflexivity | reflexivity
 | exact tfib_img_facts | exact tfib_wx | exact tfib_in_hull | exact tfib_res_len
 | exact tfib_hull_ok | exact tfib_shadow_ok | exact tfib_res_cover | exact tfib_segs_wr
 | exact tfib_Xenv | exact tfib_Fe1 | exact tfib_Fe2 | exact tfib_Fe3 | exact tfib_Ee

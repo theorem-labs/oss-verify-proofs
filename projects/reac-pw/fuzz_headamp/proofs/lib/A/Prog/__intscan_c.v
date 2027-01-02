@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Prog/__intscan_c.v; module paths changed to reac-pw/fuzz_headamp; 1 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.CType in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import U.Spec.CType.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import CType.
 Import ListNotations.
 Open Scope Z_scope.
 

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Disp_word.v, with its module paths and module names changed; 116 of its 154 lines of code are new or changed and 465 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_Kit.v, with its module names changed; 674 of its 759 lines of code are new or changed and 69 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102): check_as_written's segment WB3 (B' 0x82000 `addi a0, sp, 8` -> jal ex_ws 0x82004 ->
    the three loads -> jal __wrap_free 0x82014 -> beq s1, s2 0x82018 -> {0x82074 lw s2 -> 0x82020 = cut_oB,
    0x8201c = cut_oA}) from cut_ws, in the continuation form of Caw102B.v. Lane CawB102.CawB102WB3; re-proved on the
@@ -28,7 +29,7 @@
    - caw_pre IS READ BY NAME: caw_pre is the text's 27 premises now (the two room counts after room_live_cf, then the hull budget and HPOS; ck_frm0
      moved by four), so a positional destruct would mis-bind; caw_WB3 and w3_scr_not_hp take each premise by the base's
      projection (caw_pre_fpre, caw_pre_src, caw_pre_ledger, ...) under its old name.
-   - THE ROOM COUNTS are entry premises of the text (:862-863), and caw_cnt C is their conjunction (Caw102B.v
+   - THE ROOM COUNTS are entry premises of the text (:863-864), and caw_cnt C is their conjunction (Caw102B.v
      caw_pre_cnt, by conversion): caw_WB3 keeps its premise `caw_cnt C` after caw_pre, the top supplies caw_pre_cnt; no
      named argument CAW_CNT remains.
    STATEMENT CHANGE (part 3c, the free under the re-hide): caw_WB3 states the continuations' R forms at wle', the

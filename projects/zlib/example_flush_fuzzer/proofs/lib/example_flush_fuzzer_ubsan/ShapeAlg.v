@@ -1,31 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK15.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 21-21, 23-37, 40-45, 59-65, 187-187, 201-201, 208-225, 277-277, 309-326, 335-335, 374-414, 445-445, 515-516, 525-525, 773-773, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas is_prefix_app_split, sstep_halted_none and rz_msteps, which no proof
+   uses, are taken out; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim CatSim MmapSim AllocSim WallSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim CatSim MmapSim AllocSim WallSim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
 Open Scope bv_scope.
-
-
-
-Lemma is_prefix_app_split {A} : forall (l a b : list A),
-  is_prefix b (l ++ a) ->
-  is_prefix b l \/ exists b', b = l ++ b' /\ is_prefix b' a.
-Proof.
-  induction l as [|x l IH]; intros a b H.
-  - right. exists b. split; [reflexivity | exact H].
-  - destruct b as [|y b]; cbn in H; [left; exact I|].
-    destruct H as [-> H]. destruct (IH a b H) as [Hp | (b' & -> & Hp)].
-    + left. cbn. split; [reflexivity | exact Hp].
-    + right. exists b'. split; [reflexivity | exact Hp].
-Qed.
 
 Lemma is_prefix_nil_r {A} : forall (a : list A), is_prefix a [] -> a = [].
 Proof. destruct a; cbn; [reflexivity | contradiction]. Qed.
@@ -94,26 +82,6 @@ Proof.
   - apply Heq. exact IH.
 Qed.
 
-
-
-
-
-
-
-
-Lemma sstep_halted_none : forall c e st,
-  sstep segs c e st -> m_halted (cfg_model c) = None.
-Proof. intros c e st H; inversion H; subst; cbn; assumption. Qed.
-
-
-
-
-
-
-
-
-
-
 Lemma t_alt_unit : forall (f : unit -> TSet), t_eq (t_alt f) (f tt).
 Proof.
   intros f tr. split; [intros [[] Hf]; exact Hf | intro Hf; exists tt; exact Hf].
@@ -164,59 +132,4 @@ Proof.
   eapply rz_silent1; [apply node_instr; eassumption | exact Hc].
 Qed.
 
-Lemma rz_msteps : forall ms ms' model T,
-  m_halted model = None ->
-  m_vm_lazy model = [] ->
-  msteps segs ms ms' ->
-  realizes (mkCfg ms' model) T ->
-  realizes (mkCfg ms model) T.
-Proof.
-  intros ms ms' model T Hh Hlazy Hms;
-    induction Hms as [ms | ms ms1 ms2 Hsvc Hstep Hms IH];
-    intro Hc; [exact Hc|].
-  eapply rz_step; [exact Hh | exact Hlazy | exact Hsvc | exact Hstep
-                  | apply IH; exact Hc].
-Qed.
-
-
-
-
-
-
 End WithSegs.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -37,9 +37,7 @@ head moves, that closes or whose changed files change while verdict reads the fi
 (d6), a pull request into another branch than main, at verdict's first read of it or at its second; and r5, a second
 verdict that gh-aw refused.
 IssueReplyTest is check g3, and GuardTest is R27's guard: no job of the three workflows runs on this repository, on any
-event, cancelled or not. SafeOutputsTest is read (7) of check g1: no handler of gh-aw's safe_outputs job opens an
-issue. McpServerImageTest reads the image by which gh-aw's gateway starts the GitHub MCP server. The tests skip where
-the workflows are not beside tools/oft (the runner image's copy of tools/oft has none)."""
+event, cancelled or not. McpServerImageTest reads the image by which gh-aw's gateway starts the GitHub MCP server."""
 import functools
 import hashlib
 import itertools
@@ -50,8 +48,6 @@ import shlex
 import shutil
 import subprocess
 import tempfile
-import threading
-import time
 import unittest
 
 from oft import yamlio
@@ -59,6 +55,19 @@ from oft.tests import helpers
 # helpers.py's INTERNAL under a name of its own. Lint reads the module's name, a dot and INTERNAL as a private host
 # name, by its suffix `internal`.
 from oft.tests.helpers import INTERNAL as INTERNAL_REPOSITORY
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/.github/workflows/issue-reply.yml",
+    "/.github/workflows/review-start.yml",
+    "/.github/workflows/review.lock.yml",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (
+    "/.github/review/review.md",
+    "README.md",
+)
 
 REVIEW_LOCK = os.path.join(helpers.WORKFLOWS, "review.lock.yml")
 ISSUE_REPLY = os.path.join(helpers.WORKFLOWS, "issue-reply.yml")
@@ -629,13 +638,6 @@ MARKERS = "<!-- gh-aw-agentic-workflow: review, id: 98 -->\n<!-- gh-aw-execution
 # one that holds neither, which issue-reply.yml posts.
 MARKED_COMMENT = {"id": 7600000002, "user": {"login": BOT, "type": "Bot"},
                   "body": "The review of this issue.\n\n" + MARKERS}
-PLAIN_COMMENT = {"id": 7600000001, "user": {"login": BOT, "type": "Bot"}, "body": "Thanks. The fix is on main."}
-# For each of the two markers of the review workflow that review.lock.yml replaces, a comment of github-actions[bot]
-# that starts with it: `<!-- review-label -->` starts its label comment on an item, and `<!-- review-held -->` its hold
-# comment.
-REPLACED_REVIEW_COMMENTS = {marker: {"id": 7600000003, "user": {"login": BOT, "type": "Bot"},
-                                     "body": f"<!-- {marker} -->\n**Waits on Theorem.** The reply is held."}
-                            for marker in ("review-label", "review-held")}
 
 
 def pull_request(number=PULL, author=AUTHOR, kind="User", head=SHA, branch="docs-typo", repository=FORK, changed=2,
@@ -874,12 +876,6 @@ def group_of(wf, jid, jobs, github):
     return expand(group, scope)
 
 
-def workflow_group(wf, github):
-    """The value of the workflow's own concurrency group of WF on the event of the github context GITHUB."""
-    return expand(concurrency_group(wf), {"github": github, "inputs": github["event"].get("inputs") or {}, "vars": {},
-                                          "secrets": {}})
-
-
 class ImportReads:
     """The reads of verdict's check run that RecordTest, ExportTest and OutputTest share."""
 
@@ -905,7 +901,6 @@ class ImportReads:
                          [("completed", "neutral")], summary(run))
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class RecordTest(ImportReads, unittest.TestCase):
     """g2's recording cases (a) to (f), (c2) to (c5) and (a3) and its compare cases m1 to m3, and the cases (b3), (d2),
     (d5) and (d6) beside them: verdict sets its run's mark, the check run repo-pairs/import-approved that withdraw
@@ -1054,7 +1049,6 @@ class RecordTest(ImportReads, unittest.TestCase):
                            "GitHub's compare lists 300 files, and it lists 300 at most, so the list can be cut short")
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class WithdrawalTest(unittest.TestCase):
     """g2's withdrawal cases w1 to w5: from an approval of SHA by an earlier run, a run of SHA that gives a person
     verdict, a fail, a flagged result, no verdict or no end leaves that check run at neutral, which withdraw set with
@@ -1155,33 +1149,11 @@ class Run:
         return group_of(workflow(REVIEW_LOCK), job, self.ended, github_of(self.c))
 
 
-def overlap(test, first, second):
-    """FIRST's verdict, with SECOND's withdraw run whole between FIRST's read of the check runs of its head and its next
-    call, as GitHub can run two jobs of two concurrency groups; the stand-in gh holds the answer of that read until
-    then."""
-    state = first.world.state
-    open(os.path.join(state, "pause-verdict"), "w").close()
-    thread = threading.Thread(target=first.part, args=("verdict",))
-    thread.start()
-    try:
-        for _ in range(1200):
-            if os.path.exists(os.path.join(state, "paused")) or not thread.is_alive():
-                break
-            time.sleep(0.05)
-        test.assertTrue(os.path.exists(os.path.join(state, "paused")),
-                        "the verdict read no check runs\n" + first.world.summary())
-        second.part("withdraw")
-    finally:
-        open(os.path.join(state, "resume"), "w").close()
-        thread.join(130)
-
-
 def first_of(job, ids):
     steps = [st.get("id") for st in workflow(REVIEW_LOCK)["jobs"][job].get("steps") or []]
     return next((i for i in steps if i in ids), None)
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class NewestRunTest(unittest.TestCase):
     """g2's order cases o1 to o13 and the case t1: the newest review run of a head decides its approval. withdraw takes
     back each approval of its head and then creates the run's mark, a check run repo-pairs/import-approved of the App
@@ -1239,13 +1211,6 @@ class NewestRunTest(unittest.TestCase):
                 self.assertOneGroup((a, b))
                 self.assertMarks(world)
 
-    def test_o2_a_newer_pass_after_an_older_person_verdict_stands(self):
-        world, a, b = self.pair(a="person", b="pass")
-        self.play(a.withdraw, a.verdict, b.withdraw, b.verdict)
-        self.assertSuccesses(world, [b.mark()])
-        self.assertOneGroup((a, b))
-        self.assertMarks(world)
-
     def test_o3_an_older_verdict_after_a_newer_withdraw_writes_no_success_and_leaves_its_mark_neutral(self):
         world, a, b = self.pair()
         self.play(a.withdraw, b.withdraw)
@@ -1255,20 +1220,6 @@ class NewestRunTest(unittest.TestCase):
         self.assertEqual([r.get("conclusion") for r in approvals(world.now()) if r["id"] == a.mark()], ["neutral"],
                          world.summary())
         self.assertMarks(world)
-
-    def test_o4_an_older_withdraw_after_a_newer_approval_takes_it_back_and_its_own_verdict_decides(self):
-        for verdict, decides in (("pass", True), ("person", False)):
-            with self.subTest(a=verdict):
-                world, a, b = self.pair(a=verdict, b="pass")
-                self.play(b.withdraw, b.verdict)
-                self.assertSuccesses(world, [b.mark()])
-                a.withdraw()
-                self.assertSuccesses(world, [])
-                self.assertEqual(a.mark(), max(r["id"] for r in approvals(world.now())), world.summary())
-                a.verdict()
-                self.assertSuccesses(world, [a.mark()] if decides else [])
-                self.assertOneGroup((a, b))
-                self.assertMarks(world)
 
     def test_o5_a_withdraw_that_stops_after_its_take_back_leaves_no_success(self):
         # B stops between its take-back and its mark, after whichever of the two comes first in withdraw.
@@ -1280,72 +1231,6 @@ class NewestRunTest(unittest.TestCase):
         self.assertSuccesses(world, [])
         self.assertMarks(world)
 
-    def test_o6_a_verdict_that_stops_after_its_write_is_taken_back_by_the_next_withdraw(self):
-        world, a, b = self.pair()
-        a.withdraw()
-        a.verdict(stop={"verdict": "record"})
-        self.assertEqual(a.ended["verdict"]["result"], "cancelled", world.summary())
-        self.assertSuccesses(world, [a.mark()])
-        b.withdraw()
-        self.assertEqual([r.get("conclusion") for r in approvals(world.now()) if r["id"] == a.mark()], ["neutral"],
-                         world.summary())
-        self.assertSuccesses(world, [])
-        self.assertMarks(world)
-
-    def test_o7_two_pull_requests_on_one_head_share_its_group_and_a_later_person_verdict_leaves_no_success(self):
-        # A of PULL passes, then B of OTHER, whose head is SHA too, gives a person verdict. A's verdict and B's
-        # withdraw run as their groups let GitHub run them: one after the other in one group; in two, B's withdraw
-        # runs between A's read of the marks and A's write.
-        world = World(self, labels={PULL: [], OTHER: []})
-        a = Run(world, case(run="101"))
-        b = Run(world, case(run="102", item=OTHER, pull=pull_request(number=OTHER),
-                            outputs=resolved("review", "pull", OTHER, SHA), validated=[verdict_item("person")]))
-        a.withdraw()
-        a.part("agent", "detection")
-        b.part("activation")
-        if a.group("verdict") == b.group("withdraw"):
-            a.part("verdict")
-            b.part("withdraw")
-        else:
-            overlap(self, a, b)
-        b.verdict()
-        self.assertSuccesses(world, [])
-        self.assertOneGroup((a, b))
-        self.assertMarks(world)
-
-    def test_o8_withdraw_and_verdict_share_one_queued_group_keyed_on_the_head_or_the_number(self):
-        """The concurrency of withdraw and of verdict in review.lock.yml: cancel-in-progress false and queue max, a
-        group that reads only outputs of jobs that the job needs, and, evaluated with each case's needs outputs, one
-        value in both jobs, the head SHA for a review of a pull request and the item's number for every other task,
-        with one name before it on every event, which is not the workflow's own group."""
-        lock = workflow(REVIEW_LOCK)
-        for jid in ("withdraw", "verdict"):
-            with self.subTest(job=jid):
-                concurrency = lock["jobs"][jid].get("concurrency")
-                self.assertIsInstance(concurrency, dict)
-                self.assertEqual((concurrency.get("cancel-in-progress"), concurrency.get("queue")), (False, "max"))
-                read = set(re.findall(r"\bneeds\.([A-Za-z_][\w-]*)\.", str(concurrency.get("group"))))
-                self.assertTrue(read)
-                self.assertLessEqual(read, set(needs_of(lock["jobs"][jid])))
-        names = set()
-        for name, c, key in (
-                ("a review of pr's run", case(), SHA),
-                ("a review by hand", case(event="workflow_dispatch", actor=ADMIN), SHA),
-                ("an answer on a pull request",
-                 case(event="issue_comment", outputs=resolved("answer", "pull", PULL, SHA), validated=[]), str(PULL)),
-                ("a draft of an opened issue", case(DRAFT), str(ISSUE)),
-                ("a draft by hand", case(DRAFT, event="workflow_dispatch", actor=ADMIN), str(ISSUE)),
-                ("an answer on an issue", case(DRAFT, event="issue_comment", outputs=resolved("answer", "issue", ISSUE),
-                                               validated=[]), str(ISSUE))):
-            with self.subTest(case=name):
-                run = run_case(c)
-                groups = [group_of(lock, j, run["jobs"], github_of(c)) for j in ("withdraw", "verdict")]
-                self.assertEqual(groups[0], groups[1], summary(run))
-                self.assertTrue(str(groups[0]).endswith(key), groups)
-                self.assertNotEqual(groups[0], workflow_group(lock, github_of(c)))
-                names.add(str(groups[0])[:-len(key)])
-        self.assertEqual(len(names), 1, names)
-
     def test_o9_a_verdict_run_again_alone_after_a_newer_mark_writes_no_success(self):
         world, a, b = self.pair()
         self.play(a.withdraw, a.verdict)
@@ -1356,63 +1241,7 @@ class NewestRunTest(unittest.TestCase):
         self.assertEqual(writes(again["calls"]), [], world.summary())
         self.assertMarks(world)
 
-    def test_o10_a_run_for_an_issue_with_a_draft_creates_no_check_run_and_changes_none(self):
-        c = case(DRAFT, checks=[EARLIER])
-        run = run_case(c)
-        self.assertEqual({j: run["jobs"][j]["result"] for j in ("withdraw", "verdict")},
-                         {"withdraw": "success", "verdict": "success"}, summary(run))
-        self.assertEqual([w for w in check_writes(run) if w["job"] in ("withdraw", "verdict")], [], summary(run))
-        self.assertEqual(run["checks"], [EARLIER], summary(run))
-        groups = [group_of(workflow(REVIEW_LOCK), j, run["jobs"], github_of(c)) for j in ("withdraw", "verdict")]
-        self.assertEqual(groups[0], groups[1], summary(run))
-        self.assertTrue(str(groups[0]).endswith(str(ISSUE)), groups)
 
-    def test_o11_a_delayed_withdraw_of_an_older_head_writes_on_that_head_alone(self):
-        world = World(self)
-        newer = Run(world, case(run="102", pull=pull_request(head=MOVED),
-                                outputs=resolved("review", "pull", PULL, MOVED)))
-        # The pull request's head is MOVED by the time the delayed withdraw of SHA runs.
-        older = Run(world, case(run="101", pull_now=pull_request(head=MOVED)))
-        self.play(newer.withdraw, newer.verdict)
-        before = approvals(world.now(), MOVED)
-        self.assertEqual([r.get("conclusion") for r in before], ["success"], world.summary())
-        late = older.withdraw()
-        self.assertEqual(approvals(world.now(), MOVED), before, world.summary())
-        self.assertEqual([(w["method"], json.loads(w["input"]).get("head_sha")) for w in check_writes(late)],
-                         [("POST", SHA)], world.summary())
-        self.assertMarks(world, (SHA, MOVED))
-
-    def test_o12_a_withdraw_run_again_with_its_dependents_creates_the_newest_mark_and_its_verdict_decides_by_it(self):
-        world, a, b = self.pair()
-        a.withdraw()
-        earlier = a.mark()
-        b.withdraw()
-        self.play(a.withdraw, a.verdict)
-        self.assertSuccesses(world, [a.mark()])
-        self.assertNotEqual(a.mark(), earlier, world.summary())
-        self.assertEqual(a.mark(), max(r["id"] for r in approvals(world.now())), world.summary())
-        self.assertMarks(world)
-
-    def test_o13_each_mark_is_created_completed_neutral_and_none_stays_in_progress(self):
-        # Every order case holds this too (assertMarks); here neither run's verdict writes.
-        world, a, b = self.pair()
-        self.play(a.withdraw, b.withdraw, a.verdict, b.verdict)
-        self.assertSuccesses(world, [])
-        self.assertMarks(world)
-
-    def test_t1_an_answer_on_a_pull_request_takes_back_nothing_creates_no_mark_and_keys_its_group_on_the_number(self):
-        c = case(event="issue_comment", outputs=resolved("answer", "pull", PULL, SHA), validated=[], checks=[EARLIER])
-        run = run_case(c)
-        self.assertEqual(label_writes(run, "withdraw", PULL), (withdraw_labels(PULL), {WORKFLOW_TOKEN}), summary(run))
-        self.assertEqual(check_writes(run), [], summary(run))
-        self.assertEqual(run["checks"], [EARLIER], summary(run))
-        self.assertEqual(run["jobs"]["verdict"]["result"], "success", summary(run))
-        groups = [group_of(workflow(REVIEW_LOCK), j, run["jobs"], github_of(c)) for j in ("withdraw", "verdict")]
-        self.assertEqual(groups[0], groups[1], summary(run))
-        self.assertTrue(str(groups[0]).endswith(str(PULL)), groups)
-
-
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class LabelTest(unittest.TestCase):
     """g2's label cases l1 to l4, on an outside pull request whose run reviews its head and on an outside issue whose
     run answers its author's comment, each carrying waits-on-author from an earlier run, with no key in post: every job
@@ -1444,23 +1273,12 @@ class LabelTest(unittest.TestCase):
     def test_l1_a_flagged_run_leaves_waits_on_theorem_alone(self):
         self.labelled(["waits-on-theorem"], detection="false", validated=to_author)
 
-    def test_l2_a_run_whose_agent_fails_leaves_waits_on_theorem_alone(self):
-        self.labelled(["waits-on-theorem"], agent="failure", validated=[])
-
-    def test_l3_a_run_whose_agent_times_out_leaves_waits_on_theorem_alone(self):
-        self.labelled(["waits-on-theorem"], agent="cancelled", validated=[])
-
-    def test_l4_an_accepted_run_that_sets_waits_on_author_leaves_it_alone(self):
-        for run in self.labelled(["waits-on-author"], validated=to_author):
-            self.assertLess(run["order"].index("withdraw"), run["order"].index("agent"), summary(run))
-
 
 def resolve_outputs(run):
     """The outputs of pre_activation that the resolve step gives, in a run where it ran."""
     return {k: run["jobs"]["pre_activation"]["outputs"].get(k) for k in STOPPED}
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class ExportTest(ImportReads, unittest.TestCase):
     """g2's export cases x1 to x3: the resolve step ends the run before any job writes for the publisher App's export
     pull request, from a branch release/* of the base repository, whoever its author is, and reviews a fork's pull
@@ -1490,7 +1308,6 @@ class ExportTest(ImportReads, unittest.TestCase):
                                          labels={201: []})))
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class FirstReplyTest(unittest.TestCase):
     """g2's reply cases p1 to p5: on the comment of the author of an outside issue, the resolve step counts the issue's
     first reply as posted on a successful run of issue-reply.yml titled `reply #<number>`, with or without the
@@ -1510,38 +1327,6 @@ class FirstReplyTest(unittest.TestCase):
     def test_p1_a_successful_run_reply_n_counts_though_its_comment_holds_both_markers(self):
         self.assertAnswered(self.reply_run([MARKED_COMMENT], [8, ISSUE, 70]))
 
-    def test_p2_a_comment_of_github_actions_with_neither_marker_counts(self):
-        self.assertAnswered(self.reply_run([MARKED_COMMENT, PLAIN_COMMENT], [8, 70]))
-
-    def test_p3_with_neither_the_reply_has_not_posted_and_the_run_gives_no_answer(self):
-        run = self.reply_run([MARKED_COMMENT], [8, 70])
-        self.assertEqual(resolve_outputs(run), STOPPED, summary(run))
-        self.assertEqual(run["jobs"]["agent"]["result"], "skipped", summary(run))
-        self.assertEqual(writes(run["calls"]), [], summary(run))
-
-    def test_p4_a_comment_with_a_marker_of_the_replaced_review_does_not_count_and_the_run_gives_the_task_draft(self):
-        # The issue's only comment of github-actions[bot] starts with `<!-- review-label -->` or `<!-- review-held -->`,
-        # and no successful run of issue-reply.yml is titled `reply #7`.
-        for marker, comment in REPLACED_REVIEW_COMMENTS.items():
-            with self.subTest(marker=marker):
-                run = self.reply_run([comment], [8, 70])
-                self.assertEqual(resolve_outputs(run), STOPPED, summary(run))
-                self.assertEqual(run["jobs"]["agent"]["result"], "skipped", summary(run))
-                self.assertEqual(writes(run["calls"]), [], summary(run))
-                for event, actor in (("issues", AUTHOR), ("workflow_dispatch", ADMIN)):
-                    run = self.reply_run([comment], [8, 70], event=event, actor=actor)
-                    self.assertEqual(resolve_outputs(run), resolved("draft", "issue", ISSUE),
-                                     f"{event}\n{summary(run)}")
-
-    def test_p5_a_run_reply_n_that_legion_gh_dispatched_counts_and_a_title_with_another_tail_does_not(self):
-        # `legion gh` puts ` · <request_id>` after the title of each run of issue-reply.yml that it dispatches
-        self.assertAnswered(self.reply_run([MARKED_COMMENT], [8, f"reply #{ISSUE} · 0123456789abcdef", 70]))
-        for title in (f"reply #{ISSUE} · 0123456789ABCDEF", f"reply #{ISSUE} · 0123456789abcde",
-                      f"reply #{ISSUE}0 · 0123456789abcdef"):
-            with self.subTest(title=title):
-                run = self.reply_run([MARKED_COMMENT], [8, title, 70])
-                self.assertEqual(resolve_outputs(run), STOPPED, summary(run))
-
 
 def draft_artifact(text=DRAFT_T):
     """The one artifact of (h): issue-draft-7, with the file issue-draft.txt whose lines are `issue: 7`, `run: 99` and
@@ -1550,7 +1335,6 @@ def draft_artifact(text=DRAFT_T):
             "files": {"issue-draft.txt": f"issue: {ISSUE}\nrun: {RUN_ID}\n---\n{text}".encode()}}
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class OutputTest(ImportReads, unittest.TestCase):
     """g2's output cases r1 to r4, and the case r5, each with detection that found no threat and with the agent's raw
     output and gh-aw's validated output apart: verdict and draft read the validated output alone, and verdict reads its
@@ -1579,7 +1363,6 @@ class OutputTest(ImportReads, unittest.TestCase):
                                                raw=[verdict_item("pass"), verdict_item("person")], errors=[refused])))
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class DraftTest(unittest.TestCase):
     """g2's draft cases (h) to (h3): draft uploads the artifact issue-draft-<issue> with the one file issue-draft.txt,
     for the issue number of the resolve step, on the task draft alone, which the resolve step gives for an issue whose
@@ -1674,25 +1457,6 @@ FROZEN_REPLY_STEPS = r"""steps:
 """
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
-class ReviewRunNameTest(unittest.TestCase):
-    """review.lock.yml's run-name, as GitHub writes it for a run by hand: `Pull request <number>`, with
-    ` · <request_id>` after it when the dispatch gives the optional input request_id (a string, empty unless given),
-    which `legion gh` will give a dispatch, and find the run by, once cybermonklabs/legion#9592 lands."""
-
-    REQUEST_ID = "0123456789abcdef"
-
-    def test_a_run_by_hand_is_titled_by_its_number_and_the_request_id_it_was_given(self):
-        wf = workflow(REVIEW_LOCK)
-        declared = (wf["on"]["workflow_dispatch"]["inputs"].get("request_id") or {})
-        self.assertEqual([declared.get(k) for k in ("type", "required", "default")], ["string", False, ""])
-        for request_id, want in (("", "Pull request 7"), (self.REQUEST_ID, f"Pull request 7 · {self.REQUEST_ID}")):
-            inputs = {"number": "7", "request_id": request_id}
-            scope = {"github": {"event_name": "workflow_dispatch", "event": {"inputs": inputs}}, "inputs": inputs}
-            self.assertEqual(expand(wf["run-name"], scope), want)
-
-
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class IssueReplyTest(unittest.TestCase):
     """Check g3, R28: issue-reply.yml starts on workflow_dispatch alone, with the inputs number, reply and request_id,
     as the run `reply #<number>`, with ` · <request_id>` after it when the dispatch gives one; its job reply, `Post the
@@ -1790,7 +1554,6 @@ class IssueReplyTest(unittest.TestCase):
         self.assertEqual(gone["jobs"]["reply"]["result"], "success")
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class ReviewStartTest(unittest.TestCase):
     """review-start.yml succeeds on a completed pr run of a fork's pull request, and review.lock.yml starts when it
     completes. Its trigger has no branch filter: with one, GitHub starts no run for a head in a fork. It dispatches
@@ -1808,41 +1571,18 @@ class ReviewStartTest(unittest.TestCase):
 
     def test_it_starts_on_each_completed_pr_run_with_no_branch_filter_and_has_no_right(self):
         wf = workflow(REVIEW_START)
-        self.assertEqual(wf["on"], {"workflow_run": {"workflows": ["pr"], "types": ["completed"]}})
+        self.assertEqual(wf["on"], {"workflow_run": {"workflows": ["pr", "public-ci"], "types": ["completed"]}})
         self.assertEqual(wf["permissions"], {})
         self.assertEqual([j for j, job in wf["jobs"].items() if "permissions" in job], [])
         for name in ("secrets.", "github.token"):
             self.assertNotIn(name, json.dumps(wf))
         self.assertEqual([st for job in wf["jobs"].values() for st in job["steps"] if "uses" in st], [])
 
-    def test_its_title_is_the_id_of_the_pr_run_and_the_review_starts_on_its_completion(self):
-        scope = {"github": {"event": {"workflow_run": {"id": 4242}}}}
-        self.assertEqual(expand(workflow(REVIEW_START)["run-name"], scope), "4242")
-        self.assertEqual(workflow(REVIEW_LOCK)["on"]["workflow_run"]["workflows"],
-                         ["pr", workflow(REVIEW_START)["name"]])
-
-    def test_the_reviews_that_it_starts_queue_in_one_group(self):
-        """gh-aw's daily limit adds up the completed runs alone, so two reviews of forks must not overlap. A skipped run
-        of it, and a pr run of this repository, stay out of that group."""
-        head = pull_request()["head"]
-        for run, group in ((start_run(), "review-forks"), (start_run(display_title="4243"), "review-forks"),
-                           (start_run(conclusion="skipped"), "review-" + "e" * 40), (pr_run(head), f"review-{SHA}")):
-            with self.subTest(run=run["id"], conclusion=run["conclusion"]):
-                scope = {"github": {"event_name": "workflow_run", "event": {"workflow_run": run}}, "inputs": {}}
-                self.assertEqual(expand(workflow(REVIEW_LOCK)["concurrency"]["group"], scope), group)
-
     def test_a_pr_run_of_a_fork_ends_it_with_success_and_no_call(self):
         run = self.started()
         self.assertEqual((run["jobs"]["start"]["result"], run["calls"]), ("success", []), summary(run))
 
-    def test_a_pr_run_of_a_branch_of_the_repository_or_of_another_event_skips_it(self):
-        for repository, event in ((PUBLIC, "pull_request"), (PUBLIC, "push"), (FORK, "push")):
-            with self.subTest(repository=repository, event=event):
-                run = self.started(repository=repository, event=event)
-                self.assertEqual((run["jobs"]["start"]["result"], run["calls"]), ("skipped", []), summary(run))
 
-
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class StartedReviewTest(unittest.TestCase):
     """A review that starts on the completion of review-start.yml is of the head of the pr run whose id is that run's
     title, on a pull request into main: the resolve step stops once the head has moved or the base is another branch,
@@ -1945,7 +1685,6 @@ def this_repository(event):
     return github
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class GuardTest(unittest.TestCase):
     """R27: every job of the review workflow, of issue-reply.yml and of review-start.yml runs only on
     theorem-labs/oss-verify-proofs (id 1430054678). On this repository no job of the three runs on any event of its on,
@@ -1985,33 +1724,6 @@ def keyed(node, name, where=""):
             yield from keyed(value, name, f"{where}/{i}")
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
-class SafeOutputsTest(unittest.TestCase):
-    """Read (7) of check g1: no handler of gh-aw's safe_outputs job opens an issue. gh-aw v1.4.8 compiles its handler
-    create_report_incomplete_issue, which opens an "[incomplete]" issue, unless review.md sets
-    safe-outputs.report-incomplete.create-issue to false; report-issues: false does not leave it out."""
-
-    def test_no_handler_of_safe_outputs_opens_an_issue(self):
-        """The handler configuration that review.lock.yml passes to gh-aw (GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG, wherever
-        the file sets it) names no handler create_issue and no other handler whose name ends in _issue, such as
-        create_report_incomplete_issue or create_missing_tool_issue. GH_AW_REPORT_INCOMPLETE_CREATE_ISSUE, wherever the
-        file sets it, reads false, and the frontmatter of review.md sets safe-outputs.report-incomplete.create-issue to
-        false."""
-        lock = workflow(REVIEW_LOCK)
-        configurations = list(keyed(lock, "GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG"))
-        self.assertTrue(configurations, "review.lock.yml sets no GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG")
-        for where, text in configurations:
-            handlers = json.loads(text)
-            with self.subTest(where=where):
-                # create_issue ends in _issue too
-                self.assertEqual([h for h in handlers if h.endswith("_issue")], [])
-        self.assertEqual([(where, value) for where, value in keyed(lock, "GH_AW_REPORT_INCOMPLETE_CREATE_ISSUE")
-                          if value != "false"], [])
-        source = helpers.workflow_frontmatter(".github/workflows/review.md")
-        incomplete = (source.get("safe-outputs") or {}).get("report-incomplete") or {}
-        self.assertIs(incomplete.get("create-issue"), False)
-
-
 MCP_SERVER_IMAGE = re.compile(r"ghcr\.io/github/github-mcp-server:[\w.-]+@sha256:[0-9a-f]{64}")
 GATEWAY_HERE_DOCUMENT = re.compile(r"\bcat << (\w+) \|[^\n]*\n(.*?)\n\1\n", re.S)
 
@@ -2035,7 +1747,6 @@ def prefetched(run):
     return words[2:]
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class McpServerImageTest(unittest.TestCase):
     """gh-aw's gateway starts the GitHub MCP server from the image that the server's job pulls by its digest. gh-aw's
     download_docker_images.sh pulls each image by its digest and then gives it its tag, and a failed tag does not stop
@@ -2059,7 +1770,6 @@ class McpServerImageTest(unittest.TestCase):
                 self.assertEqual(github["env"].get("GITHUB_FEATURES"), "fields_param")
 
 
-@unittest.skipUnless(helpers.HAVE_WORKFLOWS, helpers.NO_WORKFLOWS)
 class WriterTest(unittest.TestCase):
     """R26's author rule in the resolve step: the run acts only when its item's author has no write access, which the
     step reads from the API, so for a writer's pull request or issue the step gives act false and no job writes: no

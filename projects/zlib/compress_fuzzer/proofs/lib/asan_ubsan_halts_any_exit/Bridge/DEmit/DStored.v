@@ -133,6 +133,3 @@ Proof.
               Hlev Hla Hsn ltac:(lia) ltac:(lia)) as (A & B & C & D & E).
   split; [exact A|]. split; [exact B|]. split; [exact C|]. split; [exact D | exact E].
 Qed.
-
-Print Assumptions br_deflate_stored.
-Print Assumptions br_deflate_stored_iface.

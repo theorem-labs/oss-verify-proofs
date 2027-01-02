@@ -13,11 +13,12 @@
    the cut-free segment lemmas with the cut-free slot). *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Contract Img0 FrameAPI SlotAgree.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c SlotInvCF.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require memchr memcpy strlen bcmp check_known check_row
-  check_label fuzz_catalogue_row reac_box_pin_parse strcspn memset strchrnul reac_box_catalogue strncmp pin_mid.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require memchr memcpy strlen bcmp check_known check_row check_label
+  fuzz_catalogue_row reac_box_pin_parse strcspn memset strchrnul reac_box_catalogue strncmp pin_mid.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.SegCF Require Import StmtsCF.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.SegCF Require E01 M01 X01 PinSlotCF.
 Import ListNotations.

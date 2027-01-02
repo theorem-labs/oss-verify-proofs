@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac_segconf_parse_file (reac_segconf.c:120-296; fuzz_segconf.asan 0x87a78, 4908 bytes, 1227 instructions; frame
    320 bytes, side-stack frame class 5): the contract of the ASan build's code, in plugin-hostd/fuzz_command's
    lib/A/Prog form (afn_pre at the entry, SRr of apost_baseF at the return: it reaches the printf wrappers).
@@ -87,7 +90,7 @@
      RtString.astrspn_realizes (row 2, strspn 0x43a30, pc gotw guard); RtSeg.astrncasecmp_realizes (pc) (row 7,
      RtSeg.v:92; strncasecmp 0x43a20, n = 7); RtSeg.astrcasecmp_realizes (pc) (row 10, RtSeg.v:152;
      strcasecmp 0x43a1c, 8 sites); RtString.astrcmp_realizes (row 17, strcmp 0x43a14);
-     RtPFSeg.seg_asnprintf_realizes (row 4, RtPFSeg.v:229; snprintf 0x43a64,
+     RtPFSeg.seg_asnprintf_realizes (row 4, RtPFSeg.v:230; snprintf 0x43a64,
      7 sites);
      astack_malloc_realizes 5 (row 14, kit YG0d.v:293, `__asan_stack_malloc_5` 0x3ea2c);
      RtStack.astack_free_cls_realizes (row 15, `__asan_stack_free_5` 0x3ec38, class 5);

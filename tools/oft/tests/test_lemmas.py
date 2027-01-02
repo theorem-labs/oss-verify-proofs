@@ -11,6 +11,26 @@ from oft import check, facts, layout, lemmas, yamlio
 from oft.tests.helpers import PROGRAM, PROGRAM_LEMMA, PROGRAM_UNIT, REPO, program_lib, program_tree, tree
 from oft.tests.test_fetch_check import ASSUMPTIONS, lemma_tools, run
 
+TEST_DATA = (
+    "/toolchain/allowed-axioms.txt",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+    "/tools/oft/stackprobe.c",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/program",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/common",
+    ".",
+)
+
 # the stand-in's one allowed axiom (test_fetch_check.Tools prints it for every other wrapper)
 ALLOWED = "Corelib.Init.Something.prim"
 LIB_MOD = "OssFuzzTheorems.Proofs.toy.prog.lib"
@@ -109,10 +129,7 @@ class Audit(Stand):
         assumes nothing and passes; one that uses proof_irrelevance assumes it, which the allowlist does not hold; an
         Admitted lemma is among its own axioms; a name the library does not define writes an empty file, which is no
         list of assumptions, and its error names its line, which is the line lemmas.wrapper gives that lemma."""
-        # the repository's allowlist, where the checkout has it (tools/oft alone, as the runner image carries it, has
-        # not), else the stand-in's
-        has = os.path.isfile(os.path.join(REPO, "toolchain", "allowed-axioms.txt"))
-        allowed = check.allowed_axioms(REPO, "toolchain/allowed-axioms.txt") if has else {ALLOWED}
+        allowed = check.allowed_axioms(REPO, "toolchain/allowed-axioms.txt")
         self.assertNotIn("Stdlib.Logic.ProofIrrelevance.proof_irrelevance", allowed)
         read = {}
         for out in ("closed", "axiom", "admitted"):
@@ -366,9 +383,9 @@ class Check(Stand):
                     self.assertEqual(q in call, opts_in, call)
 
     def test_check_lemmas_takes_the_arguments_its_outside_callers_give_it(self):
-        """Two scripts outside oft call check_lemmas positionally, as they call check_proof, after compile_lib, with
-        the library compile_lib built (libs); rocqchk follows libs and the compilation counter is a keyword with a
-        default, as on check_proof (test_fetch_check's
+        """oft check's own run calls check_lemmas by position, as it calls check_proof, after compile_lib, with the
+        library compile_lib built (libs); rocqchk follows libs and the compilation counter is a keyword with a default,
+        as on check_proof (test_fetch_check's
         test_the_compile_helpers_keep_the_signatures_their_outside_callers_use)."""
         import inspect
         params = inspect.signature(check.check_lemmas).parameters

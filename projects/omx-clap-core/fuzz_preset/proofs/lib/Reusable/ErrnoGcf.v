@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: field round 3 part 3 (MP) from proofs/cgif/cgif_file_fuzzer/lib/ErrnoGcf.v applied by 3-way (base, theirs; preset-side hunks kept), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset (a Theorem Labs lane): the AllocG / DeallocG-dependent part of cgif's ErrnoG.v
    (this unit's whole copy is lib/Reusable/ErrnoG.v; cgif, file sha256 27b3f11ecf13, as history; first taken from blob
    0ece417fd908, then given cgif's MP edits by line 3), taken by path: ErrnoG.v:60-232 (cgif :58-230), its Section a, one block under the
@@ -15,7 +16,7 @@
    The view forms (here :46-47, 141-159, 181-194) were added on 2026-10-29 for MemnormT.v (by path),
    whose dealloc_leaf_em / adealloc_realizes_em / dealloc_leaf_em_e name ErrnoG.errno_kept_v and
    ErrnoG.dealloc_leaf_e; every definition of the earlier blocks is unchanged.  Not copied: the cgif-interface part
-   (DIfaceE / DIfaceRE / AIfaceE / AIfaceME and their add-ons, ErrnoG.v:234-544).
+   (DIfaceE / DIfaceRE / AIfaceE / AIfaceME and their add-ons, ErrnoG.v:235-545).
    This unit's AllocG.v / DeallocG.v are cgif's by path (AllocG.v blob 8afdeb6e04ae at
    DeallocG.v blob 82ecb426078e, as history), equal except the module prefix and the copy line, so the copied text takes
    AllocG's / DeallocG's arguments unchanged.  The Require lines are this unit's (AllocG's, plus AllocG DeallocG).
@@ -36,7 +37,7 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 
-(* copy of lib/Reusable/ErrnoG.v:60-232 byte for byte (cgif's ErrnoG.v, lines 58-230, as history) *)
+(* copy of lib/Reusable/ErrnoG.v:61-233 byte for byte (cgif's ErrnoG.v, lines 58-230, as history) *)
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 (* errno's 4 bytes (at [as_errno B], the address ascratch excludes) are the same in [mem'] as in [mem]: on the raw

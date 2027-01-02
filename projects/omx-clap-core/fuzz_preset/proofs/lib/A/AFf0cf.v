@@ -8,6 +8,7 @@
    am_X -> amc_X, wf_X / wr_X -> wfc_X / wrc_X, chunk_facts / chunk_apart / own_* -> their YG0scf / YG0qcf _cf forms, mapped_user_bound (2 ^ 31) -> mapped_bound_cf (kFreeArrayOffset, still below a region's 2 ^ 32), acells -> acells_cf (region_cells_cf drops the exhausted byte), ajunk -> ajunk_cf, shadow_ok -> shadow_ok_cf, and the added field amc_hp_live;
    conclusions free_finn_ARmcf, D_owned_cf, S'_dtick, ALedger_cf_S', abudget_cf_S' (the cf budget has no event term, so it is unchanged), and after the Section the ARcf assembly free_finn_ARcf (AFg3.v's FINH, first bullet, with ALedger_same_cf and ahs_transfer_cf).
    D_owned_cf finds the owned static area by value over the whole Tfib_owned_static table (ADIfaceImgA.covers_b), where AFf0.v:516-517 typed the area's address. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -311,7 +312,7 @@ apply in_app_iff in Hc as [Hc|Hc].
 Qed.
 Lemma OLD : forall c, In c (acells_cf B ly S) -> cell_holds B ly rd c.
 Proof. intros c Hc. exact (proj1 (Forall_forall _ _) (amc_cells B ly S Hp rd M) c Hc). Qed.
-(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:50-53); revisit if a component is added. *)
+(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:51-54); revisit if a component is added. *)
 Ltac old_in := apply Forall_forall; intros ? HIN; apply OLD; unfold acells_cf; rewrite !in_app_iff.
 Lemma EA : forall y d, In y (st_chunks S) -> aeval B ly (aoff (sptr_exp (ck_beg y)) d) = ck_base B ly y + d.
 Proof. geo'.

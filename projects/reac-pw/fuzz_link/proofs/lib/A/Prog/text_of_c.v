@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* text_of (fuzz_link.c:126-136) on image A (fuzz_link.asan 0x87dc0, 832 bytes; listing
    (internal path) (internal record, sha256 1c4fdcbb52aa)): a text from the table `texts`, or
    a heap copy of the input's own bytes cut at their first NUL. a0 = in (the input cursor: the data pointer at +0, the
@@ -116,7 +120,7 @@
    THE MALLOC TRACE (0x87fec). text_of keeps o in s0 (+0x44 `mv s0, a1`) and builds no frame record, so malloc's frame
    record links to o (link-a/design/ACEJ-WILD.md (internal record, sha256 6ee1df95f779) section 1): at the wrapper's
    entry ra = 0x87ff0, s0 = o, and the journal-level rule asks `chain_pre lyc rd regsT ch` (YG0d.v:219-224) and the
-   trace `call_trace0 pc0 regsT ch` = `unwind_of_chain pc0 ((sp', 0x87ff0, o) :: ch)` (YCbq.v:314, YG00.v:375),
+   trace `call_trace0 pc0 regsT ch` = `unwind_of_chain pc0 ((sp', 0x87ff0, o) :: ch)` (YCbq.v:315, YG00.v:375),
    pc0 = pc_malloc_ra0 (as_code B) (0x5436c on image A). The chain from o reads [o - 8] (pushed iff >= 4096: at
    0x82e24 / 0x837d8 the other result slot s1 + 0x128, at 0x82e34 the count slot) and [o - 16] (the count slot
    s1 + 0x120, or the cursor's data pointer): the third trace element is input-dependent, so the trace is WILD: [0x5436c;
@@ -159,7 +163,7 @@
    [sp0 - STK, sp0): `ajw` holds of them by awr_byte's window clause (XO = 0). The fresh block's bytes (checked_memcpy
    and +0x260 write them) are NOT in Wr: Wr is evaluated at the call, where the block does not exist, and it need not
    be: `akept` has no clause over a block not in Sc, and the walk's stores into it are admitted by `in_tmp_block`
-   (YCbq.v:341: a block allocated since the journal's start) once malloc has returned. The plain write set's
+   (YCbq.v:356: a block allocated since the journal's start) once malloc has returned. The plain write set's
    (own, own + 320) is this block. checked_memcpy and memchr write nothing else outside their windows.
    The read set (`aleaf_alloc_rd`): the input bytes [c0, c0 + c1), read through the cursor (the c1 bytes left; the
    code reads at most adv of them). checked_memcpy reads them AFTER malloc: without `akb` an input in free heap could
@@ -270,7 +274,7 @@
    of lib/A/Prog/help_witness.v; three conjuncts are its hypotheses, because they are facts of the instance and not
    of memory: `text_of_traces`, the table's `text_of_ro` (string and NUL), and
    `HERR : 0 <= as_errno B /\ as_errno B + 4 <= kLowMemEnd` (the errno separations above; it is api_env's first
-   conjunct, Reusable/YCbq.v:807, and `tl_errno` of A/ACeg.v:49 discharges it at the instance, where
+   conjunct, Reusable/YCbq.v:808, and `tl_errno` of A/ACeg.v:49 discharges it at the instance, where
    as_errno B = TFIB_ERRNO = 0x631b6c = TFIB_TP - 164).
    Proves no function (kind: statement text). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

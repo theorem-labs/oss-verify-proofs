@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fs program part, WRITER group: the ASan contract of each writer function of fuzz_state.asan, in S0's form
    (lib/A/FSH_Gen.v fpreU / fpostU / wkeep, lib/A/FSH_Base.v's fs.asan numerals and STK_f).
    Functions: put, indent, put_string, write_value (level-indexed), pj_write, preset_base64_encode,
@@ -60,7 +64,7 @@ Variable segs : list Segment.   (* FSH_Base's choice: the image is a Section var
 
 (* ---- model numerals, copied from fs's released plain contracts so that no frozen statement file is imported ---- *)
 (* WMAX: the plain contract's 2^28 (lib/Prog/put_c.v:17) halved. On the ASan side the buffer is a fuzz_realloc
-   block of cap + HEAD bytes and the core caps a request at MALLOC_MAX = 2^28 (Reusable/YG00.v:39), so a buffer of
+   block of cap + HEAD bytes and the core caps a request at MALLOC_MAX = 2^28 (common/Reusable/YG00.v), so a buffer of
    2^28 would be a request the allocator refuses. With the text below 2^27 the buffer's class is at most 2^27. *)
 Definition WMAX : Z := 2 ^ 27.
 Definition enc_size (len : Z) : Z := (len + 2) / 3 * 4 + 1.          (* lib/Prog/preset_base64_encode_c.v:17 *)
@@ -72,7 +76,7 @@ Definition dec_size (tb : list Z) : Z :=
    left to spend:
    - grows: the buffer is 0 or 4096 * 2^j with 4096 * 2^j <= WMAX, so `wgrows cap` grows already done is at most
      WGROWS_MAX = 16 (0 -> 4096 -> ... -> 2^27), and each grow is one fuzz_realloc: EV_fuzz_realloc = 3 ticks
-     (FSH_Gen.v:49) and one count; the one refused allocation also costs at most 3 ticks and one count, after which
+     (FSH_Gen.v:52) and one count; the one refused allocation also costs at most 3 ticks and one count, after which
      `failed` is set and no put allocates again. `wbud failed cap` is what is left: (WGROWS_MAX + 1 - wgrows cap)
      while not failed, 0 once failed. Every multi-put spec takes `st_nev S + 3 * wbud <= EV_MAX` and
      `cnt + wbud < 2^64`, and its post gives the same two facts back for the new state, so a caller chains them.
@@ -96,7 +100,7 @@ Definition bsz (cap : Z) : Z := if cap =? 0 then 0 else cap + HEAD.
 Definition wcalls (st : WriterApp.wst) : Z := Z.of_nat (length (WriterApp.w_calls st)).
 (* A writer call's EVENTS by its own trace. Each request in w_calls is one fuzz_realloc call, which costs
    EV_fuzz_realloc = 3 - EXCEPT a request made while the buffer is still NULL: fuzz_realloc serves p = 0 by
-   tail-calling fuzz_malloc, one event (FSH_Gen.v:76). A call that starts from w0 (cap = 0, calls = []) makes
+   tail-calling fuzz_malloc, one event (FSH_Gen.v:79). A call that starts from w0 (cap = 0, calls = []) makes
    exactly one such request, its first, because put1 only grows a buffer it has just allocated. pj_write is
    that case and uses wev0; put / indent / put_string / write_value start from a caller's buffer whose cap may
    be anything, so they keep the uniform 3 per request. Found by a Theorem Labs lane on S0 (reloc-check
@@ -193,7 +197,7 @@ Definition bswap (A A' : list (Z * Z)) (buf buf' cap cap' : Z) : Prop :=
    so a bare entry fact cannot stand for the reads after a call; a range inside the USER bytes of a live reader
    block, never its user-poisoned head, can, from AR and block membership). Either nothing is read, or the range is
    inside the user bytes [p, p + k) of a live reader block other than the writer's own buffer, or it is a prefix of
-   one of fs's read-only strings (S0's FS_RO_STRS, lib/A/FSH_Rt.v:35-, which holds every literal the writer puts). *)
+   one of fs's read-only strings (S0's FS_RO_STRS, lib/A/FSH_Rt.v:38-, which holds every literal the writer puts). *)
 Definition wsrc_kept (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world segs) (mem : word -> option byte)
     (buf s : Z) (bs : list Z) : Prop :=
   (* nothing is read, but the interceptor still range-checks the pointer (a Theorem Labs lane 00:01Z: put's
@@ -217,7 +221,7 @@ Definition wpost (STK ot : Z) (FP : list (Z * Z)) (regs : bvmap 5 word)
   : world segs -> config -> Prop :=
   fpostU segs B (STK + (ot - spZ regs)) ot FP regs ly S U W mem md k U' Q.
 
-(* ---- the narrow form's premise (plain_byte / plain_bytes / jv_plain) is S0's, FSH_Gen.v:144-: one definition
+(* ---- the narrow form's premise (plain_byte / plain_bytes / jv_plain) is S0's, FSH_Gen.v:148-: one definition
    shared with the walks and with READER's FS_DOC_STRS (see (b) in the header) ---- *)
 
 (* the tree the writer reads: every node byte is in a live reader block *)
@@ -264,7 +268,7 @@ Definition put_spec : Prop :=
   Z.of_nat (length text) + n + 1 <= WMAX ->
   cap <= WMAX -> cap <= live ->
   (* cap <= live: fuzz_realloc_spec asks `k <= live` at the grow call and fs_glob ties live to nothing
-     (FSH_Gen.v:310-313 gives only 0 <= live <= peak), so the fact must come from the caller. Every caller
+     (FSH_Gen.v:313-316 gives only 0 <= live <= peak), so the fact must come from the caller. Every caller
      holds it: the post returns live' = live + cap' - cap, and pj_write starts from cap = 0. Measured by
      a Theorem Labs lane, 2026-10-29. *)
   wbudget_pre S cap cnt live (WriterApp.put1 (WriterApp.mkW failed text cap cnt fail []) bs) ->
@@ -354,13 +358,13 @@ Definition put_string_spec : Prop :=
      rdword (aview segs (w_H W) (unpoison U mem)) (o - 16) = Some nfp /\ (ra < 4096 \/ nfp < alloc_ceiling)) ->
   (* the ENTRY chain avoids o's 32 bytes (a Theorem Labs lane, 2026-10-29): put_string keeps s0 = its own entry sp across
      its THREE put calls, so put #2 / #3 read put_string's own record followed by the caller's whole chain from
-     here, and put #1 rewrites [o, o + 32), which lies in caller frames. fpchain (YG00.v:368-373) is deterministic
-     and reads every frame it VISITS on the current memory: each record's two words [fp - 16, fp), and, when it
-     stops at [], one more word [bp - 8, bp) at a bp that is no record's fp (the last record's nfp, or s0 itself
+     here, and put #1 rewrites [o, o + 32), which lies in caller frames. fpchain (common/Reusable/YG00.v) is
+     deterministic and reads every frame it VISITS on the current memory: each record's two words [fp - 16, fp), and,
+     when it stops at [], one more word [bp - 8, bp) at a bp that is no record's fp (the last record's nfp, or s0 itself
      when ch = []). So the clause ranges over the VISITED frame pointers - s0 and the nfp of every record that
      CONTINUES (a record that stops by bad_next reads nothing at its nfp, so its nfp is not constrained;
      a Theorem Labs lane, 2026-10-29: otherwise a stopping record's nfp in (o, o + 48) would meet every caller premise and
-     break the clause; same shape as FSH_Fn_reader.v:346) - not just the records; it implies the record form (the first fp is s0, each later fp the previous nfp). fp <= o puts
+     break the clause; same shape as FSH_Fn_reader.v:351) - not just the records; it implies the record form (the first fp is s0, each later fp the previous nfp). fp <= o puts
      both reads below o, o + 48 <= fp puts them above o + 32. Its one caller, write_value, calls with s0 = o,
      whose one-node chain has nfp < alloc_ceiling <= o (bad_next) or no record at all (the [] read at o - 8), so
      every visited fp is <= o. Only put_string needs it: write_value calls put with s0 = o (read from

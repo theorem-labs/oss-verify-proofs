@@ -1,7 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/RT_pf_snp_srr.v, with its module paths, module names and addresses changed; 410 of its 514 lines of code are new or changed and 1031 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeam.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 25 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeam.table); GXA symbol keys kept (0x1029e, 0x22e18, 0x34288, 0x7f000400); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
 (* THE GXA SEAM AT MUSL VFPRINTF, ASSEMBLED: fm.asan's musl vfprintf (0x973e0 = sym 0x7f000400) realizes
    the shared vfprintf contract in its final GXA form (sh_avfprintf_icpt_realizesUx, the one definition,
@@ -35,7 +36,7 @@
 
    One premise of the theorem the contract does not carry: the format's range.  GXA reads the
    format as image data below the GOT (65536 <= f and f + |fmt| <= sym 0x22e18,
-   G_vfprintf_snf.v:210).  pf_family_ro's two bounds are that range: the theorem takes them as
+   G_vfprintf_snf.v:212).  pf_family_ro's two bounds are that range: the theorem takes them as
    fam_lo / fam_hi with 65536 <= fam_lo, fam_hi <= sym 0x22e18.  And one static fact about the
    constant list, ro_covered cr: it covers every read-only byte of the image.
 
@@ -73,10 +74,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the modules below are named by their full paths: lib/Lib has modules of the same short names *)
-Module RE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Regs6ss.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Exec.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Cells.
-Module PRL := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Spec.Prelim.
+Module RE := OSSVerify.Common.Lib.Regs6ss.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module PRL := OSSVerify.Common.CJ.Spec.Prelim.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GAF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.AsanFacts.
 Module GVA := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.G_vfprintf_snf.

@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YN0j.v, with its module paths and module names changed; 546 of its 584 lines of code are new or changed and 260 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names changed; 1538 of its 1613 lines of code are new or changed and 509 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip 0x81a9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan (image
    tfibsegs, the pinned fuzz_state.asan sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0): the ASan
    walk of FSH_Fn_crt.v check_round_trip_spec, segment group C2 = segments 25-29, from the return of the last pj_set at
@@ -702,7 +705,7 @@ Lemma c2_doc_has_state : forall es,
 Proof. intros es. unfold check_round_trip_stages_b.crt_doc. right; right; left. reflexivity. Qed.
 
 (* the decoded length (ported from FSH_crt_segC1.v at a working branch, crtC1_six_len /
-   crtC1_dec_len, which port lib/Prog/check_no_overread.v:125-139) *)
+   crtC1_dec_len, which port lib/Prog/check_no_overread.v:127-141) *)
 Lemma c2_six_len : forall six, (length (WriterSpec.six_bytes six) * 4 <= length six * 3)%nat.
 Proof.
   fix IH 1. intros [|a [|b [|c [|e r]]]]; cbn [WriterSpec.six_bytes length]; try lia.
@@ -1052,7 +1055,7 @@ End s25.
    own restricted to the call's stack window (YCbq.ajournal_sub_init) and moved over the call's write
    (YCbq.ajournal_after_write, Wr = the STK_RT_STR window). The `beqz` arm is crt_seg_call_br's with BC_EQ. *)
 (* fs's allocator statics are image bytes, so a step that keeps the visible image keeps fs_glob (segD's crt_glob_img /
-   crt_glob_keep at FSH_crt_segD.v:139-181, restated) *)
+   crt_glob_keep at FSH_crt_segD.v:142-184, restated) *)
 Lemma c2_glob_img : forall a, (G_FAIL <= a < G_FAIL + 8 \/ G_LIVE <= a < G_LIVE + 8 \/ G_PEAK <= a < G_PEAK + 8 \/
   G_COUNT <= a < G_COUNT + 8) -> in_img tfibsegs a.
 Proof.

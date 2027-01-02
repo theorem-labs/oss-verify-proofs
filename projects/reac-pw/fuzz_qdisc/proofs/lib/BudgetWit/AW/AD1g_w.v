@@ -6,7 +6,11 @@
 (* Modified by Theorem Labs, 2026-11: made from A/AD1g.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-symbolic auxiliary vector; YA02's launch spine in the argument lists; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition; the start-up hand-off states made in the build per CONFIG_RSEQ flag); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not twice. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -168,6 +172,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16515072) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -292,17 +298,17 @@ Hypothesis Hch : HS_tfib_r (rseq_z (kb_rseq (in_kernel inp))) h = Some ch.
 #[local] Notation uid := (in_uid inp).
 #[local] Notation hw := (in_hwcap inp).
 (* [YA02_w.SINV0] discharges TWENTY-ONE section arguments -- the whole
-   [ProcInput] spine, because [wrap_mem] takes the input itself now (YA02_w.v:140-143; the
+   [ProcInput] spine, because [wrap_mem] takes the input itself now (YA02_w.v:142-145; the
    new spelling is written out at YA0b.v:88 and AB1n.v:57).  Those components are YA02's
    OWN section variables and [YA02_w.inp] REBUILDS a ProcInput from them, so no
    instantiation of [SINV0] is convertible with a predicate over the PACKED [inp] this
    section carries: [YA02_w.SINV0_sp0] runs through [usp_fit] and [pad_bounds_Z]
-   (YA02_w.v:215-255), whose premise is [entry_launch_ok_va] AT YA02'S REBUILT INPUT, and
+   (YA02_w.v:217-257), whose premise is [entry_launch_ok_va] AT YA02'S REBUILT INPUT, and
    no projection of an abstract [inp] supplies that.  So [SINV] is taken ABSTRACTLY here,
-   exactly as YA0e.v:74 and YA0b.v:86 take it, together with the one consequence this
-   file consumes ([uS0] at :583 is its only reader).  The glue discharges [SINV_sp0] with
+   exactly as YA0e.v:75 and YA0b.v:86 take it, together with the one consequence this
+   file consumes ([uS0] at :589 is its only reader).  The glue discharges [SINV_sp0] with
    [YA02_w.SINV0_sp0] at the point where the input IS [YA02_w.inp ...] (AB1n.v:66-75), and
-   [cs_ok]'s [SINV] slot (YA0e.v:74, field [co_sinv] at YA0e.v:252) is a plain predicate
+   [cs_ok]'s [SINV] slot (YA0e.v:75, field [co_sinv] at YA0e.v:253) is a plain predicate
    parameter, so nothing downstream of [HC] changes shape.
    [YA02_w.argH0] and [YA02_w.E0] ARE expressible over the packed input -- each of their
    arguments is a projection of it -- because neither statement rebuilds one.
@@ -345,7 +351,7 @@ Lemma ceil_of_top : YM05.ceil_of_top (usp - stack_max_size).
 Proof. exact Hceil. Qed.
 Let TOPok : top_ok TOP := YA02_w.top_ok0 sp Hsp.
 (* [YA02_w.argH0_high]'s own discharge moved with [argH0]'s: its statement needs
-   [sp rdraw argv envp kb execfn] and its proof needs [Hva] alone (YA02_w.v:144-155 -- no
+   [sp rdraw argv envp kb execfn] and its proof needs [Hva] alone (YA02_w.v:146-157 -- no
    [Hsp], and [ph]/[uid]/[hw] are gone).  Spelled with [eapply] rather than positionally
    so the next move of that list costs nothing: the conclusion pins [sp] and [a], the
    [argH0] premise pins the rest, and [Hva] is the context's only [valid_argv]. *)
@@ -353,7 +359,7 @@ Let TOPok : top_ok TOP := YA02_w.top_ok0 sp Hsp.
    [valid_argv] one, whose [?argv] occurs in the other goal -- so the term-mode
    [ltac:(...)] left a goal open and the hole failed.  This is the landed idiom of
    YA0b.v:186 / YA0h.v:164 / YB1l.v:82, all three green, in the [Let]-with-proof-mode
-   form this file already uses at :346. *)
+   form this file already uses at :348. *)
 Let ARGH : forall E0 (a : word), argH E0 a = true -> TOP <= bv_unsigned a.
 (* Round 4 moved this to "No such assumption." at the
    trailing [assumption], i.e. [Unshelve] left a goal [assumption] could not close.  The
@@ -1329,9 +1335,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5e3000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

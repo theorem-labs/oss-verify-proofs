@@ -1,13 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
 (** * FO.Thm_halts_ubsan_fo — compress_fuzzer UBSan halts, forced-only, for the ISSUED UBSan binary
 
-    This file is about the issued, unpatched UBSan binary.  As [HaltsFO.halts_plain_core] does for
-    the plain build, the U side moved to the
-    issued UBSan link (with the U side's failed-check edits)
-    gives the program-tree refinement [U.Impl_closed.impl_U_of_zlib];
+    This file is about the issued UBSan binary.  The walks of the U side
+    give the program-tree refinement [U.Impl_closed.impl_U_of_zlib];
     [HaltsFO.halts_core_of_impl] turns it, with the no-refusal fact on [usegs] ([FO.CfUbsanU]) and
-    [NoCkFail] (proved in [FO.NoCkStandIn]), into the forced-only core.  The release shells are the
-    [budget] cells at that configuration and, by monotonicity, at the release generator's [forced_only_cfg]. *)
+    [NoCkFail] (proved in [FO.NoCkStandIn]), into the forced-only core.  The [budget] cell
+    follows, by monotonicity, at [Run.forced_only_cfg]. *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
@@ -39,10 +37,6 @@ Proof.
            (U.Impl_closed.impl_U_of_zlib (fun CE => @U.Zlib_closed.zR CE) U.Zlib_closed.zlib_closed_all)
            prog_no_enomem_U_src).
 Qed.
-
-Theorem halts_ubsan_alloc_forced :
-  halts_allowed_T_scfg_budgets alloc_forced_cfg ShippedBudgets.lim_source AnyExit.codes img_ubsan.
-Proof. apply halts_allowed_T_scfg_budgets_of_core, halts_ubsan_core_af. Qed.
 
 Theorem halts_ubsan_forced_only :
   halts_allowed_T_scfg_budgets forced_only_cfg ShippedBudgets.lim_source AnyExit.codes img_ubsan.

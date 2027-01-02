@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD25.v (donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> UciSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/YD25.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's own kernel record and CONFIG_RSEQ flag; the exec file name; the launch premises valid_launch and entry_launch_ok_va; as libreac/fuzz_decode's port; the read and close steps report the channel-reader flag beside the fd table they already reported). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -35,6 +38,7 @@ unfold st_ok; cbn. repeat (split; [assumption|]). split; [|exact H9]. split; [| 
 Qed.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO09.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YE2k YD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section Rd.
 Variable B : asyms.
@@ -173,7 +177,7 @@ rewrite Hau, u64_lit by lia. replace (a + i - a) with i by lia. symmetry. apply 
 Qed.
 Section f.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
-(* Shape copied from the in-tree ported donor YD1v.v:119-125 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor YD1v.v's [cannot_open_tfa] / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
@@ -183,11 +187,11 @@ Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -
    [rnd] is a Section VARIABLE rather than an existential: [eagree] compares an env against
    [EL] POINTWISE below [K_M1], and indices 1 and 2 of [YP08.E0] are now [z_argv]s anchored
    to [bv_unsigned (ed_top rnd)], so an existential would lose exactly the equalities the
-   consumers destructure ([YD22.v:64] uses [proj1 HE1] and [proj2 HE1] against its own [EL]).
+   consumers destructure ([YD22.v:65] uses [proj1 HE1] and [proj2 HE1] against its own [EL]).
    CONSEQUENCE for callers, measured by reading each call to its closing paren: every
    discharged argument list of a Section-f export that mentions [EL] gains ONE argument,
    [rnd], immediately after [p]; nothing else moves.  [eagree_6] (and [rd_cpy], its only
-   user, YD25.v:706) additionally gains [brk mbase] before [inp] and the four new
+   user, YD25.v:707) additionally gains [brk mbase] before [inp] and the four new
    hypotheses after [Hsp]. *)
 Hypothesis Hargv : in_argv inp = [a0; p].
 Hypothesis Hsp : valid_sp sp.
@@ -196,7 +200,7 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -207,7 +211,7 @@ Proof. intros E [HE _]. rewrite HE by (unfold K_M1; lia). reflexivity. Qed.
 Lemma eagree_6 : forall E, eagree E -> usp <= bv_unsigned (ew E 6).
 Proof.
 (* [z_rand] remains SP-anchored and uses the run's rseq flag. This unit's [YP08]
-   retains the full section prefix, including unused image arguments (YP08.v:481-496). *)
+   retains the full section prefix, including unused image arguments (YP08.v:482-497). *)
 intros E [HE _]. rewrite HE by (unfold K_M1; lia).
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp))).
 assert (Hz : z_rand usp (kb_rseq (in_kernel inp)) (in_argv inp) (in_envp inp) + 16 < 2 ^ 63)
@@ -269,6 +273,8 @@ destruct (Z.eq_dec len 0) as [->|Hnz].
 - rewrite (Z.mod_small (2 ^ 64 - len)) by lia.
 replace (2 ^ 64 - len + cap) with ((cap - len) + 1 * 2 ^ 64) by lia. rewrite Z_mod_plus_full. apply Z.mod_small. lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma rd_to_RW : forall E (W : world tfibsegs) ms md len cap,
 eagree E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->
 bv_unsigned (ew E A_LEN) = len -> bv_unsigned (ew E A_CAP) = cap -> 0 <= len < cap -> cap <= 2 ^ 26 ->

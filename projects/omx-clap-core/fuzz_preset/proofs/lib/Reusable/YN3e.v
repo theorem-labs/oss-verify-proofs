@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3e.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: migrated YP08 consumers to the input-owned stack string layout; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -25,6 +27,8 @@ pose proof (Z.div_mod x M ltac:(lia)) as Hq;
 pose proof (Z.mod_pos_bound x M ltac:(lia)) as Hr;
 remember (x / M) as q eqn:Heqq; clear Heqq;
 remember (x mod M) as r eqn:Heqr; clear Heqr.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma negw_and3_zero : forall u : Z, u mod 16 = 0 ->
 zalu64 ALU_AND (zalu32 ALU_SUB 0 (u + -368)) 3 = 0.
 Proof.

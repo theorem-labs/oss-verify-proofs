@@ -50,11 +50,9 @@ exact (S0 RC1 (mkPPCX STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k regs c
   (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 (conj H6 (conj H7 (conj H8 (conj H9 (conj H10 (conj H11 (conj H12
    (conj H13 (conj H14 (conj H15 H16)))))))))))))))).
 Qed.
-(* the Section hypotheses the proof uses (inside the Section they are its assumptions) *)
-Print Assumptions pin_pb_parseX.
+(* the proof uses the Section hypotheses; after the Section they are arguments of the lemma *)
 End b.
 
-Print Assumptions pin_pb_parseX.
 
 (* Image A's instance: the read-only window [0x97b00, 0x99d48) (lib/A/PPgLib.v RO_LO / RO_HI: pin's
    .data.rel.ro start .. .got end) and the table at PPgSat.PIN_CAT (3256 bytes, 0x97ee0 .. 0x98b98) lie in the
@@ -88,5 +86,3 @@ eapply pin_pb_parseX.
 all: first [ exact pin_relro_img | exact pin_cat_img | eassumption ].
 Qed.
 End c.
-
-Print Assumptions pin_pb_parseX_A.

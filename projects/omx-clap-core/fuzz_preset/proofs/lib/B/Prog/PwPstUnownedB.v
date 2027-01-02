@@ -23,7 +23,7 @@
    prh_img_B's seven cells (a Theorem Labs lane's internal file bridgeb-checks.md). THE MARGIN IS ZERO BY CONSTRUCTION, so
    ANY regeneration of YF0m's Tfib_owned_static or of PRH_ImgB's statics MUST re-run pst_off_owned_B's vm_compute:
    there is no slack.
-   THE FINAL INSTANCE: the composition states the #102 callee record (PresetCfnB.v preset_callee_contracts :950-992)
+   THE FINAL INSTANCE: the composition states the #102 callee record (PresetCfnB.v preset_callee_contracts :951-993)
    at B := YD2l.TfibB; YD2l.TfibB_syms (Qed, lib/Reusable/YD2l.v blob 95803a8b9493) is its TfibSyms, so the premise
    is satisfiable (the generic lemma is not vacuous) and the entries close at TfibB with no open hypothesis
    (section 2). The bridge's entries are unchanged: section 2 applies them, each at every run's data words DW.
@@ -97,7 +97,7 @@ Theorem afn_fuzz_alloc_fail_of_walk_TfibB : forall ctx fr bud (DW : list Z),
     (prwB_F_fail YD2l.TfibB ctx fr bud DW).
 Proof. exact (afn_fuzz_alloc_fail_of_walk YD2l.TfibB pst_unowned_TfibB). Qed.
 
-(* the #102 callee record's field pcc_fuzz_alloc_peak_reset (PresetCfnB.v :980-981) at B := TfibB, closed: the
+(* the #102 callee record's field pcc_fuzz_alloc_peak_reset (PresetCfnB.v :981-982) at B := TfibB, closed: the
    composition cites this one; the record's other three accessor fields walked here
    (PRW_AfnBridgeB.pcc102_fuzz_alloc_{live,count,peak}_of_walk) take no PST_unowned *)
 Theorem pcc102_fuzz_alloc_peak_reset_TfibB : forall fy : YK11.FPState,

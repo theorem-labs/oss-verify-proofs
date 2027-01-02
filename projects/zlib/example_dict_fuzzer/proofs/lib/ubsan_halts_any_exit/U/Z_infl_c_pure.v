@@ -1,14 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; the lemmas arm_MATCH_pat, nb_r1_facts and PATI_step_put, which no proof uses, are taken
+   out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Z_infl_pure Z_infl_pure2.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import InflateArms Inflate
+  RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -19,47 +26,6 @@ Definition hide (P : Prop) : Prop := P.
 
 Definition mt_idx (s : inflate_state) : Z :=
   if is_wnext s <? is_offset s then is_wsize s - (is_offset s - is_wnext s) else is_wnext s - is_offset s.
-
-Lemma arm_MATCH_pat : forall s c r,
-  is_sane s = 1 -> ir_left r = 1 -> ir_out r = 1 -> ir_put r = 0 -> 1 <= arr_len (ic_outbuf c) ->
-  1 <= is_offset s < 2^32 -> 1 <= is_length s < 2^32 -> 0 <= is_whave s < 2^32 -> 0 <= is_wnext s < 2^32 -> 0 <= is_wsize s < 2^32 ->
-  is_whave s <= is_wsize s ->
-  arm_MATCH ivar_ref (mkW s c r) =
-    if is_whave s <? is_offset s then ARun tt (mkW (iset_mode s BAD) (icset_msg c MSG_invalid_distance_too_far_back) r)
-    else
-      let s1 := iset_length s (is_length s - 1) in
-      let c1 := icset_outbuf c (arr_set (ic_outbuf c) 0 (arr_get (is_window s) (mt_idx s))) in
-      let r1 := irset_put (irset_left r 0) 1 in
-      if is_length s - 1 =? 0 then ARun tt (mkW (iset_mode s1 LEN) c1 r1) else ARun tt (mkW s1 c1 r1).
-Proof.
-  intros s c r Hsane HL HO HP HA Hoff Hlen Hwh Hwn Hws Hle.
-  rewrite (arm_MATCH_eq s c r Hsane). rewrite HL. change (1 =? 0) with false. cbv iota.
-  unfold mt_plan. rewrite HL, HO. change (wrap32 (1 - 1)) with 0.
-  replace (0 <? is_offset s) with true by (symmetry; apply Z.ltb_lt; lia).
-  rewrite Z.sub_0_r. rewrite (wrap32_id (is_offset s)) by lia.
-  destruct (Z.ltb_spec (is_whave s) (is_offset s)) as [Hfar|Hok]; [reflexivity|].
-  unfold mt_idx.
-  destruct (Z.ltb_spec (is_wnext s) (is_offset s)) as [Hw|Hw]; cbn [fst snd].
-  - rewrite (wrap32_id (is_offset s - is_wnext s)) by lia.
-    set (cp := if is_length s <? is_offset s - is_wnext s then is_length s else is_offset s - is_wnext s).
-    assert (Hcp : 1 <= cp) by (unfold cp; destruct (Z.ltb_spec (is_length s) (is_offset s - is_wnext s)); lia).
-    unfold mt_clamp. rewrite HL. replace (1 <? cp) with (negb (cp =? 1)) by (destruct (Z.eqb_spec cp 1); destruct (Z.ltb_spec 1 cp); try reflexivity; lia).
-    assert (E1 : (if negb (cp =? 1) then 1 else cp) = 1) by (destruct (Z.eqb_spec cp 1); cbn; lia).
-    rewrite E1. rewrite HP.
-    rewrite (match_copy_eq (is_window s) (ic_outbuf c) 0 _ 1) by (try exact I; lia).
-    change (Z.to_nat 1) with 1%nat. cbn [mc_obn mc_src Z.of_nat]. rewrite !Z.add_0_r.
-    rewrite (wrap32_id (is_length s - 1)) by lia. rewrite (wrap32_id (1 - 1)) by lia. change (1 - 1) with 0. change (0 + 1) with 1.
-    destruct (is_length s - 1 =? 0); reflexivity.
-  - set (cp := if is_length s <? is_offset s then is_length s else is_offset s).
-    assert (Hcp : 1 <= cp) by (unfold cp; destruct (Z.ltb_spec (is_length s) (is_offset s)); lia).
-    unfold mt_clamp. rewrite HL. replace (1 <? cp) with (negb (cp =? 1)) by (destruct (Z.eqb_spec cp 1); destruct (Z.ltb_spec 1 cp); try reflexivity; lia).
-    assert (E1 : (if negb (cp =? 1) then 1 else cp) = 1) by (destruct (Z.eqb_spec cp 1); cbn; lia).
-    rewrite E1. rewrite HP.
-    rewrite (match_copy_eq (is_window s) (ic_outbuf c) 0 _ 1) by (try exact I; lia).
-    change (Z.to_nat 1) with 1%nat. cbn [mc_obn mc_src Z.of_nat]. rewrite !Z.add_0_r.
-    rewrite (wrap32_id (is_length s - 1)) by lia. rewrite (wrap32_id (1 - 1)) by lia. change (1 - 1) with 0. change (0 + 1) with 1.
-    destruct (is_length s - 1 =? 0); reflexivity.
-Qed.
 
 Lemma match_win_facts : forall s, CORE s -> is_wbits s = 15 ->
   0 <= is_wsize s <= 32768 /\ 0 <= is_whave s <= is_wsize s /\ 0 <= is_wnext s <= is_wsize s
@@ -150,40 +116,6 @@ Proof.
   intros x. apply le4_wz_mod. rewrite Z_to_bv_unsigned. unfold swrap32, two31. rewrite wrap32_mod.
   unfold bv_wrap, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
   change (2^32) with 4294967296. Z.div_mod_to_equations. lia.
-Qed.
-
-Lemma nb_r1_facts : forall c r r1 n, REGS c r -> arr_len (ic_input c) <= 1 -> n <= 32 ->
-  ((r1 = r /\ n <= ir_bits r) \/ (r1 = pullr c r /\ 0 < ir_have r /\ ir_bits r < n <= ir_bits r + 8)) ->
-  ir_in r1 = ir_in r /\ ir_out r1 = ir_out r /\ ir_ret r1 = ir_ret r /\ ir_put r1 = ir_put r /\ ir_left r1 = ir_left r
-  /\ n <= ir_bits r1 <= 63 /\ 0 <= ir_hold r1 < 2^64 /\ 0 <= ir_have r1 < 2^32 /\ 0 <= ir_next r1.
-Proof.
-  intros c r r1 n (Rn & Rh & Rnh & Rp & Rl & Rpl & [RB RH] & Rin & Rli & Rlo) Hin Hn HR1.
-  assert (RH64 : 0 <= ir_hold r < 2^64).
-  { split; [lia|]. eapply Z.lt_le_trans; [exact (proj2 RH)|]. apply Z.pow_le_mono_r; lia. }
-  destruct HR1 as [[-> H3]|(-> & H1 & H2)].
-  - repeat split; try reflexivity; lia.
-  - pose proof (Rin (ir_next r)) as RBy.
-    pose proof (pull_hold_range (arr_get (ic_input c) (ir_next r)) (ir_bits r) (ir_hold r) RBy ltac:(lia) RH) as PR.
-    pullr_rw c r. repeat split; try reflexivity; try lia.
-    eapply Z.lt_le_trans; [exact (proj2 PR)|]. apply Z.pow_le_mono_r; lia.
-Qed.
-
-Lemma PATI_step_put : forall X s c r s' c' r' v, PATI X (mkW s c r) ->
-  is_wrap s' = is_wrap s -> is_wbits s' = is_wbits s -> is_head s' = is_head s -> is_flags s' = 0 ->
-  ~ (FLAGS <= is_mode s' <= HCRC) -> is_window_blk s' = is_window_blk s ->
-  ic_input c' = ic_input c -> ic_outbuf c' = arr_set (ic_outbuf c) (ir_put r) v -> 0 <= v < 256 -> 0 <= ir_put r < arr_len (ic_outbuf c) ->
-  ir_put r' = ir_put r + 1 -> is_window s' = is_window s ->
-  0 <= ir_out r' - ir_left r' <= ir_put r' -> NOPUTb (is_mode s') (ir_put r') = false ->
-  ISR s' -> (bk_ok s -> bk_ok s') -> PATI X (mkW s' c' r').
-Proof.
-  intros X s c r s' c' r' v (P1 & P2 & P3 & _ & _ & P6 & P7 & P8 & P9 & P10 & _ & (P12 & P13 & _ & _ & P16) & PBK) E1 E2 E3 E4 NG E6 E7 E8 Hv Hp E9 E10 HO HN HI HBK.
-  unfold PATI, OBYT in *. cbn [w_s w_c w_r] in *. rewrite E1, E2, E3, E6, E7, E8, E9, E10. rewrite E9 in HO. rewrite arr_len_set.
-  repeat (split; [first [assumption | left; assumption]|]).
-  split; [|exact (HBK PBK)].
-  split; [|split; [exact P13| split; [exact HO| split; [rewrite <- E9; exact HN| exact P16]]]].
-  intros i Hi. destruct (Z.eq_dec i (ir_put r)) as [->|NE].
-  - rewrite arr_get_set_same by lia. exact Hv.
-  - rewrite arr_get_set_other by lia. apply P12. lia.
 Qed.
 
 Lemma land64_cases : forall op, 0 <= op < 256 -> 0 <= Z.land op 64 <= 64.

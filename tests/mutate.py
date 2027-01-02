@@ -183,11 +183,9 @@ def cpu_quota(root):
 
 def width():
     """oft check's width, as tools/oft/check.py's _jobs reads it: OFT_JOBS when it is a positive integer, else the
-    cgroup's CPU quota, at most the CPUs this process may run on, at least 1.  In the release gate's pod OFT_JOBS is
-    the pod's CPU limit (dev/stream/bin/ossv-gate-job, pod_width), where a count of the CPUs gives the node's cores.
+    cgroup's CPU quota, at most the CPUs this process may run on, at least 1.
     Written out here, not imported: loading tools/oft/check.py loads PyYAML, which the checker image does not hold
-    (the controls job puts it on PYTHONPATH for oft check, and this file runs without it, as its usage line says).
-    tests/test_mutate.py holds this equal to _jobs, and holds that it runs with no yaml to import."""
+    (the controls job puts it on PYTHONPATH for oft check, and this file runs without it, as its usage line says)."""
     cpus = len(os.sched_getaffinity(0))
     env = os.environ.get("OFT_JOBS", "").strip()
     if env.isdigit() and int(env) > 0:

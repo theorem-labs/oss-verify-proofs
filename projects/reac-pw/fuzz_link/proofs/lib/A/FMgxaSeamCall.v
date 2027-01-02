@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamCall.table); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
 (* The GXA side of the seam, packaged: the three ASan interceptor call contracts the released
    theorem leaves open, the readiness predicates its guard asks for, and musl vfprintf's walk at
@@ -44,7 +47,7 @@ Hypothesis SPEC_strnlen : @strnlen_stack_contract N_img_asan_vf strn_ready.
 Definition SEAM_INV : (word -> option byte) -> Prop := fun _ => True.
 
 (* musl vfprintf at fm.asan 0x973e0, in CJ's evt form, under those three contracts, through the
-   UNGUARDED released statement (G_vfprintf_snf.v:194): the guard's pieces are separate premises and
+   UNGUARDED released statement (G_vfprintf_snf.v:196): the guard's pieces are separate premises and
    the stack window is VFA_DEPTH = 368 + PC_DEPTH = 5552 below musl vfprintf's entry sp, 48 bytes
    less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:36), so the seam's window is
    exactly the VF_DEPTH = 5552 that RtPrintf.Param's vfprintf-interceptor walk calls it at. *)

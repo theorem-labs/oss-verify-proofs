@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DIfaceRcgif.v (a working branch, file sha256 8f4471468710) onto omx-clap-core/fuzz_state's asan-ubsan image (fuzz_state.asan-ubsan, pinned sha256 5ac5ce0954f8; addresses read from its unstripped build b1566a1ca816); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: omx-clap-core fuzz_state image B (fs.asan-ubsan): fs C5 - diface_r_cgif's U is tr_admit (as_universe B) S tr, the DIface / DIfaceR instance's trace premise, instead of In tr (as_universe B). Image A's text (a Theorem Labs lane's DgC5-s1a.patch), mirrored. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The record DIfaceR has four fields, all proved at cgif's instantiation (ARX := ARXr := ARX_cgif B, AOX := aowned B,
    DRq := DRq_cgif B, dpost := CLenqcgifRaw.dpost_enq_cgif B, and dbody / QB as dr_drain_cgif fixes them):
    - dr_enqueue  : CLenqcgifRaw.dr_enqueue_cgif (a Theorem Labs lane; a projection of CLenqcgif.di_enqueue_cgif, whose post
@@ -65,10 +66,7 @@ End c.
 
 Check diface_r_cgif.
 Check adealloc_realizes_cgif_raw_of_bridge.
-Print Assumptions adealloc_realizes_cgif_raw_of_bridge.
 Check adealloc_realizes_cgif_raw_di.
-Print Assumptions adealloc_realizes_cgif_raw_di.
 Check adealloc_realizes_cgif_raw_closed.
-Print Assumptions adealloc_realizes_cgif_raw_closed.
 (* Donor (provenance of this file, origin first): cgif/cgif_file_fuzzer lib/DIfaceRcgif.v (file sha256 8f4471468710; donor not released), ported onto fuzz_state's asan-ubsan image (pinned sha256 5ac5ce0954f8; addresses read from its unstripped build b1566a1ca816), module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Then relocated to fuzz_state image B with diface_r_cgif's U = tr_admit (as_universe B) S tr in place of In tr (as_universe B), as in image A. *)

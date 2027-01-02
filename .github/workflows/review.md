@@ -13,9 +13,9 @@ run-name: >-
   || format('Comment on item {0}', github.event.issue.number) }}${{ inputs.request_id && format(' · {0}', inputs.request_id) || '' }}
 on:
   workflow_run:
-    # Review start, review-start.yml, stands for the pr run of a fork's pull request, for which GitHub starts nothing
+    # Review start, review-start.yml, stands for such a run of a fork's pull request, for which GitHub starts nothing
     # here. gh-aw checks its daily limit of AI Credits before a run on workflow_run, and not before a dispatched one.
-    workflows: [pr, Review start]
+    workflows: [pr, public-ci, Review start]
     types: [completed]
     # In GitHub's branch filters `?` matches zero or one of the character before
     # it, so `a?**` matches every branch, as `**` does. The pattern stands in place
@@ -81,11 +81,11 @@ on:
         case $GITHUB_EVENT_NAME in
           workflow_run)
             # A run of review-start.yml, the one workflow of the trigger that itself runs on workflow_run, succeeds only
-            # after a pr run of a fork's pull request. Its title, which main's copy of the file sets, is the id of
+            # after a run that checked a fork's pull request. Its title, which main's copy of the file sets, is the id of
             # that run, whose values take the place of its own.
             if [ "$RUN_EVENT" = workflow_run ]; then
               if [ "$RUN_CONCLUSION" != success ]; then
-                stop "review-start.yml ended $RUN_CONCLUSION, so the run of pr is not of a fork's pull request"
+                stop "review-start.yml ended $RUN_CONCLUSION, so the run that it names is not of a fork's pull request"
               fi
               if ! [[ $RUN_TITLE =~ ^[1-9][0-9]*$ ]]; then
                 echo "::error::The title of the run of review-start.yml is not the id of a run."
@@ -96,7 +96,7 @@ on:
               IFS=$'\t' read -r RUN_EVENT RUN_HEAD_SHA RUN_HEAD_BRANCH RUN_HEAD_REPOSITORY <<< "$run"
             fi
             if [ "$RUN_EVENT" != pull_request ]; then
-              stop "the run of pr is of the event $RUN_EVENT, not of pull_request"
+              stop "the run is of the event $RUN_EVENT, not of pull_request"
             fi
             # The run of a fork's head lists no pull request, so the item is the one open pull request into main
             # whose head commit, head repository and head branch are those of the run.
@@ -557,7 +557,7 @@ jobs:
           if [ "$state" != open ]; then
             no "pull request $NUMBER is $state"
           fi
-          # A pull request into main only, the rule by which the resolve step finds the pull request of a pr run: a run
+          # A pull request into main only, the rule by which the resolve step finds the pull request of a run: a run
           # by hand names any pull request, and the base of a pull request can change after the resolve step reads it.
           # Git takes no branch name with a colon or a [ in it, so this line of the log holds no workflow command.
           if [ "$base_ref" != main ]; then

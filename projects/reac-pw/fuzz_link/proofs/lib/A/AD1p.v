@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1p.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. ADAPTED to pcap's program contract (the porter, 2026-10-28: "the program contract is tfib_lib_contract_x_all {rc} (SK : YI16.sink_head) stk G B MT XM_LIB XN_LIB RLO RHI KS, SK EXPLICIT, never inferred"): the donor's LIBC (cgif lib/A/ACfn.v tfib_lib_contract_x, AD1p.v:49) is lib/A/Prog/PcapEntry.v's at the ASan image (SK explicit, G_HARNESS, pcap_KS; RLO / RHI fixed to PcapRelro.v's PCAP_RLO / PCAP_RHI, which lib/A/ACeg.v's in_ro_tfa names, so the donor's RO_IN goes); the output shape is fixed to AgreePcap.ag_out_shape (the one PcapEntry.v states LIBK at; = PcapAsanTop.pcap_shape) instead of the donor's generic {LS}; the sink head is the Section's SK with pcap_head (lib/A/AD1u.v). The proof of tfib_drv_main is the donor's. rule 24: no function proved anew. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the CONFIG_RSEQ auxv layout; the launch's kernel record, exec file name and SIGPIPE disposition; the start-up states computed per CONFIG_RSEQ flag; the launch's channel-reader flag fdchan reads, carried as cs_ok's co_rdr (reac-repacer/fuzz_uci's form); the section lemmas instantiated by a proof-local tactic); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file and names files and declarations of fuzz_pcap that this library lacks, among them lib/A/Prog/PcapEntry.v, the source record pcap_KS, AgreePcap and PcapAsanTop; the addresses of this file's code, which it says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's: the three formats 0x1d858, 0x1d86d and 0x15903, lib/A/AE3j.v's FMT_open, AE3k.v's FMT_rderr and AE3n.v's FMT_usage; in this file LIBC is lib/A/Prog/LinkEntry.v's tfib_lib_contract_xP at link_amf and LA_NUL, with no source record, and the output shape instance is ZTraceSpec.checksum_shape, the shape that contract states LIBK at; the comments on the two now say so, and the comment on the fully qualified type of SK, which gave fuzz_pcap's AgreePcap as a module this file loads, now says that this library has no AgreePcap. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -44,8 +47,9 @@ Proof. intros A B H. left. exact H. Qed.
 (* The output shape link's program contract states LIBK at (lib/A/Prog/LinkEntry.v, LS := ZTraceSpec.checksum_shape). *)
 #[local] Existing Instance ZTraceSpec.checksum_shape.
 Section b. Context {rc : YM05.RunCeil}.
-(* Fully qualified as in libreac/fuzz_pcap's A/AD1p.v, whose AgreePcap loads lib/U's twin of YI16; this library has no AgreePcap and no module this file loads reaches lib/U/Reusable/YI16.v, so here the short qualifier `YI16` would name lib/Reusable/YI16.v alone. *)
-Context {SK : OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.YI16.sink_head} {PH : pcap_head}.
+(* Fully qualified as in libreac/fuzz_pcap's A/AD1p.v, whose AgreePcap loads lib/U's twin of YI16; this library has no
+   AgreePcap and no twin of YI16, so here the short qualifier `YI16` would name lib/Reusable/YI16.v alone. *)
+Context {SK : OSSVerify.Common.Reusable.YI16.sink_head} {PH : pcap_head}.
 Section c.
 Variable P : YK11.FPState -> Prop.
 Hypothesis P0 : P YK11.fx0.

@@ -17,6 +17,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require RttModel PjSame
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* check_round_trip of #102 (fuzz_preset.c:772-781, round_trip_rewrite inlined) in the plain twin
    pau-preset-102 fuzz_preset.plain (sha256 c8f4d6b8e567b0b1...), 0x13fe4 size 680.  The walk goes backwards from the
    epilogue (st9) to the entry (st0).  ro / oo are the entry bytes of g_ran_out / g_own_ran_out: no allocation is
@@ -187,6 +189,8 @@ Proof.
   split; [unfold spZ; symmetry; apply Step.Z_to_bv_lit_self|]. split; [exact Hra|]. split; [exact Htp | exact Hgt].
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_sp : 140735332483072 + 14064 <= SP <= 2 ^ 47 /\ SP mod 16 = 0 /\ SQ = SP - 256 /\
   alloc_ceiling + 14064 <= SP.
 Proof.
@@ -238,6 +242,8 @@ Proof.
   replace a with (ba - 16 + (a - (ba - 16))) by lia. apply Hi. lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma crt_renv : forall fx L A mem md Lam peak cnt b New regs K,
   gi fx L A mem md Lam peak cnt b New ->
   getr regs 2 = Z_to_bv 64 (SP - 256) -> getr regs 4 = getr regs0 4 -> YK0s.ret_ok (getr regs 1) ->
@@ -263,6 +269,8 @@ Proof.
   exact (rd_cells_of B API L A mem md AX HM Hro).
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_rplace : forall fx L A mem md Lam peak cnt b New regs p,
   gi fx L A mem md Lam peak cnt b New -> spZ regs = SP - 256 -> SP - 256 <= p -> p + 56 <= SP ->
   rplace B L A Lam regs mem p.
@@ -552,6 +560,8 @@ Proof.
   destruct (crt_blk_disj B API L A mem md _ _ _ _ HM Hb Hb' Hne); lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma gi_fst_ne : forall fx L A mem md Lam peak cnt b N1 N2 q c a k,
   gi fx L A mem md Lam peak cnt b (N1 ++ (q, c) :: N2) -> In (a, k) (N1 ++ N2) -> a <> q.
 Proof.
@@ -1004,6 +1014,8 @@ Proof.
   - exact Hfin.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma gi_stk_in : forall fx L A mem md Lam peak cnt b New lo hi,
   gi fx L A mem md Lam peak cnt b New -> SP - CRT_K <= lo -> lo <= hi -> hi <= SP ->
   Frame.stk segs mem lo hi.
@@ -1242,6 +1254,8 @@ Proof.
       unfold pj_holds in Hz. cbn [fst snd] in Hz. apply HO; [lia | unfold CRT_K; lia].
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma st6 : forall fx L A regs mem md Lam peak cnt b Do Dk q ms cset,
   ro = 0 /\ oo = 0 ->
   t = JObj ms ->
@@ -1504,6 +1518,8 @@ Proof.
   exact (mr_blocks_aligned _ _ (aa_laws API) L A mem md p k HM Hp).
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_bytes_of_present : forall m a n, 0 <= a -> a + Z.of_nat n <= 2 ^ 64 ->
   (forall i, 0 <= i < Z.of_nat n -> present m (a + i)) ->
   exists bs, length bs = n /\ bytes_at rsegs m a bs.
@@ -1523,6 +1539,8 @@ Proof.
     + cbn [length]. replace (a + Z.of_nat 1) with (a + 1) by lia. exact HB.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma st5 : forall fx L A regs mem md Lam peak cnt b Do q ms cset,
   ro = 0 /\ oo = 0 ->
   t = JObj ms ->
@@ -1761,6 +1779,8 @@ Proof.
     rewrite E5. reflexivity.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_r2_le : forall u, wcalls u false + Z.of_nat (PjRoundTrip.tcalls u) + wcalls u true +
   Z.of_nat (PjRoundTrip.tcalls u) <= crt_count u 0.
 Proof. intros u. unfold crt_count. destruct u; cbv beta iota; unfold wcalls; lia. Qed.
@@ -1865,6 +1885,8 @@ Proof.
   exact Hi.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma st3 : forall fx L A regs mem md Lam peak cnt Db Df a ms,
   ro = 0 /\ oo = 0 ->
   t = JObj ms ->
@@ -2368,6 +2390,8 @@ Proof.
   - exact (wr_at_rel rsegs m m0 A _ HR Hw).
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 (* A stack byte (no segment above the image) is writable exactly when it is present. *)
 Lemma crt_wr_of_mbyte : forall m m' a, alloc_ceiling <= a < 2 ^ 64 ->
   mbyte segs m' a = mbyte segs m a -> writable_at segs m a -> writable_at segs m' a.
@@ -2384,6 +2408,8 @@ Proof.
   destruct (m (Z_to_bv 64 a)) as [b|]; [discriminate | exact W].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* 0x14038: round_trip_text (doc, 0, &copy) returned 1 (memory had run out): s1 = 1, pj_free (&copy) of the copy
    that is still empty, return 1 *)
 Lemma st1o : forall fx L A regs mem md Lam peak,

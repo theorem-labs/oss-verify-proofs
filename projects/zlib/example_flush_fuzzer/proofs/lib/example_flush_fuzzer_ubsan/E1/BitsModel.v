@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
@@ -47,22 +48,5 @@ Qed.
 
 Lemma wrap8_land255 : forall w, wrap8 (Z.land w 255) = wrap8 w.
 Proof. intros w. unfold wrap8. rewrite <- Z.land_assoc. rewrite Z.land_diag. reflexivity. Qed.
-
-
-
-
-Lemma pending_buf_set_pending : forall s n, ds_pending_buf (set_pending s n) = ds_pending_buf s.
-Proof. intros. reflexivity. Qed.
-Lemma pending_set_pending_buf : forall s a, ds_pending (set_pending_buf s a) = ds_pending s.
-Proof. intros. reflexivity. Qed.
-Lemma pending_buf_set_bi_buf : forall s v, ds_pending_buf (set_bi_buf s v) = ds_pending_buf s.
-Proof. intros. reflexivity. Qed.
-Lemma pending_set_bi_buf : forall s v, ds_pending (set_bi_buf s v) = ds_pending s.
-Proof. intros. reflexivity. Qed.
-
-Lemma put_byte_eq : forall s c,
-  put_byte s c = set_pending_buf (set_pending s (ds_pending s + 1))
-                                 (arr_set (ds_pending_buf s) (ds_pending s) (wrap8 c)).
-Proof. intros. reflexivity. Qed.
 
 End FXG.

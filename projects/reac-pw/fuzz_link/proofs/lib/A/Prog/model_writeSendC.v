@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/B/Prog/NextEntry.v, with its module paths and module names changed; 542 of its 591 lines of code are new or changed and 711 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readExit.v, with its module names changed; 424 of its 471 lines of code are new or changed and 544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; a rewrite is tried only in goals that are equations, and one lia gets only two
+   facts. *)
 (* model_write (fuzz_link.asan 0x88100) on image A, the SEND piece's second half: from the RQ cut (+0x1d8, the request
    built in the side frame, checked_memcpy returned) to the EXIT cut (+0x210) (cut interface lib/A/Prog/model_writeDefs.v;
    listing (internal path) (internal record, sha256 2152d78b142c)):
@@ -161,6 +164,8 @@ Hypothesis MFF8 : aset_shadow_realizes SEGS B (pa_sigma LS___asan_set_shadow_f8)
 (* talk (0x8763c): talk_c.v, at every rlo rhi *)
 Hypothesis TALK : forall rlo rhi, talk_acontract SK SEGS rlo rhi B.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mw_rq : mw_exit_obl SK B -> mw_from SK B mw_gi_rq.
 Proof.
   intros EXIT cx fpos ly3 S3 W3 ms3 md3 HPX HRQ.
@@ -233,7 +238,8 @@ Proof.
     destruct HB0 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & R20' & _).
     exact R20'. }
   assert (HB5 : mw_base SK B cx fpos NoX ly3 S3 W3 ms5 (with_vm_backing (m_vm_lazy md3) mat5 md3)).
-  { apply (mw_base_nomemX cx fpos NoX ly3 S3 W3 ms3 md3 ms5 _ HPX HB Hmem5); try (rewrite Hms5 at 1; reflexivity).
+  { apply (mw_base_nomemX cx fpos NoX ly3 S3 W3 ms3 md3 ms5 _ HPX HB Hmem5); try
+  (lazymatch goal with |- _ = _ => rewrite Hms5 at 1; reflexivity end).
     - exact HJ5.
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md3) mat5 md3)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md3) mat5 md3)).
@@ -287,7 +293,7 @@ Proof.
   { intros x Hx. change (ard SEGS (rdW W3 (ms_mem ms5))) with (aview SEGS (w_H W3) (ms_mem ms5)).
     apply (mw_aview_present SK B LAWS TB HSEGS). rewrite Hmem5. apply HSp.
     apply Z.mod_divide in F3; [|lia]. destruct F3 as [q Hq].
-    unfold shadow_addr in Hx. unfold mw_SH. rewrite Hq in Hx |- *. unfold SHADOW_OFF in *. lia. }
+    unfold shadow_addr in Hx. unfold mw_SH. rewrite Hq in Hx |- *. unfold SHADOW_OFF in *. clear - Hx Hlen; lia. }
   destruct (mw_shadow_at SK B LAWS TB HSEGS cx fpos ly3 S3 W3 ms5 md5 (mw_m cx) MD_SIZE HPX HB5 ltac:(unfold MD_SIZE; lia)
               (fun a Ha => mw_blk_akb' cx a HPX Ha) HRM0 HHM0) as (HRM5 & HHM5).
   (* the request is apart from the block: no block byte is a byte of the side frame *)
@@ -401,7 +407,7 @@ Proof.
   assert (HR7 : mw_rsame (ms_regs ms6) (ms_regs ms7)) by (unfold mw_rsame; mwc_rsame HS7 ms6).
   assert (HB7 : mw_base SK B cx fpos (mw_E cx) ly6 S6 W6 ms7 (with_vm_backing (m_vm_lazy md6) mat7 md6)).
   { apply (mw_base_nomemX cx fpos (mw_E cx) ly6 S6 W6 ms6 md6 ms7 _ HPX HB6 Hmem7);
-      try (rewrite Hms7 at 1; reflexivity).
+      try (lazymatch goal with |- _ = _ => rewrite Hms7 at 1; reflexivity end).
     - exact HJ7.
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md6) mat7 md6)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md6) mat7 md6)).
@@ -490,7 +496,7 @@ Proof.
   assert (HR9 : mw_rsame (ms_regs ms8) (ms_regs ms9)) by (unfold mw_rsame; mwc_rsame HS9 ms8).
   assert (HB9 : mw_base SK B cx fpos (mw_E cx) ly6 S6 W6 ms9 (with_vm_backing (m_vm_lazy md8) mat9 md8)).
   { apply (mw_base_nomemX cx fpos (mw_E cx) ly6 S6 W6 ms8 md8 ms9 _ HPX HB8 Hmem9);
-      try (rewrite Hms9 at 1; reflexivity).
+      try (lazymatch goal with |- _ = _ => rewrite Hms9 at 1; reflexivity end).
     - exact HJ9.
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md8) mat9 md8)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md8) mat9 md8)).

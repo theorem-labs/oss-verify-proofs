@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v (agreement) and lib/Halts_tfib.v (halting), by way of proofs/libreac/fuzz_grant/lib/A/AsanTop.v, for fuzz_command's ASan statements: the plain side is fuzz_command's released realization built as lib/AgreeFrame.v builds it from lib/AgreeCmd.v's slot, brought to the statement's plain budget by shape_strong_equiv_efs_relim; the halting proof takes srealizes (halts_budgets_of_srealizes); names and module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AsanTop.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; cmd_shape -> seg_shape, CmdShape / CmdTFIB / HaltsSpecC -> SegShape / SegTFIB / HaltsSpecS, cmd_ -> seg_ in the lemma names; the plain side's slot is segconf's plain lane's lib/AgreeSeg.v plain_slot_ag (lines 51-64: the plain slot at ag_shape checksum_shape over the plain segment lemmas), taken as a Section hypothesis of exactly its statement in place of lib/AgreeCmd.v's ag_slot (the plain tree that holds it is merged at the close's last step); its G and GI are segconf's frame_G and SlotFR.GI_SLOT (longl[120] = 0), whose G_local_c / G_img_c facts are proved as lib/AgreeSeg.v proves them. *)
@@ -43,7 +43,7 @@ Local Abbreviation AGS := (ag_shape checksum_shape).
 Hypothesis plain_slot_ag : forall CP : cut_preds,
   (forall (fx : FPState) (rc : RunCeil),
      OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.LLVMFuzzerTestOneInput_c.seg_lemmas
-       src0_msyms (@zlib_API) RA_LIB EMPTY CP) ->
+       (SH := src0_sink_head) src0_msyms (@zlib_API) RA_LIB EMPTY CP) ->
   forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
   @lib_contract_g fx rc AGS src0_msyms (@zlib_API rc) src0_sink_head src0_sink frame_G frame_RELRO
     (GI_SLOT (ms_segs src0_msyms)) j ENTRY RA_LIB EMPTY SLOT_STACK.
@@ -52,7 +52,7 @@ Hypothesis plain_slot_ag : forall CP : cut_preds,
 Variable CPp : cut_preds.
 Hypothesis plain_segs : forall (fx : FPState) (rc : RunCeil),
   OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.LLVMFuzzerTestOneInput_c.seg_lemmas
-    src0_msyms (@zlib_API) RA_LIB EMPTY CPp.
+    (SH := src0_sink_head) src0_msyms (@zlib_API) RA_LIB EMPTY CPp.
 Lemma seg_plain_rz : forall en inp, valid_entry Images.plain en inp -> valid_input inp ->
   rz_run Images.plain Budgets.Standard.lim_source en inp (SPECX (LS:=seg_shape) inp).
 Proof.

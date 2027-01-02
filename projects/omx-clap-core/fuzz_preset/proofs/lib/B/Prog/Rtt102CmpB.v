@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module names changed; 78 of its 113 lines of code are new or changed and 893 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Rtt102CmpA.v, with its module paths and module names changed; 24 of its 114 lines of code are new or changed and 23 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* B' TWIN (asan-ubsan d663f82d7f488d30, unstripped twin c90d4fa54d43160b) of lib/A/Prog/Rtt102CmpA.v, by a name map:
    round_trip_text's body on image B is image A's instruction sequence with only pc-relative immediates changed
    (capstone over both twins' symtab bodies; every call site at the same offset), so the twin is the A' file with
@@ -29,10 +31,10 @@
      K0-UNIV-END   GONE. The cut's tparse_noting_specX (PRH_FnCheck.v:596-730) takes no membership of the cursor end
                    (PRH_FnCheck.v:615-616: prh_univ_closure's clause 4b holds the cursor traces at every word); DW is
                    gone from every text. rtt_at_cmp_ue, RTT_UNIVEND_CLAUSE and rtt_seg_cmp_A_of_univend are deleted.
-     K0-SRC-CEIL   DISCHARGED. The cut's src_rd (PRH_Base.v:1660) asks q + len <= alloc_ceiling, no `+ 8`;
+     K0-SRC-CEIL   DISCHARGED. The cut's src_rd (PRH_Base.v:1921) asks q + len <= alloc_ceiling, no `+ 8`;
                    Rtt102CmpPNB.v cmp_pn's assert HSRC_CEIL derives it from the text block being live: alx_blocks
-                   (YCbqG.v:114-117, ARx_blocks_law: p + req_size n <= alloc_ceiling) at (q - cf_head, capw + cf_head),
-                   req_size n >= n, and len < capw (Rtt102Cut.v:575, rtt_at_cmp).
+                   (YCbqG.v:116-119, ARx_blocks_law: p + req_size n <= alloc_ceiling) at (q - cf_head, capw + cf_head),
+                   req_size n >= n, and len < capw (Rtt102Cut.v:690, rtt_at_cmp).
    Everything else is the texts': parse_noting's outcome clause gives the granted reading at the cut's position and
    prh_cons_from share (its ran-out outcome is refuted at the call), the read-back blocks over rd_blocks, the free
    order over pj_frees at every depth bound (at DOC_D PresetFreeFo.pj_frees_wdoc_t turns it into fo t) and K0-CAP's

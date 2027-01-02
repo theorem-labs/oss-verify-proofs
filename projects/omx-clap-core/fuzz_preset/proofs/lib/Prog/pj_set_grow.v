@@ -32,6 +32,8 @@ Hypothesis HMS : memset_contract.
 
 Local Notation getr := YK11.getr.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma miss_arm : forall L A regs mem md Lam peak cnt fail b o k w ms tv D Dw num str kids keys n cap kname slack
     (dd : nat) lo m1 regs1 junk ro rko rw rkw,
   reader_env B API (PJ_SET_K dd) L A regs mem md ->

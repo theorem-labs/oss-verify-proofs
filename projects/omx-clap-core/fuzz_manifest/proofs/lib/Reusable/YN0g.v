@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0g.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,6 +24,8 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition LOCK : Z := src0_D_malloc_lock.
 Definition CTX : Z := src0_D_malloc_context.
 Definition NLK : Z := src0_D_libc + 3.
@@ -462,12 +468,16 @@ apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val ew E_
 (eapply chunk_ok_word_at; [| first [exact Hsv20 | exact Hsv19 | exact Hsv18 | exact Hsv9 | exact Hsv8 | exact Hsv1]]);
 cbn [sv_denot ew E_mi]; rewrite Z.add_0_r; apply Z_to_bv_bv_unsigned.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma region_ok_lock : forall E', region_ok src0segs E' mem4 R_lock.
 Proof.
 intros E'. apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val R_lock]; lits; try lia.
 apply Forall_cons; [|apply Forall_nil]. apply (chunk_ok_cval src0segs _ mem4 0 _ 4 (SLit 0) 0); [reflexivity | lia |].
 intros k Hk. rewrite le_byte_0, Z.add_0_l. apply Hlock. exact Hk.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma region_ok_nl : forall E', region_ok src0segs E' mem4 R_nl.
 Proof.
 intros E'. apply region_ok_intro; cbn [r_base r_lo r_hi r_wlo r_whi r_chunks base_val R_nl]; lits; try lia.

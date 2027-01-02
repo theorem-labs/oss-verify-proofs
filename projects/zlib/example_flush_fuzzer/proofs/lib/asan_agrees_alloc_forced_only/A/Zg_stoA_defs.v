@@ -1,8 +1,8 @@
-(* reloc-zl14c 37cf633447a95a93976e951a5d6418ba *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemma sto_c72, which no proof uses, is taken out; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -71,14 +71,6 @@ Definition stoRA (L : dlay) (sp : Z) (gp tp : word) (x1 x5 x6 x7 x8 x10 x11 x12 
   let s := dl_As L in
   mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 (wz (s + 96)) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x24 (wz (gsh s)) (wz 65535) (wz SHB) (wz (s + 5928)) (wz s)
       x28 x29 x30 x31.
-
-Lemma sto_c72 : forall flush, 0 <= flush <= 5 ->
-  Z.b2z (Z.land (flush + -4) 18446744073709551615 <? 1) = (if flush =? Z_FINISH then 1 else 0).
-Proof.
-  intros flush H.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
 
 Lemma stoA_wclient : forall (RT : rt_sig) (Σ : rts RT) L rest0 lo sp,
   (forall c, In c (dchunks L) -> In c (rt_live RT Σ)) ->

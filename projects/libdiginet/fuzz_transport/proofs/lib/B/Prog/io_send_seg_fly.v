@@ -3,13 +3,18 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AF0x.v, with its module paths and module names changed; 708 of its 766 lines of code are new or changed and 514 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/io_send_seg_entry.v, with its module paths and module names changed; 892 of its 992 lines of code are new or changed and 666 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first; other line numbers in 1 comment. *)
 (* io_send_seg_fly: the frame in flight, 0x832c0 .. 0x8330c of the image-B walk of io_send (fuzz_transport.asan-ubsan
    41113a03c82f, entry 0x82ffc = TImgB.v ti_io_send timg_B; the statement is lib/B/Prog/io_send_cg.v
    transport_io_send_cg_holds_stmt, the cuts lib/B/Prog/io_send_seg_cut.v, the model lib/A/Prog/io_send_segs.v and the
    world lemmas lib/B/Prog/io_send_seg_world.v). It proves io_send_seg_cut.v ios_fly_seg_stmt: from
    transportb_text + IOS_FLY (0x832c0) to transportb_text + IOS_EPI (0x83310), at the world ios_fly frame Bx.
 
-   The stretch (io_send_cg.v header lines 141-146, fuzz_transport.c:883-889):
+   The stretch (io_send_cg.v header lines 146-151, fuzz_transport.c:883-889):
      0x832c0 .. 0x832d8  a1 = 1, a2 = g_now (the 8-byte load of the listing's object 28), a3 = f.send (the 4-byte
                          load at sp + 40), a4 = f.cmd (the 1-byte load at sp + 48; image A held it in s5),
                          a0 = M (object 8);
@@ -70,17 +75,18 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TW
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Mem.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -89,6 +95,8 @@ Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
 (* The symbolic state at the cut                                       *)
 (* ------------------------------------------------------------------ *)
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* Atoms: 0 .. 31 the registers at the cut, 32 the shadow base, 33 f.send (the 4 bytes at sp + 40 of the struct
    spec_frame at sp + 8), 34 g_now (the 8 bytes of the listing's object 28), 35 f.cmd (the byte at sp + 48).
    Regions: the struct's two fields and g_now, read only, and the six fields of M the stretch stores (M is the
@@ -239,7 +247,7 @@ Qed.
    st_ok of the state with the callee's pc, setpc). *)
 Ltac ifly_reg HS r v H tac :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx
       (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by

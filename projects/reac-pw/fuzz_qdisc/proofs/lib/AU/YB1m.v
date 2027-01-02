@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: module paths changed for libreac/fuzz_knock; the start-up statement is the donor's and startup_shape is unchanged - the donor checker returns exactly this shape on fuzz_knock's own states (COk, measured). *)
 (* Modified by Theorem Labs, 2026-10: taken for reac-pw/fuzz_qdisc image B from proofs/libreac/fuzz_knock/lib/AU/YB1m.v (= cgif's startup_shape); ab1m.py checked startup_shape against the donor checker's run on fuzz_qdisc.asan-ubsan's own states (Cert: (0, 0, Some startup_shape)); module paths changed (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the CONFIG_RSEQ-symbolic auxiliary vector; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition; the start-up hand-off states made in the build per CONFIG_RSEQ flag); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: [startup_cert] is computed by the fast checker of common/Reusable/PlanEq.v, over
+   the table of YB01rb.v. *)
 (* Read from: fuzz_qdisc.asan-ubsan (reac-pw/fuzz_qdisc asan-ubsan) sha256 eb657d77bd4b27038d93f75626dcc6b37a48be09c889fda664b4f451c6602062; unstripped twin sha256 a8f38ed20eaa71da2be09efbc294ab6854786e94e1564acbf2a11cdbdf8585f1 *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -18,6 +20,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import
 YA01 YA0c YA0e YA0d YA0f YA02 YA00 YA0h.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YB1j.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.AU Require Import YB12 YB1h YB1k YB1p YB1l YB05 YB01r.
+From OSSVerify.Common.Reusable Require PlanEq.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import ListNotations.
@@ -26,7 +29,8 @@ Open Scope Z_scope.
 Definition BFUEL : nat := 400000%nat.
 Definition KC0 : nat := 0%nat.
 Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
+(* The table holds only the instructions that the run visits (YB01rb.v), not the whole text. *)
+Definition IT0 : itab := ITS.
 Lemma IT0_ok : itab_sound TSEGS IT0.
 Proof. apply mk_itab_ranges_sound. Qed.
 Definition hole_le_tfib (h1 h2 : nat) : bool := true.
@@ -40,7 +44,7 @@ Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof. intros rs. rewrite <- PlanEq.checkF_eq. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

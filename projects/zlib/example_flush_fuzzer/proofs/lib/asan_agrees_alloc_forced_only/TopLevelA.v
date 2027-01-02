@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (P_canon passes run_of_tree its channel-reader premise, vie_reader of the valid input; S3s_stmt is stated over the run's segment list run_segments and its initial configuration, which T_canon reads). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/TopLevelA.v, with its module paths and module names changed; 41 of its 94 lines of code are new or changed and 34 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas P_canon and error_free_of_S3s, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -40,16 +41,6 @@ Proof.
   exact (prog_det_gen psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs lim segs_ok_psegs Hne en inp He Hie tr).
 Qed.
 
-Theorem P_canon :
-  impl_P_stmt ->
-  prog_no_enomem_stmt psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs source_alloc_limit ->
-  forall en inp,
-    valid_entry (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) en inp -> valid_input inp ->
-    trace_equiv (bh_traces (run_scfg alloc_forced_cfg (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) source_alloc_limit en inp))
-                (canonT (argv_Z (in_argv inp)) (in_fs inp))
-    /\ ~ bh_errors (run_scfg alloc_forced_cfg (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) source_alloc_limit en inp).
-Proof. exact (P_canon_lim source_alloc_limit). Qed.
-
 Section TargetSide.
 Variables (tsegs : list Segment) (tpc : N) (tph : PhdrInfo).
 
@@ -73,21 +64,6 @@ Proof.
   split.
   - intros tr. exact (srealizes_obs_iff _ _ _ Hr tr).
   - exact (srealizes_no_error _ _ _ Hr).
-Qed.
-
-Theorem error_free_of_S3s :
-  impl_P_stmt ->
-  prog_no_enomem_stmt psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs source_alloc_limit ->
-  S3s_stmt ->
-  strong_universal_error_free_T_scfg alloc_forced_cfg
-    (mkImage SrcPA.M.loaded_segments SrcPA.M.init_pc SrcPA.M.phdrs)
-    (mkImage tsegs tpc tph).
-Proof.
-  intros HP Hne HS enS enT inp HeS HeT Hi.
-  destruct (P_canon_lim source_alloc_limit HP Hne enS inp HeS Hi) as [HtrP HerrP].
-  destruct (T_canon HS enT inp HeT Hi) as [HtrT HerrT].
-  split; [exact HerrP|]. split; [exact HerrT|].
-  intros tr. rewrite (HtrP tr). symmetry. exact (HtrT tr).
 Qed.
 
 Theorem error_free_of_S3s_budgets :

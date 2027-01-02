@@ -24,6 +24,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the loop's shared data and helpers (the PSL and psl names) are FSW_put_string's; these four are this part's ---- *)
 Lemma psl_bd_bytereg : forall c q esc shF r lo hi,
   psl_bd c q esc shF r lo hi -> q + 1 <= 2 ^ 47 - 8 -> 0 <= q + 1 /\ q + 1 + 2 <= 2 ^ 64.
@@ -372,7 +374,7 @@ assert (HSC : st_ok tfibsegs E3 (psl_ssC lo hi 1 255) (restrict (w_H W) ms2)).
   pose proof (HX2 HROK I) as HX3.
   pose proof (st_ok_add_fact tfibsegs E3 _ (restrict (w_H W) ms2) 33%nat (mkAF 1 255 0) HX3
     (psl_afact E3 33%nat d 1 255 ltac:(rewrite E3_33; apply wz; lia) Hd)) as HX4.
-  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact HX4. }
+  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact_no_check HX4. }
 (* ---- phase D: from the cut back to the loop head ---- *)
 eapply (fsw_run_to_AJU B fsw_wr_tbl fsw_wr_tbl_ok W FUEL PSL_HEAD E3 (psl_ssC lo hi 1 255)
           (psl_ssD lo hi 1 255) RS_running ms2 STK sp0 FP ly S W0 mem0 md0 own lyc Sc U _ k Q);
@@ -601,7 +603,7 @@ assert (HSC : st_ok tfibsegs E3 (psl_ssC lo hi 0 0) (restrict (w_H W) ms2)).
   pose proof (st_ok_add_fact tfibsegs E3 _ (restrict (w_H W) ms2) 33%nat (mkAF 0 0 0) HX3
     (psl_afact E3 33%nat 0 0 0 ltac:(rewrite E3_33; exact (wz 0 psl_z0))
        (conj (Z.le_refl 0) (Z.le_refl 0)))) as HX4.
-  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact HX4. }
+  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact_no_check HX4. }
 (* the zero byte decides the EQ test: seat it as a condition *)
 assert (HSCL : st_ok tfibsegs E3 (psl_ssCL lo hi) (restrict (w_H W) ms2)).
 { unfold psl_ssCL. apply (st_ok_add_cond tfibsegs E3 _ _ BC_EQ (SOff 33 0) (SLit 0) HSC).

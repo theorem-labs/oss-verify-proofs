@@ -40,6 +40,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 466 of its 520 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_WA4.v; 196 of its 279 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build, pin sha256 1be0f53d96cb9d6c),
    part of the re-walk (re-fitted to the re-keyed base and then to the batch base, in two
    steps): segment WA1. On the kit's cut of the #102 batch, preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record).
@@ -56,9 +58,9 @@
    - the run-word list DW is gone from the text (its binder and prh_univ_closure's argument): the base drops its
      Section variable DW, so this file drops its own `Variable DW` and the statement reads
      caw_seg_WA1 (fx := fx) B SK CTX0 P. No other statement change.
-   - caw_pre now has 27 conjuncts (Caw102A_Base.v:230-257; the room counts, hull budget and HPOS follow room_live_cf, so ck_frm0
+   - caw_pre now has 27 conjuncts (Caw102A_Base.v:231-258; the room counts, hull budget and HPOS follow room_live_cf, so ck_frm0
      moved by four): it is read BY NAME, caw_pre_fpre (the only part this segment reads), never by a positional pattern.
-   - THE OUTCOME (the text's :879-888): caw_at_null carries caw_dead D (third, after caw_prog D [] S3), proved at
+   - THE OUTCOME (the text's :880-889): caw_at_null carries caw_dead D (third, after caw_prog D [] S3), proved at
      WA0's NULL arm; the End cut's r = 1 arm asks it, state-free (it names only the entry state), so this segment
      passes the cut's fact on unchanged.
    Earlier re-fits kept: caw_carry carries the room counts caw_cnt D (second conjunct), passed on unchanged (no
@@ -77,7 +79,7 @@
    YImgTop.v (IMG_TOP, the base's cwi_hi bound); lib/A/Prog/S1Ledger.v 8cf15eeb6311 (prh_ledger_iff,
    prh_lblocks_kept, prh_ledger_hblock, prh_val_mem_keep); lib/A/Prog/PRW_StepKit.v 0df3991c13f4
    (st_ok_region_nth, field_of_region).
-   THE CODE (the A' twin's disassembly in the internal file check_as_written.A_new.s, lines 29-32; DERIVED byte offsets from the entry):
+   THE CODE (the A' twin's disassembly in the internal file check_as_written.A_new.s, lines 30-33; DERIVED byte offsets from the entry):
      +112  auipc a0                       listing PHi (a0) 11: a0 = the hi atom A_HI 11
      +116  addi s1, zero, 1               s1 = 1 (r)
      +120  sb s1, 1304(a0)                a PW slot the certificate checks as a word only: its target is the alias row
@@ -105,9 +107,9 @@
                   PA may put the `sb` anywhere: the certificate pins A_HI 11 only to the auipc word of PA's own table.
                   The cno base states the same fact for its pair as cni_hi9 (Cno102A_Base.v, cn_img).
      cwi_pst_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B) -
-                  the mixed-write runner's PST_ok (YCbqG.v :755); the cno base's cni_pst_ok, the padded base's
-                  pdi_pst_ok, FuzzFree.v :414-415's form. It reads B (the runtime's owned statics), so it is proved
-                  where B is bound, by computation [the kit, as FuzzFree.v :414-415's pal_pst_ok]; the other two read PA only
+                  the mixed-write runner's PST_ok (YCbqG.v :756); the cno base's cni_pst_ok, the padded base's
+                  pdi_pst_ok, FuzzFree.v :418-419's form. It reads B (the runtime's owned statics), so it is proved
+                  where B is bound, by computation [the kit, as FuzzFree.v :418-419's pal_pst_ok]; the other two read PA only
                   and are proved at PI_prog_A by computation [a Theorem Labs lane / the instantiation file].
      cwi_pst_seg : forall a, Exists (in_zr a) prh_pst -> YK11.seg_rom segs (Z_to_bv 64 a) <> None - a program
                   static is a byte its segment holds, so with cwi_pst_rw it is writable_at for every memory (the

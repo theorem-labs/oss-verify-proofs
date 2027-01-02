@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 359 of its 421 lines of code are new or changed and 716 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (the #102 pins): THE TOP of the walk of check_reject_clean_starved against the text
    tcheck_reject_clean_starved_specX. It discharges, at the A' instance, every premise of the segment lemmas that the
    instance decides (one lemma each: the engine's Section hypotheses HX_*, the image facts, the instance facts HI_*,
@@ -27,7 +28,7 @@
      (lib/A/PRH_Base.v:1779-1785) two wild cursor traces at crcs's arguments, met by CrsSeg_X1.x_cw_pj;
      pj_parse's text is taken at every cursor set (HT_pj_parse), as CrsTopBp.v takes it.
    - THE INSTANCE: B := AD2l.TfibB (lib/A/AD2l.v blob eb321db7a357), PA := PI_prog_A, PI := prh_img_A,
-     cp := CfParamsPreset.CfParams_preset (lib/A/CfParamsPreset.v), ARx := crs_ARx_Ap below = YGcallcf.v:212's ARxs at
+     cp := CfParamsPreset.CfParams_preset (lib/A/CfParamsPreset.v), ARx := crs_ARx_Ap below = YGcallcf.v:353's ARxs at
      TfibB (a Theorem Labs lane's ARcf with the message buffer placed, xs_placed_cf), laws YGcallcf.AR_laws_x_xs of
      YG0lawscf.AR_laws_ok_cf (YGcallcf.v blob 6d2b13c24437). fx, rc, ci, RL, SK stay Section variables (the text
      quantifies over them).
@@ -128,7 +129,7 @@ Context {SK : YI16.sink_head}.
 (* ======================================================================================================== *)
 (* ---- THE INSTANCE RELATION and its laws ---- *)
 
-(* YGcallcf.v:212 ARxs at TfibB: a Theorem Labs lane's allocator relation ARcf with the error-message buffer placed *)
+(* YGcallcf.v:353 ARxs at TfibB: a Theorem Labs lane's allocator relation ARcf with the error-message buffer placed *)
 Definition crs_ARx_Ap : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop :=
   fun ly S Hp W mem md => YG0ncf.ARcf SEGS TA ly S Hp W mem md /\ YG0ncf.xs_placed_cf ly S.
 #[local] Notation ARA := crs_ARx_Ap.

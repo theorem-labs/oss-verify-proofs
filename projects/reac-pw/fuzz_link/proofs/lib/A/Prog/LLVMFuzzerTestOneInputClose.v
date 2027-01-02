@@ -316,9 +316,4 @@ Proof.
   intros rc. exact (@LLVMFuzzerTestOneInput_aproof_A rc (@close_whole rc)).
 Qed.
 
-Print Assumptions close_ass.
-Print Assumptions close_trace_free.
-Print Assumptions close_afree.
-Print Assumptions close_cv.
 About LLVMFuzzerTestOneInput_closed.
-Print Assumptions LLVMFuzzerTestOneInput_closed.

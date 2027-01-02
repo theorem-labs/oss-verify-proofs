@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 773 of its 787 lines of code are new or changed and 234 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_model_block_binv.v; 267 of its 906 lines of code are new or changed and 148 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/libreac/fuzz_ctrl/proofs/lib/A/Prog/reac_box_model_block_binv.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has; 267 of its 906 lines of code are new or changed and 148 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires reac_box_model_block_binv.v, which it did not use. *)
 (* Footprint (_F) re-run of reac_box_model_block_binv.v at a working branch (proved v1.9 run
    of record) over lib/Lib/StepF, in route (C) form (narrowed SR0): six proofs are the source scripts up to _F names, thirteen add `hide_sec.`, four move it to the head of the script, exit_r_F adds it and applies HKR where the source applies epi, bv_jx_F alone makes the narrowed-shadow change (shadow_rw_on_mono_mem for B.shadow_rw_mono) and adds no `hide_sec.`, and five declarations with a proof are new (one helper, two OfF bounds and two corollaries), with seven Lets.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -30,8 +31,8 @@
      - JX_F: JX's second conjunct `shadow_rw mc` becomes `shadow_rw_on R mc` (same region);
      - bv_jx_F: `B.shadow_rw_mono m mc SR0 WM RM` becomes `shadow_rw_on_mono_mem _ m mc SR0 WM RM` (the same
        transport across wmono / rd_mono, region by region; proved below, no run fact used).
-   BV_F / BF_F / DJF_F / DJW_F / RB_F are the proved file's definitions re-stated here: BINV.BV has no shadow
-   conjunct, so BV_F is convertible with BINV.BV. From reac_box_model_block_base.v only `fk_facts` carries SR0
+   BV_F / BF_F / DJF_F / DJW_F / RB_F are the proved file's definitions re-stated here: its BV has no shadow
+   conjunct, so BV_F is convertible with that BV. From reac_box_model_block_base.v only `fk_facts` carries SR0
    (About, same measurement), so it comes from a Theorem Labs lane's fk_facts_F; HA1, br_ac, ebw_sub, mrd_wn_ne and
    inside_appl are re-imported from the proved file unchanged.
    The post is the parameter Q, indexed by the FK data (the lead), and where the proved file applies `epi` this
@@ -45,7 +46,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv.
+  reac_box_model_block_base reac_box_model_block_epi.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import rng_asan sh_word_on reac_box_model_block_c_on
   asan_memcpy_cF reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF.
 (* Last: StepF's step / store_done / if_false (evtF goals) shadow Step's and Tac's (evt goals). *)
@@ -54,7 +55,6 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
-Module BINV := reac_box_model_block_binv.
 Module BASEF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module C_ON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_model_block_c_on.

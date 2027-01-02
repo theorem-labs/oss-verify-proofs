@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; munmap's ENOMEM refusal arm; the run's segment list with the vDSO pair and the system-call nodes' robustness facts; the mprotect gate over the reservations; brk's growth charged over page-rounded breaks). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -333,9 +334,9 @@ mkCfg (advance_past_svc (apply_effect (pend_at regs pc mem rom) (munmap_eff (pen
    [cfg_transparent] here and [node_ok_of_pnode] cannot be opened -- the error was
    `Unable to unify "false" with "alloc_no_b 215"`.  Under ACFG the ENOMEM answer is a filtered
    spurious refusal, which is exactly [YK15.node_munmap_cfg]; this tree already applies it that way
-   at [YK18.v:359].  Its next function is the inlined cfg where this statement's is [munmap_nx], and
+   in [YK18.node_munmap].  Its next function is the inlined cfg where this statement's is [munmap_nx], and
    [E] above is precisely their equality at [tt], so the three [node_ok] conjuncts
-   ([YK15.v:190-195]) are transported pointwise rather than through functional extensionality --
+   ([YK15.v:191-197]) are transported pointwise rather than through functional extensionality --
    the same shape [node_mprotect_rw] below uses. *)
 destruct (@node_munmap_cfg segs AM Hamf (pend_at regs pc mem rom) model (getr regs 17) _
 Hh eq_refl Hno Hargs

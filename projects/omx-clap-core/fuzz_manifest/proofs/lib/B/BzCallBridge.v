@@ -11,7 +11,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzFr := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
+Module BzFr := OSSVerify.Common.A.Bz.Lib.Frame.
 Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.F_memset.
 Module BzR := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 

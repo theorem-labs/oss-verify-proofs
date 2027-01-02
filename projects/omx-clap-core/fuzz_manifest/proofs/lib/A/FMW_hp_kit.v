@@ -5,12 +5,13 @@
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 848 of its 931 lines of code are new or changed and 1841 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* has_prefixed 0x82130..0x822c4 (lv2_locate.c:55-76) in fm.asan, walk kit (G2): the code table, the symbolic states
    the walk seats, the loop state hp_st with its continuation form hp_cont, the statements of the five loop segments
    (seg_*_ok: the frozen interface between the segment files FMW_hp_seg*.v and the loop proof FMW_has_prefixed.v),
    and the lemmas every segment uses: seats, the C-string facts at any state of the walk, the shadow-check entry, the
    runtime-call and name_char-call steps, and the epilogue. Control flow and loop invariant follow fm's released plain
-   proof lib/Prog/has_prefixed.v (hp_loop :138); the inline ASan checks run on the donor's token engine (YCbq.v
+   proof lib/Prog/has_prefixed.v (hp_loop :144); the inline ASan checks run on the donor's token engine (YCbq.v
    aj_run_tok) with one shadow entry for the checked byte. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

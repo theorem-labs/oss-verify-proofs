@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 479 of its 545 lines of code are new or changed and 448 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B_S1.v, with its module names changed; 21 of its 68 lines of code are new or changed and 498 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B_Link.v; 196 of its 235 lines of code are new or changed and 29 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): the INSTANCE WITNESS of the walk of padded's
    image record pd_img (Padded102B.v) at the real instance PI_prog_B (lib/B/PAImg_prog.v 15fab93fe702, rsegs of
    lib/B/Img0.v), owner ruling 16:45Z. rule 24: no function proved (kind: instance witness).
@@ -60,9 +61,9 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
-(* ---- image-free checkers, COPIED body for body from lib/A/Prog/S1ImgA.v:24-63 (and the three B lemmas from
-   lib/B/Prog/S1ImgB.v:17-39), NOT Required: S1ImgA.v Requires lib/A/PRH_Img.v, which does not build on this base
-   (the kit's new PRH_Base has F_read_members, which that PRH_Img.v lacks; measured,
+(* ---- image-free checkers, COPIED body for body from lib/A/Prog/S1ImgA.v (they stand in S1ImgCheck.v now; and the
+   three B lemmas from lib/B/Prog/S1ImgB.v), NOT Required: S1ImgA.v Requires lib/A/PRH_Img.v, which does not build
+   on this base (the kit's new PRH_Base has F_read_members, which that PRH_Img.v lacks; measured,
    the internal file build-20261029T164837Z.log). Same statements, same proofs, renamed pdi_*. ---- *)
 Definition pdi_wv_b (segs : list Segment) (a : Z) : bool :=
   match wview segs (fun _ => None) (Z_to_bv 64 a) with Some _ => true | None => false end.

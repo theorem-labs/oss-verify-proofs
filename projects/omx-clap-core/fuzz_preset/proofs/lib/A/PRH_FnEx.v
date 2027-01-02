@@ -31,11 +31,11 @@
    entry sp (alx_zshadow, YCbqG: the head of zero_shadow_ranges is [ly_stk_lo, ly_stk_hi), YG0n.v:188-189,
    and astk_ok with fwin puts the caller's cells there). These are laws a walk cites, not premises of these texts.
    Runtime calls (strlen, strcmp, bcmp, __asan_memcpy, strtod) keep every byte off their stack window and written cells
-   (abcmp_realizes YG0d.v:383, aintrin_realizes :347, YStrtodRowX.v:378-380), so no home is asked for those bytes.
+   (abcmp_realizes YG0d.v:383, aintrin_realizes :347, YStrtodRowX.v:381-383), so no home is asked for those bytes.
    NAMED GAPS (runtime shapes these texts' walks need, not stated here):
    - EX-STRTOD-END: ex_value calls musl strtod (scratch, &end) with `end` in its own class-1 fake frame (frame + 32,
      A 0x83310 frame_alloc_1 (96)). OWNED AND PROVED: lib/Reusable/YStrtodRowX.v (the leaf-lemma author), whose
-     strtod_site_x (:347) carries the single agreed entry name aj_memnorm (:344) and whose astrtod_realizes_x (:354)
+     strtod_site_x (:354) carries the single agreed entry name aj_memnorm (:351) and whose astrtod_realizes_x (:361)
      states this call site: *e = s + c in a live fake frame, fa0 = bits, errno and its window may change, frm_zero,
      fs0-fs11 kept.
    - EX-LIT-SHADOW: ex_value passes ex_word the literals "true" / "false" / "null" (.rodata .str.N); ex_word's
@@ -61,7 +61,7 @@
    - H_EXV_SCR_RANGE (ex_value's strcmp(v->str, in->scratch), A 0x8397c; MEASURED a CANNOT from the kit's laws): the
      engine's strcmp rule asks YGcfStr.amem_range8 over each string, whose high-memory start bound
      kHighMemBeg + 15 <= p does not follow for the scratch: prhex_inblk scr (len + 1) is check_as_written's block,
-     outside Lam, with no hidden head, and the blocks law admits a block at exactly kHighMemBeg (CfParamsPreset.v:98's
+     outside Lam, with no hidden head, and the blocks law admits a block at exactly kHighMemBeg (CfParamsPreset.v:100's
      preset_place_ok is only the ASan owner's counting condition, no lower bound). The walk carries ONE marked hypothesis at
      that site, `H_EXV_SCR_RANGE : YGcfStr.amem_range8 scr (Z.of_nat (length cs) + 1)`, whose DISCHARGE is
      the allocator-model owner's block_amem_range8_cf (lib/Reusable/YGcfBlockRange.v: the chunk extent lies in one app region and the
@@ -123,7 +123,7 @@ Definition prhex_home (ly : alayout) (S : astate) (Lam : list (Z * Z)) (regs : b
 
 (* a tree at p: the plain representation (lblk = the harness blocks), its root at home, the root's 56 bytes
    addressable, and the root's 56-byte HULL VISIBLE (every shadow byte of the granules [p, p + 56) present in the view;
-   the memnorm-runner author's fact HVHULL, lib/A/Prog/S8aNumber.v:63-65, which
+   the memnorm-runner author's fact HVHULL, lib/A/Prog/S8aNumber.v:65-67, which
    its ev_number arm needs at ex_value's mid states and which no kit law gives: CONSUMER: the memnorm-runner author). Every home
    supplies it: a Lam block by alx_hshadow (field 14) / AR_shadow_law, a fake frame by alx_frames (its shadow present),
    the real stack by alx_zshadow_byte. *)
@@ -307,7 +307,7 @@ Definition tex_value_specX (n : nat) : Prop :=
      call chain check_as_written <- LLVMFuzzerTestOneInput. THE KEEP ACROSS THIS CALL is this post's m-form: fpostWFm
      adds PRH_Base.fQmn's `memnorm segs mem -> memnorm segs mem'` (PRH_Base.v:1465-1469, :1510-1513); across a RUNNER
      SEGMENT a walk keeps it by YSRrMemnorm.srr_inv_laws_memnorm_k (lib/Reusable/YSRrMemnorm.v:30; lib/A/Prog/S8aWord.v
-     :20-22). State today: seeded (both images, proved), kept across m-form calls and across runner segments. *)
+     :22-24). State today: seeded (both images, proved), kept across m-form calls and across runner segments. *)
   YAkMemnorm.memnorm segs mem ->
   frm_zero (@YK11.fp_csr fx) ->
   count_cid 1 (frames S) + Z.of_nat (Nat.succ n) <= fs_frames 1 ->
@@ -371,7 +371,7 @@ Definition tsame_specX (n : nat) : Prop :=
      `spZ regs <= pa` is FALSE: every root lies below alloc_ceiling <= ly_stk_lo <= the callee's sp (a fake-frame local
      or a Lam block). So ONE text changes and NO caller text and no harness-entry conjunct changes. That is VERIFY's
      rule-2 half for this text; for rule 1 the leaf carries its own negative control, stack_zone_presence_false (the
-     UNGUARDED zone-presence law is false). The B' walk proves this text: lib/B/Prog/SameB_walk.v same_holds_B (:1997). *)
+     UNGUARDED zone-presence law is false). The B' walk proves this text: lib/B/Prog/SameB_walk.v same_holds_B (:2025). *)
   (spZ regs <= pa -> YGcallStackUp.astack_up_x segs ly W (spZ regs) mem) ->
   getr regs 10 = w64 pa -> getr regs 11 = w64 pb ->
   prhex_tree ly S Lam W regs mem pa ta Da -> prhex_tree ly S Lam W regs mem pb tb Db ->

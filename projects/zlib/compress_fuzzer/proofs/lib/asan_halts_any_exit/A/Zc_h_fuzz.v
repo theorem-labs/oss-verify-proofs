@@ -2,9 +2,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
 
 (* Modified by Theorem Labs, 2026-12. Share the output buffer and length proof. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments are brought up to date. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -264,8 +264,6 @@ Proof.
   split; intros Hin; apply NL; [exists 0x5f6f80, 0x5f6f88| exists 0x5f6fa0, 0x5f6fa8];
     (split; [unfold LIB_FP; first [do 5 right; left; reflexivity| do 6 right; left; reflexivity]| lia]).
 Qed.
-Lemma IO_stat : forall x, in_ranges IO_FP x -> STAT x.
-Proof. intros x Hx. destruct (IO_img x Hx) as (CS & _ & OL). split; [exact CS| exact (NLIB x OL)]. Qed.
 Lemma cpx_not_statics : forall x, CPX x -> ~ (ZHC_DATA_A <= x < ZHC_DATA_A + 8) /\ ~ (ZHC_DATALEN_A <= x < ZHC_DATALEN_A + 8).
 Proof. intros x [[_ Ho]|(_ & H1 & H2)]; [exact (NLIB x (outside_app_lC _ _ _ Ho))| exact (conj H1 H2)]. Qed.
 Lemma cpx_not_stack : forall x, CPX x -> ~ (lo <= x < usp).
@@ -290,20 +288,8 @@ Proof.
   apply (aclient_mono live0 [] usp live [(Fr, 1%nat)] spa x Ha HL); [intros e []| lia].
 Qed.
 
-Lemma stat_of_cpx : forall m, agree_on CPX m0 m -> forall a : word, in_ranges IO_FP (bv_unsigned a) -> m a = m0 a.
-Proof. intros m AG a Ha. apply AG. right. exact (IO_stat _ Ha). Qed.
 Lemma lib_of_cpx : forall m, agree_on CPX m0 m -> LIB_A m.
 Proof. intros m AG. apply (LIB_A_statC m0 m G_LIB). eapply agree_sub; [exact AG|]. intros x Hx. right. exact Hx. Qed.
-Lemma err_of_cpx : forall m, agree_on CPX m0 m -> ERR_rep m.
-Proof. intros m AG. exact (ERR_loc m0 m G_ERR (stat_of_cpx m AG)). Qed.
-Lemma out_of_cpx : forall m so, agree_on CPX m0 m -> OUT_rep so m0 -> OUT_rep so m.
-Proof. intros m so AG HO. exact (OUT_loc so m0 m HO (stat_of_cpx m AG)). Qed.
-Lemma ssp_of_cpx : forall (Σ : rts RT) m, ART RT Σ m -> agree_on CPX m0 m -> io_ssp m.
-Proof.
-  intros Σ m HA AG. destruct G_SSP as (g & _ & G). exists g. split; [exact (proj2 (af_got_lib RT AF Σ m HA))|].
-  apply (ro_cells_agree asegs m0 m _ _ G). eapply agree_sub; [exact AG|]. intros x Hx. cbn [cells_size csize Nat.add] in Hx.
-  right. split; [apply client_static_intro; lia| unfold ZHC_DATA_A, ZHC_DATALEN_A; lia].
-Qed.
 Lemma pay_of_cpx : forall m, agree_on CPX m0 m -> bytes_at asegs m D bs.
 Proof.
   intros m AG. apply (bytes_at_agree asegs m0 m _ _ G_BS). eapply agree_sub; [exact AG|]. intros x Hx. rewrite G_bs in Hx.

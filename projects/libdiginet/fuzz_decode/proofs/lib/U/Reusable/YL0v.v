@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the string-tail block top; fpf_memchr's zeta-reduction of runs_main's lets; fpf_memchr's argv spelling; fpf_memchr's argv spelling and stack_tail_end at the call sites; the string scans over the runs ProcInput owns; YN3v.bytes_at_app named where YN3e's section shadows it); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 11 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,10 +19,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YP0m YP
   YP0f YP04.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.libdiginet.fuzz_decode.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN3v YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
   YN3b.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -437,8 +438,8 @@ pose proof (runs_at_nth _ (ms_mem ms) _ bi _ _ HR eq_refl) as HBb;
 (* YN3e's repacked runs_main opens with `let ztop := ... in let av := in_argv inp in ...`,
    which the old (two sp argv envp rnd) form did not have.  A delta-list `cbn [...]` does not
    zeta-reduce, so the list never exposed its cons cells, `nth_error l i` could not compute,
-   and runs_at_nth's `eq_refl` (:435-436) failed - surfacing at the CALL SITES
-   (YL0w:104, YL0x:85, YL0y:76 and twins) and never here.  Flags stated explicitly. *)
+   and runs_at_nth's `eq_refl` (:436-437) failed - surfacing at the CALL SITES
+   (YL0w:109, YL0x:85, YL0y:76 and twins) and never here.  Flags stated explicitly. *)
 cbn beta zeta iota delta [nth_error runs_main app] in HBs, HBb;
 lazymatch type of HBs with YP03.bytes_at _ ?a _ =>
 assert (Hp : bv_unsigned (ew E n) = a) by

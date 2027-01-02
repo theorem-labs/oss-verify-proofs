@@ -6,7 +6,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Prog Require memcpy_c reac_role_prop_parse_c strcmp_c pod_nearest_c
   check_absent_c check_role_c check_malformed_c reac_role_cfg_changes_c reac_role_cfg_apply_state_c check_answer_c
   reac_role_refuse_code_c check_code_c.

@@ -15,6 +15,8 @@
    YSRrMemnorm.srr_inv_laws_memnorm_k), so the tail's memnorm of the full overlay reaches RUNQ's tail (lane MnPrefix).
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -46,10 +48,10 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Section pf.
-Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.   (* CwPinvA, lib/A/PresetPinvAPf.v:117 *)
+Let Hfinv_run : finv_run_pinv_A := finv_run_pinv_A_holds.   (* CwPinvA, lib/A/PresetPinvAPf.v:118 *)
 
 (* ---------------------------------------------------------------------- *)
-(* 1. POSTP: AD2b.v:72 tfib_to_P, AD2c.v:87 tfib_post_P_at.                *)
+(* 1. POSTP: AD2b.v:90 tfib_to_P, AD2c.v:100 tfib_post_P_at.                *)
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape} {ci : CfImg} {cp : CfParams}.
 Section d.
 Variable B : asyms.
@@ -73,7 +75,7 @@ Hypothesis HNR : NR inp.
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
 
-(* AD2b.v:56 EL6, restated over this Section's names *)
+(* AD2b.v:58 EL6, restated over this Section's names *)
 Lemma EL6_q : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).
@@ -83,7 +85,7 @@ rewrite Hargv in Hz. pose proof (u64_range sp).
 unfold z_rand in *. rewrite u64_lit by lia. lia.
 Qed.
 
-(* AD2b.v:72 *)
+(* AD2b.v:90 *)
 Lemma tfib_to_P_cf : forall ws (W : world tfibsegs) ms md ly S data (pb : sptr) cap,
 let E' := edset (havoc EL K_M1 ws) 2 data in
 let buf := sptr_addr B ly pb in
@@ -159,7 +161,7 @@ subst h. rewrite Hpc, Hregs, Hfacts in HS4. pose proof ssP_eq as [Q2 Q3].
 destruct (config_len data =? 0); [rewrite <- Q2 | rewrite <- Q3]; exact HS4.
 Qed.
 
-(* AD2c.v:87 *)
+(* AD2c.v:100 *)
 Theorem tfib_post_P_at_cf : forall ws (W : world tfibsegs) ms md ly S data (pb : sptr) cap,
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data ->
 tail_at_pinv_A B iface_room_np S_P (edset (havoc EL K_M1 ws) 2 data) sp inp a0 p data W ms md ly S pb cap ->
@@ -243,7 +245,7 @@ exact (Hfinv_run (w_H W) E3 _ (ms_mem ms) (ms_mem ms2) usp 0 0 HFr WOK E3_0 Ulo 
 Qed.
 End d.
 
-(* AD2c.v:159 *)
+(* AD2c.v:161 *)
 Theorem tfib_post_P_cf (B : asyms) (iface_room_np : astate -> Prop) (NR : ProcInput -> Prop) (HB : TfibSyms B)
 (RUNQ : run_Q_tfa_cf (LS := LS) B iface_room_np NR) : post_P_tfa_cf (LS := LS) B iface_room_np NR.
 Proof.

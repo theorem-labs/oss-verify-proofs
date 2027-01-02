@@ -8,6 +8,9 @@
    HOW: literal_x_holds_P re-runs literal_x_holds's walk with an invariant Pinv of the full overlay (tliteral_leafXP): each runner segment through paj_run_xP / paj_run_x_frP (lib/Prog/literal_xs_mn.v, over msteps_keeps SEGS Pinv); a branch (paj_branch) does not change the state; the return (paj_ret_at) leaves the memory as it is; the calls of __wrap_strlen and __wrap_bcmp through the Section hypotheses KSTR / KBCMP (YGcallMxmn.v's aj_strlen_at_xro / YGcallMx.v's aj_bcmp_at_x with Pinv memT after the journal premise and Pinv mem2 last). literal_x_holds_mnI takes Pinv m := (YAkMemnorm.memnorm SEGS memc -> YAkMemnorm.memnorm SEGS m) (tliteral_leafXmn_of): msteps_keeps by YC80x.SRr_msteps_inv (moved there from YSRrMemnorm.v by s1b) with the laws of YAkMemnorm (memnorm_mrestrict, memnorm_msteps, memnorm_munrestrict) under the implication; KBCMP from YGcallMxmn.aj_bcmp_at_xm and KSTR from YGcallMxmn.aj_strlen_at_xrom, whose keeps (memnorm memT -> memnorm mem2) compose with Pinv memT.
    ORDER: the walk comes before `Require YSRrMemnorm`, as when YSRrMemnorm loaded YAjMemnorm (LiaTwx2.v); s1b's YSRrMemnorm.v (5ffa8525936b) requires YAkMemnorm only. YGcallMxmn (no LiaTwx2 in its Require closure, its header) is Required before the walk, and so is lib/Spec/PresetRodata.v (LiaTwx2-free, its header), the home of the leaf's arodata_okP.
    Engine at this tree's base (= the s1b engine set, checked blob by blob): lib/Reusable/YAjMemnorm.v 4372e77e66c5, YAkMemnorm.v 96c72061b4d4, YAkMemnormJ.v f6dbdc03064b, YGcallMxmn.v b47cf7942c3d, YSRrMemnorm.v 5ffa8525936b. *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders; in lit_awr_fr each case gets only the facts that it needs; one command that only wrote text is taken
+   out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -98,6 +101,8 @@ aregs_preserved regsT regs2 /\ getr regs2 10 = v /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (sp0 + o - 2 * ESTACK <= a < sp0 + o) -> aview SEGS (w_H W) mem2 a = aview SEGS (w_H W) memT a) /\
 (forall a, apresent (w_H W) memT a -> apresent (w_H W) mem2 a) /\
 Pinv mem2).
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Let RUN := paj_run_xP (SK := SK) (PL := PLl) (PI := PIl) B PST ARx LAWS Pinv MSI.
 Let BR := paj_branch (PI := PIl).
 Let RET := paj_ret_at (PL := PLl) (PI := PIl).
@@ -108,7 +113,8 @@ intros a' (r & Hin & Ha'); lazymatch type of Hin with In _ ?l => let l' := eval 
 repeat (destruct Hin as [<- | Hin]; [cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha';
 try rewrite Usp in Ha'; try (rewrite Fq in Ha'; rewrite unsigned_lit_small in Ha' by exact Hq64);
 try (rewrite Fv in Ha'; rewrite unsigned_lit_small in Ha' by exact Hv64);
-first [ exfalso; lia | left; left; lia | left; exact (proj1 (Hqwr a' ltac:(lia))) | exact (proj1 (Hvwr a' ltac:(lia))) ] |]);
+first [ exfalso; clear - Ha'; lia | left; left; clear - Ha' Hspl Hsph; lia
+| left; exact (proj1 (Hqwr a' ltac:(clear - Ha'; lia))) | exact (proj1 (Hvwr a' ltac:(clear - Ha'; lia))) ] |]);
 destruct Hin.
 Ltac lit_awr regs sp0 q v Usp E10 E13 Hqwr Hvwr :=
 lazymatch goal with |- awr_ok ?E ?rs ?stk ?s0 ?fp ?b0 ?bc ?ly ?own => let rs' := eval vm_compute in rs in change (awr_ok E rs' stk s0 fp b0 bc ly own) end;
@@ -535,6 +541,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx HL.
 Hypothesis TL : PALibCore (PI := PIl) B.
 Hypothesis ASTRLEN : YGcallMxmn.astrlen_realizes_xrom SEGS B ARx RLO RHI (SIGMA AS___wrap_strlen).
 Hypothesis ABCMP : YGcallMxmn.abcmp_realizes_xm SEGS B ARx (SIGMA AS___wrap_bcmp).
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma lit_msteps_keeps_mn : forall memc0,
 msteps_keeps SEGS (fun m => YAkMemnorm.memnorm SEGS memc0 -> YAkMemnorm.memnorm SEGS m).
 Proof.
@@ -568,4 +576,3 @@ apply (literal_x_holds_P SK B PST ARx LAWS TL (fun m => YAkMemnorm.memnorm SEGS 
 Qed.
 End f.
 Check literal_x_holds_mnI.
-Print Assumptions literal_x_holds_mnI.

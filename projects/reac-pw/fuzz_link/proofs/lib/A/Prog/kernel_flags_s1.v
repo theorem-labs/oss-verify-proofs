@@ -53,6 +53,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 574 of its 653 lines of code are new or changed and 1472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_writeHead.v; 137 of its 179 lines of code are new or changed and 611 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's phase +0x194 -> +0x3b4, part 1: from +0x290 (the `beqz a5`
    after the flags byte; a3 = flags = d[0], a5 = n - 1, a6 = n, the cursor advanced by 1) to +0x3b4 (n = 1) or to
    +0x324 (n >= 2, kernel_flags_s2.v).
@@ -115,6 +117,8 @@ Definition kfl_rl1 (cx : kcx) : list (nat * Z) :=
 Local Ltac ew_at HA r := exact (kfl_at_ew SK B LAWS LV TL TB _ _ _ _ _ _ _ _ _ _ _ _ _ _ r _ HA
   ltac:(unfold kfl_rl1; kfl_inl) ltac:(vm_compute; reflexivity)).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma kfl_mid1 : forall POST cx fpos k2 ly3 S3 W3 ms0 md0 ms md,
   kfl_at SK B POST cx fpos k2 ly3 S3 W3 ms0 md0 0x290 1 (kfl_rl1 cx) ms md ->
   SRr SEGS W3 (mkCfg ms md) (POST cx).

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma havoc_0, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
@@ -114,9 +115,6 @@ Lemma known_range X st L BL LS q v : INVL X st L BL LS -> cell_read (get_shadow 
 Proof.
   intros INV H. eapply known_byte; [| exact H]. intros sh o' v' t Hs Hc. exact (proj1 (proj1 (TKS_of _ _ _ _ _ INV _ _ Hs) o' v' t Hc)).
 Qed.
-
-Lemma havoc_0 p st : havoc p 0 st = st.
-Proof. reflexivity. Qed.
 
 Lemma land255_range a : 0 <= Z.land a 255 < 256.
 Proof.

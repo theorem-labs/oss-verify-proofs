@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma reserved_top_ge', which no proof uses, is taken out; comments are
+   brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
@@ -60,15 +62,9 @@ Proof.
   - exact PQ.
 Qed.
 
-Lemma reserved_top_ge' : forall l e, In e l -> bv_unsigned (fst e) + bv_unsigned (snd e) <= reserved_top l.
-Proof.
-  induction l as [|[a sz] l IH]; intros e Hin; [destruct Hin|].
-  cbn [reserved_top]. destruct Hin as [<-|Hin]; cbn [fst snd]; [lia|]. specialize (IH e Hin). lia.
-Qed.
-
-(* the start model is with_vdso of init_model (TopLevel mo0 at
-   ), for any vDSO run v; + the image bound and mmap_base_min <= mbase (APPENDED; the facts KLink KL_init
-   and LB_KCount LNstat need). The KL launch proof is KLink KL_init, as Spec/ModelInv GI_init. *)
+(* the start model is with_vdso of init_model (TopLevel mo0),
+   for any vDSO run v. The image bound and mmap_base_min <= mbase are premises, for KLink KL_init
+   and LB_KCount LNstat. The KL launch proof is KLink KL_init, as Spec/ModelInv GI_init. *)
 Theorem QI_init : forall P segs brk0 mbase sp lim inp atop v,
   valid_brk segs brk0 -> 0 < reserved_top (segments_reserved segs) ->
   sp_window_lo <= bv_unsigned sp <= sp_window_hi ->

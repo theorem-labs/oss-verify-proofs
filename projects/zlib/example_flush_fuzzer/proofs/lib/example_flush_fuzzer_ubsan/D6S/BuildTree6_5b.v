@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: L4_step works out the round assignment by assignment, with the new tactic
+   round_step. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType State Run.
@@ -543,13 +545,21 @@ Definition trip : deflate_state := pqdownheap (W6 FC' DL' HP3 (HL - 1) (HM - 2) 
 Lemma trip_flat : trip = W6 FC' DL' (ds_heap trip) (HL - 1) (HM - 2) DP'.
 Proof. unfold trip. apply pq_flat. Qed.
 
+(** One assignment of a round of the loop: its value in normal form, then put in. *)
+Local Ltac round_step tac :=
+  lazymatch goal with |- (let x := ?v in @?b x) = ?r =>
+    let e := fresh "E" in
+    eassert (e : v = _) by (autorewrite with btupd; tac);
+    change (b v = r); rewrite e; clear e; cbv beta
+  end.
+
 Lemma L4_step : forall f,
   build_tree_loop4 (Datatypes.S f) (W6 FC DL HP HL HM DP) t node =
     if 2 <=? HL - 1 then build_tree_loop4 f trip t (node + 1) else trip.
 Proof.
-  intros f. cbn [build_tree_loop4]. unfold SMALLEST. autorewrite with btupd.
-  rewrite (pq_flat FC DL (arr_set HP 1 (arr_get HP HL)) (HL - 1) HM DP).
-  fold HP1. fold HP2. autorewrite with btupd.
+  intros f. cbv beta iota delta [build_tree_loop4 SMALLEST].
+  do 3 round_step ltac:(exact (eq_refl _)). round_step ltac:(apply pq_flat). fold HP1. fold HP2.
+  do 13 round_step ltac:(exact (eq_refl _)). cbv zeta.
   unfold trip. subst n m_ FC' DL' HP3 DP'. fold HP1. fold HP2.
   rewrite pqdownheap_heap_len, bt_heap_len. unfold dmax.
   replace (HM - 1 - 1) with (HM - 2) by lia. reflexivity.

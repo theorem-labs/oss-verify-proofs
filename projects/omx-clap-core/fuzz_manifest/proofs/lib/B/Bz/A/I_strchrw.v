@@ -12,6 +12,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.A.Shad
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
+(* the faster stores of StoreFast.v, for this file only *)
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
 Open Scope Z_scope.
 
 Abbreviation ISTRCHR_DEPTH := 2224%Z (only parsing).
@@ -23,6 +27,8 @@ Local Abbreviation ms_at R F pc fc m := (MS R F pc fc None m (seg_rom asegs)) (o
 
 
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma tramp_strchr : tramp_step 0x41340 0x42ee8.
 Proof.
   unfold tramp_step. intros until m. intro at_body.

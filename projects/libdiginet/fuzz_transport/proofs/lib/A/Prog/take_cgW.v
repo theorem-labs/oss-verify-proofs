@@ -39,7 +39,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -52,6 +52,7 @@ Module FCs := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
 
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import take_seg_kit take_seg_exit take_seg_head.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Module TKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.take_seg_kit.
 Module TKX := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.take_seg_exit.
 Module TKH := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.take_seg_head.
@@ -235,6 +236,8 @@ Lemma tkw_inv_eq : forall (Wc : world segs) m md (B2 B3 : list byte) (hd2 hd3 : 
   tkw_inv Wc m md B2 hd2 X ws -> B2 = B3 -> hd2 = hd3 -> tkw_inv Wc m md B3 hd3 X ws.
 Proof. intros Wc m md B2 B3 hd2 hd3 X ws H E1 E2. rewrite <- E1, <- E2. exact H. Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The walk from the entry. *)
 Lemma tkw_holds : SRr segs W (@cfg_at fx segs (transport_sigma TS_take) regs memc mdc) Q.
 Proof using All.

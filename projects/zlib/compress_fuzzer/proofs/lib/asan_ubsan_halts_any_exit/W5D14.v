@@ -189,5 +189,3 @@ Proof.
     rewrite Estep in EL2.
     split; [exact EL2 | exact I].
 Qed.
-
-Print Assumptions w5d_leg14.

@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* parse_noting (ubsan build): the walk of parse_noting on the #102 binary, and parse_noting_holds, which proves
    parse_noting_c.parse_noting_contract.
 
@@ -105,23 +109,23 @@ Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m
-YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL0b.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YK14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL0b.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YK14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger GIInit pj_parse_c parse_noting_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c check_reject_clean_c.
-Module YK11 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.YK11.
-Module YM05 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.YM05.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MemNorm := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YM05 := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MemNorm := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
 Module strtod_c := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strtod_c.
 Local Open Scope Z_scope.
 

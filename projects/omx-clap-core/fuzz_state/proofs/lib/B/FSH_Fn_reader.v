@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, READER group, image B: the ASan contract of each reader function of fuzz_state.asan-ubsan, in S0's
    U form ((internal path) sections 0-3; lib/A/FSH_Gen.v fpreU / fpostU / wkeep, lib/B/FSH_Base.v's
    fs.asan-ubsan numerals and STK_f). rule 24: no function proved. STATEMENTS ONLY: one spec per function, no walk, no
@@ -106,9 +111,10 @@
    is the real-stack probe and fallback 0x83048-0x8306c, which writes the real stack's shadow and which AR forbids. The
    walk MUST show the class-0 frame is granted: count_cid 0 (frames S) < fs_frames 0 (YG0d.v:287). parse_value_spec k
    carries Z.of_nat (length (frames S)) <= FRL_parse_value k = 2 + k <= 4, so count_cid 0 (frames S) <= 4 < 2 ^ 14 =
-   fs_frames 0 (YG00.v:558, kStackSizeLog 20). The premise propagates: at level k parse_value pushes one frame, and
-   parse_items / parse_value at level k + 1 take FRL_parse_value (k + 1). It is NOT trivial in the way RUNTIME found for
-   check_round_trip's class 3: parse_value recurses, so the bound is per level and grows by one each level.
+   fs_frames 0 (common/Reusable/YG00.v, kStackSizeLog 20). The premise propagates: at level k parse_value pushes one
+   frame, and parse_items / parse_value at level k + 1 take FRL_parse_value (k + 1). It is NOT trivial in the way
+   RUNTIME found for check_round_trip's class 3: parse_value recurses, so the bound is per level and grows by one each
+   level.
 
    THE CALLER'S REAL-STACK OBJECT (FSH_Fn_FORM.md 3(a), as corrected 21:15Z). pj_parse keeps `struct pj_in` (pf.c:30-34;
    {p 0, end 8, depth 16}, 24 bytes) on its REAL stack at its entry sp - 40 in B (A: sp - 48) (dis: 0x82f3c
@@ -177,7 +183,7 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
    s2 -> `j 0x82a58` = fuzz_malloc, no frame of its own), 1, and its room premise is the p = 0 arm of
    fuzz_realloc_spec (FSH_Fn_alloc.v, paired with a working branch); m <> 0 is a true
    reallocation, which ticks three times, 3. An EFree is one fuzz_free, 1. An EFail is a refusal inside failing()
-   before any tick (EV_check_reject_clean_starved, FSH_Gen.v:82), charged the dearest call as an upper bound. The two
+   before any tick (EV_check_reject_clean_starved, FSH_Gen.v:86), charged the dearest call as an upper bound. The two
    last charges are DECISIONS, not measurements, taken so that no charge is weaker than the old uniform one. *)
 Definition rd_ev (tr : list PjGrammar.ev) : Z :=
   fold_right (fun e s =>
@@ -190,7 +196,7 @@ Definition rd_ev (tr : list PjGrammar.ev) : Z :=
 (* live bytes a reader run may add at its peak: each event's request + HEAD (frees only lower it) *)
 Definition rd_live (tr : list PjGrammar.ev) : Z :=
   fold_right (fun e s => Z.of_nat (PjGrammar.esize e) + HEAD + s) 0 tr.
-(* every request (HEAD + n, fuzz/alloc.c:28) fits the allocator's MALLOC_MAX (YG00.v:38) *)
+(* every request (HEAD + n, fuzz/alloc.c:28) fits the allocator's MALLOC_MAX (common/Reusable/YG00.v) *)
 Definition rd_sizes_ok (tr : list PjGrammar.ev) : Prop :=
   Forall (fun e => Z.of_nat (PjGrammar.esize e) + HEAD < MALLOC_MAX) tr.
 (* a reader block (a, k) of a tree's block list (user pointer, request) is the ASan block (a - HEAD, k + HEAD) with the
@@ -405,7 +411,7 @@ Definition parse_value_spec (k : nat) : Prop :=
      q - 16 is the saved s0 and q - 8 the saved ra, so A's NEXT is s0Z regs, which A's arm bounds). Left arm
      (k >= 1, caller parse_items): q lies above spZ regs and the chain is stated in the entry memory, as in A; every
      record's NEXT pointer is a stop or >= q + 40, so its words lie outside struct pj_in [q, q + 24). fp-chain records
-     are (fp, ra, nfp), YG00.v:368-374. *)
+     are (fp, ra, nfp), fpchain in common/Reusable/YG00.v. *)
   (q = spZ regs + 8 /\ raZ regs <= q \/
    spZ regs + 16 <= q /\ exists chq, achain ly (aview segs (w_H W) (unpoison U mem)) (spZ regs) q chq /\
      Forall (fun r => bad_next (fst (fst r)) (ly_top ly) (snd r) = true \/ q + 40 <= snd r) chq) ->

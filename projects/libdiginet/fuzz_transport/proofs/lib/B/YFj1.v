@@ -4,7 +4,12 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFj1.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: pg-core's porter adaptation carried (pg-core (via ->): the line diff of grant's own A/AFj1.v, numerals masked, placed by provenance/core-reloc/B/pgcarry/pgcarry_b.py): the free-array bound is stated through kFreeArrayOffset, as this release's kernel (lib/Reusable/YG03, YG07, YG08, YG0q, YG0s) states it, in place of cgif's 2 ^ 31 text. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; nine lemmas name their hypotheses in Proof using and clear, so that
+   their arguments stay the same. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YFj1.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -21,6 +26,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1v YB1q Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a. From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YB1w YE3d YFhy YFis YFi3 YFiy YFiz YFj0 YFix.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -405,10 +411,14 @@ apply AGREE0.
 - intros Hu. apply Hx. right; left. pose proof NLOf as (Nlo & RZr & _). clear - Hu RZr. zlia.
 - intros Hs. apply Hx. right; right; left. left. exact Hs.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma XC_where : forall a, XC a ->
 (T <= a < T + kThreadObjSize /\ WINT a) \/ (Kv <= a < Kv + class_size cl) \/ (0x2008fff7000 <= a < kHighMemBeg /\ SHX a) \/
 (0x17e548 <= a < 0x5cecd0) \/ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) \/ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcl Hcl_class Hcnt Hkz Hv Hv2 IMG LY Nrange S V10 ch l mem0 off sp0 T SB H0 rd0 Kc SF rd' m'. clear -
+DPOST Hcl Hcl_class Hcnt Hkz Hv Hv2 IMG LY Nrange S V10 ch l mem0 off sp0 T SB H0 rd0 Kc SF rd' m'.
 intros a Hx. pose proof derived_ranges as DR. pose proof cls_geom as (_ & _ & _ & _ & K5 & _).
 unfold XC, SHX, WINT, PBW, DZONE in Hx. unfold t_unwinding, t_cache, kThreadObjSize in *.
 decompose [or and] Hx; clear Hx.
@@ -496,7 +506,10 @@ unfold zdisjoint in D0, D2, D4, D5. cbn [fst snd] in D0, D2, D4, D5.
 apply (Z_out (fst e) (snd e)); unfold T in *; clear - Z3 Ha D0 D2 D4 D5; try exact Z3; numconst; zlia.
 Qed.
 Lemma SHX_bounds : forall a, SHX a -> SHBv + Kv / 8 + RZ / 8 <= a < SHBv + (Kv + class_size cl) / 8.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST HARm Hcache Hcl Hcl_class Hcnt Hcnt_def Hcsz_def Hinited Hkz Hodd Hoff_def Hv Hv2 IMG LY Nrange ch
+mem' sp0 T SB H0 rd0 WF Kc SF rd' m'. clear - DPOST HARm Hcache Hcl Hcl_class Hcnt Hcnt_def Hcsz_def Hinited Hkz Hodd
+Hoff_def Hv Hv2 IMG LY Nrange ch mem' sp0 T SB H0 rd0 WF Kc SF rd' m'.
 intros a Hs. pose proof cls_geom as (_ & K2 & _ & _ & K5 & _). pose proof Kv_geom as (_ & _ & G3 & _). pose proof derived_ranges as DR. pose proof NLOf as (Nlo & RZr & RZ8 & _).
 pose proof (Z.div_mod n 8 ltac:(zlia)) as DM. pose proof (Z.mod_pos_bound n 8 ltac:(zlia)) as MB.
 apply Z.mod_divide in K2 as [r Hr]; [|zlia]. apply Z.mod_divide in G3 as [q Hq]; [|zlia].
@@ -619,7 +632,9 @@ Definition loc_ok (lo len : Z) : Prop := forall a, lo <= a < lo + len -> ~ XC a.
 Lemma keep_cells : forall lst lo len, loc_ok lo len -> incl lst (acells B ly S) ->
 Forall (fun c => lo <= aeval B ly (c_at c) /\ aeval B ly (c_at c) + Z.max 1 (Z.of_nat (c_w c)) <= lo + len) lst ->
 Forall (cell_holds B ly rd') lst.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcl Hcnt Hkz Hsp Hv Hv2 IMG LY MA MEQF Nrange ch l off sp0 T SB H0 rd0 Kc SF rd' m'. clear - DPOST Hcl
+Hcnt Hkz Hsp Hv Hv2 IMG LY MA MEQF Nrange ch l off sp0 T SB H0 rd0 Kc SF rd' m'.
 intros lst lo len LOC INC RNG. apply Forall_forall. intros c Hc.
 pose proof (proj1 (Forall_forall _ _) RNG c Hc) as [R1 R2]. cbv beta in R1, R2.
 apply (YG0q.cell_holds_agree B ly rd0); [exact (proj1 (Forall_forall _ _) (am_cells _ _ _ _ MA) c (INC c Hc))|].
@@ -638,7 +653,9 @@ Lemma SF_parts :
 frames (SF z) = frames S /\ st_qthread (SF z) = st_qthread S /\ st_qglobal (SF z) = st_qglobal S /\
 st_fs (SF z) = st_fs S /\ st_internal_inited (SF z) = st_internal_inited S /\ st_sec_arr (SF z) = st_sec_arr S /\
 st_sec_reserved (SF z) = st_sec_reserved S /\ st_depot (SF z) = st_depot (depot_after z tr S).
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcl Hcl_class Hkz Hv Nrange WF mem' off sp0 T SB H0 rd0 Kc SF rd' m'. clear - DPOST Hcl Hcl_class Hkz
+Hv Nrange WF mem' off sp0 T SB H0 rd0 Kc SF rd' m'.
 unfold SF. pose proof (SF_same z) as (Rregs & Rinit & Rsecs & Rarr & Rres & Rqt & Rqg & Rfs & Rii & Rnev & Rcache & Rdep).
 repeat split; try assumption.
 - intros c. unfold reg. rewrite Rregs. reflexivity.
@@ -833,7 +850,9 @@ intros a Ha. pose proof blocks_facts as (NBhi & SBhi & _). unfold DZONE in Ha.
 clear - Ha NBhi SBhi. numconst. zlia.
 Qed.
 Lemma depot_final : depot_mem_ok B ly (depot_after z tr S) rd'.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DEPD DPOST EQD Hv IMG LY TS WF cl kz l n off sp0 T SB H0 rd0 Kc SF rd' rdD m'. clear - DEPD DPOST EQD Hv IMG
+LY TS WF cl kz l n off sp0 T SB H0 rd0 Kc SF rd' rdD m'.
 apply (depot_mem_ok_agree _ rdD).
 - pose proof (wf_depot _ _ _ _ _ WF) as [ND INCL]. pose proof (depot_ids_bound S ND INCL). unfold depot_after. destruct (z =? 0); [zlia|].
 unfold depot_ids in *. cbn. rewrite length_app. cbn. zlia.
@@ -886,7 +905,9 @@ apply (Z_ext 3 (ly_F ly, kFakeStackSize)); [reflexivity | zlia | cbn [fst snd]].
 unfold flag_addr, kFakeFlagsOff, kFakeFramesOff, kFakeStackSize in *. zlia.
 Qed.
 Lemma sh_of_granule : forall j, shadow_addr (Kv + 8 * j) = SKv + j.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST S W ch kz l mem' n off sp0 T SB H0 Kc SF rd' m'. clear - DPOST S W ch kz l mem' n off sp0 T SB H0 Kc
+SF rd' m'.
 intros j. unfold shadow_addr, SKv, SHBv, SHADOW_OFF. replace (Kv + 8 * j) with (j * 8 + Kv) by zlia. rewrite Z.div_add_l by zlia. zlia.
 Qed.
 Lemma SHX_granule : forall g, g mod 8 = 0 -> SHX (shadow_addr g) -> Kv + RZ <= g < Kv + class_size cl.
@@ -899,12 +920,17 @@ pose proof NLOf as (_ & RZr & RZ8 & _).
 unfold shadow_addr, SHBv, SHADOW_OFF in *. clear - Hg HS D1 D2 M2 D3 M3 Hr Hq RZr RZ8. zlia.
 Qed.
 Lemma sh_band : forall g, 0 <= g -> g < ASAN_CEIL -> kLowShadowBeg <= shadow_addr g < kHighMemBeg.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST S SB T W ch cl kz l mem' n off sp0 v H0 Kc SF rd' m'. clear - DPOST S SB T W ch cl kz l mem' n off sp0
+v H0 Kc SF rd' m'.
 intros g H1 H2. unfold shadow_addr. pose proof (Z.div_mod g 8 ltac:(zlia)) as D1. pose proof (Z.mod_pos_bound g 8 ltac:(zlia)) as M1.
 clear - H1 H2 D1 M1. numconst. unfold SHADOW_OFF. zlia.
 Qed.
 Lemma shadow_final : shadow_ok B ly rd' (SF z).
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST HPB250 HSKpres Hcache Hcl Hcl_class Hcnt Hcnt_def Hcsz_def Hinited Hkz Hodd Hoff_def Hsp Hv Hv2 IMG Kc
+LY MA MEQF Nrange V10 V9 WF ch sp0 T SB H0 rd0 SF rd' m'. clear - DPOST HPB250 HSKpres Hcache Hcl Hcl_class Hcnt
+Hcnt_def Hcsz_def Hinited Hkz Hodd Hoff_def Hsp Hv Hv2 IMG Kc LY MA MEQF Nrange V10 V9 WF ch sp0 T SB H0 rd0 SF rd' m'.
 pose proof (SF_same z) as (Rregs & _). pose proof Kc_facts as (KB & KR & KN & KE & KS & KBEG & KA). unfold Kc in KB, KR, KN, KE, KS, KBEG, KA.
 pose proof cls_geom as (K1 & K2 & K3 & K4 & K5 & K6). pose proof Kv_geom as (G1 & G2 & G3 & G4 & G5). pose proof derived_ranges as DR.
 assert (FPR : fa_poison_ranges ly (SF z) = fa_poison_ranges ly S).
@@ -1005,7 +1031,10 @@ intros c k Hc [e He] Hk. pose proof (proj1 (Forall_forall _ _) (am_cells _ _ _ _
 rewrite (CH k Hk). discriminate.
 Qed.
 Lemma Kext_vis : forall a, Kv <= a < Kv + class_size cl -> rd' a <> None.
-Proof.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST EQD HARm Hcache Hcl Hcl_class Hcnt Hcnt_def Hinited Hkz Hoff_def Hv Hv2 IMG LY MA MEQF Nrange PRD PRS
+PRW V9 ch sp0 T SB H0 rd0 WF Kc SF rd' rdD m'. clear - DPOST EQD HARm Hcache Hcl Hcl_class Hcnt Hcnt_def Hinited Hkz
+Hoff_def Hv Hv2 IMG LY MA MEQF Nrange PRD PRS PRW V9 ch sp0 T SB H0 rd0 WF Kc SF rd' rdD m'.
 intros a Ha. apply VIS_MONO. pose proof off_facts as (O1 & O2 & _ & _ & O5 & _). pose proof Kv_base as KB. pose proof cl_range as CR.
 pose proof (proj1 (Forall_forall _ _) (am_areas _ _ _ _ MA) (ASp (region_off cl), rg_mapped_user (reg S cl))
 ltac:(unfold aareas; apply in_app_iff; left; apply in_flat_map; exists cl; split; [apply In_zseq; zlia | left; reflexivity])) as RV.

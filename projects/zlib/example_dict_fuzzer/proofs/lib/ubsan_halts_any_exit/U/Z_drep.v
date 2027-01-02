@@ -1,12 +1,16 @@
-(* reloc-zl14c 4656c670a2e6faf4702bdc02137f0429 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; 9 lemmas that no proof uses are taken out; a comment that says nothing about the proof is
+   taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -122,12 +126,6 @@ Definition dlay_below (L : dlay) (lo hi : Z) : Prop :=
 Definition RELRO_LO : Z := 0x2c630.
 Definition RELRO_HI : Z := 0x2c818.
 Definition relro_clean (m : mem) : Prop := forall a : word, RELRO_LO <= bv_unsigned a < RELRO_HI -> m a = None.
-
-Lemma relro_clean_munch : forall W m m', relro_clean m -> munch W m m' -> disjoint_from W RELRO_LO (RELRO_HI - RELRO_LO) -> relro_clean m'.
-Proof.
-  intros W m m' H MU D a Ha. rewrite (MU a); [apply H; exact Ha|].
-  eapply disjoint_outside; [exact D| lia].
-Qed.
 
 Section Groups.
 Variable m : mem.
@@ -258,11 +256,6 @@ Definition zb8 (l : list Z) : list byte := map (Z_to_bv 8) l.
 Definition din (m : mem) (L : dlay) (inp : list Z) : Prop := bytes_at usegs m (dl_NI L) (zb8 inp).
 Definition outv (rest0 : list byte) (c : cstrm) : list byte := zb8 (rev (cs_out_rev c)) ++ skipn (length (cs_out_rev c)) rest0.
 Definition dout (m : mem) (L : dlay) (rest0 : list byte) (c : cstrm) : Prop := u8arr usegs m (dl_NO L) (outv rest0 c).
-
-Lemma zb8_length : forall l, length (zb8 l) = length l.
-Proof. intros. unfold zb8. apply length_map. Qed.
-Lemma outv_length : forall rest0 c, (length (cs_out_rev c) <= length rest0)%nat -> length (outv rest0 c) = length rest0.
-Proof. intros rest0 c H. unfold outv. rewrite length_app, zb8_length, length_rev, length_skipn. lia. Qed.
 
 Record dio_sep (L : dlay) (nin nout lo : Z) : Prop := mkDio {
   io_ni : 0 < dl_NI L /\ 0 <= nin /\ dl_NI L + nin <= lo;
@@ -431,61 +424,4 @@ Definition ag_blocks : Prop :=
   agree_on (dl_As L) (dl_As L + DS_SIZE) m m' /\ agree_on (dl_Aw L) (dl_Aw L + DS_WIN) m m' /\ agree_on (dl_Ap L) (dl_Ap L + 2 * DS_NPREV) m m'
   /\ agree_on (dl_Ah L) (dl_Ah L + 2 * DS_NHEAD) m m' /\ agree_on (dl_Ab L) (dl_Ab L + DS_PEND) m m'.
 
-Lemma DSTx_agree : forall B, (forall lo hi, B m L s -> dl_As L <= lo -> hi <= dl_As L + DS_SIZE -> (agree_on (dl_As L) (dl_As L + DS_SIZE) m m' -> B m' L s)) ->
-  DSTx B m L s -> ag_blocks -> DSTx B m' L s.
-Proof.
-  intros B HB [] (A0 & A1 & A2 & A3 & A4).   assert (G : forall lo hi, dl_As L <= lo -> hi <= dl_As L + 5968 -> agree_on lo hi m m') by (intros lo hi H1 H2; eapply agree_on_sub; [exact A0| lia| lia]).
-  constructor.
-  - apply dsA_agree; [assumption| apply G; lia].
-  - apply (HB (dl_As L) (dl_As L + 5968)); [assumption| lia| lia| exact A0].
-  - apply dsC_agree; [assumption| apply G; lia].
-  - apply dsD_agree; [assumption| apply G; lia].
-  - apply dlt_agree; [assumption| apply G; lia].
-  - apply ddt_agree; [assumption| apply G; lia].
-  - apply dbt_agree; [assumption| apply G; lia].
-  - apply dblc_agree; [assumption| apply G; lia].
-  - apply dheap_agree; [assumption| apply G; lia].
-  - apply ddep_agree; [assumption| apply G; lia].
-  - apply dwin_agree; assumption.
-  - apply dprev_agree; assumption.
-  - apply dhead_agree; assumption.
-  - apply dpend_agree; assumption.
-  - assumption.
-  - assumption.
-Qed.
-Lemma DST_agree : DST m L s -> ag_blocks -> DST m' L s.
-Proof.
-  apply DSTx_agree. intros lo hi H _ _ AG. apply dsB_agree; [exact H|]. eapply agree_on_sub; [exact AG| lia| lia].
-Qed.
-Lemma DSTi_agree : DSTi m L s -> ag_blocks -> DSTi m' L s.
-Proof.
-  apply DSTx_agree. intros lo hi H _ _ AG. apply dsBi_agree; [exact H|]. eapply agree_on_sub; [exact AG| lia| lia].
-Qed.
-
-Lemma DREP_agree : DREP m L s -> ag_blocks -> agree_on (dl_S L) (dl_S L + 112) m m' -> DREP m' L s.
-Proof. intros [Z D] AB AS. split; [eapply dzs_agree; eauto| apply DST_agree; assumption]. Qed.
-
 End Frame.
-
-Lemma ag_blocks_munch : forall W m m' L, dlay_ok L -> munch W m m' -> wmono usegs m m' ->
-  disjoint_from W (dl_As L) DS_SIZE -> disjoint_from W (dl_Aw L) DS_WIN -> disjoint_from W (dl_Ap L) (2 * DS_NPREV) ->
-  disjoint_from W (dl_Ah L) (2 * DS_NHEAD) -> disjoint_from W (dl_Ab L) DS_PEND -> ag_blocks m m' L.
-Proof.
-  intros W m m' L HL MU WM D0 D1 D2 D3 D4.
-  destruct (lo_s L HL) as (s1 & _ & s2 & _). destruct (lo_w L HL) as (w1 & _ & w2 & _). destruct (lo_p L HL) as (p1 & _ & p2 & _).
-  destruct (lo_h L HL) as (h1 & _ & h2 & _). destruct (lo_b L HL) as (b1 & _ & b2 & _). clear HL.
-  unfold ag_blocks in *.
-  split; [apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D0]|].
-  split; [apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D1]|].
-  split; [apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D2]|].
-  split; [apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D3]| apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D4]].
-Qed.
-
-Lemma DST_set_strm : forall B m L s c, (B m L s -> B m L (set_strm s c)) -> DSTx B m L s -> DSTx B m L (set_strm s c).
-Proof.
-  intros B m L s c HB [HA HB0 HC HD Hlt Hdt Hbt Hblc Hheap Hdep Hwin Hprev Hhead Hpend Hlens Hlay].
-  constructor; [exact HA| exact (HB HB0)| exact HC| exact HD| exact Hlt| exact Hdt| exact Hbt| exact Hblc| exact Hheap| exact Hdep
-               | exact Hwin| exact Hprev| exact Hhead| exact Hpend| | exact Hlay].
-  destruct Hlens as [L1 L2 L3 L4 L5 L6 L7 L8 L9 L10 L11 L12 L13].
-  constructor; [exact L1| exact L2| exact L3| exact L4| exact L5| exact L6| exact L7| exact L8| exact L9| exact L10| exact L11| exact L12| exact L13].
-Qed.

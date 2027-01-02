@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 571 of its 623 lines of code are new or changed and 462 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: lia is not tried on goals of two forms that it never proves here; slow calls of
+   lia get only the facts that they need. *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan d663f82d7f488d30,
    unstripped twin c90d4fa54d43160b), FREE-PIECES-102 Part 7a row T6 (CRT-B-L3): the SYMBOLIC STATE of the member loop
    (B' entry + 0x5b4 .. + 0x6f4), split off Crt102B_T6.v so the walk
@@ -70,6 +72,11 @@ Local Open Scope Z_scope.
    64 doc, 65 back.keys, 66 doc->keys, 67 back.keys + 8 i, 68 doc->keys + 8 i, 69 back.keys[i], 70 doc->keys[i],
    71 back.kids, 72 doc->kids, 73 back.kids + 56 i, 74 doc->kids + 56 i, 75 doc->n, 76 at. Registers: 41 = x9 = s1,
    51 = x19 = F, 53 = x21 = i, 56 = x24 = 8 i, 58 = x26 = 56 i, 59 = x27 = the shadow base; x22 holds shadow (&doc->keys). *)
+(* from here on the lia of LiaTwx2.v, but not on goals that it never proves here *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- in_app _ _ => fail | |- val_mem _ _ _ _ _ => fail
+  | |- _ => first [ LiaTwx2.zify_prune; LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker
+    | LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ] end.
 Definition CRT_K_OFF6_B : Z := 0x650.   (* +0x650: `ld a0, 0x40(s1)`, after the key compare *)
 Definition CRT_M_OFF6_B : Z := 0x6d4.   (* +0x6d4: `ld a0, 0x50(s1)`, after the value compare (or the skip) *)
 Lemma crt_cuts_T6_B :
@@ -449,7 +456,8 @@ all: fold E.
 - unfold ct6_mem. constructor; [|constructor; [|constructor; [|constructor; [|constructor; [|constructor]]]]].
   + apply (ts_rok E _ 41 sp1v); [exact U41 | lia | lia | intros o Ho; lia |].
     constructor; [|constructor; [|constructor; [|constructor; [|constructor; [|constructor; [|constructor; [|constructor]]]]]]].
-    * apply (ts_chunk E _ sp1v 40 8 _ (shadow_addr (doc' + 24))); [| cbv [shadow_addr SHADOW_OFF]; lia | lia | exact C40].
+    * apply (ts_chunk E _ sp1v 40 8 _ (shadow_addr (doc' + 24)));
+    [| cbv [shadow_addr SHADOW_OFF]; (clear - Hd1 Hd2 Hac; lia) | (clear; lia) | exact C40].
       apply (ct6_shx_denot E 64 24 doc' A64 A59); lia.
     * apply (ts_chunk E _ sp1v 48 8 _ (doc' + 32)); [| lia | lia | exact C48].
       apply (ct6_denot_off E 64%nat 32 doc' A64); lia.
@@ -459,7 +467,8 @@ all: fold E.
       apply (ct6_denot_at E 76%nat atv A76); lia.
     * apply (ts_chunk E _ sp1v 72 8 _ (doc' + 24)); [| lia | lia | exact C72].
       apply (ct6_denot_off E 64%nat 24 doc' A64); lia.
-    * apply (ts_chunk E _ sp1v 80 8 _ (shadow_addr (doc' + 40))); [| cbv [shadow_addr SHADOW_OFF]; lia | lia | exact C80].
+    * apply (ts_chunk E _ sp1v 80 8 _ (shadow_addr (doc' + 40)));
+    [| cbv [shadow_addr SHADOW_OFF]; (clear - Hd1 Hd2 Hac; lia) | (clear; lia) | exact C80].
       apply (ct6_shx_denot E 64 40 doc' A64 A59); lia.
     * apply (ts_chunk E _ sp1v 88 8 _ (doc' + 40)); [| lia | lia | exact C88].
       apply (ct6_denot_off E 64%nat 40 doc' A64); lia.
@@ -487,7 +496,8 @@ all: fold E.
     apply (ct6_denot_at E 70%nat xd A70); lia.
 - unfold ct6_mem. cbn [pairwise_disjoint all_disjoint]. unfold extent_disjoint.
   cbn [YP09.r_base YP09.r_lo YP09.r_hi ct6_s1 ct6_back ct6_doc ct6_kb ct6_kd]. rewrite !ts_bv_some.
-  rewrite U41, U51, U64, U67, U68. repeat split; lia.
+  rewrite U41, U51, U64, U67, U68. repeat split; (clear - Hs1 HF2 Hd2 Hkb2 Hin Hnb Hkd2 Hnd DJ1 DJ2 DJ3 DJ4 DJ5 DJ6;
+  lia).
 - split; [|split].
   + cbn [f_atoms]. apply ct6_atoms_app; [exact XA|]. clearbody E mo. unfold ct6_atoms. cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite U59, U41, U51, U53, U56, U58, U64, U65, U66, U67, U68, U69, U70, U71, U72, U73, U74, U75, U76.
@@ -659,7 +669,7 @@ assert (Zbb : zdisjoint (kb - 16, 8 * capb + 16) (kd - 16, 8 * capd + 16)
 { pose proof (in_map brng _ _ kbab) as Hb1. pose proof (in_map brng _ _ kdab) as Hb2.
   unfold brng in Hb1, Hb2. cbn [fst snd] in Hb1, Hb2.
   rewrite (Hrq (8 * capb) ltac:(lia)) in Hb1. rewrite (Hrq (8 * capd) ltac:(lia)) in Hb2.
-  apply (ct6_pairwise_neq _ _ _ _ Hpb Hb1 Hb2). intros E0. injection E0 as E1 _. lia. }
+  apply (ct6_pairwise_neq _ _ _ _ Hpb Hb1 Hb2). intros E0. injection E0 as E1 _. clear - Hkbkd E1; lia. }
 destruct (Zbf kb (8 * capb) kbab ltac:(lia)) as (Zb1 & Zb2).
 destruct (Zbf kd (8 * capd) kdab ltac:(lia)) as (Zd1 & Zd2).
 unfold zdisjoint in Zfd, Zb1, Zb2, Zd1, Zd2, Zbb. cbn [fst snd] in Zfd, Zb1, Zb2, Zd1, Zd2, Zbb.

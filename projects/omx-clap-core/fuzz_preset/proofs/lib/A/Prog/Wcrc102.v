@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC1f.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/IdentPaLib.v, carries it): module paths changed; the names are bsym's (the wrappers' free and malloc entries are BS___interceptor_trampoline_free and BS___interceptor_trampoline_malloc); the shadow GOT slot is object 1 (0x98eb8) and the shadow cell object 12 (0xa0f78) of BoxAddr.v; blk_off_imgP states fuzz_boxreg.asan's image range as Reusable/YImgTop.v's [IMG_LO, IMG_TOP) in place of cgif's off_img. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Prog/BoxPaLib.v, with its module paths and module names changed; 370 of its 404 lines of code are new or changed and 459 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (the #102 asan image, pinned 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the walk
    of check_reject_clean (merged fuzz_preset.c:538-555, signature unchanged) against the tcheck_reject_clean_specX
    (lib/A/PRH_FnCheck.v:537, blob 9ecd8eb167c6 = the kit of record; the text block is byte-identical
@@ -34,7 +36,7 @@
    - the post states S' = S: fuzz_alloc_live's text gives it.
    Generic over the listing instance PA (image facts: Crc102Kit.v's c102_img, discharged at PI_prog_A in
    Crc102InstA.v) and over ARx (AR_laws_x). Callees as Section hypotheses: the bcmp row abcmp_realizes_xm
-   (Reusable/YGcallMxmn.v:280) at the wrapper, and the tfuzz_alloc_live_specX (PRH_FnAlloc.v:137).
+   (Reusable/YGcallMxmn.v:282) at the wrapper, and the tfuzz_alloc_live_specX (PRH_FnAlloc.v:137).
    Numerals: 16 / 56 / 8208 (LENGTH: frame, struct pj, frame + 2 * ESTACK), 2 ^ 31 / 2 ^ 47 / 2 ^ 64 (LENGTH: bounds),
    2147450880 (DERIVED: SHADOW_OFF, in the shadow-index bounds), 32 / 48 (DERIVED: the symbolic engine's atom counts
    at the two calls). Every ADDRESS is Crc102Syms.v's (generated). *)
@@ -132,7 +134,7 @@ Variable SK : YI16.sink_head.
 Hypothesis LAWS : AR_laws_x pa_segs B ARx cf_head.
 (* the image facts (Crc102Kit.v; PROVED at PI_prog_A by Crc102InstA.v c102_img_A) *)
 Hypothesis IMG : c102_img PA.
-(* CALLEE: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:265 abcmp_realizes_xm) at the listing's
+(* CALLEE: the bcmp row with the memnorm keep (Reusable/YGcallMxmn.v:273 abcmp_realizes_xm) at the listing's
    __wrap_bcmp; owner: the bcmp realizer's lane, a Theorem Labs lane (its po_memcmp_cf row with the nested bcmp row,
    Reusable/YGcallCmp.v:3-6) *)
 Hypothesis BCMP : YGcallMxmn.abcmp_realizes_xm pa_segs B ARx (pa_sigma AS___wrap_bcmp).

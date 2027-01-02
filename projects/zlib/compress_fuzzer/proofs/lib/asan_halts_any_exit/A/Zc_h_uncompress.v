@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma acc_agree_loc, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -16,13 +17,6 @@ Open Scope Z_scope.
 
 Local Notation wz := (Z_to_bv 64).
 Local Ltac ul := cbv beta; unfold SEGTOP_A, STACK_WIN, USTACK_TOP, RT_STACK, ZHC_WRAP_STACK, ZA_STACK in *; lia.
-Lemma acc_agree_loc : forall (m m' : mem) a n, acc asegs m a n ->
-  agree_on (fun x => shad a <= x <= shad (a + n)) m m' -> acc asegs m' a n.
-Proof.
-  intros m m' a n H AG i Hi. destruct (H i Hi) as (b & Hb & Hok). exists b. split; [| exact Hok].
-  apply (bytes_at_agree asegs m m' _ _ Hb). eapply agree_sub; [exact AG|]. intros x Hx. cbn [length] in Hx.
-  unfold shad, SHB in *. Z.div_mod_to_equations. lia.
-Qed.
 
 Lemma fs_size_pos' : forall k, 0 < fs_size k.
 Proof. intros k. unfold fs_size. rewrite Z.shiftl_mul_pow2 by lia. pose proof (Z.pow_pos_nonneg 2 (Z.of_nat k)). nia. Qed.

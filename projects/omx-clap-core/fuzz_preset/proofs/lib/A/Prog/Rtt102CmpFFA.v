@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 689 of its 743 lines of code are new or changed and 724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the LAST INNER SEGMENT of
    stretch CMP of round_trip_text's walk ON THE #102 PINS (lane CmpFF of RttCmp, WalkRtt102, the text owner):
    cmp_ff : rtt_seg RT_O2 rtt_at_o2 -> cf_head = PresetReqAt.HEAD ->
@@ -26,7 +28,7 @@
    YCbqG.admits_ct_fix; its call memory's QMm from QMR at the cut's room, hull budget and read-only view; its caller
    journal at `[] ++ [the free's trace]`, whose fixed trace YCbqG.ajournal_xw_fix1R drops, which is Rtt102Cut.rtt_Jc at
    the call state); its memnorm keep from the call post by POST_MN (the leaf free_leaf_xA keeps only the raw frame,
-   and the raw frame cannot give memnorm: owned statics lie in a read-only segment at preset, MemnormT.v:30-35); its
+   and the raw frame cannot give memnorm: owned statics lie in a read-only segment at preset, MemnormT.v:32-37); its
    room by PrhRoomFree.RF_free, the carried state by Rtt102FR1Kit.v rtt_free_keep; fuzz_free by the kit's fr_call_at
    at the kit's tfuzz_free_specX (taken at every float state: the call is made at the cut's fxc; its hull budget from the
    run's position, ff_hull), whose post is budgeted at its own FIXED trace (wbudget [trace] 0), read back as the plain
@@ -354,7 +356,7 @@ apply (rcl_nodeR_move SEGS t _ _ (prh_lin Lamc) (prh_lin Lam2) _ Db HN HA).
 intros a kk HinD _. unfold prh_lin. exact (HD2 _ HinD).
 Qed.
 
-(* the read-back tree's free order at back, across such a call (PRH_PjOrder.v:299 pj_foR_frame) *)
+(* the read-back tree's free order at back, across such a call (PRH_PjOrder.v:301 pj_foR_frame) *)
 Lemma ff_fo_keep : forall D fxc lyc Sc Hpc Wc regsc memc mdc kc ly2 S2 Hp2 W2 regs2 mem2 md2 k2 pos slo shi E P
     Lamc peakc cntc failc ranc mostc ownc Lam2 peak2 cnt2 fail2 ran2 most2 own2 (d : nat) Db (FL : list Z),
   RCARRY D fxc lyc Sc Hpc Wc regsc memc mdc kc pos ->

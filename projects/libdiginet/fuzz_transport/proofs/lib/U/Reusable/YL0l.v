@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0l.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in YL0l and YL0q; the ProcInput spine in the U twin of YL0l; fdchan's three conjuncts; the in_channel_reader premise of the read loop for fdchan's third conjunct; MD0, MD_file and MD_dir over the entry draw; the read loop's environment without the a0 and path variables); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YL0e and 6 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of a removed file that only loaded the same
+   shared file; 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK0p YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YM02.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
@@ -821,7 +823,7 @@ user_blocks A = [(bufp, CAP0)] ->
 md = with_vmmaps vm (MD_file path tid brk mbase sp lim inp rnd) ->
 (* The revision's `fdchan` carries a third conjunct, `m_channel_reader model = true`, so the
    `md_loop` this proof has to establish at its base now needs the launch's reader fact.
-   Threaded exactly as YL0j.v:114 and YL0n.v:52 already carry it; the caller (YL0j.v:155)
+   Threaded exactly as YL0j.v:116 and YL0n.v:54 already carry it; the caller (YL0j.v:157)
    discharges it from its own `Hcr`. *)
 in_channel_reader inp = true ->
 jinv K (TREE READ_FUEL CAP0 bufp A) -> gtree mgrant (TREE READ_FUEL CAP0 bufp A) -> leaves PRES (TREE READ_FUEL CAP0 bufp A) ->
@@ -895,7 +897,7 @@ ltac:(unfold CAP0; lia) ltac:(unfold L; lia) Hub HW HB Hid HS' HMR) end.
 rewrite fd_lookup_insert_eq, !fd_lookup_insert_neq by (intros H'; apply (f_equal bv_unsigned) in H'; discriminate).
 (* `fdchan` is three conjuncts under the revision; its third, `m_channel_reader md = true`,
    is the launch's reader fact and neither `fd_insert_std3` nor `reflexivity` reaches it.
-   Closed exactly as YL0j.v:137 and YL0n.v:232 close the same leaf. *)
+   Closed exactly as YL0j.v:139 and YL0n.v:234 close the same leaf. *)
 repeat split;
 first [ apply fd_insert_std3
       | reflexivity

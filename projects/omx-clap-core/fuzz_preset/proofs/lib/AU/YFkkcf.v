@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/YFkkcf.v (cf refill round 3; file sha256 fb0888ba4676) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 12 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 12 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair); 2 data addresses the tool read as sizes, each a pc-relative target of both paired functions; 7 hand maps (the internal file resolve-run.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: each goal of two long conjunctions on ranges, and two bounds, get only the few
+   facts that they need; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts that
+   it needs; slow calls of lia get only the facts that they need. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, lane W, cf refill re-base, B3 half; base): YFkkcf, the cf twin of YFkk.v (this tree's copy, = c5).
    A hand port of YFkk.v (its mechanical part scripted outside the tree): imports YFkpcf / YFhmcf / YFhncf and the B3 cf twins; RI+68 is the junk
    atom rJEX = 55 of YFkpcf with value jex (0 <= jex < 2 ^ 8), so the B3 atoms are 56..69; content over ARmcf: see the edits below.
@@ -174,7 +177,9 @@ Local Abbreviation high_factsR := (@YFk5cf.high_factsR _ ly regs0 maxc mf au mu 
 Local Abbreviation off_T := (@YFk5cf.off_T _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Local Abbreviation off_C := (@YFk5cf.off_C _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
@@ -379,7 +384,8 @@ pose proof (fa_len_nonneg _ RU) as F0.
 pose proof (wrc_mapped_bound _ _ _ _ _ _ CL) as MB.
 rewrite <- Hnf_def in *. rewrite <- Hmf_def in *. rewrite <- Hau_def in *. rewrite <- Hmu_def in *.
 assert (A16 : au mod 16 = 0).
-{ apply Z.mod_divide in A3 as [q Hq]; [|zlia]. apply Z.mod_divide in K2 as [r Hr]; [|zlia]. apply Z.mod_divide; [zlia|]. exists (q * (r * 2)). zlia. }
+{ apply Z.mod_divide in A3 as [q Hq]; [|(clear - K1; zlia)]. apply Z.mod_divide in K2 as [r Hr]; [|zlia]. apply
+Z.mod_divide; [zlia|]. exists (q * (r * 2)). zlia. }
 unfold kFreeArrayOffset, kUserMapSize in *. repeat split; try assumption; zlia.
 Qed.
 Lemma reg_facts :
@@ -713,14 +719,21 @@ ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_C
 apply pairwise_disjoint_of_extents. unfold REG0R3, REG0R, lit1, lit4, lit8, lits8, atom8, extent_of_region, CTZ_TABLE. rewrite map_app. cbn [map app].
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ].
 unfold rSB, rSHB, rC, rT, rTOP, rP, rRG.
-rewrite E2, EaT, EaC, EaP, EaRG. unfold w64. rewrite !unsigned_lit_small by zlia.
+rewrite E2, EaT, EaC, EaP, EaRG. unfold w64. rewrite !unsigned_lit_small by (clear - hf7 hf2 DR; zlia).
 pose proof stack_ivsR as (SI1 & SI2 & SI3 & SI4 & SI5).
 pose proof (pairwise_ij _ _ 2 3 _ _ (lo_disj ly LY) eq_refl eq_refl) as CT. pose proof (pairwise_ij _ _ 0 1 _ _ (lo_disj ly LY) eq_refl eq_refl) as PT.
 pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfold zdisjoint in CT, PT, PC. cbn [fst snd] in CT, PT, PC.
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - Pb SI1 SI2
+SI3 CT PT PC D2 D4; lia | zlia ].
 Qed.
 Lemma SPAN3_disj : all_disjoint E0 (YP09.mkRegion (Some rT) 292 2704 0 0 []) (dropAt 35 REG0R3).
 Proof. clear3.
@@ -737,7 +750,14 @@ pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfo
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - SI1 CT PT
+Pb; lia | zlia ].
 Qed.
 Lemma FACTSR3_ok : atoms_ok E0 (f_atoms FR3).
 Proof.
@@ -807,8 +827,12 @@ Proof.
 rewrite restrict_mkst_fx. unfold SS0R3, REGS0R, w64. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite
+EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; (clear - H; zlia));
+f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.
 - cbn [ms_mem mkst]. exact REG0R3_ok.
@@ -822,7 +846,9 @@ Proof. try clear Hinited. intros HU.
 rewrite restrict_mkst_fx. unfold SS0U3, REGS0R, w64. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.

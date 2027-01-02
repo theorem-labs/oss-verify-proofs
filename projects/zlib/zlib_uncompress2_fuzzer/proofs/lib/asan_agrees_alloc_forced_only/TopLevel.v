@@ -1,30 +1,48 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 7 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken; 4 comments are reworded; 2 comments are removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/TopLevel.v, SHA-256
+   4521c08109187474be7224f03207b07afd635e9c0e17b83e407a359179064688; without the part that only one build uses, which
+   has a file of that build; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date; comments reworded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP InitMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITreeFO RegsEquivFO.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec RegsEquivAnd2More MemAnd3More ITree Nodes InitMem.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState
+  RegsEquivAnd2More.Frame MemAnd3More.Exec ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes RegsEquivAnd2More.RegsEquiv
+    MemAnd3More.FP InitMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  ITreeFOAndRegsEquivFO.
+Import ITreeFOAndRegsEquivFO.ITreeFO ITreeFOAndRegsEquivFO.RegsEquivFO.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition prog_tree (R : Type) : Type := ProcInput -> ExecEntry -> itree node R.
 
 Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
     (en : ExecEntry) (inp : ProcInput) : machine_state :=
   init_ms segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
-
-Lemma ms0_eq : forall segs pc ph en inp,
-  ms0 segs pc ph en inp =
-  MS (mkR_init (en_sp en)) bvmap_empty (Z_to_bv 64 (Z.of_N pc)) (Z_to_bv 32 0) None
-     (wrap_mem inp (en_mmap_base en) ph (Z_to_bv 64 (Z.of_N pc)) (en_sp en) (en_draw en)) (seg_rom segs).
-Proof. reflexivity. Qed.
 
 (* The run's initial model, as [Run.init_config] builds it: the ledger and the
    launch, with the entry's vDSO draw installed. *)
@@ -73,20 +91,6 @@ Lemma valid_entry_either : forall segs pc ph sp brk mb dr inp, valid_input_eithe
    /\ entry_launch_ok_va Sv48 (mkEntry sp brk mb dr) inp).
 Proof. intros. apply valid_entry_sv48. apply valid_input_either_va_size. assumption. Qed.
 
-Lemma mo0_vm_init_sp : forall segs lim en inp, vm_init_sp (m_vmmaps (mo0 segs lim en inp)) = en_sp en.
-Proof. reflexivity. Qed.
-Lemma mo0_alloc_top : forall segs lim en inp, alloc_top (m_vmmaps (mo0 segs lim en inp)) = entry_atop en.
-Proof. reflexivity. Qed.
-
-Lemma ms0_svc : forall segs pc ph en inp, ms_svc_pending (ms0 segs pc ph en inp) = None.
-Proof. reflexivity. Qed.
-
-Remark frm0_init : frm0 (Z_to_bv 32 0).
-Proof. reflexivity. Qed.
-
-Lemma ms0_frm0 : forall segs pc ph en inp, frm0 (ms_fcsr (ms0 segs pc ph en inp)).
-Proof. intros. exact frm0_init. Qed.
-
 
 Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z)
     (t : prog_tree R) (Q : R -> machine_state -> Prop) : Prop :=
@@ -97,15 +101,6 @@ Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (li
 
 Definition tree_traces {R : Type} (t : itree node R) (mo : Model) : list event -> Prop :=
   fun tr => exists full, ttrace nstep nexit t mo full /\ is_prefix tr full.
-
-Definition trees_equiv {RS RT : Type} (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-    (segsT : list Segment) (pcT : N) (phT : PhdrInfo) (tS : prog_tree RS) (tT : prog_tree RT) : Prop :=
-  forall enS enT inp,
-    valid_entry (mkImage segsS pcS phS) enS inp ->
-    valid_entry (mkImage segsT pcT phT) enT inp ->
-    valid_input_either inp ->
-    trace_equiv (tree_traces (tS inp enS) (mo0 segsS source_alloc_limit enS inp))
-                (tree_traces (tT inp enT) (mo0 segsT target_alloc_limit enT inp)).
 
 Lemma trees_equiv_of_ttrace : forall {RS RT : Type} (tS : itree node RS) (tT : itree node RT) moS moT,
   (forall tr, ttrace nstep nexit tS moS tr <-> ttrace nstep nexit tT moT tr) ->
@@ -277,7 +272,7 @@ Section NonExecTail.
   Hypothesis NX : Forall (fun s => seg_executable s = false) tail.
 
   Lemma code_read_app : forall a n, code_read (segs ++ tail) a n = code_read segs a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros a n. unfold code_read.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (fs_app_some segs tail _ _ _ E). reflexivity.
@@ -287,7 +282,7 @@ Section NonExecTail.
   Qed.
 
   Lemma code_read_ov_app : forall m a n, code_read_ov (segs ++ tail) m a n = code_read_ov segs m a n.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros m a n. unfold code_read_ov.
     destruct (find_segment segs (bv_unsigned a) (Z.of_N n)) as [s|] eqn:E.
     - rewrite (fs_app_some segs tail _ _ _ E). reflexivity.
@@ -297,20 +292,24 @@ Section NonExecTail.
   Qed.
 
   Lemma fetch_word_app : forall a, fetch_word (segs ++ tail) a = fetch_word segs a.
-  Proof. intros a. unfold fetch_word. rewrite code_read_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros a. unfold fetch_word. rewrite
+    code_read_app. reflexivity. Qed.
 
   Lemma fetch_word_ov_app : forall m a, fetch_word_ov (segs ++ tail) m a = fetch_word_ov segs m a.
-  Proof. intros m a. unfold fetch_word_ov. rewrite code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_word_ov. rewrite
+    code_read_ov_app. reflexivity. Qed.
 
   Lemma fetch_half_any_app : forall m a, fetch_half_any (segs ++ tail) m a = fetch_half_any segs m a.
-  Proof. intros m a. unfold fetch_half_any, fetch_half, fetch_half_ov. rewrite code_read_app, code_read_ov_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_half_any, fetch_half,
+    fetch_half_ov. rewrite code_read_app, code_read_ov_app. reflexivity. Qed.
 
   Lemma fetch_tail_any_app : forall m a, fetch_tail_any (segs ++ tail) m a = fetch_tail_any segs m a.
-  Proof. intros m a. unfold fetch_tail_any. rewrite !fetch_half_any_app. reflexivity. Qed.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]). intros m a. unfold fetch_tail_any. rewrite
+    !fetch_half_any_app. reflexivity. Qed.
 
   Lemma step_app : forall st st',
     RiscvSemantics.step segs st = MachineOk st' -> RiscvSemantics.step (segs ++ tail) st = MachineOk st'.
-  Proof.
+  Proof using segs tail NX. ltac2:(PinC.pin_clear [@segs; @tail; @NX]).
     intros st st'. unfold RiscvSemantics.step, step_accesses.
     rewrite fetch_word_app, fetch_word_ov_app, fetch_tail_any_app.
     destruct (fetch_word segs (ms_pc st)) as [w|].
@@ -345,10 +344,10 @@ Proof.
     lazymatch goal with |- context [interp_eff_accesses sg ?t0 ?m0] =>
       destruct (interp_eff_accesses sg t0 m0) as [rep| |] end;
       [| cbn [drop_access_report]; intro H; discriminate H | cbn [drop_access_report]; intro H; discriminate H].
-    (* access_report's parameter is explicit on the projection: the model
-       declares Arguments only for mkAccessReport ( RiscvSemantics.v:945),
-       so a bare "access_value rep" reads rep as the Type argument.  The tree's
-       own spelling is "access_value _ rep" (AS/AsanAcct.v:545). *)
+    (* access_report's parameter is explicit on the projection:
+       linux-process-semantics declares Arguments only for mkAccessReport, so a
+       bare "access_value rep" reads rep as the Type argument.  AS/AxSymExec3And3More.v (module AsanAcct)
+       writes "access_value _ rep" too. *)
     destruct (access_value _ rep) as [c m']. cbn [drop_access_report access_value].
     intro H. injection H as <-. reflexivity.
 Qed.
@@ -383,15 +382,18 @@ Proof.
   - eapply msteps_cons; [exact (mstep_lift segs tail r _ _ NX H1)| exact IH].
 Qed.
 
-(* Lib/Mem is loaded (through Lib/Exec) but not imported here: its names are written qualified. *)
-Lemma mrd_app : forall segs tail m a b, Mem.mrd segs m a = Some b -> Mem.mrd (segs ++ tail) m a = Some b.
+(* Lib/MemAnd3More.Mem is loaded (through Lib/MemAnd3More.Exec) but not imported here: its names are written qualified.
+   *)
+Lemma mrd_app : forall segs tail m a b, MemAnd3More.Mem.mrd segs m a = Some b -> MemAnd3More.Mem.mrd (segs ++ tail) m a
+  = Some b.
 Proof.
-  intros segs tail m a b. unfold Mem.mrd, seg_rom. destruct (m a); [auto|].
+  intros segs tail m a b. unfold MemAnd3More.Mem.mrd, seg_rom. destruct (m a); [auto|].
   destruct (memory_read segs a 1) as [[|b0 l]|] eqn:E; [intro H; discriminate H| |intro H; discriminate H].
   rewrite (mr_app segs tail _ _ _ E). auto.
 Qed.
 
-Lemma bytes_at_app_tail : forall segs tail m a bs, Mem.bytes_at segs m a bs -> Mem.bytes_at (segs ++ tail) m a bs.
+Lemma bytes_at_app_tail : forall segs tail m a bs, MemAnd3More.Mem.bytes_at segs m a bs -> MemAnd3More.Mem.bytes_at
+  (segs ++ tail) m a bs.
 Proof.
   intros segs tail m a bs (H1 & H2 & H3). split; [exact H1|]. split; [exact H2|].
   intros i Hi. specialize (H3 i Hi). destruct (nth_error bs i) as [b|] eqn:E.
@@ -399,17 +401,17 @@ Proof.
   - apply nth_error_None in E. lia.
 Qed.
 
-Lemma wr_at_app_tail : forall segs tail m a n, Mem.wr_at segs m a n -> Mem.wr_at (segs ++ tail) m a n.
+Lemma wr_at_app_tail : forall segs tail m a n, MemAnd3More.Mem.wr_at segs m a n -> MemAnd3More.Mem.wr_at (segs ++ tail)
+  m a n.
 Proof.
   intros segs tail m a n (H1 & H2 & H3). split; [exact H1|]. split; [exact H2|].
   intros i Hi Hw. apply (H3 i Hi).
-  destruct (wview segs m (Mem.wa (a + i))) as [b|] eqn:E; [|reflexivity].
+  destruct (wview segs m (MemAnd3More.Mem.wa (a + i))) as [b|] eqn:E; [|reflexivity].
   rewrite (wview_app segs tail _ _ _ E) in Hw. discriminate Hw.
 Qed.
 
-(* the donor's case patterns (this lineage's at_node, Lib/Nodes , has the donor's
-   conjuncts), with the eight list-free nodes closed by a goal selector: the donor's `- ... all: exact H` left them
-   open in our build. *)
+(* The nodes whose facts read memory over the segments, NWrite, NWritev, NOpen and NRead, one by one; for every other
+   node the premise H is the goal. *)
 Lemma at_node_lift : forall segs tail n ms,
   at_node segs n ms -> at_node (segs ++ tail) n (set_rom (seg_rom (segs ++ tail)) ms).
 Proof.
@@ -483,21 +485,6 @@ Lemma set_rom_ms0 : forall segs tail pc ph en inp,
   set_rom (seg_rom (segs ++ tail)) (ms0 segs pc ph en inp)
   = init_ms (segs ++ tail) pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 Proof. reflexivity. Qed.
-(* our lineage states run_eq for the plain run and run_scfg_eq for
-   every configuration; both over the run's list, as the donor's port states its run_eq. *)
-Lemma run_eq : forall segs pc ph lim en inp,
-  run (mkImage segs pc ph) lim en inp =
-  let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
-  let c0 := mkCfg (init_machine_state vsegs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp) in
-  {| bh_traces := obs_trace vsegs c0;
-     bh_errors := reaches_error vsegs c0;
-     bh_all_errors := all_traces_error vsegs c0;
-     bh_unmodeled := reaches_unmodeled vsegs c0 |}.
-Proof.
-  intros segs pc ph lim [sp brk mb rnd] inp. cbn [run en_sp en_mmap_base en_draw en_brk].
-  unfold mo0. cbn [en_sp en_mmap_base en_draw en_brk].
-  rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
-Qed.
 
 Lemma run_scfg_eq : forall cfg segs pc ph lim en inp,
   run_scfg cfg (mkImage segs pc ph) lim en inp =
@@ -513,10 +500,8 @@ Proof.
   rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
 Qed.
 
-(** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
-    configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg]. *)
-(* the donor's port over our forced-only kit: run_scfg_eq,
-   init_behaviour_eqv_cfg, nodes_sound_fo and the impl_run_*2_cfg lemmas (no pending-call premise). *)
+(** The node relation is sound for the FILTERED run with memory forced-only ([Nodes.nodes_sound_fo]), so
+    a tree describes [run_scfg alloc_forced_cfg]. *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   valid_entry (mkImage segs pc ph) en inp ->
   in_va_size inp = Sv48 ->
@@ -562,97 +547,5 @@ Proof. intros T1 T2 H tr. symmetry. apply H. Qed.
 
 Lemma trace_equiv_trans : forall T1 T2 T3, trace_equiv T1 T2 -> trace_equiv T2 T3 -> trace_equiv T1 T3.
 Proof. intros T1 T2 T3 H1 H2 tr. rewrite (H1 tr). apply H2. Qed.
-(* the donor's port; our only edit was ACFG -> alloc_forced_cfg. *)
-
-Theorem runs_of_trees_gen :
-  forall {RS RT : Type}
-         (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-         (segsT : list Segment) (pcT : N) (phT : PhdrInfo)
-         (tS : prog_tree RS) (tT : prog_tree RT)
-         (QS : RS -> machine_state -> Prop) (QT : RT -> machine_state -> Prop),
-    tree_ok segsS pcS phS source_alloc_limit tS QS ->
-    tree_ok segsT pcT phT target_alloc_limit tT QT ->
-    trees_equiv segsS pcS phS segsT pcT phT tS tT ->
-    forall enS enT inp,
-      valid_entry (mkImage segsS pcS phS) enS inp ->
-      valid_entry (mkImage segsT pcT phT) enT inp ->
-      valid_input_either inp ->
-      let bS := run_scfg alloc_forced_cfg (mkImage segsS pcS phS) source_alloc_limit enS inp in
-      let bT := run_scfg alloc_forced_cfg (mkImage segsT pcT phT) target_alloc_limit enT inp in
-      (~ bh_errors bS /\ ~ bh_unmodeled bS /\ ~ dies_by_signal bS)
-      /\ (~ bh_errors bT /\ ~ bh_unmodeled bT /\ ~ dies_by_signal bT)
-      /\ trace_equiv (bh_traces bS) (bh_traces bT).
-Proof.
-  intros RS RT segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT Hvi.
-  assert (Hsv48 : in_va_size inp = Sv48) by exact (valid_input_either_va_size inp Hvi).
-  destruct (HS enS inp HvS Hvi) as (HimplS & HleavesS & HsafeS).
-  destruct (HT enT inp HvT Hvi) as (HimplT & HleavesT & HsafeT).
-  destruct (run_of_tree segsS pcS phS source_alloc_limit (tS inp enS) QS enS inp HvS Hsv48 (valid_input_either_reader _ Hvi) HimplS HleavesS HsafeS)
-    as (HtrS & HerrS & HmodS & HkS).
-  destruct (run_of_tree segsT pcT phT target_alloc_limit (tT inp enT) QT enT inp HvT Hsv48 (valid_input_either_reader _ Hvi) HimplT HleavesT HsafeT)
-    as (HtrT & HerrT & HmodT & HkT).
-  cbv zeta. split; [| split]; [split; [| split]; assumption| split; [| split]; assumption|].
-  eapply trace_equiv_trans; [exact HtrS|].
-  eapply trace_equiv_trans; [exact (HEQ enS enT inp HvS HvT Hvi)|].
-  apply trace_equiv_sym. exact HtrT.
-Qed.
-
-Theorem strong_universal_from_trees_gen :
-  forall {RS RT : Type}
-         (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-         (segsT : list Segment) (pcT : N) (phT : PhdrInfo)
-         (tS : prog_tree RS) (tT : prog_tree RT)
-         (QS : RS -> machine_state -> Prop) (QT : RT -> machine_state -> Prop),
-    tree_ok segsS pcS phS source_alloc_limit tS QS ->
-    tree_ok segsT pcT phT target_alloc_limit tT QT ->
-    trees_equiv segsS pcS phS segsT pcT phT tS tT ->
-    strong_universal_T_scfg alloc_forced_cfg (mkImage segsS pcS phS) (mkImage segsT pcT phT).
-Proof.
-  intros RS RT segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT Hvi.
-  destruct (runs_of_trees_gen segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT
-              (valid_input_either_of_valid_input _ Hvi)) as ((_ & HmodS & _) & (HerrT & _ & _) & Htr).
-  split.
-  - exact HmodS.
-  - right. split; [exact Htr| exact HerrT].
-Qed.
-
-
-Theorem strong_universal_error_free_from_trees_gen :
-  forall {RS RT : Type}
-         (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-         (segsT : list Segment) (pcT : N) (phT : PhdrInfo)
-         (tS : prog_tree RS) (tT : prog_tree RT)
-         (QS : RS -> machine_state -> Prop) (QT : RT -> machine_state -> Prop),
-    tree_ok segsS pcS phS source_alloc_limit tS QS ->
-    tree_ok segsT pcT phT target_alloc_limit tT QT ->
-    trees_equiv segsS pcS phS segsT pcT phT tS tT ->
-    strong_universal_error_free_T_scfg alloc_forced_cfg (mkImage segsS pcS phS) (mkImage segsT pcT phT).
-Proof.
-  intros RS RT segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT Hvi.
-  destruct (runs_of_trees_gen segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT
-              (valid_input_either_of_valid_input _ Hvi)) as ((HerrS & _ & _) & (HerrT & _ & _) & Htr).
-  split; [exact HerrS|]. split; [exact HerrT| exact Htr].
-Qed.
-
-Theorem strong_universal_error_free_budgets_abort_from_trees_gen :
-  forall {RS RT : Type}
-         (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-         (segsT : list Segment) (pcT : N) (phT : PhdrInfo)
-         (tS : prog_tree RS) (tT : prog_tree RT)
-         (QS : RS -> machine_state -> Prop) (QT : RT -> machine_state -> Prop),
-    tree_ok segsS pcS phS source_alloc_limit tS QS ->
-    tree_ok segsT pcT phT target_alloc_limit tT QT ->
-    trees_equiv segsS pcS phS segsT pcT phT tS tT ->
-    strong_universal_error_free_T_scfg_budgets_abort alloc_forced_cfg ShippedBudgets.lim_source ShippedBudgets.lim_target
-      (mkImage segsS pcS phS) (mkImage segsT pcT phT).
-Proof.
-  intros RS RT segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ.
-  cbv delta [ShippedBudgets.lim_source ShippedBudgets.lim_target].
-  apply strong_universal_error_free_T_scfg_budgets_abort_of_scfg.
-  intros enS enT inp HvS HvT Hvi.
-  destruct (runs_of_trees_gen segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT
-              (valid_input_either_of_valid_input_abort _ Hvi)) as ((HerrS & _ & HkS) & (HerrT & _ & HkT) & Htr).
-  split; [split; [exact HerrS| exact HkS]|]. split; [split; [exact HerrT| exact HkT]| exact Htr].
-Qed.
 
 

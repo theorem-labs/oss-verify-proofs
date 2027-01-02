@@ -3,16 +3,18 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0g.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap lemmas; the vvar/vDSO pair in the launch's reserved list; grant_ok's address hint and page-multiple length). *)
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 2 other modules in place of removed files with the same code; Reusable.R.Cfg and 13 other modules in place of removed files that only loaded them; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YM06
+  YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YP0n YP06 YP03 YP04.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -138,10 +140,10 @@ SR segs (mkCfg (mkst (regupd regs 10 a) (v_addi pc 4)
 SR segs (mkCfg (pend_at regs pc mem rom) model) Q.
 Proof.
 intros regs pc mem rom model Q Hh Hlz Hno H1 H2 H3 H4 H5 Hdecl HA HB Hex.
-(* 08b1429: mmap_rw_wit04 now takes the two length side conditions ([YP0n.v:1506]); passing it
+(* 08b1429: mmap_rw_wit04 now takes the two length side conditions ([YP0n.v:1513]); passing it
    unapplied made SR_node infer the index type as the ARROW
    `0 < ?nZ -> ?nZ mod page_size = 0 -> mmap_rw_J04 ...`.  Both come from mmap_grant_len_ok off
-   H1, exactly as [YP0n.v:1732-1733] does it. *)
+   H1, exactly as [YP0n.v:1750-1751] does it. *)
 assert (Hn0 : (0 < page_round_up_Z (bv_unsigned (getr regs 11)))%Z
 /\ (page_round_up_Z (bv_unsigned (getr regs 11)) mod page_size = 0)%Z).
 { split; [exact (page_round_up_Z_pos (getr regs 11) H1)
@@ -169,7 +171,7 @@ SR segs (mkCfg (mkst (regupd regs 10 a) (v_addi pc 4)
 SR segs (mkCfg (pend_at regs pc mem rom) model) Q.
 Proof.
 intros regs pc mem rom model Q Hh Hlz Hno H1 H2 H3 H4 H5 Hdecl HA HB Hex.
-(* 08b1429: mmap_none_wit04 took the same two side conditions as mmap_rw_wit04 ([YP0n.v:1673]). *)
+(* 08b1429: mmap_none_wit04 took the same two side conditions as mmap_rw_wit04 ([YP0n.v:1679]). *)
 assert (Hn0 : (0 < page_round_up_Z (bv_unsigned (getr regs 11)))%Z
 /\ (page_round_up_Z (bv_unsigned (getr regs 11)) mod page_size = 0)%Z).
 { split; [exact (page_round_up_Z_pos (getr regs 11) H1)

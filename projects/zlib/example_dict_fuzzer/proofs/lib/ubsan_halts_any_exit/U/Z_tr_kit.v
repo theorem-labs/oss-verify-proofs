@@ -1,12 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths, names and numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; the lemmas av8_blit, av8_blit' and u8arr_join3z, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -170,51 +175,6 @@ Ltac br_cases K :=
   | |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
       destruct c eqn:K; unfold bv_eqb, bv_ltu, bv_lts, bv_leu in K; rewrite ?signed_wz, ?unsigned_lit in K by lia; bool2prop K
   end.
-
-Lemma av8_blit : forall dst src N dofs sofs n, 0 <= dofs -> 0 <= n -> dofs + n <= N -> N <= arr_len dst ->
-  av8 (arr_blit dst dofs src sofs n) N
-  = firstn (Z.to_nat dofs) (av8 dst N) ++ map (Z_to_bv 8) (arr_slice src sofs n) ++ skipn (Z.to_nat (dofs + n)) (av8 dst N).
-Proof.
-  intros dst src N dofs sofs n Hd Hn HN HL. apply list_ext_nth.
-  - rewrite !length_app, length_firstn, length_skipn, length_map, !av8_length, arr_slice_length'. lia.
-  - intros k Hk. rewrite av8_length in Hk.
-    replace k with (Z.to_nat (Z.of_nat k)) at 1 by lia. rewrite av8_nth by lia.
-    rewrite arr_get_blit. unfold arr_inb.
-    destruct (Z_lt_le_dec (Z.of_nat k) dofs) as [C1|C1].
-    + replace ((dofs <=? Z.of_nat k) && (Z.of_nat k <? dofs + Z.max 0 n) && ((0 <=? Z.of_nat k) && (Z.of_nat k <? arr_len dst))) with false
-        by (symmetry; rewrite !andb_false_iff, !Z.leb_gt; lia).
-      rewrite nth_error_app1 by (rewrite length_firstn, av8_length; lia).
-      rewrite nth_error_firstn. destruct (Nat.ltb_spec k (Z.to_nat dofs)); [|lia].
-      replace k with (Z.to_nat (Z.of_nat k)) at 2 by lia. rewrite av8_nth by lia. reflexivity.
-    + rewrite nth_error_app2 by (rewrite length_firstn, av8_length; lia).
-      rewrite length_firstn, av8_length. replace (Init.Nat.min (Z.to_nat dofs) (Z.to_nat N)) with (Z.to_nat dofs) by lia.
-      destruct (Z_lt_le_dec (Z.of_nat k) (dofs + n)) as [C2|C2].
-      * replace ((dofs <=? Z.of_nat k) && (Z.of_nat k <? dofs + Z.max 0 n) && ((0 <=? Z.of_nat k) && (Z.of_nat k <? arr_len dst))) with true
-          by (symmetry; rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt; lia).
-        rewrite nth_error_app1 by (rewrite length_map, arr_slice_length'; lia).
-        rewrite nth_error_map. unfold arr_slice. rewrite arr_slice_nat_nth_error by lia. cbn [option_map].
-        do 3 f_equal. lia.
-      * replace ((dofs <=? Z.of_nat k) && (Z.of_nat k <? dofs + Z.max 0 n) && ((0 <=? Z.of_nat k) && (Z.of_nat k <? arr_len dst))) with false
-          by (symmetry; rewrite !andb_false_iff, !Z.leb_gt, !Z.ltb_ge; lia).
-        rewrite nth_error_app2 by (rewrite length_map, arr_slice_length'; lia).
-        rewrite length_map, arr_slice_length'. rewrite nth_error_skipn.
-        replace (Z.to_nat (dofs + n) + (k - Z.to_nat dofs - Z.to_nat n))%nat with (Z.to_nat (Z.of_nat k)) by lia.
-        rewrite av8_nth by lia. reflexivity.
-Qed.
-
-Lemma av8_blit' : forall dst src N dofs sofs n, 0 <= dofs -> 0 <= n -> dofs + n <= N -> N <= arr_len dst ->
-  firstn (Z.to_nat dofs) (av8 dst N) ++ map (Z_to_bv 8) (arr_slice src sofs n) ++ skipn (Z.to_nat dofs + Z.to_nat n) (av8 dst N)
-  = av8 (arr_blit dst dofs src sofs n) N.
-Proof. intros. rewrite av8_blit by assumption. rewrite Z2Nat.inj_add by lia. reflexivity. Qed.
-
-Lemma u8arr_join3z : forall m A (b1 b2 b3 : list byte) (k n : Z), 0 <= k -> 0 <= n -> length b1 = Z.to_nat k ->
-  u8arr usegs m A b1 -> rw_cells usegs m (A + k) [CB (Z.to_nat n) b2] -> u8arr usegs m (A + k + n) b3 ->
-  u8arr usegs m A (b1 ++ b2 ++ b3).
-Proof.
-  intros m A b1 b2 b3 k n Hk Hn L1 H1 H2 H3. apply (u8arr_join3k m A b1 b2 b3 (Z.to_nat k) (Z.to_nat n) L1 H1).
-  - rewrite Z2Nat.id by lia. exact H2.
-  - rewrite !Z2Nat.id by lia. exact H3.
-Qed.
 
 Ltac shl_norm :=
   rewrite ?Z.shiftl_mul_pow2 by lia;

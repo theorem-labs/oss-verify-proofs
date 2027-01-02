@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 343 of its 358 lines of code are new or changed and 233 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires the files without F of the same runs; RB_F and mb_hide are those of reac_box_model_block_binvF.v, and the definition H8 is taken from reac_box_model_block_cases0a.v at commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b of theorem-labs/oss-verify-proofs. The comments below cite reac_box_model_block_cases0a.v, which that commit holds and this library no longer has. *)
 (* Footprint (_F) re-run of reac_box_model_block_cases0a.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF, from its proof scripts; the script edits include `hide_sec.` in all four, footprint steps in stchk0_F and osum0_F, and the new lemma sh1_F.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -43,8 +44,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases0a.
+  reac_box_model_block_base reac_box_model_block_epi.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
   sh_word_on asan_memset_c_on asan_memset_cF_on asan_memcpy_c_on asan_memcpy_cF_on
   asan_stack_malloc_c_on reac_box_model_block_c_on
@@ -58,9 +58,6 @@ Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
-Module BC0A := reac_box_model_block_cases0a.
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module BINVF := reac_box_model_block_binvF.
@@ -268,7 +265,8 @@ Section MainF.
   Notation BI := (B.BI ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m FS).
   Notation EB := (B.EB ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS row nb).
   Let BV_F := ltac2:(inst_exact @BINVF.BV_F).
-  Notation RB := (BINV.RB sp gp tp p o off A).
+  Notation RB := (BINVF.RB_F sp gp tp p o off A).
+  Definition H8 : list byte := [bz 1; bz 3; bz 0; bz 16; sel row; bz 0; bz 0; strap row].
 
   (* The section facts of the proved files at this section's variables (the section-closing generalization
      abstracted each over the variables it used, so they cannot be applied by name). *)
@@ -286,8 +284,8 @@ Section MainF.
   Let fin1_F := ltac2:(inst_exact @BINVF.fin1_F).
 
   (* Hide a hypothesis from lia (its disjunctions and implications make every lia call search them). *)
-  Ltac hide H := let T := type of H in change (BC0A.mb_hide T) in H.
-  Ltac unhide H := unfold BC0A.mb_hide in H.
+  Ltac hide H := let T := type of H in change (BINVF.mb_hide T) in H.
+  Ltac unhide H := unfold BINVF.mb_hide in H.
   Ltac hide_sec := hide HP; hide HN; hide HO; hide AP; hide ANB; hide AO; hide AJ1; hide AJ2; hide NDJ;
     hide HA; hide HS16.
 
@@ -398,7 +396,7 @@ Section MainF.
     pose proof (B.acl_shadow mc o 32 31 1 (o + 31) JAO ltac:(lia) ltac:(lia) ltac:(lia)
                   ltac:(clear; lia) eq_refl) as SH.
     destruct SH as (kk & RK & OK & KR).
-    subst a1w. unfold RB, BINV.RB.
+    subst a1w. unfold RB, BINVF.RB_F.
     step.
     step. rewrite ?(unsigned_lit (o + 31)) by lia. rewrite ?rc_shr3.
     steps_until_if. clear RK.
@@ -454,7 +452,7 @@ Section MainF.
     pose proof (psum_range X i) as PR.
     pose proof (B.acl_shadow mc o 32 (Z.of_nat i) 1 (o + Z.of_nat i) JAO ltac:(lia) ltac:(lia) ltac:(lia)
                   ltac:(clear; lia) eq_refl) as SH.
-    subst a0w a3w a2w. unfold RB, BINV.RB.
+    subst a0w a3w a2w. unfold RB, BINVF.RB_F.
     chk_core (o + Z.of_nat i) RXoi (Z_to_bv 5 15) SH pre_sr no_extra.
     step. step. step. step. rewrite psum_S_zxb. step. step.
     ulit.

@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 6 comments; its first line is now the comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamNorm.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 17 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x1029e, 0x22e18). *)
 (* The NORMALIZATION layer of the GXA seam at musl vfprintf, on fuzz_segconf.asan.
    (Its code is that of plugin-hostd/fuzz_command's lib/A/FMgxaSeamNorm.v, whose header is the line above, with module paths and image addresses changed: the read-only top, image end, stack guard, its GOT slot, musl prefix.)
@@ -68,16 +73,16 @@ Local Open Scope Z_scope.
 (* lib/Lib and lib/CJ/Lib have modules of the same short names; every one is named by its full path *)
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.MemNorm.
 Module LE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib.Exec.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.PropExec.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Cells.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Step.
-Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.FP.
-Module CJA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Arr.
-Module PR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Spec.Prelim.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module CJS := OSSVerify.Common.CJ.Lib.Step.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
+Module CJA := OSSVerify.Common.CJ.Lib.Arr.
+Module PR := OSSVerify.Common.CJ.Spec.Prelim.
 Module GPAD := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.G.G_pad.
 Module GPOP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.G.G_pop_arg.
 Module GFP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.G.G_fmt_fp_lib.
@@ -103,7 +108,7 @@ Module GPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamPf.
 Lemma wx_apart_tfib : MN.wx_apart tfibsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* every read-only segment lies in [0x10000, 0xa1000) (AE3h.v:1354 tfib_rom_low gives the top) *)
+(* every read-only segment lies in [0x10000, 0xa1000) (AE3h.v:1358 tfib_rom_low gives the top) *)
 Lemma tfib_ro_range : forall x : word, CJM.ro_addr tfibsegs x = true -> 0x10000 <= bv_unsigned x < 0xa1000.
 Proof.
 assert (F : forallb (fun seg => seg_writable seg ||
@@ -125,7 +130,7 @@ intros x Hx. destruct (CJM.ro_addr tfibsegs x) eqn:E; [|reflexivity].
 pose proof (tfib_ro_range x E). lia.
 Qed.
 
-(* GXA's GLOBALS_TOP on A_img (RT_IImgA.v:76) *)
+(* GXA's GLOBALS_TOP on A_img (RT_IImgA.v:107) *)
 Lemma globals_top_A : @GXI.GLOBALS_TOP A_img = 0x601000.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -441,7 +446,7 @@ destruct Hl as [Hl1 Hl2]. destruct HA as [HA1 HA2].
 split; [exact (arg_ok_cjnorm H mem Fp B BS RC RCS RE RES lo sp ap w a Hro Hl1 HA1) | exact (IH slots Hl2 HA2)].
 Qed.
 
-(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:225) ---- *)
+(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:227) ---- *)
 Lemma vf_ready_cjnorm : forall copy_ready set_ready strn_ready H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->
@@ -626,7 +631,7 @@ End View.
 
 (* ---- GXA's post at the harness's final state ---- *)
 (* the post GXA's guarded statement delivers (VfprintfCall.v:50, GX's vfprintf_snf_post at
-   lib/CJ/RL/GX/G_vfprintf_snf.v:207), at the store m the harness's run started from, without
+   lib/CJ/RL/GX/G_vfprintf_snf.v:209), at the store m the harness's run started from, without
    mem_inv: mem_inv comes back only if m had it (mem_inv_from_norm) *)
 Definition vf_post_store (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -677,7 +682,7 @@ split; [exact (rw_cells_from_rel _ m0' _ _ R CKC)|].
 exact (rw_cells_from_rel _ m0' _ _ R FC).
 Qed.
 
-(* the same from GXA's own post form (G_vfprintf_snf.v:66), whatever its INV *)
+(* the same from GXA's own post form (G_vfprintf_snf.v:68), whatever its INV *)
 Theorem post_from_norm_a : forall (INV : (word -> option byte) -> Prop) H mem
     (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -965,7 +970,7 @@ Lemma musl_prefix_cjnormv : forall ly R H mem, sh_kept ly R (@sym A_img 0x1029e)
   AF.musl_prefix_addressable (cjstore H mem) -> AF.musl_prefix_addressable (cjnormv ly R H mem).
 Proof. intros ly R H mem K Hp. exact (pf_rng_cjnormv ly R H mem _ _ K Hp). Qed.
 
-(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:96-104) *)
+(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:98-106) *)
 Fixpoint args_kept (ly : alayout) (R : list (Z * Z)) (slots : list word) (args : list PM.parg) {struct args} : Prop :=
   match args with
   | [] => True
@@ -1059,7 +1064,7 @@ apply (arg_ok_cjnormv ly R H mem Fp B BS RC RCS RE RES lo sp ap w a Hro); [|exac
 destruct a; try exact I. exact (conj Hl1 Ha1).
 Qed.
 
-(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:225) ---- *)
+(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:227) ---- *)
 Lemma vf_ready_cjnormv : forall copy_ready set_ready strn_ready ly R H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->

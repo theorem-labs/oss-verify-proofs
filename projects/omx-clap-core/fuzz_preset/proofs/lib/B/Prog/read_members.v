@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: the entry of descriptors_panel_get's walk (plugin-hostd/fuzz_command.asan) and the two arms of the inlined record(), from 0x8d10c to the join at 0x8d180, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v (a segment proved from the next one's statement) with the shared seed pieces of lib/A/Prog/RecBTemplate.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/descriptors_panel_get_s7.v, with its module paths and module names changed; 2926 of its 3000 lines of code are new or changed and 823 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; of two reductions modulo 2^64 the inner one is taken away first, so that
+   lia is not tried on the outer one; lia is not tried on goals of one form that it never proves here. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102: pin sha256 d663f82d7f488d30, unstripped twin
    c90d4fa54d43160b): the program walk of fuzz_preset.c's read_members (out of line on the #102 pins: B' 0x82554, 724
    bytes, 181 words; slot 930 of a Theorem Labs lane's whole-program listing lib/B/Listing_prog.v, v3 blob c97cc46b3e13, YPsym.v
@@ -53,7 +57,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import S1Ledg
 From Stdlib Require Import FunctionalExtensionality.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34 does the same): every SK below is explicit *)
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35 does the same): every SK below is explicit *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -63,6 +67,10 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- Z.of_nat _ = bv_unsigned _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- the listing's own tables (PAImg_prog.v 8bcc2c9e7809-listing instance :177-181, the same terms; Required from no
    file that needs IMG_TOP_B): the engine's vm_compute needs a closed table ---- *)
 Definition B_prog_tpi_rm : ptree asym := ptree_of_list B_prog_listing.
@@ -343,7 +351,7 @@ Hypothesis PJ_GET_STR : tpj_get_str_specX (cp := CP) (PI := prh_img_B) (PA := PA
 (* RM_IMG IS A FACT ABOUT THE ASYMS RECORD B (its as_owned_static, as_errno, as_const, as_zero_shadow) at this image,
    discharged at the #102 asyms instance of the image by vm_compute, as PALib is (B': RM_IMG_at_Bp in
    read_members_Bp.v). Per key: kept_img over the string and its NUL, and the PRESENCE of every shadow byte the
-   string's shadow hull reads (shadow_hull_vis, YG0d.v:310): zero shadow or a const cell of ANY value - the window holds
+   string's shadow hull reads (shadow_hull_vis, YG0d.v:322): zero shadow or a const cell of ANY value - the window holds
    global redzones (0xf9 cells), so ro_shadow_ok there is false at B'. The table: kept_img over its six words. The
    zero ranges 8-aligned (zero_shadow_range's premise; aso_zshadow of asyms_ok, which AR_laws_x does not give). *)
 Hypothesis RM_IMG : (forall k n, In (k, n) (rm_keys (PA := PA)) -> kept_img (PA := PA) B k (n + 1) /\
@@ -1828,7 +1836,8 @@ Definition rm_srP : list sv :=
 (* the arithmetic of a refuted UBSan trap branch: drop each zcanon whose argument is in range, then split each test *)
 Ltac rm_zc H :=
   repeat match type of H with context [zcanon ?x] =>
-    rewrite (zcanon_id x) in H by (unfold M64; repeat match goal with |- context [if ?c then _ else _] => destruct c end; lia)
+    lazymatch x with context [zcanon _] => fail | _ => idtac end; rewrite (zcanon_id x) in H by
+    (unfold M64; repeat match goal with |- context [if ?c then _ else _] => destruct c end; lia)
   end.
 Ltac rm_ltb H := repeat match type of H with context [?a <? ?b] => destruct (Z.ltb_spec a b) end.
 (* a register kept by a stretch: the same expression in the state after it as in the seat, over an env that extends

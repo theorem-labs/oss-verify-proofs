@@ -1,8 +1,8 @@
 (** * ada-url / idna: theorem statements
 
     SUBJECT.  Four builds of ada-url's own fuzz target [idna], as OSS-Fuzz
-    builds it, for ada (ada-url/ada at e6754478), static riscv64 Linux programs
-    run as [<file> FILE]:
+    builds it, for ada-url (ada-url/ada at e6754478), static riscv64 Linux
+    programs run as [<file> FILE]:
       plain       no sanitizer
       ubsan       UndefinedBehaviorSanitizer; a failed check executes a trap
       asan        AddressSanitizer; a report aborts
@@ -50,7 +50,7 @@ From OSSVerify.ada_url.idna Require Images Distribution.
     crashes, fails an assertion, hangs, or leaves the model.
 
     Not claimed: anything about what the program writes; anything about other
-    compilers, architectures or ada commits. *)
+    compilers, architectures or ada-url commits. *)
 Definition plain_halts : Prop :=
   halts_within_budget Budgets.Standard.lim_source Exits.ok_or_refused Images.plain.
 
@@ -84,9 +84,9 @@ Definition asan_ubsan_halts : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness and ada, less the code the harness README lists as
-    uninstrumented).  Stated with abort() read as death by SIGABRT rather than
-    as a step the model does not cover; the statement still forbids it.
+    instruments (the harness and ada-url, less the code the harness README lists
+    as uninstrumented).  Stated with abort() read as death by SIGABRT rather
+    than as a step the model does not cover; the statement still forbids it.
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -105,9 +105,9 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness and ada, less the code the harness README lists as uninstrumented).
-    Stated with abort() read as death by SIGABRT rather than as a step the model
-    does not cover; the statement still forbids it. *)
+    harness and ada-url, less the code the harness README lists as
+    uninstrumented).  Stated with abort() read as death by SIGABRT rather than
+    as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=
   agrees_in_abort_modelled Env.alloc_forced_only Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

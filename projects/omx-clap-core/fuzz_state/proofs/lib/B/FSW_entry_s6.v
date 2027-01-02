@@ -65,6 +65,8 @@ Hypothesis en_alloc_peak : @fuzz_alloc_peak_spec fx rc SK tfibsegs B.
 Hypothesis en_bounded_alloc : @check_bounded_alloc_spec fx rc SK tfibsegs B.
 Hypothesis en_as_written : @check_as_written_spec fx rc SK tfibsegs B.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the registers the segment carries: s3 = n, s4 = &len, s5 = text, besides the canonical ones *)
 Definition S6_regs (cx : fecx) (E : env) (text : Z) : Prop :=
   fe_regs_core cx E /\ fe_n cx <= 3 * 2 ^ 20 /\

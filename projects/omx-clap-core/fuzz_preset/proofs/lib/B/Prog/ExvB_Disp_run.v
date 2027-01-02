@@ -23,6 +23,8 @@
    PAddHi offsets of the literals from B_prog_val (A_OBJ 2)); 0x7fff7f800000 (DERIVED: the least alloc_ceiling,
    asan_consts); 8, 16, 40, 56, 2 ^ 44, 2 ^ 47, 2 ^ 63, 2 ^ 64, 4096, 255 (LENGTH / DERIVED: widths, alignments,
    address-space bounds); atom indices 2-34, 243 (DERIVED: Ereg / Eimg atoms; 243 = A_OBJ 2). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; lia on closed terms gets no
+   hypothesis; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -360,7 +362,8 @@ assert (HS : st_ok_pi (@pa_segs _ B_prog_listing PI_prog_B) (@pa_val _ B_prog_li
   - cbn [pairwise_disjoint all_disjoint]. split; exact I.
   - split; [|split; exact I]. cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite E25, E19, E32, E33. unfold w64. rewrite !unsigned_lit_small by (unfold SHADOW_OFF; zl).
-    change (2 ^ 0) with 1. change (2 ^ 3) with 8. rewrite !Z.mod_1_r. unfold EXVD_QLO, SHADOW_OFF. repeat split; zl. }
+    change (2 ^ 0) with 1. change (2 ^ 3) with 8. rewrite !Z.mod_1_r. unfold EXVD_QLO, SHADOW_OFF.
+    repeat split; (clear - C1 Hstk0 Hceil Hslo Hspq H47 Htop Hqd Hdtop Hq8 Hi1 Hx4096 Hxc; zl). }
 assert (SHOK : sh_ok rsegs EXVD_Bx SH_c1e Ev (mrestrict (w_H Wc) memc)).
 { constructor; [|constructor].
   apply (shent_ok_of_range rsegs (w_H Wc) memc Ev EXVD_Bx 19 (e_q E) 40 (e_q E) 0 16 HQR);
@@ -581,12 +584,14 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
       as (HB' & Hcur' & SP144 & SP152);
     prreg HS (10%bv : bv 5) N10; prreg HS (11%bv : bv 5) N11; prreg HS (12%bv : bv 5) N12;
     pmkst HS; exvd_cfg_to 0x42c;
-    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
+    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl))
+    eq_refl);
     [ | rewrite N10; exvd_ew E19
-      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; lia)); unfold w64; f_equal; vm_compute; reflexivity
+      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; (clear; lia))); unfold w64; f_equal; vm_compute; reflexivity
       | rewrite N12; reflexivity
       | exact SP152 ];
-    unfold exvd_lit; first [ left; repeat split; zl | right; left; repeat split; zl | right; right; repeat split; zl ].
+    unfold exvd_lit; first [ left; repeat split; zl | right; left; repeat split; zl | right; right; repeat split;
+    (clear - Hc; zl) ].
   + apply Z.eqb_neq in Hc. rename Hc into Hn110.
     paj_run_tok_x_inv RUN HS HJ SHOK HPM EXVD_Bspan; [exvd_awr_b (exv_s1 E) E9|]. exvd_step (exv_s1 E) E9 HMacc HGacc.
     psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
@@ -601,12 +606,14 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
       as (HB' & Hcur' & SP144 & SP152);
     prreg HS (10%bv : bv 5) N10; prreg HS (11%bv : bv 5) N11; prreg HS (12%bv : bv 5) N12;
     pmkst HS; exvd_cfg_to 0x42c;
-    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
+    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl))
+    eq_refl);
     [ | rewrite N10; exvd_ew E19
-      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; lia)); unfold w64; f_equal; vm_compute; reflexivity
+      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; (clear; lia))); unfold w64; f_equal; vm_compute; reflexivity
       | rewrite N12; reflexivity
       | exact SP152 ];
-    unfold exvd_lit; first [ left; repeat split; zl | right; left; repeat split; zl | right; right; repeat split; zl ].
+    unfold exvd_lit; first [ left; repeat split; (clear - Hc; zl) | right; left; repeat split; zl | right; right; repeat
+    split; zl ].
     * apply Z.eqb_neq in Hc. rename Hc into Hn116.
       paj_run_tok_x_inv RUN HS HJ SHOK HPM EXVD_Bspan; [exvd_awr_b (exv_s1 E) E9|]. exvd_step (exv_s1 E) E9 HMacc HGacc.
       psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
@@ -622,8 +629,9 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
     prreg HS (11%bv : bv 5) N11; prreg HS (12%bv : bv 5) N12; prreg HS (27%bv : bv 5) N27;
     exvd_shq HS (20%bv : bv 5) 19%nat 0 E19 E25 N20;
     pmkst HS; exvd_cfg_to 0x278;
-    apply (CN fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
-    [ unfold exv_disp; repeat match goal with |- context [?a =? ?b] => destruct (Z.eqb_spec a b); [zl|] end; reflexivity
+    apply (CN fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl)) eq_refl);
+    [ unfold exv_disp; repeat match goal with |- context [?a =? ?b] => destruct (Z.eqb_spec a b);
+    [(clear - Hg109 e Hn123 Hn116 Hn110; zl)|] end; reflexivity
     | rewrite N11; exvd_ew E32
     | rewrite N12; unfold exv_len; exvd_ew E33
     | rewrite N27; exvd_ew E34
@@ -643,15 +651,16 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
     exvd_shq HS (20%bv : bv 5) 19%nat 0 E19 E25 N20;
     exvd_shq HS (22%bv : bv 5) 19%nat 8 E19 E25 N22;
     pmkst HS; exvd_cfg_to 0x374;
-    apply (CI fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
-    [ zl
+    apply (CI fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl)) eq_refl);
+    [ (clear - Hc; zl)
     | rewrite N10; subst c; first [rewrite Hc | idtac]; reflexivity
     | rewrite N11; exvd_ew E32
     | rewrite N27; exvd_ew E34
     | rewrite N21; apply bv_eq; reflexivity
     | rewrite N20; unfold w64, shadow_addr; rewrite Z.add_0_r; reflexivity
     | rewrite N22; unfold w64, shadow_addr; reflexivity
-    | rewrite N23; cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; f_equal; rewrite unsigned_lit_small by zl; reflexivity
+    | rewrite N23; cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; f_equal; rewrite unsigned_lit_small by
+    (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; zl); reflexivity
     | exact SP144 | exact SP152 ].
 - (* c <= 109 *)
   apply Z.ltb_ge in Hc. rename Hc into Hl109.
@@ -668,7 +677,7 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
       as (HB' & Hcur' & SP144 & SP152);
     prreg HS (21%bv : bv 5) N21;
     pmkst HS; exvd_cfg_to 0x1d0;
-    apply (STR fx E lyc Sc Hpc Wc _ _ _ _ pos Hn HP HB' Hcur' ltac:(unfold exv_len; zl) Hc);
+    apply (STR fx E lyc Sc Hpc Wc _ _ _ _ pos Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl)) Hc);
     [ rewrite N21; apply bv_eq; reflexivity | exact SP152 ].
   + apply Z.eqb_neq in Hc. rename Hc into Hn34.
     paj_run_tok_x_inv RUN HS HJ SHOK HPM EXVD_Bspan; [exvd_awr_b (exv_s1 E) E9|]. exvd_step (exv_s1 E) E9 HMacc HGacc.
@@ -691,15 +700,16 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
     exvd_shq HS (20%bv : bv 5) 19%nat 0 E19 E25 N20;
     exvd_shq HS (22%bv : bv 5) 19%nat 8 E19 E25 N22;
     pmkst HS; exvd_cfg_to 0x374;
-    apply (CI fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
-    [ zl
+    apply (CI fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl)) eq_refl);
+    [ (clear - Hc; zl)
     | rewrite N10; subst c; first [rewrite Hc | idtac]; reflexivity
     | rewrite N11; exvd_ew E32
     | rewrite N27; exvd_ew E34
     | rewrite N21; apply bv_eq; reflexivity
     | rewrite N20; unfold w64, shadow_addr; rewrite Z.add_0_r; reflexivity
     | rewrite N22; unfold w64, shadow_addr; reflexivity
-    | rewrite N23; cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; f_equal; rewrite unsigned_lit_small by zl; reflexivity
+    | rewrite N23; cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; f_equal; rewrite unsigned_lit_small by
+    (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; zl); reflexivity
     | exact SP144 | exact SP152 ].
     * apply Z.eqb_neq in Hc. rename Hc into Hn91.
       paj_run_tok_x_inv RUN HS HJ SHOK HPM EXVD_Bspan; [exvd_awr_b (exv_s1 E) E9|]. exvd_step (exv_s1 E) E9 HMacc HGacc.
@@ -716,8 +726,9 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
     prreg HS (11%bv : bv 5) N11; prreg HS (12%bv : bv 5) N12; prreg HS (27%bv : bv 5) N27;
     exvd_shq HS (20%bv : bv 5) 19%nat 0 E19 E25 N20;
     pmkst HS; exvd_cfg_to 0x278;
-    apply (CN fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
-    [ unfold exv_disp; repeat match goal with |- context [?a =? ?b] => destruct (Z.eqb_spec a b); [zl|] end; reflexivity
+    apply (CN fx E lyc Sc Hpc Wc _ _ _ _ pos c Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl)) eq_refl);
+    [ unfold exv_disp; repeat match goal with |- context [?a =? ?b] => destruct (Z.eqb_spec a b);
+    [(clear - Hn34 e Hn91 Hl109 Hn102; zl)|] end; reflexivity
     | rewrite N11; exvd_ew E32
     | rewrite N12; unfold exv_len; exvd_ew E33
     | rewrite N27; exvd_ew E34
@@ -734,12 +745,14 @@ psrr_branch_tok RUN BR HS SHOK EXVD_Bspan; exvd_brl c E34 Hc.
       as (HB' & Hcur' & SP144 & SP152);
     prreg HS (10%bv : bv 5) N10; prreg HS (11%bv : bv 5) N11; prreg HS (12%bv : bv 5) N12;
     pmkst HS; exvd_cfg_to 0x42c;
-    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; zl) eq_refl);
+    eapply (WORD fx E lyc Sc Hpc Wc _ _ _ _ pos c _ _ _ _ Hn HP HB' Hcur' ltac:(unfold exv_len; (clear - Hi1l; zl))
+    eq_refl);
     [ | rewrite N10; exvd_ew E19
-      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; lia)); unfold w64; f_equal; vm_compute; reflexivity
+      | rewrite N11; rewrite (HEI 243%nat ltac:(cbv; (clear; lia))); unfold w64; f_equal; vm_compute; reflexivity
       | rewrite N12; reflexivity
       | exact SP152 ];
-    unfold exvd_lit; first [ left; repeat split; zl | right; left; repeat split; zl | right; right; repeat split; zl ].
+    unfold exvd_lit; first [ left; repeat split; zl | right; left; repeat split; (clear - Hc; zl) | right; right; repeat
+    split; zl ].
 Qed.
 
 (* ---- the dispatch from CUT_C1: the end of the text or a byte ---- *)
@@ -766,5 +779,3 @@ Lemma exvd_c1_all : forall {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {RL 
   (forall fy : YK11.FPState, EXVD_STR (fx := fy) B ARx SK n) -> (forall fy : YK11.FPState, EXVD_WORD (fx := fy) B ARx SK n) ->
   forall fx : YK11.FPState, CUT_C1 (fx := fx) B ARx SK n.
 Proof. intros rc ci cp RL B ARx SK HYP n CX CN CI STR WORD fx. exact (exvd_c1 (fx := fx) B ARx SK HYP n CX CN CI STR WORD). Qed.
-
-Print Assumptions exvd_c1_all.

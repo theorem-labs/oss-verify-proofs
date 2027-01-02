@@ -1,16 +1,20 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; 7 lemmas that no proof uses are taken out; some files that nothing
+   here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Z_infl_pure2.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require ZProg ZIface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require InflateState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Inflate.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Inflate RefInflateArmLib RefInflateOkb RefInflateA_DIST1 InffastMem.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZProg OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.InflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.Inflate.InflateArms OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.Inflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefInflateArmLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefInflateOkb OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.RefInflateA_DIST1 OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.InffastMem.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require InflateState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Inflate.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Inflate RefInflateArmLib RefInflateOkb
+  RefInflateA_DIST1 InffastMem.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZProg OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.ZIface OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.InflateState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.InflateArms OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.Inflate OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefInflateArmLib OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefInflateOkb OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.RefInflateA_DIST1 OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.InffastMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -41,18 +45,6 @@ Proof.
   replace (n - (4 - o))%nat with 0%nat by lia. rewrite firstn_O, app_nil_r. reflexivity.
 Qed.
 
-Lemma le4_code_op : forall v, firstn 1 (skipn 0 (le4 (wz v))) = [Z_to_bv 8 (code_op v)].
-Proof.
-  intros v. unfold le4, code_op. cbn [Z_to_le_bytes firstn skipn]. f_equal. apply bv_eq. rewrite !Z_to_bv_unsigned.
-  unfold bv_wrap, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. change 255 with (Z.ones 8). rewrite !Z.land_ones by lia.
-  change (2^8) with 256. Z.div_mod_to_equations. lia.
-Qed.
-Lemma le4_code_bits : forall v, firstn 1 (skipn 1 (le4 (wz v))) = [Z_to_bv 8 (code_bits v)].
-Proof.
-  intros v. unfold le4, code_bits. cbn [Z_to_le_bytes firstn skipn]. f_equal. apply bv_eq. rewrite !Z_to_bv_unsigned.
-  unfold bv_wrap, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. change 255 with (Z.ones 8). rewrite !Z.land_ones by lia.
-  rewrite ?Z.shiftr_div_pow2 by lia. change (2^8) with 256. Z.div_mod_to_equations. lia.
-Qed.
 Lemma le4_code_val : forall v, firstn 2 (skipn 2 (le4 (wz v))) = le2 (wz (code_val v)).
 Proof.
   intros v. unfold le4, le2, code_val. cbn [Z_to_le_bytes firstn skipn]. rewrite !Z_to_bv_unsigned.
@@ -76,12 +68,6 @@ Proof.
   - apply (u32s_read_sub m Z_DISTFIX (av32 distfix_a 32) i _ o n); [exact (rod_distfix m MI)| apply av32_nth; lia| lia| exact Hon| reflexivity].
 Qed.
 
-Lemma code_rd_bits : forall m L s p i a, mem_inv usegs m -> icodes m L s -> cp_ofs_ok p -> 0 <= i < ctab_size p ->
-  a = wa (cp_addr L p + 4 * i + 1) -> ov_read_bytes usegs m a 1 = Some [Z_to_bv 8 (code_bits (code_at s p i))].
-Proof. intros m L s p i a MI GC HP Hi ->. rewrite <- le4_code_bits. apply (code_rd m L s p i 1 1); try assumption; [lia| reflexivity]. Qed.
-Lemma code_rd_op : forall m L s p i a, mem_inv usegs m -> icodes m L s -> cp_ofs_ok p -> 0 <= i < ctab_size p ->
-  a = wa (cp_addr L p + 4 * i) -> ov_read_bytes usegs m a 1 = Some [Z_to_bv 8 (code_op (code_at s p i))].
-Proof. intros m L s p i a MI GC HP Hi ->. rewrite <- le4_code_op. apply (code_rd m L s p i 0 1); try assumption; [lia| f_equal; cbn; lia]. Qed.
 Lemma code_rd_val : forall m L s p i a, mem_inv usegs m -> icodes m L s -> cp_ofs_ok p -> 0 <= i < ctab_size p ->
   a = wa (cp_addr L p + 4 * i + 2) -> ov_read_bytes usegs m a 2 = Some (le2 (wz (code_val (code_at s p i)))).
 Proof. intros m L s p i a MI GC HP Hi ->. rewrite <- le4_code_val. apply (code_rd m L s p i 2 2); try assumption; [lia| reflexivity]. Qed.
@@ -200,15 +186,11 @@ Definition code_w (v : Z) : Z := code_lo v + 65536 * code_val v.
 
 Lemma land255_mod : forall a, Z.land a 255 = a mod 256.
 Proof. intros a. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. reflexivity. Qed.
-Lemma land65535_mod : forall a, Z.land a 65535 = a mod 65536.
-Proof. intros a. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia. reflexivity. Qed.
 
 Lemma code_op_eq : forall v, code_op v = v mod 256.
 Proof. intros v. unfold code_op. apply land255_mod. Qed.
 Lemma code_bits_eq : forall v, code_bits v = (v / 256) mod 256.
 Proof. intros v. unfold code_bits. rewrite land255_mod, Z.shiftr_div_pow2 by lia. reflexivity. Qed.
-Lemma code_val_eq : forall v, code_val v = (v / 65536) mod 65536.
-Proof. intros v. unfold code_val. rewrite land65535_mod, Z.shiftr_div_pow2 by lia. reflexivity. Qed.
 
 Lemma code_lo_range : forall v, 0 <= code_lo v < 65536.
 Proof. intros v. unfold code_lo. pose proof (code_op_range v). pose proof (code_bits_range v). lia. Qed.
@@ -327,8 +309,6 @@ Proof.
   intros h Hh. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia. rewrite land_ones64 by (change (2^32) with 4294967296; lia).
   change (2^32) with (8 * 2^29). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
 Qed.
-Lemma shl32_shr32 : forall h, 0 <= h < 4294967296 -> (h ≪ 32) ≫ 32 = h.
-Proof. intros h Hh. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia. apply Z.div_mul. lia. Qed.
 
 Lemma code_w_land15 : forall v, Z.land (code_w v) 15 = Z.land (code_op v) 15.
 Proof. intros v. rewrite (land_lo8 (code_w v) 15) by lia. rewrite <- land255_mod, code_w_op. reflexivity. Qed.

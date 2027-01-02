@@ -13,10 +13,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import Ledger Re
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
 Lemma vm_twice : forall v1 v2 md, with_vmmaps v2 (with_vmmaps v1 md) = with_vmmaps v2 md.
 Proof. intros v1 v2 [f [mp lz mt] io fs pr li ti]. reflexivity. Qed.
@@ -318,12 +318,12 @@ Proof.
   intros j Hj. split; [lia|]. apply Out; [lia|]. right. exists a, k. split; [exact Hin | lia].
 Qed.
 
-Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> lib.Lib.Mem.mrd segs m' x = lib.Lib.Mem.mrd segs m x.
-Proof. intros m m' x E. unfold lib.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
+Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> OSSVerify.Common.Lib.Mem.mrd segs m' x = OSSVerify.Common.Lib.Mem.mrd segs m x.
+Proof. intros m m' x E. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
 
 Lemma rd_cells_A : forall mem mem' W, rd_cells B mem -> Frame.munch W mem mem' ->
   0 <= ms_got_guard B -> ms_got_guard B + 8 <= 2 ^ 64 -> 0 <= ms_guard B -> ms_guard B + 8 <= 2 ^ 64 ->
-  (forall x : word, lib.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
+  (forall x : word, OSSVerify.Common.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
   (forall k, 0 <= k < 8 -> Frame.outside W (ms_got_guard B + k) /\ Frame.outside W (ms_guard B + k)) ->
   rd_cells B mem'.
 Proof.

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, a working branch), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/CanKit.v, with its module names changed; 492 of its 559 lines of code are new or changed and 457 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/SrxDeskKit.v, with its module paths and module names changed; 1050 of its 1124 lines of code are new or changed and 485 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* on_data_seg_acks: Theorem od_acks : forall fx rc B MT, @od_acks_stmt fx rc B MT (lib/B/Prog/on_data_seg_cut.v),
    the acks piece of the image-B walk of on_data, offsets +0x174 .. +0x23c of the listing
    lib/B/Prog/DgnTransportBList.v (fuzz_transport.asan-ubsan 0x88bbc .. 0x88c84): from the return of send_control to
@@ -67,6 +69,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Mem Cells.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require on_data.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -147,6 +150,8 @@ Lemma odac_wb_0 : forall Ba b now, DSpec.fr_retry b = 0 ->
   odac_wb Ba b now = TW.upd Ba (TW.OFF_g_s + 18160) (TW.put 8 (TS0.u64 (TW.u_at Ba (TW.OFF_g_s + 18160) 8 + 1))).
 Proof. intros Ba b now H. unfold odac_wb. cbv zeta. rewrite H, Z.eqb_refl, odac_set_rxd, odac_rxd. reflexivity. Qed.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma odac_wb_1 : forall Ba b now, length Ba = Z.to_nat TW.W_LEN -> DSpec.fr_retry b <> 0 ->
   0 <= TW.u_at Ba (TW.OFF_g_s + 36) 4 < 2 ^ 32 ->
   odac_wb Ba b now =

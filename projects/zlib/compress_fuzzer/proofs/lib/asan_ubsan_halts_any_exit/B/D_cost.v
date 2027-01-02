@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch-extra reserved intervals of the vDSO in the start state's ledger). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/RT_init.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 88 of its 117 lines of code are new or changed and 957 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemma mcost_nonneg_d, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith Lia Bool.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface D_defs D_libiface.
@@ -38,14 +39,6 @@ Proof. unfold CREDIT_DRV. reflexivity. Qed.
 
 Lemma FUZZ_COST_val : FUZZ_COST = 17179869184.
 Proof. unfold FUZZ_COST. reflexivity. Qed.
-
-Lemma mcost_nonneg_d : forall n, 0 <= mcost n.
-Proof.
-  intro n.
-  destruct (Z.le_gt_cases n 64512) as [h|h].
-  - rewrite mcost_lo by lia. lia.
-  - rewrite mcost_hi by lia. lia.
-Qed.
 
 Lemma FUZZ_COST_nonneg : 0 <= FUZZ_COST.
 Proof. rewrite FUZZ_COST_val. lia. Qed.

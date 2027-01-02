@@ -13,6 +13,7 @@
    Numerals: 48 / 56 (LENGTH: frame, struct); 8 / 24 / 32 / 40 (LENGTH: the struct's field offsets); 7 (LENGTH:
    the 8-byte alignment mask); 60 / 61 / 63 / 64 (LENGTH: shift widths); 2 ^ 54 (LENGTH: the capacity bound);
    pc offsets DERIVED; register numbers 0, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20 (WORD). No ADDRESS literal. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -82,7 +83,7 @@ Lemma pjsd_v_add : forall a b, 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> v_add (w64 
 Proof. intros a b Ha Hb. unfold v_add, w64. rewrite !pjsd_u64 by lia. reflexivity. Qed.
 
 Lemma pjsd_v_sub : forall a b, 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> v_sub (w64 a) (w64 b) = w64 (a - b).
-Proof. intros a b Ha Hb. unfold v_sub, w64. rewrite !pjsd_u64 by lia. reflexivity. Qed.
+Proof. intros a b Ha Hb. unfold v_sub, w64. rewrite !pjsd_u64 by (clear - Ha Hb; lia). reflexivity. Qed.
 
 Lemma pjsd_v_xor : forall a b, 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> v_xor (w64 a) (w64 b) = w64 (Z.lxor a b).
 Proof. intros a b Ha Hb. unfold v_xor, w64. rewrite !pjsd_u64 by lia. reflexivity. Qed.
@@ -301,7 +302,7 @@ assert (Hn8 : (8 * js_n en) mod 8 = 0) by (rewrite Z.mul_comm, Z.mod_mul by lia;
 assert (HSHB : forall x, 0 <= x -> x <= kHighMemEnd -> 0 <= shadow_addr x < 2 ^ 64).
 { intros x H1 H2. unfold shadow_addr, SHADOW_OFF, kHighMemEnd in *.
   pose proof (Z.div_pos x 8 H1 ltac:(lia)) as Hp'.
-  assert (Hq' : x / 8 <= 2 ^ 47 / 8) by (apply Z.div_le_mono; lia). lia. }
+  assert (Hq' : x / 8 <= 2 ^ 47 / 8) by (apply Z.div_le_mono; lia). clear - H2 Hp'; lia. }
 assert (HKAB : In (keys2 - cf_head, 8 * cap2v + cf_head) (ablocks B ly S)).
 { destruct (prh_ledger_hblock B ly S Hp W mem Lam3 peak3 (js_cnt en + Z.of_nat (Datatypes.S c)) fail3 ran3
     keys2 (8 * cap2v) (js_most en) (js_own en) HLED3 Hkeys) as (_ & Hab & _). exact Hab. }
@@ -352,7 +353,7 @@ assert (HOH : forall x, js_o en <= x < js_o en + 56 -> w_H W (Z_to_bv 64 x) = fa
 assert (HSHR : forall x, 0 <= x -> x < kHighMemEnd -> kLowMemEnd <= shadow_addr x < kHighShadowEnd).
 { intros x H1 H2. unfold shadow_addr, SHADOW_OFF, kLowMemEnd, kHighShadowEnd, kHighMemEnd in *.
   pose proof (Z.div_pos x 8 H1 ltac:(lia)) as Hp'.
-  assert (Hq' : x / 8 <= 2 ^ 47 / 8) by (apply Z.div_le_mono; lia). lia. }
+  assert (Hq' : x / 8 <= 2 ^ 47 / 8) by (apply Z.div_le_mono; lia). clear - H2 Hp'; lia. }
 assert (HKAPP : in_app (keys2 - cf_head) (req_size (8 * cap2v + cf_head))).
 { destruct (alx_blocks SEGS B ARx LAWS ly S Hp W mem md _ _ HARc HKAB) as (_ & _ & _ & Happ & _). exact Happ. }
 assert (HKSH : forall p, 0 <= p -> p < kHighMemEnd ->
@@ -568,7 +569,8 @@ pjs_fd (PJS_DUP + 132) HLW132 HDC132.
 eapply (pjsd_add W _ _ _ _ (PJS_DUP + 132) _ _ _ _ (16%bv : bv 5) (w64 (shadow_addr (keys2 + 8 * js_n en))) (Z_to_bv 64 (BASE + (PJS_DUP + 136))) HLW132 HDC132).
 { vm_compute. reflexivity. }
 { apply bv_eq. vm_compute. reflexivity. }
-{ pjsd_cr. pjsd_rv. rewrite H20, pjsd_v_add by ((try (unfold SHADOW_OFF)); lia). unfold shadow_addr, SHADOW_OFF. f_equal; lia. }
+{ pjsd_cr. pjsd_rv. rewrite H20, pjsd_v_add by ((try (unfold SHADOW_OFF));
+(clear - CA1 Hh0 Hncap2 Hn0 Hkeys4 Hkeyscl; lia)). unfold shadow_addr, SHADOW_OFF. f_equal; lia. }
 { apply bv_eq. vm_compute. reflexivity. }
 intros X132. pjsd_mat Hsegs X132 HJ.
 pjs_fd (PJS_DUP + 136) HLW136 HDC136.
@@ -599,13 +601,13 @@ assert (HMB1 : forall x, 0 <= x < 2 ^ 64 -> ~ (keys2 + 8 * js_n en <= x < keys2 
   rewrite (HM1 (Z_to_bv 64 x) ltac:(rewrite unsigned_lit_small by lia; exact Hn)). reflexivity. }
 assert (Hb24r' : rdn SEGS (mrestrict (w_H W) mem1) (Z_to_bv 64 (shadow_addr (js_o en + 24))) 1%nat = Some [b24]).
 { apply byte1_rdn. rewrite (HMB1 (shadow_addr (js_o en + 24))
-    ltac:(apply HSHB; lia) ltac:(apply HKSH; lia)).
+    ltac:(apply HSHB; (clear - Ho4096 HoTOP; lia)) ltac:(apply HKSH; (clear - Ho4096 HoTOP; lia))).
   destruct (proj1 (rdn_mbytes SEGS (mrestrict (w_H W) mem) 1%nat (shadow_addr (js_o en + 24)) [b24]) Hb24r)
     as (_ & Hm). pose proof (Hm 0%nat ltac:(lia)) as Hm0. cbn [Z.of_nat nth_error] in Hm0.
   rewrite Z.add_0_r in Hm0. exact Hm0. }
 assert (Hb40r' : rdn SEGS (mrestrict (w_H W) mem1) (Z_to_bv 64 (shadow_addr (js_o en + 40))) 1%nat = Some [b40]).
 { apply byte1_rdn. rewrite (HMB1 (shadow_addr (js_o en + 40))
-    ltac:(apply HSHB; lia) ltac:(apply HKSH; lia)).
+    ltac:(apply HSHB; (clear - Ho4096 HoTOP; lia)) ltac:(apply HKSH; (clear - Ho4096 HoTOP; lia))).
   destruct (proj1 (rdn_mbytes SEGS (mrestrict (w_H W) mem) 1%nat (shadow_addr (js_o en + 40)) [b40]) Hb40r)
     as (_ & Hm). pose proof (Hm 0%nat ltac:(lia)) as Hm0. cbn [Z.of_nat nth_error] in Hm0.
   rewrite Z.add_0_r in Hm0. exact Hm0. }
@@ -696,7 +698,8 @@ pjs_fd (PJS_DUP + 160) HLW160 HDC160.
 eapply (pjsd_add W _ _ _ _ (PJS_DUP + 160) _ _ _ _ (11%bv : bv 5) (w64 (shadow_addr (js_o en + 24))) (Z_to_bv 64 (BASE + (PJS_DUP + 164))) HLW160 HDC160).
 { vm_compute. reflexivity. }
 { apply bv_eq. vm_compute. reflexivity. }
-{ pjsd_cr. pjsd_rv. rewrite H20, pjsd_v_add by ((try (unfold SHADOW_OFF)); lia). unfold shadow_addr, SHADOW_OFF. f_equal; lia. }
+{ pjsd_cr. pjsd_rv. rewrite H20, pjsd_v_add by ((try (unfold SHADOW_OFF)); (clear - CA4 Ho4096 HoTOP; lia)). unfold
+shadow_addr, SHADOW_OFF. f_equal; lia. }
 { apply bv_eq. vm_compute. reflexivity. }
 intros X160. pjsd_mat Hsegs X160 HJ.
 pjs_fd (PJS_DUP + 164) HLW164 HDC164.
@@ -749,14 +752,14 @@ pjs_fd (PJS_DUP + 192) HLW192 HDC192.
 eapply (pjsd_sub W _ _ _ _ (PJS_DUP + 192) _ _ _ _ (12%bv : bv 5) (w64 (56 * js_n en)) (Z_to_bv 64 (BASE + (PJS_DUP + 196))) HLW192 HDC192).
 { vm_compute. reflexivity. }
 { apply bv_eq. vm_compute. reflexivity. }
-{ pjsd_cr. pjsd_rv. rewrite pjsd_v_sub by lia. f_equal; lia. }
+{ pjsd_cr. pjsd_rv. rewrite pjsd_v_sub by (clear - CA1 Hh0 Hncap2 Hn0 Hkids4 Hkidscl; lia). f_equal; lia. }
 { apply bv_eq. vm_compute. reflexivity. }
 intros X192. pjsd_mat Hsegs X192 HJ.
 pjs_fd (PJS_DUP + 196) HLW196 HDC196.
 eapply (pjsd_add W _ _ _ _ (PJS_DUP + 196) _ _ _ _ (11%bv : bv 5) (w64 (kids2 + 56 * js_n en)) (Z_to_bv 64 (BASE + (PJS_DUP + 200))) HLW196 HDC196).
 { vm_compute. reflexivity. }
 { apply bv_eq. vm_compute. reflexivity. }
-{ pjsd_cr. pjsd_rv. rewrite pjsd_v_add by lia. f_equal; lia. }
+{ pjsd_cr. pjsd_rv. rewrite pjsd_v_add by (clear - CA1 Hh0 Hncap2 Hn0 Hkids4 Hkidscl Hcappos; lia). f_equal; lia. }
 { apply bv_eq. vm_compute. reflexivity. }
 intros X196. pjsd_mat Hsegs X196 HJ.
 pjs_fd (PJS_DUP + 200) HLW200 HDC200.
@@ -887,17 +890,17 @@ eapply (pjs_step_j W _ _ _ _ (PJS_DUP + 252) _ _ _ (Z_to_bv 64 (BASE + PJS_TAIL)
 intros X252. pjsd_mat Hsegs X252 HJ.
 assert (HAG2 : forall x, 0 <= x < 2 ^ 64 -> ~ (keys2 + 8 * js_n en <= x < keys2 + 8 * js_n en + 8) ->
   ~ (js_o en + 40 <= x < js_o en + 48) -> aview SEGS (w_H W) mem2 x = aview SEGS (w_H W) mem x).
-{ intros x Hx H1 H2. rewrite (HA2 x Hx ltac:(lia)). exact (HA1 x Hx H1). }
+{ intros x Hx H1 H2. rewrite (HA2 x Hx ltac:((clear - H2; lia))). exact (HA1 x Hx H1). }
 assert (HMR2 : forall x : word, ~ (keys2 + 8 * js_n en <= bv_unsigned x < keys2 + 8 * js_n en + 8) ->
   ~ (js_o en + 40 <= bv_unsigned x < js_o en + 48) ->
   mrestrict (w_H W) mem2 x = mrestrict (w_H W) mem x).
-{ intros x H1 H2. rewrite (HM2 x ltac:(lia)). exact (HM1 x H1). }
+{ intros x H1 H2. rewrite (HM2 x ltac:((clear - H2; lia))). exact (HM1 x H1). }
 assert (HWK2 : val_mem SEGS (mrestrict (w_H W) mem2) (keys2 + 8 * js_n en) 8 dup).
 { intros kk Hk. unfold mbyte.
   assert (Hd2 : ~ (js_o en + 40 <= keys2 + 8 * js_n en + Z.of_nat kk < js_o en + 40 + 8))
     by (intros Hc; exact (HKODJ (keys2 + 8 * js_n en + Z.of_nat kk) ltac:(lia) ltac:(lia))).
   rewrite (HM2 (Z_to_bv 64 (keys2 + 8 * js_n en + Z.of_nat kk))
-    ltac:(rewrite unsigned_lit_small by lia; exact Hd2)).
+    ltac:(rewrite unsigned_lit_small by (clear - CA1 Hh0 Hncap2 Hn0 Hkeys4 Hkeyscl Hk; lia); exact Hd2)).
   exact (HWK kk Hk). }
 apply SRr_ret.
 eapply HTAIL; [exact HPRE0|].

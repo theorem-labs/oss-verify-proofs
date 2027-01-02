@@ -1,17 +1,14 @@
 (* SPDX-License-Identifier: MIT *)
 
-(* FAST TEXT (fasttext-wave2, 2026-09-02): the 11 oracle cells of cells_lens/cells_dists were `vm_compute; reflexivity`
-   (the VM evaluates enough_run TWICE per cell: once in the tactic, once in the kernel's cast check; census 2117 s for the file).
-   Now: the two cells EnoughCheck already proves (c_286_9_12, c_30_6_8) are CITED like the base's 15-cells; the other nine are
-   `natcast` — the kernel evaluates ONCE, by native_compute (the grader compiles native-on; under -native-compiler no this degrades to the VM).
-   Statements, exports and assumptions are unchanged (Print Module / Print Assumptions diffed against the base). *)
+(* The cells of [cells_lens] and [cells_dists] come from files of their own: EnoughRun_286_9_12, EnoughRun_286_9_15,
+   EnoughRun_30_6_8 and EnoughRun_30_6_15 have the whole run at their cell, the EnoughBound files its bound. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.PngModel Require Import
   Base Inftrees ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover
   ItGTblLeafPos ItGSubCover.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import Gap7Strict
   Gap7BridgeParts.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import EnoughDP EnoughCheck.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import EnoughDP.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import
   EnoughBound_286_9_11 EnoughBound_286_9_13 EnoughBound_286_9_14
   EnoughBound_30_6_9 EnoughBound_30_6_10 EnoughBound_30_6_11
@@ -20,6 +17,10 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require
   EnoughFitsB2 EnoughFitsB3 EnoughFitsB4 EnoughFitsB5 EnoughFitsB6
   EnoughFitsB7 EnoughFitsB8 EnoughFitsB9.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Export EnoughFitsPhi.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.EnoughRun_30_6_8.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.EnoughRun_30_6_15.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.EnoughRun_286_9_12.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.EnoughRun_286_9_15.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.
@@ -436,15 +437,4 @@ Proof.
              unfold ENOUGH_DISTS in Hle; exact Hle]].
         apply dp_fuel_mono;
           [clear -Hge Hmx15 Hr0E; lia | apply Z.pow_nonneg; clear; lia].
-Qed.
-
-(* ==========================================================================
-   6.  The target, one hypothesis from the end.
-   ========================================================================== *)
-
-Theorem enough_fits_capped_mod_oracle :
-  seed_oracle_STMT -> EnoughFits_STMT.
-Proof.
-  intros HO.
-  exact (enough_fits_capped_mod_seed (seed_obligation_of_oracle HO)).
 Qed.

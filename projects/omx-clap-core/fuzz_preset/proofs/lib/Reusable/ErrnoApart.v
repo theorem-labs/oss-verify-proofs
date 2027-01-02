@@ -2,6 +2,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 11 line numbers in comments corrected. *)
 (* errno lies apart from every zone the frame-generic Allocate / Deallocate walks frame out.
 
    ErrnoG.v states errno-kept posts.  An arm proves one from its frame clauses, which keep memory outside the zones the
@@ -9,18 +12,18 @@
    states that ONCE per zone family, image-free; ErrnoApartcgif.v discharges each image fact ONCE for cgif_file.
 
    The zones, measured from every frame clause of AGif0n / AGif4 / DGif0 / DMiface / DMspec / DIfaceR:
-   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:214-215, used by DMspec.v:109, DIfaceR.v:55, AllocG / DeallocG),
+   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:220-221, used by DMspec.v:110, DIfaceR.v:55, AllocG / DeallocG),
      at_RETw / at_RETkw (AGif0n.v:89, :112, inside WIN), if_depot / if_depot_miss (AGif0n.v:192, :349), if_refill's
-     premise (AGif0n.v:288, :291), rleaf (AGif0n.v:263-267), sfin (AGif4.v:87-88, inside WIN and DXz), ifs_depot
-     (AGif4.v:261), di_depot (DGif0.v:294), dmem_c / dmem_m / dmem_n (DGif0.v:160, :184, :195), dmem_q (DMiface.v:120);
+     premise (AGif0n.v:288, :291), rleaf (AGif0n.v:263-267), sfin (AGif4.v:91-92, inside WIN and DXz), ifs_depot
+     (AGif4.v:265), di_depot (DGif0.v:294), dmem_c / dmem_m / dmem_n (DGif0.v:160, :184, :195), dmem_q (DMiface.v:120);
    - the thread object's cells (WINT of ImgBaseAG / K6 / ImgBaseAGS / DGgiC / DGgmC, qhdr) and among them the
      unwinding byte (also alone in if_refill's premise, AGif0n.v:291, and dmem_n, DGif0.v:195);
-   - the depot zone: ag_dzone (AGif0n.v:87-89, :110-112, :193, :350), ims_dzone (AGif4.v:84-86, :88 via DXz, :262),
+   - the depot zone: ag_dzone (AGif0n.v:87-89, :110-112, :193, :350), ims_dzone (AGif4.v:88-90, :92 via DXz, :266),
      dg_dzone (DGif0.v:158-160, :182-184, :295);
    - the internal allocator's zone dg_izone (DGif0.v:160, :184, :196);
    - the new primary block, its chunk header and its shadow (at_RETw / at_RETkw, AGif0n.v:89-91, :112-114);
-   - the secondary map, its block, its shadow and the pointer array's slots (sfin, AGif4.v:87-89; ifs_post_grant,
-     AGif4.v:313, :318); the instance's secondary windows WINI (AGif4.v:87 via WIN);
+   - the secondary map, its block, its shadow and the pointer array's slots (sfin, AGif4.v:91-93; ifs_post_grant,
+     AGif4.v:319, :324); the instance's secondary windows WINI (AGif4.v:91 via WIN);
    - the freed block, its header words and its shadow, the last batch's cells (dmem_c / dmem_m, DGif0.v:160-161,
      :183-184; the post's E, DeallocG.v:116);
    - the quarantine's header words in the instance and the batch cells (dmem_q, DMiface.v:114-115, :120).
@@ -303,7 +306,7 @@ forall B ly a, im_syms B -> layout_ok ly -> im_img_cover ly -> dg_dzone ly a -> 
 (* Image fact: the internal allocator's zone. *)
 Definition errno_apart_izone : Prop :=
 forall B a, im_syms B -> dg_izone a -> ~ (as_errno B <= a < as_errno B + 4).
-(* Image fact: an application zone (the freed block's chunk: DGif0.dview's dv_zone, DGif0.v:141). *)
+(* Image fact: an application zone (the freed block's chunk: DGif0.dview's dv_zone, DGif0.v:142). *)
 Definition errno_apart_zone3_d : Prop :=
 forall B x sz a, im_syms B -> dg_zone3 x sz -> x <= a < x + sz -> ~ (as_errno B <= a < as_errno B + 4).
 (* Image fact: the allocator instance object. *)
@@ -323,7 +326,7 @@ intros HI B ly a TS LY IMG Hw. apply (errno_apart_thread HI B ly a TS LY IMG).
 unfold DGgmC.WINT in Hw. unfold kThreadObjSize, t_stats, t_unwinding in *. lia.
 Qed.
 
-(* dmem_c's window dwin_c (DGif0.v:160). *)
+(* dmem_c's window dwin_c (DGif0.v:155). *)
 Lemma errno_apart_dwin_c : errno_in_img -> errno_apart_zone3_d -> forall B ly sp0 pa nn lastb a,
 im_syms B -> layout_ok ly -> im_img_cover ly -> ly_stk_lo ly + DGbaseC.DFSTACK <= sp0 ->
 dg_zone3 (pa - 16) (DGgiC.N8v nn + 16) -> 1 <= nn -> ly_space ly <= DGgiC.Bv ly lastb ->
@@ -341,7 +344,7 @@ unfold dwin_c in Hw. destruct Hw as [Hw|[Hw|Hw]].
   + apply (errno_apart_high HI B ly a TS LY IMG). lia.
 Qed.
 
-(* dmem_m's window dwin_m (DGif0.v:184). *)
+(* dmem_m's window dwin_m (DGif0.v:179). *)
 Lemma errno_apart_dwin_m : errno_in_img -> errno_apart_zone3_d -> forall B ly sp0 pa nn a,
 im_syms B -> layout_ok ly -> im_img_cover ly -> ly_stk_lo ly + DGbaseC.DFSTACK <= sp0 ->
 dg_zone3 (pa - 16) (DGgiC.N8v nn + 16) -> 1 <= nn ->
@@ -371,7 +374,7 @@ intros HZ B pa nn a TS Hz Ha. apply (HZ B _ _ a TS Hz).
 assert (nn <= DGgiC.N8v nn) by (unfold DGgiC.N8v; pose proof (div_bounds_e (nn + 7) 8 ltac:(lia)); lia). lia.
 Qed.
 
-(* dmem_q's window dwin_q (DMiface.v:120). *)
+(* dmem_q's window dwin_q (DMiface.v:115). *)
 Lemma errno_apart_dwin_q : errno_in_img -> errno_apart_inst_d -> forall B inst ly sp0 X S' P a,
 im_syms B -> layout_ok ly -> im_img_cover ly -> ly_stk_lo ly + YFeuC.DSTACK <= sp0 -> dg_inst_ok inst ->
 (forall b, In b (all_batches X ++ all_batches S' ++ P) -> 0 <= b_self b) ->

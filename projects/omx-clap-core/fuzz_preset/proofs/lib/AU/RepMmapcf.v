@@ -5,6 +5,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepMmapcf.v (cf refill round 3; file sha256 125553fbc3b9) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 39 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code except at the by-hand acceptances named below (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 42 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair; 1 pair(s) carry a BY-HAND acceptance (the internal file accept.tsv, re-measured each run): _ZN11__sanitizer17GetNamedMappingFdEPKcmPi+0x90 (lui-in-section: CONSTANT)), and 16 pcs named in comments; 9 hand maps (the internal file resolve-run.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, F4 sub-slice MmapOrDieWalk): __sanitizer::MmapOrDie (0x66a74) of
    cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605), granted path, as the model's KMmapSec node.
    rule 24: proves function __sanitizer::MmapOrDie (reuse search: `proof-index VSNPrintf Printf
@@ -15,10 +17,10 @@
    The walk: the GetPageSize cache (the word at 0x9e1e8 holds 0x135d20, the word at 0x135d20 holds 4096), the page
    round-up of the size, the flags word 0x22 at sp+4, GetNamedMappingFd (0x67e08: a null name, or
    common_flags()->decorate_proc_maps, the byte at 0x137da8 + 0x104 = 0x137eac, is 0: returns -1), internal_mmap
-   (0x65a5c: a7 = 222, the ecall at 0x653a8, YF05.v:149 anon_node), internal_iserror (0x65a3c) twice,
+   (0x65a5c: a7 = 222, the ecall at 0x653a8, YF05.v:152 anon_node), internal_iserror (0x65a3c) twice,
    IncreaseTotalMmap (0x61940: mmap_limit_mb, the word at 0x137da8 + 0x90 = 0x137e38, is 0, so it returns before the
    amoadd.d at 0x61958; g_total_mmaped at 0x135d38 is not touched), and the return of the mapped address in a0.
-   The common_flags() pointer is the word at 0x9e1f8 (0x137da8, YE37.v:31).  Every image cell the walk reads is a
+   The common_flags() pointer is the word at 0x9e1f8 (0x137da8, YE37.v:36).  Every image cell the walk reads is a
    val_mem premise.
 
    Results: [mmapordie_node] (the model's IAsk (KMmapSec _) realized by the machine's mmap node, the caller's
@@ -54,7 +56,7 @@ Set Printing Depth 100. Set Printing Width 200.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 1. The decode table and the symbolic states.                                                                      *)
-(* MmapOrDie's 67 instructions (0x66a74 .. 0x67238) on top of tfibtbl_rtC (YB1q.v:22), which covers the callees:
+(* MmapOrDie's 67 instructions (0x66a74 .. 0x67238) on top of tfibtbl_rtC (YB1q.v:25), which covers the callees:
    0x61940 (IncreaseTotalMmap), 0x65a3c (internal_iserror, internal_mmap), 0x67e08 (GetNamedMappingFd). *)
 Definition tbl_mod_build : ctable := build_table tfibsegs 0x66a74 67%nat tfibtbl_rtC.
 Definition tbl_mod : ctable := Eval vm_compute in tbl_mod_build.

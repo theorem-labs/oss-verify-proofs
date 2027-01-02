@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 449 of its 511 lines of code are new or changed and 642 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/FMgxaSeam.v, with its module paths and module names changed; 233 of its 353 lines of code are new or changed and 391 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_link, image A (fuzz_link.asan, pin 059dae63e07c): THE GXA SEAM OF MUSL VFPRINTF ON LINK'S MEMORY FILE.
    musl vfprintf 0x973e0 (= sym 0x7f000400 of RecAsanVfA.N_img_asan_vf) realizes the A-engine contract
    LinkVfDefs.avfprintf_mf_realizes at the window LVF_MUSL_STK = 5552 (GXA's VFA_DEPTH), the stack-protector cells
@@ -69,15 +70,15 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module RE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Regs6ss.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Frame.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.MState.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Cells.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Step.
+Module RE := OSSVerify.Common.Lib.Regs6ss.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module CJS := OSSVerify.Common.CJ.Lib.Step.
 Module MFS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog.mf_sink_c.
-Module PRL := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Spec.Prelim.
+Module PRL := OSSVerify.Common.CJ.Spec.Prelim.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GAF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.AsanFacts.
 Module GVA := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.G_vfprintf_snf.

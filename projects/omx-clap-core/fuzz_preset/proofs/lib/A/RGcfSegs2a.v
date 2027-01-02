@@ -17,6 +17,8 @@
    aowned / AOXm_cf, A/RGcfLaws.v rt_laws_aowned / rt_laws_aoxm). The proof is RGthinS2a.rt_seg_mid_a's over the
    machine run RGthinM.m2a, with the entry facts of rentry_cf (the stack bounds from Allocate's pre on the same
    layout), Allocate's post at AOXm_cf, and memnorm / errno kept (m2a leaves memory unchanged). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -44,6 +46,8 @@ Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {cp : CfParams}.
 #[local] Existing Instance CfImg_A.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rq_rng : forall x, 0 <= x -> 1 <= req_size x /\ x <= req_size x /\ req_size x <= x + 1.
 Proof. intros x Hx. unfold req_size. destruct (Z.eqb_spec x 0); lia. Qed.
 
