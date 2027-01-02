@@ -4,7 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0y.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0y.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the refused munmap branch keeps the region). *)
-(* Modified by Trevor Hansen, 2026-11: adapted malloc_spec from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v to establish REL in the malloc postcondition in the ZERO12V proof. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0y.v: its malloc_spec adapted to establish REL in the malloc postcondition in the ZERO12V proof. *)
 (* Modified by Trevor Hansen, 2026-11: refine the Bal7a/Bal7h/Bal7i structural
    resource proofs with a small-mapping invariant and an independent request
    count. Draft component for the new FFmpeg image, not a decoder certificate. *)

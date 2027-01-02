@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0d.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the vDSO pair and its reserved region; the reserved-region ledger; the page-rounded brk; the node obligation sys_rob and the new system calls); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/Reusable/YO0d.v). *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/YO0d.v: its realloc statements only, restated for ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer. *)
 (* Rea port: the general realloc statements of omx-clap-core/fuzz_state/proofs/lib/Reusable/YO0d.v (any size,
    0 <= n < 2^62, and realloc(NULL, n)), restated for VNULL's kit, whose YO0d has only the big-block mremap form.
    VNULL's src0_msyms has ms_realloc = None (the kit file is not ours to change), so the realloc entry is named here

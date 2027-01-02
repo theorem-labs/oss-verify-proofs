@@ -302,7 +302,7 @@ Definition Dinv_z (h : hstate) (l : Z * Z * Z * Z) : Prop :=
      0 <= y < alloc_ceiling /\ in_blk h y /\ ~ (errno_addr B <= y < errno_addr B + 4)) /\
   disj (c + 28) 4 f 424 /\ disj (c + 28) 4 g 4 /\
   disj (c + 28) 4 (c + 140) 4 /\ disj (c + 28) 4 AP 8.
-(* read-only data premise (coordinator decision, link 2/4): the 8 image bytes at 0x34f60 that the decoder loads at
+(* read-only data premise (link 2/4): the 8 image bytes at 0x34f60 that the decoder loads at
    0x95138 read as the image (caller obligation; kept to the load by the buffer call's frame on image addresses) *)
 Definition RO_Z : Z := CA_z12_kconst.
 Definition rod_z (h : hstate) : Prop :=

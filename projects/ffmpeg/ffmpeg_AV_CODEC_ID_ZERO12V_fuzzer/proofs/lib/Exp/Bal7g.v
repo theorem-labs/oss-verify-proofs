@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0v.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YO0v.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
-(* Modified by Trevor Hansen, 2026-11: adapted alloc_mutual from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0v.v to establish REL, NRX and XN in the allocator postconditions in the ZERO12V proof. *)
+(* Modified by Trevor Hansen, 2026-11: made from projects/ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer/proofs/lib/Reusable/YO0v.v: its alloc_mutual adapted to establish REL, NRX and XN in the allocator postconditions in the ZERO12V proof. *)
 (* Loop-stable allocator budget, part 7: alloc_slot/alloc_group establish REL.
    The proof is YO0v's alloc_mutual with REL, NRX and XN added to the posts (the licence step applies if this moves
    into the repository). *)
